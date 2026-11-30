@@ -372,23 +372,23 @@ export const INTRO_RULES = ['conjI', 'impI', 'disjI1', 'disjI2', 'allI', 'exI']
 export const ELIM_RULES = ['conjE', 'disjE', 'impE', 'botE', 'exE', 'allE']
 
 // A lemma's letters are ?-letters as a rule; a letter under a quantifier is about its variable (∀x. P is ∀x. ?P(x)).
-function metaRule(f, letters, bound = [], things = []) {
+function metaRule(f, letters, bound = [], things = [], names = {}) {
   if (f.op === 'meta' || (f.op === 'atom' && !f.args.length && letters.includes(f.pred))) {
     const name = `?${f.name ?? f.pred}`
     return bound.length ? { op: 'meta', name, args: bound.map(tvar) } : meta(name)
   }
   // A theorem's things (the constants its proof task names) are a rule's term metavariables, ?a for a.
-  if (f.op === 'atom') return things.length ? { ...f, args: f.args.map((t) => metaTerm(t, things)) } : f
-  if (f.op === '¬') return { op: '¬', a: metaRule(f.a, letters, bound, things) }
-  if (f.op === '∀' || f.op === '∃') return (f.op === '∀' ? all : ex)(f.v, metaRule(f.body, letters, [...bound, f.v], things))
-  if (f.a) return bin(f.op, metaRule(f.a, letters, bound, things), metaRule(f.b, letters, bound, things))
+  if (f.op === 'atom') return things.length ? { ...f, args: f.args.map((t) => metaTerm(t, things, names)) } : f
+  if (f.op === '¬') return { op: '¬', a: metaRule(f.a, letters, bound, things, names) }
+  if (f.op === '∀' || f.op === '∃') return (f.op === '∀' ? all : ex)(f.v, metaRule(f.body, letters, [...bound, f.v], things, names))
+  if (f.a) return bin(f.op, metaRule(f.a, letters, bound, things, names), metaRule(f.b, letters, bound, things, names))
   return f
 }
-const metaTerm = (t, things) => t.t === 'fn' && !t.args.length && things.includes(t.f) ? tvar(`?${t.f}`) : t.t === 'fn' ? { ...t, args: t.args.map((a) => metaTerm(a, things)) } : t
+const metaTerm = (t, things, names = {}) => t.t === 'fn' && !t.args.length && things.includes(t.f) ? tvar(`?${names[t.f] ?? t.f}`) : t.t === 'fn' ? { ...t, args: t.args.map((a) => metaTerm(a, things, names)) } : t
 /** The rules a lemma (course LEMMAS) gives: one per shape it has, named after it (and the shape). */
 export function lemmaRules(type, l, held) {
   const forms = l.forms ?? [{ key: null, statement: l.statement, premises: l.premises ?? [] }]
-  const read = (text) => metaRule(parse(text, { metas: l.metas, consts: l.consts ?? l.terms ?? [] }), l.metas, [], l.terms ?? [])
+  const read = (text) => metaRule(parse(text, { metas: l.metas, consts: l.consts ?? l.terms ?? [] }), l.metas, [], l.terms ?? [], l.thingNames ?? {})
   return forms.filter(form => !l.forms || !held || held.includes(form.key)).map((f) => ({
     key: f.key ? `${type}.${f.key}` : type,
     name: f.key ? T("{zh} {label}", {label: f.label, zh: { zh: String(l.name.zh), en: String(l.name.en) }}) : l.name,

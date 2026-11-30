@@ -101,8 +101,17 @@ function readBuilt(content) {
         const notation = { words: taskWords, symbols: ['→', '↔', '∧', '∨', '¬', '∀', '∃', '⊥'] }
         return { zh: render(f, notation, 'zh'), en: render(f, notation, 'en') }
       }
+      // Its rules as the tray and the machine state them, in the same words: ⟦A ⊆ B; p ∈ A⟧ ⟹ p ∈ B; a thing a rule
+      // leaves to be found is named by its word (?A).
+      const plain = (text) => (typeof text === 'string' ? text : text.zh)
+      const ruleTexts = terms.length && taskWords ? shapes.map((shape) => {
+        const premises = (shape.premises ?? []).map((p) => plain(portText(p)))
+        const conclusion = plain(portText(shape.statement))
+        return premises.length ? `⟦${premises.join('; ')}⟧ ⟹ ${conclusion}` : conclusion
+      }) : null
+      const thingNames = terms.length && taskWords ? Object.fromEntries(terms.map((t) => [t, typeof taskWords[t] === 'string' && /^[A-Za-z]$/.test(taskWords[t]) && !metas.includes(taskWords[t]) ? taskWords[t] : t])) : null
       out.lemmas[type] = {
-        name, desc, metas, ...(terms.length ? { terms, consts } : {}), ports: (shapes[0].premises ?? []).map(portText),
+        name, desc, metas, ...(terms.length ? { terms, consts } : {}), ...(ruleTexts ? { ruleTexts, thingNames } : {}), ports: (shapes[0].premises ?? []).map(portText),
         ...(labelled.length ? { params: Object.fromEntries(labelled.map((x) => [x.key, x.label])) } : {}),
         ...(refs[0].form ? { forms: shapes } : { statement: shapes[0].statement, ...(shapes[0].premises ? { premises: shapes[0].premises } : {}), ...(shapes[0].background ? { background: shapes[0].background } : {}) }),
         ...(cardOf(part) ? { card: cardOf(part) } : {}),

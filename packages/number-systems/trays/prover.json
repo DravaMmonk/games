@@ -6,10 +6,29 @@
   "values": [
     "logic/assumption",
     "logic/hyp",
+    "#qed/proof-implication",
+    "#qed/proof-and",
+    "#qed/proof-or",
+    "#qed/proof-contradiction",
+    "#qed/proof-forall",
+    "#qed/proof-exists",
+    "#qed/proof-equality",
+    "#qed/proof-classical",
+    "#qed/proof-equivalences",
     "qed/append",
     "qed/repeat",
     "qed/each",
-    "#qed/proof-forall",
-    "#qed/proof-equality"
+    "qed/search",
+    "qed/auto",
+    "qed/simp",
+    "qed/cnf",
+    "qed/skolem",
+    "qed/toClauses",
+    "qed/clausify",
+    "qed/resolve",
+    "qed/saturate",
+    "qed/replay",
+    "qed/oracle",
+    "qed/metis"
   ]
 }

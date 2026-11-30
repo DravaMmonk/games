@@ -109,7 +109,7 @@ export default function logicGame(content, logic = logicWorks(content), { kernel
     if (proofRules[resource]) return proofRules[resource].map(text => ({ text }))
     return KERNEL_RULES.filter((r) => `logic/${r.part}` === resource).map((r) => ({ text: statedRule(r) }))
   }
-  const lemmaRows = (type) => lemmaRules(type, lemmas[type]).map((r, k) => ({ text: statedRule(r), ...(k ? { form: r.key.split('.')[1] } : {}) }))
+  const lemmaRows = (type) => lemmaRules(type, lemmas[type]).map((r, k) => ({ text: lemmas[type].ruleTexts?.[k] ?? statedRule(r), ...(k ? { form: r.key.split('.')[1] } : {}) }))
   const catalog = logicPartCatalog(logic)
   const primitives = catalog.primitives.map(part => {
     const type = part.part

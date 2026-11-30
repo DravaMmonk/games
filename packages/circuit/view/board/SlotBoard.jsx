@@ -258,20 +258,28 @@ export default function SlotBoard({ blocks = null, onPartitionHint, canMove = ()
     if (outputs.length === 1 && outputs[0].key === null && !named(node)) {
       return <span className="pb-out">{dot(outPort(node.id), tr("{value} 的输出", {value: nameOf(node)}), `is-out ${used(node.id) ? 'is-wired' : ''} ${parts.portClass?.(node, null) ?? ''}`)}</span>
     }
+    const name = (o) => (o.glyph ? <em className="is-glyph" title={plain(o.label)} dangerouslySetInnerHTML={{ __html: o.glyph }} /> : <em><BoardLabel label={L(o.short ?? o.label)} /></em>)
+    // What each output carries (outNote) is listed first, each under its name; the dots keep one row at the bottom.
+    const notes = folded ? [] : outputs.map((o) => [o, outNote?.(node, o.key)]).filter(([, note]) => note)
     return (
-      <span className="pb-out is-many">
-        {outputs.map((o) => {
-          const src = sourceOf(node.id, o.key)
-          const note = !folded && outNote?.(node, o.key)
-          return (
-            <span key={o.key} className={`pb-o ${note ? 'has-note' : ''}`}>
-              {(outputs.length > 1 || named(node) || note) && (o.glyph ? <em className="is-glyph" title={plain(o.label)} dangerouslySetInnerHTML={{ __html: o.glyph }} /> : <em><BoardLabel label={L(o.short ?? o.label)} /></em>)}
-              {note}
-              {dot(outPort(src), tr("{value} 的输出 {value2}", {value: nameOf(node), value2: L(o.label)}), `is-out ${used(src) ? 'is-wired' : ''} ${parts.portClass?.(node, null, o.key) ?? ''}`)}
-            </span>
-          )
-        })}
-      </span>
+      <>
+        {notes.length > 0 && (
+          <span className="pb-notes">
+            {notes.map(([o, note]) => <span key={o.key} className="pb-note">{name(o)}{note}</span>)}
+          </span>
+        )}
+        <span className="pb-out is-many">
+          {outputs.map((o) => {
+            const src = sourceOf(node.id, o.key)
+            return (
+              <span key={o.key} className="pb-o">
+                {(outputs.length > 1 || named(node)) && name(o)}
+                {dot(outPort(src), tr("{value} 的输出 {value2}", {value: nameOf(node), value2: L(o.label)}), `is-out ${used(src) ? 'is-wired' : ''} ${parts.portClass?.(node, null, o.key) ?? ''}`)}
+              </span>
+            )
+          })}
+        </span>
+      </>
     )
   }
   const shapeOf = (p) => appearanceAt(parts, (id) => graph.nodes.find((node) => node.id === id), p).shape

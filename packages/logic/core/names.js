@@ -20,7 +20,9 @@ export const bindsThing = (parts) => (node) => Boolean(parts?.[node.type]?.binds
 /** The names a level's own sentences use (its schema's, or its last test's for a bare level), which no box may take. */
 export function reservedIn(level) {
   const { premises = {}, goal } = level.schema ?? level.tests.at(-1)
-  return [...new Set([...Object.values(premises), goal].flatMap((t) => [...freeVars(parse(t, { consts: level.consts ?? [] }))]))]
+  // A thing shown as one letter (a set A) keeps a box from taking that letter in the other case (a): a ∈ A misreads.
+  const shown = (level.consts ?? []).map((c) => level.words?.[c]).filter((w) => typeof w === 'string' && /^[A-Za-z]$/.test(w)).map((w) => w.toLowerCase())
+  return [...new Set([...Object.values(premises), goal].flatMap((t) => [...freeVars(parse(t, { consts: level.consts ?? [] }))]).concat(shown))]
 }
 
 // What a card says on its settings, but for the letter a for-any box may take (x).

@@ -1,6 +1,6 @@
 {
   "name": "@part.addSucc.name",
-  "desc": "@part.addSucc.desc",
+  "desc": "x + S y = S (x + y)",
   "family": "logic/rule",
   "inside": [
     {

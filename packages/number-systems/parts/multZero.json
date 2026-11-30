@@ -1,6 +1,6 @@
 {
   "name": "@part.multZero.name",
-  "desc": "@part.multZero.desc",
+  "desc": "x · 0 = 0",
   "family": "logic/rule",
   "inside": [
     {

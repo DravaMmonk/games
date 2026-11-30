@@ -43,6 +43,7 @@ const need = (ctx, what, got) => {
 const SHAPE = {
   imp: T('一句「若…则…」'),
   and: T('一句「…并且…」'),
+  andIff: T('一句「…并且…」或一条等价式'),
   or: T('一句「…或者…」'),
   bot: T('矛盾 ⊥'),
   nn: T('一句「并非并非…」'),
@@ -121,7 +122,8 @@ const BODIES = {
     inputs: ['ab'],
     eval: ({ ab }, _n, ctx, key) => {
       const f = asAnd(ab.formula)
-      if (f.op !== '∧') throw need(ctx, SHAPE.and, ab.formula)
+      // Where ↔ is written, it is taken apart here too, and the player is told so.
+      if (f.op !== '∧') throw need(ctx, ctx.notation?.symbols?.includes('↔') ? SHAPE.andIff : SHAPE.and, ab.formula)
       return proved(key === 'right' ? f.b : f.a, ab.hyps, key === 'right' ? snd(ab.term) : fst(ab.term))
     },
   },

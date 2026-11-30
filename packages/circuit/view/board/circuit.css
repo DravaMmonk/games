@@ -269,12 +269,11 @@
 .pb-out.is-many { display: flex; gap: var(--sp-1); }
 .pb-o { position: relative; display: grid; justify-items: center; }
 .pb-o em { position: absolute; top: 100%; font: 600 9px/var(--pb-port-label) var(--mono); font-style: normal; color: var(--muted); white-space: nowrap; }
-.pb-out.is-many:not(:has(.has-note)) .pb-o > em { top: auto; bottom: calc(50% + var(--pb-dot) / 2 + var(--sp-1)); pointer-events: none; }
-/* Outputs that say what they carry (outNote): name, value, dot in a column, inside the block, the dots on its edge. */
-.pb-out.is-many:has(.has-note) { position: static; transform: none; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1) var(--sp-1); margin: var(--sp-1) calc(var(--sp-2) * -1) calc(var(--pb-target) * -1); }
-.pb-o.has-note { min-width: 36px; }
-.pb-o.has-note em { position: static; margin-bottom: var(--sp-1); font-size: 11px; }
-.pb-o.has-note > :not(em):not(.pb-dot) { margin-bottom: calc(var(--sp-2) * -1); }
+.pb-out.is-many .pb-o > em { top: auto; bottom: calc(50% + var(--pb-dot) / 2 + var(--sp-1)); pointer-events: none; }
+/* Outputs that say what they carry (outNote): each name over its value inside the block, then the dots on its edge. */
+.pb-notes { display: grid; gap: var(--sp-2); justify-items: center; margin: var(--sp-1) 0 var(--sp-6); }
+.pb-note { display: grid; gap: 2px; justify-items: center; min-width: 0; max-width: 100%; }
+.pb-note > em { font: 600 11px/1.2 var(--mono); font-style: normal; color: var(--muted); }
 /* A source with many outputs takes a row of its own. */
 .pb-terms > .pb-term.is-wide { flex-basis: 100%; max-width: none; }
 /* A draft terminal that names its ports (card-ports.js namesPorts): each name inside the card beside its dot, the dots
@@ -471,7 +470,7 @@
 .pb-tile[data-picture] > .pb-name { order: 0; color: var(--ink); font-size: var(--fs-ui); text-align: center; }
 .pb-tile[data-picture] .pb-thumb, .pb-term[data-picture] .pb-thumb { line-height: 0; }
 .pb-tile .number-view { max-width: 100%; }
-.pb-tile[data-picture]:has(> .pb-out.is-many > .pb-o:not(.has-note)) { padding-bottom: var(--sp-8); }
+.pb-tile[data-picture]:has(> .pb-out.is-many) { padding-bottom: var(--sp-8); }
 .pb-terms > .pb-term:not([data-picture], [data-view="sensor"], .is-wide) { flex: 0 1 auto; width: max-content; min-width: min(var(--pb-source-min-width, 112px), 100%); max-width: 100%; padding-inline: var(--sp-5); }
 .pb-terms > .pb-term:not([data-picture], [data-view="sensor"]) > .pb-name { order: -1; color: var(--muted); font-size: var(--fs-label); }
 
@@ -530,6 +529,8 @@
 /* ---- a level on the circuit base (shell/CircuitScreen.jsx): a card's settings and value, the strip under the board ---- */
 .cs-card { padding: var(--sp-2) var(--sp-4) 0; display: grid; gap: var(--sp-2); min-width: 0; }
 .cs-error { color: var(--fail); font-size: 11.5px; line-height: 1.45; }
+/* A phone tile has room for one line of why, above its port labels; its sheet shows the rest. */
+.pb-thumb .cs-error { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
 .cs-field { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sp-3); }
 .cs-field > span { color: var(--muted); font-size: 11px; }
 .cs-field select, .cs-field input { min-width: 0; height: 26px; padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--ink); background: var(--canvas); font: 12px var(--mono); }

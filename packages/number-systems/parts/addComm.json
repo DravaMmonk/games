@@ -1,6 +1,6 @@
 {
   "name": "@part.addComm.name",
-  "desc": "@part.addComm.desc",
+  "desc": "x + y = y + x",
   "family": "logic/rule",
   "inside": [
     {

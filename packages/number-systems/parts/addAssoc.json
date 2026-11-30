@@ -1,6 +1,6 @@
 {
   "name": "@part.addAssoc.name",
-  "desc": "@part.addAssoc.desc",
+  "desc": "(x + y) + z = x + (y + z)",
   "family": "logic/rule",
   "inside": [
     {

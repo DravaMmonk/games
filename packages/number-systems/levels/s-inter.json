@@ -55,8 +55,8 @@
         "d1 = qed/allE[t=sb](d0)",
         "d2 = qed/allE[t=ep](d1)",
         "du = qed/andE(d2)",
-        "c = qed/andI(p, q)",
-        "r = qed/mp(du.right, c)",
+        "nc = qed/andI(p, q)",
+        "r = qed/mp(du.right, nc)",
         "goal <- r"
       ],
       "step": "@level.s-inter.tasks.s-inter-intro.step",

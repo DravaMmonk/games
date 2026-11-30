@@ -367,7 +367,8 @@
     "写规则": "Rule writing",
     "这条规则符合需求。": "This rule meets the requirement.",
     "减少一样东西": "Remove a thing",
-    "增加一样东西": "Add a thing"
+    "增加一样东西": "Add a thing",
+    "一句「…并且…」或一条等价式": "an “… and …” or an equivalence"
   },
   "capability.board.items.proof.about": "An inference circuit with scoped assumption frames",
   "capability.board.items.machine.about": "A circuit over proof assistant values",

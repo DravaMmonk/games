@@ -147,10 +147,10 @@ function CardField({ label, value, options, onChange, disabled }) {
 }
 
 /** What a card shows of a value (the kit's card scene, ../views/Show.jsx, in the view kept for it: `of`), or why it
- * has none. */
-function Value({ value, error, show, of, views, idle = false }) {
+ * has none. A card wired all round whose input never came (`waiting`: a part before it failed) is no card to wire. */
+function Value({ value, error, show, of, views, idle = false, waiting = false }) {
   if (value === undefined) return !error || error === MISSING
-    ? <Show value={null} scene="card" text={() => (idle && !error ? '—' : WORDS.notWired)} />
+    ? <Show value={null} scene="card" text={() => ((idle && !error) || waiting ? '—' : WORDS.notWired)} />
     : <span className="cs-error">{L(error)}</span>
   return <Show value={value} scene="card" text={show} of={of} views={views} />
 }
@@ -317,11 +317,19 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
   }
   // A card shows its value; a card on the right, what reaches it (as its own value: the output's view).
   const valueOf = (node, key, v) => v.values.get(sourceOf(node.id, key))
+  // Missing an input with every port wired: the part before it gave nothing.
+  const waitingOn = (node, ctx) => ctx.view.errors.get(node.id) === MISSING
+    && ctx.board.parts.inputs(node).every((port) => ctx.board.circuit.wires.some((w) => w.to === node.id && w.port === (port?.name ?? port)))
   const value = (node, ctx) => {
     const into = valueOf(node, null, ctx.view) === undefined && ctx.board.parts.role(node) === 'sink' && ctx.board.circuit.wires.find((w) => w.to === node.id)
     const of = valueKey(ctx, node.id)
     const drawn = into ? ctx.view.values.get(into.from) : valueOf(node, null, ctx.view)
-    return into ? <Value value={ctx.view.values.get(into.from)} error={ctx.view.errors.get(srcNode(into.from))} show={cardShow} of={of} views={valueViews?.(ctx.board.level ?? level, node, drawn)} idle={ctx.view.idle} /> : <Value value={valueOf(node, null, ctx.view)} error={ctx.view.errors.get(node.id)} show={cardShow} of={of} views={valueViews?.(ctx.board.level ?? level, node, drawn)} idle={ctx.view.idle} />
+    return into ? <Value value={ctx.view.values.get(into.from)} error={ctx.view.errors.get(srcNode(into.from))} show={cardShow} of={of} views={valueViews?.(ctx.board.level ?? level, node, drawn)} idle={ctx.view.idle} /> : <Value value={valueOf(node, null, ctx.view)} error={ctx.view.errors.get(node.id)} show={cardShow} of={of} views={valueViews?.(ctx.board.level ?? level, node, drawn)} idle={ctx.view.idle} waiting={waitingOn(node, ctx)} />
+  }
+  // A card with several outputs shows their values at its ports, and here only why it gives none.
+  const failure = (node, ctx) => {
+    const error = ctx.view.errors.get(node.id)
+    return error && error !== MISSING && outputsOf(ctx.board.parts, node).every(({ key }) => valueOf(node, key, ctx.view) === undefined) ? <span className="cs-error">{L(error)}</span> : null
   }
   const showsValue = (node, ctx) => !ctx.board.parts.outputs(node) || (ctx.board.parts.role(node) === 'source' && outputsOf(ctx.board.parts, node).some(({ key }) => key === null))
   const cardSettings = (node, ctx) => settings?.(node, { ...ctx, task: ctx.board.level ?? level }).map(({ key, label, value, options }) => (
@@ -393,7 +401,7 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
     controls: settingControls?.(displayTask, onView),
     frame: partFace?.(displayTask, onView, runOf, runOptions),
     options: (def, setting, node, ctx) => optionsOf(setting, def, { params: node?.params, ins: node ? insOf(node, ctx) : {}, ctx: { ...context?.(displayTask, onView, runOf, runOptions), node, graph: ctx?.board?.circuit } }, defined.ops),
-    value: (node, ctx, output, face) => (face === 'detail' && inspect ? inspect(node, ctx) : output != null ? <Value value={valueOf(node, output, ctx.view)} error={ctx.view.errors.get(node.id)} idle={ctx.view.idle} show={cardShow} of={valueKey(ctx, sourceOf(node.id, output))} views={valueViews?.(ctx.board.level ?? level, node, valueOf(node, output, ctx.view))} /> : ctx.board.parts.outputs(node) ? null : value(node, ctx)),
+    value: (node, ctx, output, face) => (face === 'detail' && inspect ? inspect(node, ctx) : output != null ? <Value value={valueOf(node, output, ctx.view)} error={ctx.view.errors.get(node.id)} idle={ctx.view.idle} waiting={waitingOn(node, ctx)} show={cardShow} of={valueKey(ctx, sourceOf(node.id, output))} views={valueViews?.(ctx.board.level ?? level, node, valueOf(node, output, ctx.view))} /> : ctx.board.parts.outputs(node) ? failure(node, ctx) : value(node, ctx)),
   }, [defined, inspect, allowed, level, displayTask, onView, drawn, runOf, valueViews, settingControls, partFace, runOptions])
 
   const itemOf = (type) => {

@@ -164,10 +164,10 @@
       "solution": [
         "f = qed/allI(body: h) {",
         "  body {",
-        "    h = qed/impI[A=\"Mem(a, union(sa, sb))\"](body: o) {",
+        "    h = qed/impI[A=\"Mem(c, union(sa, sb))\"](body: o) {",
         "      body {",
-        "        e = number-systems/unionE(h.body)",
-        "        o = qed/orE(e, left: l, right: r) {",
+        "        ne = number-systems/unionE(h.body)",
+        "        o = qed/orE(ne, left: l, right: r) {",
         "          left {",
         "            l = number-systems/unionR[sa=sb](o.left)",
         "          }",
@@ -183,7 +183,7 @@
         "goal <- s"
       ],
       "sentences": [
-        "Mem(x, union(sa, sb))"
+        "Mem(c, union(sa, sb))"
       ],
       "hint": [
         "@level.s-union.tasks.s-union-comm.hint.0"

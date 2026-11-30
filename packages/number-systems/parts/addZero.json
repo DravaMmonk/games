@@ -1,6 +1,6 @@
 {
   "name": "@part.addZero.name",
-  "desc": "@part.addZero.desc",
+  "desc": "x + 0 = x",
   "family": "logic/rule",
   "inside": [
     {

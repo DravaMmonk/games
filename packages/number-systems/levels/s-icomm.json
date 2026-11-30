@@ -29,7 +29,7 @@
       "solution": [
         "f = qed/allI(body: h) {",
         "  body {",
-        "    h = qed/impI[A=\"Mem(a, inter(sa, sb))\"](body: r) {",
+        "    h = qed/impI[A=\"Mem(c, inter(sa, sb))\"](body: r) {",
         "      body {",
         "        l = number-systems/interE[form=left](h.body)",
         "        g = number-systems/interE[form=right](h.body)",
@@ -42,7 +42,7 @@
         "goal <- s"
       ],
       "sentences": [
-        "Mem(x, inter(sa, sb))"
+        "Mem(c, inter(sa, sb))"
       ],
       "step": "@level.s-icomm.tasks.s-icomm-sub.step",
       "publishes": [

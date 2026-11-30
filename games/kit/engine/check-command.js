@@ -63,7 +63,7 @@ await withReadCache(root, async () => {
         if (drift.length) lines.push({ text: `OPEN log: changed outside the operation set: ${drift.join(', ')} (npm run op -- ${packaged ? `--package ${id}` : id} adopt --why "…")` })
       }
     } catch (error) {
-      lines = [{ fail: true, text: `the check threw: ${error.stack}` }]
+      lines = [{ fail: true, text: `the check threw: ${error.stack ?? JSON.stringify(error)}` }]
     }
     problems += lines.filter((l) => l.fail).length
     console.log(`\n${head}`)

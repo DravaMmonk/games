@@ -1,0 +1,7 @@
+{
+  "title": "@entry.product.title",
+  "at": "r-prod",
+  "body": [
+    "@entry.product.body.0"
+  ]
+}

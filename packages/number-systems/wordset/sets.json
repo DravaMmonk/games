@@ -13,5 +13,16 @@
   "rr": "R",
   "choir": "@wordset.sets.choir",
   "team": "@wordset.sets.team",
-  "school": "@wordset.sets.school"
+  "school": "@wordset.sets.school",
+  "Knows": "@wordset.sets.Knows",
+  "Rel": "{0} ∼ {1}",
+  "Le": "{0} ≤ {1}",
+  "pair": "({0}, {1})",
+  "prod": "{0} × {1}",
+  "eq": "q",
+  "er": "r",
+  "es": "s",
+  "eu": "u",
+  "em": "m",
+  "en": "n"
 }

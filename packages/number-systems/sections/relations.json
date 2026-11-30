@@ -1,0 +1,17 @@
+{
+  "title": "@section.relations.title",
+  "values": [
+    "relation",
+    "reflexive",
+    "symmetric",
+    "transitive",
+    "equivalence",
+    "pair",
+    "product",
+    "antisymmetric",
+    "partial-order",
+    "upper-bound",
+    "least",
+    "total"
+  ]
+}

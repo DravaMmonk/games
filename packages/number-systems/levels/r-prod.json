@@ -1,0 +1,132 @@
+{
+  "title": "@level.r-prod.title",
+  "intro": [
+    {
+      "t": "@level.r-prod.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "r-prod-def",
+      "kind": "logic/translate",
+      "words": [
+        "sets"
+      ],
+      "consts": [],
+      "say": "@level.r-prod.tasks.r-prod-def.say",
+      "target": "∀s. ∀t. ∀z. Mem(z, prod(s, t)) ↔ (∃x. ∃y. Mem(x, s) ∧ Mem(y, t) ∧ z = pair(x, y))",
+      "decoys": [
+        "∀s. ∀t. ∀z. Mem(z, prod(s, t)) ↔ (∀x. ∀y. Mem(x, s) ∧ Mem(y, t) → z = pair(x, y))",
+        "∀s. ∀t. ∀z. Mem(z, prod(s, t)) ↔ (∃x. ∃y. Mem(x, s) ∨ Mem(y, t) ∧ z = pair(x, y))"
+      ],
+      "brief": "@level.r-prod.tasks.r-prod-def.brief",
+      "step": "@level.r-prod.tasks.r-prod-def.step"
+    },
+    {
+      "id": "r-prod-in",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "sa",
+        "sb",
+        "ep",
+        "eq"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dprod": "∀s. ∀t. ∀z. Mem(z, prod(s, t)) ↔ (∃x. ∃y. Mem(x, s) ∧ Mem(y, t) ∧ z = pair(x, y))",
+            "p": "Mem(ep, sa)",
+            "q": "Mem(eq, sb)"
+          },
+          "goal": "Mem(pair(ep, eq), prod(sa, sb))"
+        }
+      ],
+      "brief": "@level.r-prod.tasks.r-prod-in.brief",
+      "solution": [
+        "d0 = qed/allE[t=sa](dprod)",
+        "d1 = qed/allE[t=sb](d0)",
+        "d2 = qed/allE[t=\"pair(ep, eq)\"](d1)",
+        "du = qed/andE(d2)",
+        "c1 = qed/andI(p, q)",
+        "rf = qed/refl[t=\"pair(ep, eq)\"]()",
+        "c2 = qed/andI(c1, rf)",
+        "x1 = qed/exI[target=\"exists y. Mem(ep, sa) & Mem(y, sb) & pair(ep, eq) = pair(ep, y)\"](c2)",
+        "x2 = qed/exI[target=\"exists x. exists y. Mem(x, sa) & Mem(y, sb) & pair(ep, eq) = pair(x, y)\"](x1)",
+        "r = qed/mp(du.right, x2)",
+        "goal <- r"
+      ],
+      "sentences": [
+        "exists y. Mem(ep, sa) & Mem(y, sb) & pair(ep, eq) = pair(ep, y)",
+        "exists x. exists y. Mem(x, sa) & Mem(y, sb) & pair(ep, eq) = pair(x, y)"
+      ],
+      "hint": [
+        "@level.r-prod.tasks.r-prod-in.hint.0"
+      ],
+      "step": "@level.r-prod.tasks.r-prod-in.step",
+      "publishes": [
+        {
+          "part": "prodI",
+          "variant": "base"
+        }
+      ]
+    },
+    {
+      "id": "r-prod-out",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "sa",
+        "sb",
+        "ep",
+        "eq"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dprod": "∀s. ∀t. ∀z. Mem(z, prod(s, t)) ↔ (∃x. ∃y. Mem(x, s) ∧ Mem(y, t) ∧ z = pair(x, y))",
+            "p": "Mem(pair(ep, eq), prod(sa, sb))"
+          },
+          "goal": "Mem(ep, sa)"
+        }
+      ],
+      "brief": "@level.r-prod.tasks.r-prod-out.brief",
+      "solution": [
+        "d0 = qed/allE[t=sa](dprod)",
+        "d1 = qed/allE[t=sb](d0)",
+        "d2 = qed/allE[t=\"pair(ep, eq)\"](d1)",
+        "du = qed/andE(d2)",
+        "m = qed/mp(du.left, p)",
+        "f = qed/exE(m, body: g) {",
+        "  body {",
+        "    g = qed/exE(f.body, body: w) {",
+        "      body {",
+        "        c = qed/andE(g.body)",
+        "        c2 = qed/andE(c.left)",
+        "        e = number-systems/pairEq(c.right)",
+        "        e2 = qed/andE(e)",
+        "        rf = qed/refl[t=ep]()",
+        "        sw = qed/rewrite[at=[0]](e2.left, rf)",
+        "        w = qed/rewrite[at=[0]](sw, c2.left)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- f"
+      ],
+      "hint": [
+        "@level.r-prod.tasks.r-prod-out.hint.0",
+        "@level.r-prod.tasks.r-prod-out.hint.1"
+      ],
+      "step": "@level.r-prod.tasks.r-prod-out.step"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "title": "@level.r-rel.title",
+  "intro": [
+    {
+      "t": "@level.r-rel.intro.0.t"
+    }
+  ],
+  "after": "@level.r-rel.after",
+  "tasks": [
+    {
+      "id": "r-rel-refl",
+      "kind": "logic/translate",
+      "words": [
+        "sets"
+      ],
+      "consts": [],
+      "say": "@level.r-rel.tasks.r-rel-refl.say",
+      "target": "∀x. Knows(x, x)",
+      "decoys": [
+        "∃x. Knows(x, x)",
+        "∀x. ∀y. Knows(x, y)"
+      ],
+      "brief": "@level.r-rel.tasks.r-rel-refl.brief",
+      "step": "@level.r-rel.tasks.r-rel-refl.step"
+    },
+    {
+      "id": "r-rel-sym",
+      "kind": "logic/translate",
+      "words": [
+        "sets"
+      ],
+      "consts": [],
+      "say": "@level.r-rel.tasks.r-rel-sym.say",
+      "target": "∀x. ∀y. Knows(x, y) → Knows(y, x)",
+      "decoys": [
+        "∀x. ∀y. Knows(x, y) ∧ Knows(y, x)",
+        "∀x. ∀y. Knows(y, x) → Knows(y, x)"
+      ],
+      "brief": "@level.r-rel.tasks.r-rel-sym.brief",
+      "step": "@level.r-rel.tasks.r-rel-sym.step"
+    },
+    {
+      "id": "r-rel-world",
+      "kind": "logic/model",
+      "words": [
+        "sets"
+      ],
+      "consts": [],
+      "say": "@level.r-rel.tasks.r-rel-world.say",
+      "meant": "∀x. ∀y. Knows(x, y) → Knows(y, x)",
+      "wrong": "∀x. ∀y. Knows(x, y) ∧ Knows(y, x)",
+      "answer": {
+        "size": 1,
+        "preds": {}
+      },
+      "brief": "@level.r-rel.tasks.r-rel-world.brief",
+      "hint": [
+        "@level.r-rel.tasks.r-rel-world.hint.0"
+      ],
+      "step": "@level.r-rel.tasks.r-rel-world.step"
+    }
+  ]
+}

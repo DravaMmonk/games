@@ -1,0 +1,52 @@
+{
+  "title": "@level.r-total.title",
+  "intro": [
+    {
+      "t": "@level.r-total.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "r-total-def",
+      "kind": "logic/translate",
+      "words": [
+        "sets"
+      ],
+      "consts": [],
+      "say": "@level.r-total.tasks.r-total-def.say",
+      "target": "∀x. ∀y. Le(x, y) ∨ Le(y, x)",
+      "decoys": [
+        "∀x. ∀y. Le(x, y) ∧ Le(y, x)",
+        "∃x. ∀y. Le(x, y)"
+      ],
+      "brief": "@level.r-total.tasks.r-total-def.brief",
+      "step": "@level.r-total.tasks.r-total-def.step"
+    },
+    {
+      "id": "r-total-not",
+      "kind": "logic/model",
+      "words": [
+        "sets"
+      ],
+      "consts": [],
+      "say": "@level.r-total.tasks.r-total-not.say",
+      "given": [
+        "∀x. Le(x, x)",
+        "∀x. ∀y. ∀z. Le(x, y) ∧ Le(y, z) → Le(x, z)",
+        "∀x. ∀y. Le(x, y) ∧ Le(y, x) → x = y"
+      ],
+      "goal": "∀x. ∀y. Le(x, y) ∨ Le(y, x)",
+      "answer": {
+        "size": 2,
+        "preds": {
+          "Le": [
+            "0,0",
+            "1,1"
+          ]
+        }
+      },
+      "brief": "@level.r-total.tasks.r-total-not.brief",
+      "step": "@level.r-total.tasks.r-total-not.step"
+    }
+  ]
+}

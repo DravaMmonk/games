@@ -1,0 +1,7 @@
+{
+  "title": "@entry.symmetric.title",
+  "at": "r-rel",
+  "body": [
+    "@entry.symmetric.body.0"
+  ]
+}

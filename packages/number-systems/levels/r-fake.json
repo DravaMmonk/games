@@ -1,0 +1,79 @@
+{
+  "title": "@level.r-fake.title",
+  "intro": [
+    {
+      "t": "@level.r-fake.intro.0.t"
+    }
+  ],
+  "after": "@level.r-fake.after",
+  "tasks": [
+    {
+      "id": "r-fake-world",
+      "kind": "logic/model",
+      "words": [
+        "sets"
+      ],
+      "consts": [],
+      "say": "@level.r-fake.tasks.r-fake-world.say",
+      "given": [
+        "∀x. ∀y. Rel(x, y) → Rel(y, x)",
+        "∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z)"
+      ],
+      "goal": "∀x. Rel(x, x)",
+      "answer": {
+        "size": 1,
+        "preds": {}
+      },
+      "brief": "@level.r-fake.tasks.r-fake-world.brief",
+      "hint": [
+        "@level.r-fake.tasks.r-fake-world.hint.0"
+      ],
+      "step": "@level.r-fake.tasks.r-fake-world.step"
+    },
+    {
+      "id": "r-fake-fix",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "sym": "∀x. ∀y. Rel(x, y) → Rel(y, x)",
+            "trans": "∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z)",
+            "serial": "∀x. ∃y. Rel(x, y)"
+          },
+          "goal": "∀x. Rel(x, x)"
+        }
+      ],
+      "brief": "@level.r-fake.tasks.r-fake-fix.brief",
+      "solution": [
+        "f = qed/allI(body: m) {",
+        "  body {",
+        "    e = qed/allE[t=a](serial)",
+        "    m = qed/exE(e, body: r) {",
+        "      body {",
+        "        s0 = qed/allE[t=a](sym)",
+        "        s1 = qed/allE[t=b](s0)",
+        "        y = qed/mp(s1, m.body)",
+        "        t0 = qed/allE[t=a](trans)",
+        "        t1 = qed/allE[t=b](t0)",
+        "        t2 = qed/allE[t=a](t1)",
+        "        c = qed/andI(m.body, y)",
+        "        r = qed/mp(t2, c)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- f"
+      ],
+      "hint": [
+        "@level.r-fake.tasks.r-fake-fix.hint.0"
+      ],
+      "step": "@level.r-fake.tasks.r-fake-fix.step"
+    }
+  ]
+}

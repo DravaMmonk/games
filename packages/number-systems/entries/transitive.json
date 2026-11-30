@@ -1,0 +1,7 @@
+{
+  "title": "@entry.transitive.title",
+  "at": "r-trans",
+  "body": [
+    "@entry.transitive.body.0"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "name": "@part.prodI.name",
+  "desc": "@part.prodI.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": [
+          "sa",
+          "sb",
+          "ep",
+          "eq"
+        ],
+        "background": [
+          "dprod"
+        ],
+        "solution": [
+          "d0 = qed/allE[t=sa](dprod)",
+          "d1 = qed/allE[t=sb](d0)",
+          "d2 = qed/allE[t=\"pair(ep, eq)\"](d1)",
+          "du = qed/andE(d2)",
+          "c1 = qed/andI(p, q)",
+          "rf = qed/refl[t=\"pair(ep, eq)\"]()",
+          "c2 = qed/andI(c1, rf)",
+          "x1 = qed/exI[target=\"exists y. Mem(ep, sa) & Mem(y, sb) & pair(ep, eq) = pair(ep, y)\"](c2)",
+          "x2 = qed/exI[target=\"exists x. exists y. Mem(x, sa) & Mem(y, sb) & pair(ep, eq) = pair(x, y)\"](x1)",
+          "r = qed/mp(du.right, x2)",
+          "goal <- r"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "dprod": "∀s. ∀t. ∀z. Mem(z, prod(s, t)) ↔ (∃x. ∃y. Mem(x, s) ∧ Mem(y, t) ∧ z = pair(x, y))",
+              "p": "Mem(ep, sa)",
+              "q": "Mem(eq, sb)"
+            },
+            "goal": "Mem(pair(ep, eq), prod(sa, sb))"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,4 +1,6 @@
 {
+  "chapter.relations.desc": "Pairing things: ordered pairs, products and the properties of relations",
+  "chapter.relations.title": "Relations",
   "chapter.sets.desc": "From membership, define subset, intersection, union and difference, and derive their rules",
   "chapter.sets.title": "Sets",
   "game.description": "Number Systems: start from set theory on the proof board, build the natural, integer, rational, real and complex numbers, and prove their properties.",

@@ -1,0 +1,74 @@
+{
+  "title": "@level.r-eqv.title",
+  "intro": [
+    {
+      "t": "@level.r-eqv.intro.0.t"
+    }
+  ],
+  "after": "@level.r-eqv.after",
+  "tasks": [
+    {
+      "id": "r-eqv-def",
+      "kind": "logic/translate",
+      "words": [
+        "sets"
+      ],
+      "consts": [],
+      "say": "@level.r-eqv.tasks.r-eqv-def.say",
+      "target": "(∀x. Rel(x, x)) ∧ (∀x. ∀y. Rel(x, y) → Rel(y, x)) ∧ (∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z))",
+      "decoys": [
+        "(∀x. Rel(x, x)) ∨ (∀x. ∀y. Rel(x, y) → Rel(y, x)) ∨ (∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z))",
+        "(∀x. ∀y. Rel(x, y) → Rel(y, x)) ∧ (∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z))"
+      ],
+      "brief": "@level.r-eqv.tasks.r-eqv-def.brief",
+      "step": "@level.r-eqv.tasks.r-eqv-def.step"
+    },
+    {
+      "id": "r-eqv-third",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ep",
+        "eq",
+        "er"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "sym": "∀x. ∀y. Rel(x, y) → Rel(y, x)",
+            "trans": "∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z)",
+            "p": "Rel(ep, eq)",
+            "q": "Rel(ep, er)"
+          },
+          "goal": "Rel(eq, er)"
+        }
+      ],
+      "brief": "@level.r-eqv.tasks.r-eqv-third.brief",
+      "solution": [
+        "s0 = qed/allE[t=ep](sym)",
+        "s1 = qed/allE[t=eq](s0)",
+        "y = qed/mp(s1, p)",
+        "t0 = qed/allE[t=eq](trans)",
+        "t1 = qed/allE[t=ep](t0)",
+        "t2 = qed/allE[t=er](t1)",
+        "c = qed/andI(y, q)",
+        "r = qed/mp(t2, c)",
+        "goal <- r"
+      ],
+      "hint": [
+        "@level.r-eqv.tasks.r-eqv-third.hint.0"
+      ],
+      "step": "@level.r-eqv.tasks.r-eqv-third.step",
+      "publishes": [
+        {
+          "part": "eqvThird",
+          "variant": "base"
+        }
+      ]
+    }
+  ]
+}

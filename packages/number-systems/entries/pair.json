@@ -1,0 +1,7 @@
+{
+  "title": "@entry.pair.title",
+  "at": "r-pair",
+  "body": [
+    "@entry.pair.body.0"
+  ]
+}

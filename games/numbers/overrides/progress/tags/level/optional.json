@@ -1,1 +1,10 @@
-{ "values": { "add": ["number-systems/s-russell", "number-systems/s-dm", "number-systems/s-counter"] } }
+{
+  "values": {
+    "add": [
+      "number-systems/s-russell",
+      "number-systems/s-dm",
+      "number-systems/s-counter",
+      "number-systems/r-total"
+    ]
+  }
+}

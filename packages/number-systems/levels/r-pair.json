@@ -1,0 +1,96 @@
+{
+  "title": "@level.r-pair.title",
+  "intro": [
+    {
+      "t": "@level.r-pair.intro.0.t"
+    }
+  ],
+  "after": "@level.r-pair.after",
+  "tasks": [
+    {
+      "id": "r-pair-def",
+      "kind": "logic/translate",
+      "words": [
+        "sets"
+      ],
+      "consts": [],
+      "say": "@level.r-pair.tasks.r-pair-def.say",
+      "target": "∀x. ∀y. ∀u. ∀v. pair(x, y) = pair(u, v) ↔ x = u ∧ y = v",
+      "decoys": [
+        "∀x. ∀y. ∀u. ∀v. pair(x, y) = pair(u, v) ↔ x = v ∧ y = u",
+        "∀x. ∀y. ∀u. ∀v. pair(x, y) = pair(u, v) → x = u ∧ y = v"
+      ],
+      "brief": "@level.r-pair.tasks.r-pair-def.brief",
+      "step": "@level.r-pair.tasks.r-pair-def.step"
+    },
+    {
+      "id": "r-pair-eq",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ep",
+        "eq",
+        "er",
+        "es"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dpair": "∀x. ∀y. ∀u. ∀v. pair(x, y) = pair(u, v) ↔ x = u ∧ y = v",
+            "p": "pair(ep, eq) = pair(er, es)"
+          },
+          "goal": "ep = er ∧ eq = es"
+        }
+      ],
+      "brief": "@level.r-pair.tasks.r-pair-eq.brief",
+      "solution": [
+        "d0 = qed/allE[t=ep](dpair)",
+        "d1 = qed/allE[t=eq](d0)",
+        "d2 = qed/allE[t=er](d1)",
+        "d3 = qed/allE[t=es](d2)",
+        "du = qed/andE(d3)",
+        "r = qed/mp(du.left, p)",
+        "goal <- r"
+      ],
+      "step": "@level.r-pair.tasks.r-pair-eq.step",
+      "publishes": [
+        {
+          "part": "pairEq",
+          "variant": "base"
+        }
+      ]
+    },
+    {
+      "id": "r-pair-swap",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ep",
+        "eq"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "p": "pair(ep, eq) = pair(eq, ep)"
+          },
+          "goal": "ep = eq"
+        }
+      ],
+      "brief": "@level.r-pair.tasks.r-pair-swap.brief",
+      "solution": [
+        "e = number-systems/pairEq(p)",
+        "l = qed/andE(e)",
+        "goal <- l.left"
+      ],
+      "step": "@level.r-pair.tasks.r-pair-swap.step"
+    }
+  ]
+}

@@ -1,4 +1,6 @@
 {
+  "chapter.relations.desc": "两两配对：有序对、积，以及关系的各种性质",
+  "chapter.relations.title": "关系",
   "chapter.sets.desc": "从属于出发，定义子集、交、并、差，并推出它们的规则",
   "chapter.sets.title": "集合",
   "game.description": "《数系》：在证明板上从集合论出发，造出自然数、整数、有理数、实数和复数，并证明它们的性质。",

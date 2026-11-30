@@ -14,7 +14,8 @@
     "optimization": "^0.0.0"
   },
   "chapters": [
-    "@numbers/sets"
+    "@numbers/sets",
+    "@numbers/relations"
   ],
   "title": "@game.title",
   "lede": "@game.lede",
@@ -24,6 +25,7 @@
   "dev": true,
   "words": "qed/everyday",
   "encyclopedia": [
-    "number-systems/sets"
+    "number-systems/sets",
+    "number-systems/relations"
   ]
 }

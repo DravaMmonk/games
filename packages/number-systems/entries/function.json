@@ -1,0 +1,7 @@
+{
+  "title": "@entry.function.title",
+  "at": "f-map",
+  "body": [
+    "@entry.function.body.0"
+  ]
+}

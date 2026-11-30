@@ -1,0 +1,59 @@
+{
+  "title": "@level.n-compute.title",
+  "intro": [
+    {
+      "t": "@level.n-compute.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "n-compute",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.n-compute.tasks.n-compute.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets"
+      ],
+      "defs": [
+        "plus"
+      ],
+      "tests": [
+        {
+          "goal": "plus(s(s(zero)), s(s(s(zero)))) = s(s(s(s(s(zero)))))"
+        },
+        {
+          "goal": "plus(s(zero), plus(s(zero), s(zero))) = s(s(s(zero)))"
+        }
+      ],
+      "brief": "@level.n-compute.tasks.n-compute.brief",
+      "solution": [
+        "c0 = qed/repeat(in, body: c0_body) {",
+        "  body {",
+        "    c0_r0 = logic/directRewrite-math[use=[\"def.0\"],at=goal-0](c0.body)",
+        "    c0_r1 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c0.body)",
+        "    c0_body = qed/append[ways=\"2\"](first: c0_r0, second: c0_r1)",
+        "  }",
+        "}",
+        "c1 = logic/directBackward-qed_refl[use=[\"refl\"]](c0)",
+        "out <- c1"
+      ],
+      "hint": [
+        "@level.n-compute.tasks.n-compute.hint.0"
+      ],
+      "adds": [
+        "logic/assumption",
+        "logic/hyp",
+        "qed/append",
+        "qed/repeat",
+        "qed/each"
+      ]
+    }
+  ]
+}

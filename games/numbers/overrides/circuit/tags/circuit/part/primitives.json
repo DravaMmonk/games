@@ -14,7 +14,13 @@
       "qed/exI",
       "qed/exE",
       "qed/refl",
-      "qed/rewrite"
+      "qed/rewrite",
+      "number-systems/natInd",
+      "logic/assumption",
+      "logic/hyp",
+      "qed/append",
+      "qed/repeat",
+      "qed/each"
     ]
   }
 }

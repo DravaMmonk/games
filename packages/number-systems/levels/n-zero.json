@@ -1,0 +1,173 @@
+{
+  "title": "@level.n-zero.title",
+  "intro": [
+    {
+      "t": "@level.n-zero.intro.0.t"
+    }
+  ],
+  "after": "@level.n-zero.after",
+  "tasks": [
+    {
+      "id": "n-zero-calc",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.n-zero.tasks.n-zero-calc.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets"
+      ],
+      "defs": [
+        "plus"
+      ],
+      "tests": [
+        {
+          "goal": "plus(s(s(zero)), zero) = s(s(zero))"
+        },
+        {
+          "goal": "plus(s(s(s(zero))), zero) = s(s(s(zero)))"
+        }
+      ],
+      "brief": "@level.n-zero.tasks.n-zero-calc.brief",
+      "solution": [
+        "c0 = qed/repeat(in, body: c0_body) {",
+        "  body {",
+        "    c0_r0 = logic/directRewrite-math[use=[\"def.0\"],at=goal-0](c0.body)",
+        "    c0_r1 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c0.body)",
+        "    c0_body = qed/append[ways=\"2\"](first: c0_r0, second: c0_r1)",
+        "  }",
+        "}",
+        "c1 = logic/directBackward-qed_refl[use=[\"refl\"]](c0)",
+        "out <- c1"
+      ],
+      "step": "@level.n-zero.tasks.n-zero-calc.step"
+    },
+    {
+      "id": "n-zero-board",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "zero"
+      ],
+      "tray": "number-systems/nat-proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "d0": "∀y. plus(zero, y) = y",
+            "d1": "∀x. ∀y. plus(s(x), y) = s(plus(x, y))"
+          },
+          "goal": "∀x. plus(x, zero) = x"
+        }
+      ],
+      "brief": "@level.n-zero.tasks.n-zero-board.brief",
+      "solution": [
+        "n = number-systems/natInd[P=\"forall x. plus(x, zero) = x\"](zero: z, step: w) {",
+        "  zero {",
+        "    z = qed/allE[t=zero](d0)",
+        "  }",
+        "  step {",
+        "    s1 = qed/allE[t=a](d1)",
+        "    s2 = qed/allE[t=zero](s1)",
+        "    w = qed/rewrite[at=[0]](n.step, s2)",
+        "  }",
+        "}",
+        "goal <- n"
+      ],
+      "hint": [
+        "@level.n-zero.tasks.n-zero-board.hint.0",
+        "@level.n-zero.tasks.n-zero-board.hint.1"
+      ],
+      "step": "@level.n-zero.tasks.n-zero-board.step",
+      "intro": [
+        {
+          "t": "@level.n-zero.tasks.n-zero-board.intro.0.t"
+        }
+      ],
+      "adds": [
+        "number-systems/natInd"
+      ],
+      "sentences": [
+        "plus(x, zero) = x"
+      ]
+    },
+    {
+      "id": "n-zero",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.n-zero.tasks.n-zero.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets"
+      ],
+      "defs": [
+        "plus"
+      ],
+      "tests": [
+        {
+          "goal": "∀x. plus(x, zero) = x"
+        }
+      ],
+      "brief": "@level.n-zero.tasks.n-zero.brief",
+      "solution": [
+        "c0 = logic/directBackward-math[use=[\"nat.induct\"]](in)",
+        "c1 = qed/each(c0, body: c9) {",
+        "  body {",
+        "    c2 = qed/repeat(c1.body, body: c2_body) {",
+        "      body {",
+        "        c2_r0 = logic/directRewrite-math[use=[\"def.0\"],at=goal-0](c2.body)",
+        "        c2_r1 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c2.body)",
+        "        c2_r2 = logic/directRewrite-logic_hyp[use=[\"hyp\"],at=goal-0](c2.body)",
+        "        c2_body = qed/append[ways=\"3\"](first: c2_r0, second: c2_r1, third: c2_r2)",
+        "      }",
+        "    }",
+        "    c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c2)",
+        "  }",
+        "}",
+        "out <- c1"
+      ],
+      "types": [
+        "nat"
+      ],
+      "hint": [
+        "@level.n-zero.tasks.n-zero.hint.0"
+      ],
+      "step": "@level.n-zero.tasks.n-zero.step",
+      "intro": [
+        {
+          "t": "@level.n-zero.tasks.n-zero.intro.0.t"
+        }
+      ],
+      "publishes": [
+        {
+          "part": "addZero",
+          "variant": "base"
+        }
+      ],
+      "naive": [
+        "c0 = qed/repeat(in, body: c0_body) {",
+        "  body {",
+        "    c0_r0 = logic/directRewrite-math[use=[\"def.0\"],at=goal-0](c0.body)",
+        "    c0_r1 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c0.body)",
+        "    c0_body = qed/append[ways=\"2\"](first: c0_r0, second: c0_r1)",
+        "  }",
+        "}",
+        "c1 = logic/directBackward-qed_refl[use=[\"refl\"]](c0)",
+        "out <- c1"
+      ]
+    }
+  ]
+}

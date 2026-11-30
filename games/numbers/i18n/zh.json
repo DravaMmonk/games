@@ -1,4 +1,8 @@
 {
+  "chapter.functions.desc": "给每样东西指定一样东西：单射、满射、复合与逆",
+  "chapter.functions.title": "函数",
+  "chapter.naturals.desc": "从 0 和后继出发，递归定义加法与乘法，用归纳法证明运算律",
+  "chapter.naturals.title": "自然数",
   "chapter.relations.desc": "两两配对：有序对、积，以及关系的各种性质",
   "chapter.relations.title": "关系",
   "chapter.sets.desc": "从属于出发，定义子集、交、并、差，并推出它们的规则",

@@ -1,0 +1,48 @@
+{
+  "title": "@level.f-right.title",
+  "intro": [
+    {
+      "t": "@level.f-right.intro.0.t"
+    }
+  ],
+  "after": "@level.f-right.after",
+  "tasks": [
+    {
+      "id": "f-right",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ff",
+        "fg"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "right": "∀y. app(ff, app(fg, y)) = y"
+          },
+          "goal": "∀y. ∃x. app(ff, x) = y"
+        }
+      ],
+      "brief": "@level.f-right.tasks.f-right.brief",
+      "solution": [
+        "g1 = qed/allI(body: x) {",
+        "  body {",
+        "    e = qed/allE[t=a](right)",
+        "    x = qed/exI[target=\"exists x. app(ff, x) = a\"](e)",
+        "  }",
+        "}",
+        "goal <- g1"
+      ],
+      "sentences": [
+        "exists x. app(ff, x) = x"
+      ],
+      "hint": [
+        "@level.f-right.tasks.f-right.hint.0"
+      ]
+    }
+  ]
+}

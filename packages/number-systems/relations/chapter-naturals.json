@@ -1,0 +1,53 @@
+{
+  "kind": "requires",
+  "edges": [
+    {
+      "from": "number-systems/f-compsurj",
+      "to": "number-systems/n-decl"
+    },
+    {
+      "from": "number-systems/n-decl",
+      "to": "number-systems/n-plus"
+    },
+    {
+      "from": "number-systems/n-plus",
+      "to": "number-systems/n-calc"
+    },
+    {
+      "from": "number-systems/n-plus",
+      "to": "number-systems/n-compute"
+    },
+    {
+      "from": "number-systems/n-compute",
+      "to": "number-systems/n-zero"
+    },
+    {
+      "from": "number-systems/n-calc",
+      "to": "number-systems/n-zero"
+    },
+    {
+      "from": "number-systems/n-zero",
+      "to": "number-systems/n-succ"
+    },
+    {
+      "from": "number-systems/n-succ",
+      "to": "number-systems/n-comm"
+    },
+    {
+      "from": "number-systems/n-zero",
+      "to": "number-systems/n-assoc"
+    },
+    {
+      "from": "number-systems/n-plus",
+      "to": "number-systems/n-times"
+    },
+    {
+      "from": "number-systems/n-zero",
+      "to": "number-systems/n-tzero"
+    },
+    {
+      "from": "number-systems/n-times",
+      "to": "number-systems/n-tzero"
+    }
+  ]
+}

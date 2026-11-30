@@ -1,0 +1,60 @@
+{
+  "title": "@level.f-left.title",
+  "intro": [
+    {
+      "t": "@level.f-left.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "f-left",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ff",
+        "fg"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "left": "∀x. app(fg, app(ff, x)) = x"
+          },
+          "goal": "∀x. ∀y. app(ff, x) = app(ff, y) → x = y"
+        }
+      ],
+      "brief": "@level.f-left.tasks.f-left.brief",
+      "solution": [
+        "g1 = qed/allI(body: g2) {",
+        "  body {",
+        "    g2 = qed/allI(body: h) {",
+        "      body {",
+        "        h = qed/impI[A=\"app(ff, a) = app(ff, b)\"](body: w3) {",
+        "          body {",
+        "            r = qed/refl[t=\"app(fg, app(ff, a))\"]()",
+        "            w1 = qed/rewrite[at=[1]](h.body, r)",
+        "            la = qed/allE[t=a](left)",
+        "            lb = qed/allE[t=b](left)",
+        "            w2 = qed/rewrite[at=[0]](la, w1)",
+        "            w3 = qed/rewrite[at=[0]](lb, w2)",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g1"
+      ],
+      "sentences": [
+        "app(ff, x) = app(ff, b)"
+      ],
+      "hint": [
+        "@level.f-left.tasks.f-left.hint.0",
+        "@level.f-left.tasks.f-left.hint.1"
+      ]
+    }
+  ]
+}

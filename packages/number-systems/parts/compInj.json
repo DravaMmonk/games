@@ -1,0 +1,53 @@
+{
+  "name": "@part.compInj.name",
+  "desc": "@part.compInj.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": [
+          "ff",
+          "fg"
+        ],
+        "background": [
+          "dcomp"
+        ],
+        "solution": [
+          "g1 = qed/allI(body: g2) {",
+          "  body {",
+          "    g2 = qed/allI(body: h) {",
+          "      body {",
+          "        h = qed/impI[A=\"app(comp(fg, ff), a) = app(comp(fg, ff), b)\"](body: e2) {",
+          "          body {",
+          "            c0 = qed/allE[t=fg](dcomp)",
+          "            c1 = qed/allE[t=ff](c0)",
+          "            ca = qed/allE[t=a](c1)",
+          "            cb = qed/allE[t=b](c1)",
+          "            w1 = qed/rewrite[at=[0]](ca, h.body)",
+          "            w2 = qed/rewrite[at=[0]](cb, w1)",
+          "            e1 = number-systems/injApply(ing, w2)",
+          "            e2 = number-systems/injApply(inf, e1)",
+          "          }",
+          "        }",
+          "      }",
+          "    }",
+          "  }",
+          "}",
+          "goal <- g1"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "dcomp": "∀u. ∀v. ∀x. app(comp(u, v), x) = app(u, app(v, x))",
+              "inf": "∀x. ∀y. app(ff, x) = app(ff, y) → x = y",
+              "ing": "∀x. ∀y. app(fg, x) = app(fg, y) → x = y"
+            },
+            "goal": "∀x. ∀y. app(comp(fg, ff), x) = app(comp(fg, ff), y) → x = y"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,4 +1,8 @@
 {
+  "chapter.functions.desc": "Assigning a thing to every thing: injections, surjections, composition and inverses",
+  "chapter.functions.title": "Functions",
+  "chapter.naturals.desc": "From 0 and successor, define addition and multiplication by recursion and prove their laws by induction",
+  "chapter.naturals.title": "Natural numbers",
   "chapter.relations.desc": "Pairing things: ordered pairs, products and the properties of relations",
   "chapter.relations.title": "Relations",
   "chapter.sets.desc": "From membership, define subset, intersection, union and difference, and derive their rules",

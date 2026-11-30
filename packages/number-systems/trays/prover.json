@@ -1,0 +1,15 @@
+{
+  "title": "@tray.prover.title",
+  "desc": "@tray.prover.desc",
+  "directRuleCards": true,
+  "workshop": false,
+  "values": [
+    "logic/assumption",
+    "logic/hyp",
+    "qed/append",
+    "qed/repeat",
+    "qed/each",
+    "#qed/proof-forall",
+    "#qed/proof-equality"
+  ]
+}

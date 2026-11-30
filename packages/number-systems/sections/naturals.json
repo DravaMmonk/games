@@ -1,0 +1,8 @@
+{
+  "title": "@section.naturals.title",
+  "values": [
+    "constructor",
+    "induction",
+    "recursion"
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "title": "@level.f-inj.title",
+  "intro": [
+    {
+      "t": "@level.f-inj.intro.0.t"
+    }
+  ],
+  "after": "@level.f-inj.after",
+  "tasks": [
+    {
+      "id": "f-inj-def",
+      "kind": "logic/translate",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ff"
+      ],
+      "say": "@level.f-inj.tasks.f-inj-def.say",
+      "target": "∀x. ∀y. app(ff, x) = app(ff, y) → x = y",
+      "decoys": [
+        "∀x. ∀y. x = y → app(ff, x) = app(ff, y)",
+        "∀x. ∃y. app(ff, x) = app(ff, y) → x = y"
+      ],
+      "brief": "@level.f-inj.tasks.f-inj-def.brief",
+      "step": "@level.f-inj.tasks.f-inj-def.step"
+    },
+    {
+      "id": "f-inj-use",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ff",
+        "ep",
+        "eq"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "inj": "∀x. ∀y. app(ff, x) = app(ff, y) → x = y",
+            "p": "app(ff, ep) = app(ff, eq)"
+          },
+          "goal": "ep = eq"
+        }
+      ],
+      "brief": "@level.f-inj.tasks.f-inj-use.brief",
+      "solution": [
+        "a = qed/allE[t=ep](inj)",
+        "b = qed/allE[t=eq](a)",
+        "r = qed/mp(b, p)",
+        "goal <- r"
+      ],
+      "step": "@level.f-inj.tasks.f-inj-use.step",
+      "publishes": [
+        {
+          "part": "injApply",
+          "variant": "base"
+        }
+      ]
+    }
+  ]
+}

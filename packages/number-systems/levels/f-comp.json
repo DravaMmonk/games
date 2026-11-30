@@ -1,0 +1,87 @@
+{
+  "title": "@level.f-comp.title",
+  "intro": [
+    {
+      "t": "@level.f-comp.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "f-comp-def",
+      "kind": "logic/translate",
+      "words": [
+        "sets"
+      ],
+      "consts": [],
+      "say": "@level.f-comp.tasks.f-comp-def.say",
+      "target": "∀u. ∀v. ∀x. app(comp(u, v), x) = app(u, app(v, x))",
+      "decoys": [
+        "∀u. ∀v. ∀x. app(comp(u, v), x) = app(v, app(u, x))",
+        "∀u. ∀v. ∃x. app(comp(u, v), x) = app(u, app(v, x))"
+      ],
+      "brief": "@level.f-comp.tasks.f-comp-def.brief",
+      "step": "@level.f-comp.tasks.f-comp-def.step"
+    },
+    {
+      "id": "f-comp-inj",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ff",
+        "fg"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dcomp": "∀u. ∀v. ∀x. app(comp(u, v), x) = app(u, app(v, x))",
+            "inf": "∀x. ∀y. app(ff, x) = app(ff, y) → x = y",
+            "ing": "∀x. ∀y. app(fg, x) = app(fg, y) → x = y"
+          },
+          "goal": "∀x. ∀y. app(comp(fg, ff), x) = app(comp(fg, ff), y) → x = y"
+        }
+      ],
+      "brief": "@level.f-comp.tasks.f-comp-inj.brief",
+      "solution": [
+        "g1 = qed/allI(body: g2) {",
+        "  body {",
+        "    g2 = qed/allI(body: h) {",
+        "      body {",
+        "        h = qed/impI[A=\"app(comp(fg, ff), a) = app(comp(fg, ff), b)\"](body: e2) {",
+        "          body {",
+        "            c0 = qed/allE[t=fg](dcomp)",
+        "            c1 = qed/allE[t=ff](c0)",
+        "            ca = qed/allE[t=a](c1)",
+        "            cb = qed/allE[t=b](c1)",
+        "            w1 = qed/rewrite[at=[0]](ca, h.body)",
+        "            w2 = qed/rewrite[at=[0]](cb, w1)",
+        "            e1 = number-systems/injApply(ing, w2)",
+        "            e2 = number-systems/injApply(inf, e1)",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g1"
+      ],
+      "sentences": [
+        "app(comp(fg, ff), x) = app(comp(fg, ff), b)"
+      ],
+      "hint": [
+        "@level.f-comp.tasks.f-comp-inj.hint.0",
+        "@level.f-comp.tasks.f-comp-inj.hint.1"
+      ],
+      "step": "@level.f-comp.tasks.f-comp-inj.step",
+      "publishes": [
+        {
+          "part": "compInj",
+          "variant": "base"
+        }
+      ]
+    }
+  ]
+}

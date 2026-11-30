@@ -15,7 +15,9 @@
   },
   "chapters": [
     "@numbers/sets",
-    "@numbers/relations"
+    "@numbers/relations",
+    "@numbers/functions",
+    "@numbers/naturals"
   ],
   "title": "@game.title",
   "lede": "@game.lede",
@@ -26,6 +28,8 @@
   "words": "qed/everyday",
   "encyclopedia": [
     "number-systems/sets",
-    "number-systems/relations"
+    "number-systems/relations",
+    "number-systems/functions",
+    "number-systems/naturals"
   ]
 }

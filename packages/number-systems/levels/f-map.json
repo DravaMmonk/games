@@ -1,0 +1,63 @@
+{
+  "title": "@level.f-map.title",
+  "intro": [
+    {
+      "t": "@level.f-map.intro.0.t"
+    }
+  ],
+  "after": "@level.f-map.after",
+  "tasks": [
+    {
+      "id": "f-map-into",
+      "kind": "logic/translate",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "sa",
+        "sb",
+        "ff"
+      ],
+      "say": "@level.f-map.tasks.f-map-into.say",
+      "target": "∀x. Mem(x, sa) → Mem(app(ff, x), sb)",
+      "decoys": [
+        "∀x. Mem(app(ff, x), sb) → Mem(x, sa)",
+        "∀x. Mem(x, sa) ∧ Mem(app(ff, x), sb)"
+      ],
+      "brief": "@level.f-map.tasks.f-map-into.brief",
+      "step": "@level.f-map.tasks.f-map-into.step"
+    },
+    {
+      "id": "f-map-same",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ff",
+        "ep",
+        "eq"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "p": "ep = eq"
+          },
+          "goal": "app(ff, ep) = app(ff, eq)"
+        }
+      ],
+      "brief": "@level.f-map.tasks.f-map-same.brief",
+      "solution": [
+        "r = qed/refl[t=\"app(ff, ep)\"]()",
+        "w = qed/rewrite[at=[1]](p, r)",
+        "goal <- w"
+      ],
+      "hint": [
+        "@level.f-map.tasks.f-map-same.hint.0"
+      ],
+      "step": "@level.f-map.tasks.f-map-same.step"
+    }
+  ]
+}

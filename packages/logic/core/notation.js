@@ -35,7 +35,9 @@ function renderTerm(t, notation, lang, mark) {
 function fill(word, args, notation, lang, mark) {
   const prefix = /^[^{\s]+ \{/.test(word)
   const arg = (a) => (a.t === 'fn' && a.args.length > (prefix ? 0 : 1) ? `(${termWords(a, notation, lang, mark)})` : termWords(a, notation, lang, mark))
-  return word.replace(/\{(\d)\}/g, (_, k) => arg(args[Number(k)]))
+  // A place the template already brackets (f({1}), ({0}, {1})) or sets apart with commas needs no brackets of its own.
+  const enclosed = (at, end) => /[([,]\s*$/.test(word.slice(0, at)) && /^\s*[)\],]/.test(word.slice(end))
+  return word.replace(/\{(\d)\}/g, (whole, k, at) => (enclosed(at, at + whole.length) ? termWords(args[Number(k)], notation, lang, mark) : arg(args[Number(k)])))
 }
 const WORDS = {
   '→': (left, right) => catalogText('若{left}，则{right}', { left, right }),

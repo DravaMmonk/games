@@ -1,0 +1,32 @@
+{
+  "title": "@level.f-surj.title",
+  "intro": [
+    {
+      "t": "@level.f-surj.intro.0.t"
+    }
+  ],
+  "after": "@level.f-surj.after",
+  "tasks": [
+    {
+      "id": "f-surj-def",
+      "kind": "logic/translate",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ff"
+      ],
+      "say": "@level.f-surj.tasks.f-surj-def.say",
+      "target": "∀y. ∃x. app(ff, x) = y",
+      "decoys": [
+        "∃x. ∀y. app(ff, x) = y",
+        "∀x. ∃y. app(ff, x) = y"
+      ],
+      "brief": "@level.f-surj.tasks.f-surj-def.brief",
+      "hint": [
+        "@level.f-surj.tasks.f-surj-def.hint.0"
+      ],
+      "step": "@level.f-surj.tasks.f-surj-def.step"
+    }
+  ]
+}

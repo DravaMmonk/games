@@ -1,0 +1,70 @@
+{
+  "title": "@level.f-compsurj.title",
+  "intro": [
+    {
+      "t": "@level.f-compsurj.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "f-compsurj",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ff",
+        "fg"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dcomp": "∀u. ∀v. ∀x. app(comp(u, v), x) = app(u, app(v, x))",
+            "suf": "∀y. ∃x. app(ff, x) = y",
+            "sug": "∀y. ∃x. app(fg, x) = y"
+          },
+          "goal": "∀y. ∃x. app(comp(fg, ff), x) = y"
+        }
+      ],
+      "brief": "@level.f-compsurj.tasks.f-compsurj.brief",
+      "solution": [
+        "g1 = qed/allI(body: m) {",
+        "  body {",
+        "    s1 = qed/allE[t=a](sug)",
+        "    m = qed/exE(s1, body: n) {",
+        "      body {",
+        "        s2 = qed/allE[t=b](suf)",
+        "        n = qed/exE(s2, body: x) {",
+        "          body {",
+        "            c0 = qed/allE[t=fg](dcomp)",
+        "            c1 = qed/allE[t=ff](c0)",
+        "            cc = qed/allE[t=c](c1)",
+        "            w1 = qed/rewrite[at=[0]](n.body, cc)",
+        "            w2 = qed/rewrite[at=[0]](m.body, w1)",
+        "            x = qed/exI[target=\"exists x. app(comp(fg, ff), x) = a\"](w2)",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g1"
+      ],
+      "sentences": [
+        "exists x. app(comp(fg, ff), x) = x"
+      ],
+      "hint": [
+        "@level.f-compsurj.tasks.f-compsurj.hint.0",
+        "@level.f-compsurj.tasks.f-compsurj.hint.1"
+      ],
+      "publishes": [
+        {
+          "part": "compSurj",
+          "variant": "base"
+        }
+      ]
+    }
+  ]
+}

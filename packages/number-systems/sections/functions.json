@@ -1,0 +1,12 @@
+{
+  "title": "@section.functions.title",
+  "values": [
+    "function",
+    "injective",
+    "surjective",
+    "composition",
+    "left-inverse",
+    "right-inverse",
+    "preimage"
+  ]
+}

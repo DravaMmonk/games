@@ -20,8 +20,8 @@
           "d1 = qed/allE[t=sb](d0)",
           "d2 = qed/allE[t=ep](d1)",
           "du = qed/andE(d2)",
-          "nc = qed/andI(p, q)",
-          "r = qed/mp(du.right, nc)",
+          "c = qed/andI(p, q)",
+          "r = qed/mp(du.right, c)",
           "goal <- r"
         ],
         "tests": [

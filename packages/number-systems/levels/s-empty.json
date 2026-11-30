@@ -49,11 +49,11 @@
       "solution": [
         "f = qed/allI(body: h) {",
         "  body {",
-        "    h = qed/impI[A=\"Mem(b, empty)\"](body: nb) {",
+        "    h = qed/impI[A=\"Mem(a, empty)\"](body: b) {",
         "      body {",
-        "        n = qed/allE[t=b](demp)",
+        "        n = qed/allE[t=a](demp)",
         "        m = qed/mp(n, h.body)",
-        "        nb = qed/botE[C=\"Mem(b, sa)\"](m)",
+        "        b = qed/botE[C=\"Mem(a, sa)\"](m)",
         "      }",
         "    }",
         "  }",
@@ -62,8 +62,8 @@
         "goal <- s"
       ],
       "sentences": [
-        "Mem(b, empty)",
-        "Mem(b, sa)"
+        "Mem(x, empty)",
+        "Mem(x, sa)"
       ],
       "hint": [
         "@level.s-empty.tasks.s-empty-sub.hint.0"
@@ -98,7 +98,7 @@
       "solution": [
         "f = qed/allI(body: h) {",
         "  body {",
-        "    h = qed/impI[A=\"Mem(b, inter(sa, empty))\"](body: h2) {",
+        "    h = qed/impI[A=\"Mem(a, inter(sa, empty))\"](body: h2) {",
         "      body {",
         "        h2 = number-systems/interE[form=right](h.body)",
         "      }",
@@ -106,12 +106,12 @@
         "  }",
         "}",
         "s = number-systems/subI(f)",
-        "ne = number-systems/emptySub[sa=\"inter(sa, empty)\"]()",
-        "r = number-systems/subAnti(s, ne)",
+        "e = number-systems/emptySub[sa=\"inter(sa, empty)\"]()",
+        "r = number-systems/subAnti(s, e)",
         "goal <- r"
       ],
       "sentences": [
-        "Mem(b, inter(sa, empty))"
+        "Mem(x, inter(sa, empty))"
       ],
       "hint": [
         "@level.s-empty.tasks.s-empty-inter.hint.0"

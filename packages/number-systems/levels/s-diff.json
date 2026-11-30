@@ -90,8 +90,8 @@
         "d1 = qed/allE[t=sb](d0)",
         "d2 = qed/allE[t=ep](d1)",
         "du = qed/andE(d2)",
-        "nc = qed/andI(p, q)",
-        "r = qed/mp(du.right, nc)",
+        "c = qed/andI(p, q)",
+        "r = qed/mp(du.right, c)",
         "goal <- r"
       ],
       "step": "@level.s-diff.tasks.s-diff-intro.step",
@@ -125,14 +125,14 @@
       "solution": [
         "f = qed/allI(body: h) {",
         "  body {",
-        "    h = qed/impI[A=\"Mem(c, inter(diff(sa, sb), sb))\"](body: nb) {",
+        "    h = qed/impI[A=\"Mem(a, inter(diff(sa, sb), sb))\"](body: b) {",
         "      body {",
         "        l = number-systems/interE[form=left](h.body)",
         "        r = number-systems/interE[form=right](h.body)",
-        "        ne = number-systems/diffE(l)",
-        "        n = qed/andE(ne)",
+        "        e = number-systems/diffE(l)",
+        "        n = qed/andE(e)",
         "        m = qed/mp(n.right, r)",
-        "        nb = qed/botE[C=\"Mem(c, empty)\"](m)",
+        "        b = qed/botE[C=\"Mem(a, empty)\"](m)",
         "      }",
         "    }",
         "  }",
@@ -143,8 +143,8 @@
         "goal <- q"
       ],
       "sentences": [
-        "Mem(c, inter(diff(sa, sb), sb))",
-        "Mem(c, empty)"
+        "Mem(x, inter(diff(sa, sb), sb))",
+        "Mem(x, empty)"
       ],
       "hint": [
         "@level.s-diff.tasks.s-diff-disjoint.hint.0"

@@ -16,7 +16,7 @@
         "solution": [
           "f = qed/allI(body: h) {",
           "  body {",
-          "    h = qed/impI[A=\"Mem(d, sa)\"](body: m2) {",
+          "    h = qed/impI[A=\"Mem(a, sa)\"](body: m2) {",
           "      body {",
           "        m1 = number-systems/subE(p, h.body)",
           "        m2 = number-systems/subE(q, m1)",

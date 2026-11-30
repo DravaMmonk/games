@@ -1,0 +1,51 @@
+{
+  "title": "@level.s-russell.title",
+  "intro": [
+    {
+      "t": "@level.s-russell.intro.0.t"
+    }
+  ],
+  "after": "@level.s-russell.after",
+  "tasks": [
+    {
+      "id": "s-russell",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "rr"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "r": "∀x. Mem(x, rr) ↔ ¬Mem(x, x)"
+          },
+          "goal": "⊥"
+        }
+      ],
+      "brief": "@level.s-russell.tasks.s-russell.brief",
+      "solution": [
+        "e = qed/allE[t=rr](r)",
+        "u = qed/andE(e)",
+        "n = qed/impI[A=\"Mem(rr, rr)\"](body: b) {",
+        "  body {",
+        "    m = qed/mp(u.left, n.body)",
+        "    b = qed/mp(m, n.body)",
+        "  }",
+        "}",
+        "y = qed/mp(u.right, n)",
+        "z = qed/mp(n, y)",
+        "goal <- z"
+      ],
+      "sentences": [
+        "Mem(rr, rr)"
+      ],
+      "hint": [
+        "@level.s-russell.tasks.s-russell.hint.0"
+      ]
+    }
+  ]
+}

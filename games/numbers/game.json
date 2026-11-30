@@ -1,0 +1,29 @@
+{
+  "kernel": "^0.0.0",
+  "packages": {
+    "number-systems": "^0.0.0",
+    "qed": "^0.0.0",
+    "circuit": "^0.0.0",
+    "notation": "^0.0.0",
+    "progress": "^0.0.0",
+    "logic": "^0.0.0",
+    "numlib": "^0.0.0",
+    "sentence": "^0.0.0",
+    "wiki": "^0.0.0",
+    "workshop": "^0.0.0",
+    "optimization": "^0.0.0"
+  },
+  "chapters": [
+    "@numbers/sets"
+  ],
+  "title": "@game.title",
+  "lede": "@game.lede",
+  "topic": "@game.topic",
+  "description": "@game.description",
+  "icon": "M16 32h32M32 16v32",
+  "dev": true,
+  "words": "qed/everyday",
+  "encyclopedia": [
+    "number-systems/sets"
+  ]
+}

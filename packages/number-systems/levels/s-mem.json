@@ -1,0 +1,94 @@
+{
+  "title": "@level.s-mem.title",
+  "intro": [
+    {
+      "t": "@level.s-mem.intro.0.t"
+    },
+    {
+      "t": "@level.s-mem.intro.1.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "s-mem-all",
+      "kind": "logic/translate",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "choir",
+        "team",
+        "school"
+      ],
+      "say": "@level.s-mem.tasks.s-mem-all.say",
+      "target": "∀x. Mem(x, choir) → Mem(x, school)",
+      "decoys": [
+        "∀x. Mem(x, choir) ∧ Mem(x, school)",
+        "∀x. Mem(x, school) → Mem(x, choir)"
+      ],
+      "brief": "@level.s-mem.tasks.s-mem-all.brief",
+      "hint": [
+        "@level.s-mem.tasks.s-mem-all.hint.0"
+      ],
+      "step": "@level.s-mem.tasks.s-mem-all.step"
+    },
+    {
+      "id": "s-mem-some",
+      "kind": "logic/translate",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "choir",
+        "team",
+        "school"
+      ],
+      "say": "@level.s-mem.tasks.s-mem-some.say",
+      "target": "∃x. Mem(x, choir) ∧ Mem(x, team)",
+      "decoys": [
+        "∃x. Mem(x, choir) → Mem(x, team)",
+        "∀x. Mem(x, choir) ∧ Mem(x, team)"
+      ],
+      "brief": "@level.s-mem.tasks.s-mem-some.brief",
+      "step": "@level.s-mem.tasks.s-mem-some.step"
+    },
+    {
+      "id": "s-mem-world",
+      "kind": "logic/model",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "choir",
+        "school"
+      ],
+      "say": "@level.s-mem.tasks.s-mem-world.say",
+      "meant": "∀x. Mem(x, choir) → Mem(x, school)",
+      "wrong": "∀x. Mem(x, school) → Mem(x, choir)",
+      "answer": {
+        "size": 3,
+        "preds": {
+          "Mem": [
+            "0,2"
+          ]
+        },
+        "consts": {
+          "choir": 1,
+          "school": 2
+        }
+      },
+      "brief": "@level.s-mem.tasks.s-mem-world.brief",
+      "hint": [
+        "@level.s-mem.tasks.s-mem-world.hint.0",
+        "@level.s-mem.tasks.s-mem-world.hint.1"
+      ],
+      "step": "@level.s-mem.tasks.s-mem-world.step",
+      "intro": [
+        {
+          "t": "@level.s-mem.tasks.s-mem-world.intro.0.t"
+        }
+      ],
+      "after": "@level.s-mem.tasks.s-mem-world.after"
+    }
+  ]
+}

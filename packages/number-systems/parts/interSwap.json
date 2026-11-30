@@ -1,0 +1,51 @@
+{
+  "name": "@part.interSwap.name",
+  "desc": "@part.interSwap.desc",
+  "family": "logic/lemma",
+  "settings": {
+    "sa": {
+      "control": "select",
+      "label": "A",
+      "from": "logic/instances()"
+    },
+    "sb": {
+      "control": "select",
+      "label": "B",
+      "from": "logic/instances()"
+    }
+  },
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": [
+          "sa",
+          "sb"
+        ],
+        "background": [],
+        "solution": [
+          "f = qed/allI(body: h) {",
+          "  body {",
+          "    h = qed/impI[A=\"Mem(a, inter(sa, sb))\"](body: r) {",
+          "      body {",
+          "        l = number-systems/interE[form=left](h.body)",
+          "        g = number-systems/interE[form=right](h.body)",
+          "        r = number-systems/interI(g, l)",
+          "      }",
+          "    }",
+          "  }",
+          "}",
+          "s = number-systems/subI(f)",
+          "goal <- s"
+        ],
+        "tests": [
+          {
+            "premises": {},
+            "goal": "Sub(inter(sa, sb), inter(sb, sa))"
+          }
+        ]
+      }
+    }
+  ]
+}

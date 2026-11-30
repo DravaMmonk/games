@@ -17,7 +17,7 @@ import { lastIndexMatching, taskLevels } from 'kernel'
 
 import { keyOf } from 'kernel'
 import { readWorks } from 'circuit'
-import { parse, replaceAtoms, show } from './formula.js'
+import { parse, replaceAtoms, show, signature } from './formula.js'
 import { claimSentences, vocabulary } from './fol.js'
 import { DIRECTION_CARDS, MACHINE_BOARD, axiomPartsOf, builtMachine, directCardsOf, inputsOfLevel, startMachine } from './machine.js'
 import { operationsOf } from 'circuit'
@@ -80,16 +80,31 @@ function readBuilt(content) {
       // every letter of a lemma's statement stands for any sentence. Its tree settings are only the letters a shape
       // leaves open, which the player sets on the card; their labels name them.
       const metas = lemmaLetters(refs.map(({ reference }) => reference))
-      const labelled = settingsOf(part).filter((x) => x.control === 'tree' && x.label)
+      const labelled = settingsOf(part).filter((x) => ['tree', 'select'].includes(x.control) && x.label)
       const shapes = refs.map((ref) => {
         const schema = ref.reference.tests[0]
-        const premises = Object.values(schema.premises ?? {}).map((text) => asSchema(text, metas))
-        return { key: ref.form ?? '', label: ref.label, statement: asSchema(schema.goal, metas), ...(premises.length ? { premises } : {}) }
+        // A theorem's background premises (the definitions its proof unfolds) hold anyway: they are no input of its card.
+        const background = ref.reference.background ?? []
+        const premises = Object.entries(schema.premises ?? {}).filter(([name]) => !background.includes(name)).map(([, text]) => asSchema(text, metas))
+        return { key: ref.form ?? '', label: ref.label, statement: asSchema(schema.goal, metas), ...(premises.length ? { premises } : {}), ...(background.length ? { background } : {}) }
       })
+      // A theorem about things: the constants its proof tasks name stand for any things (A, B of A ∩ B ⊆ A).
+      // A constant a background premise names (∅ in the definition of the empty set) is that one thing, not any.
+      const named = (reference) => (reference.background ?? []).map((name) => reference.tests[0].premises?.[name] ?? '').join(' ')
+      const terms = [...new Set(refs.flatMap(({ reference }) => (reference.consts ?? []).filter((c) => !new RegExp(`\\b${c}\\b`).test(named(reference)))))]
+      const consts = [...new Set(refs.flatMap(({ reference }) => reference.consts ?? []))]
+      // A theorem's ports read in its proving task's words (A ⊆ B, not Sub(sa, sb)).
+      const taskWords = refs[0].task?.words ? wordsOf(refs[0].task.words, content.wordSets ?? {}) : null
+      const portText = (premise) => {
+        if (!terms.length || !taskWords) return premise
+        const f = parse(premise, { metas, consts })
+        const notation = { words: taskWords, symbols: ['→', '↔', '∧', '∨', '¬', '∀', '∃', '⊥'] }
+        return { zh: render(f, notation, 'zh'), en: render(f, notation, 'en') }
+      }
       out.lemmas[type] = {
-        name, desc, metas, ports: shapes[0].premises ?? [],
+        name, desc, metas, ...(terms.length ? { terms, consts } : {}), ports: (shapes[0].premises ?? []).map(portText),
         ...(labelled.length ? { params: Object.fromEntries(labelled.map((x) => [x.key, x.label])) } : {}),
-        ...(refs[0].form ? { forms: shapes } : { statement: shapes[0].statement, ...(shapes[0].premises ? { premises: shapes[0].premises } : {}) }),
+        ...(refs[0].form ? { forms: shapes } : { statement: shapes[0].statement, ...(shapes[0].premises ? { premises: shapes[0].premises } : {}), ...(shapes[0].background ? { background: shapes[0].background } : {}) }),
         ...(cardOf(part) ? { card: cardOf(part) } : {}),
       }
       out.lemmaRefs.push(...refs.map((ref) => ({ type, form: ref.form ?? '', task: ref.task?.id, reference: ref.reference })))
@@ -202,8 +217,19 @@ const WORLD_KINDS = ['logic/translate', 'logic/query', 'logic/model']
 function vocabOf(level) {
   const names = level.consts ?? []
   const texts = level.kind === 'logic/model' ? claimSentences(level) : [level.target, ...(level.decoys ?? [])]
-  const v = vocabulary(texts.map((t) => parse(t, { consts: names })))
-  return { preds: v.preds, consts: v.consts, names: [...new Set([...names, ...v.consts])] }
+  const formulas = texts.map((t) => parse(t, { consts: names }))
+  const v = vocabulary(formulas)
+  // An equation to translate is built from an = chip like any relation.
+  const equation = (f) => (f.op === 'atom' ? f.pred === '=' : [f.a, f.b, f.body].some((g) => g && equation(g)))
+  if (level.kind === 'logic/translate' && formulas.some(equation)) v.preds.push(['=', 2])
+  // Functions (s ∩ t, S n) are chips with a place for each thing they take.
+  const fns = [...signature(formulas).fns].filter(([, n]) => n > 0)
+  // Variables beyond x and y (the s and t of a definition about any two sets) are chips too.
+  const bound = new Set()
+  const walk = (f) => { if (f.v && !f.prop) bound.add(f.v); for (const g of [f.a, f.b, f.body]) if (g) walk(g) }
+  formulas.forEach(walk)
+  const extra = [...bound].filter((x) => !['x', 'y'].includes(x)).sort()
+  return { preds: v.preds, consts: v.consts, names: [...new Set([...names, ...v.consts])], ...(fns.length ? { fns } : {}), ...(extra.length ? { vars: [...extra, 'x', 'y'] } : {}) }
 }
 
 

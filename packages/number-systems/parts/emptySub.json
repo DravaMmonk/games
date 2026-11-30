@@ -1,0 +1,50 @@
+{
+  "name": "@part.emptySub.name",
+  "desc": "@part.emptySub.desc",
+  "family": "logic/lemma",
+  "settings": {
+    "sa": {
+      "control": "select",
+      "label": "A",
+      "from": "logic/instances()"
+    }
+  },
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": [
+          "sa",
+          "empty"
+        ],
+        "background": [
+          "demp"
+        ],
+        "solution": [
+          "f = qed/allI(body: h) {",
+          "  body {",
+          "    h = qed/impI[A=\"Mem(a, empty)\"](body: b) {",
+          "      body {",
+          "        n = qed/allE[t=a](demp)",
+          "        m = qed/mp(n, h.body)",
+          "        b = qed/botE[C=\"Mem(a, sa)\"](m)",
+          "      }",
+          "    }",
+          "  }",
+          "}",
+          "s = number-systems/subI(f)",
+          "goal <- s"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "demp": "∀x. ¬Mem(x, empty)"
+            },
+            "goal": "Sub(empty, sa)"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "kind": "requires",
+  "edges": [
+    {
+      "from": "number-systems/s-mem",
+      "to": "number-systems/s-sub"
+    },
+    {
+      "from": "number-systems/s-sub",
+      "to": "number-systems/s-subrules"
+    },
+    {
+      "from": "number-systems/s-subrules",
+      "to": "number-systems/s-trans"
+    },
+    {
+      "from": "number-systems/s-trans",
+      "to": "number-systems/s-ext"
+    },
+    {
+      "from": "number-systems/s-ext",
+      "to": "number-systems/s-russell"
+    },
+    {
+      "from": "number-systems/s-ext",
+      "to": "number-systems/s-inter"
+    },
+    {
+      "from": "number-systems/s-ext",
+      "to": "number-systems/s-union"
+    },
+    {
+      "from": "number-systems/s-inter",
+      "to": "number-systems/s-empty"
+    },
+    {
+      "from": "number-systems/s-inter",
+      "to": "number-systems/s-icomm"
+    },
+    {
+      "from": "number-systems/s-icomm",
+      "to": "number-systems/s-counter"
+    },
+    {
+      "from": "number-systems/s-union",
+      "to": "number-systems/s-counter"
+    },
+    {
+      "from": "number-systems/s-icomm",
+      "to": "number-systems/s-diff"
+    },
+    {
+      "from": "number-systems/s-empty",
+      "to": "number-systems/s-diff"
+    },
+    {
+      "from": "number-systems/s-icomm",
+      "to": "number-systems/s-dist"
+    },
+    {
+      "from": "number-systems/s-union",
+      "to": "number-systems/s-dist"
+    },
+    {
+      "from": "number-systems/s-diff",
+      "to": "number-systems/s-dm"
+    },
+    {
+      "from": "number-systems/s-union",
+      "to": "number-systems/s-dm"
+    }
+  ]
+}

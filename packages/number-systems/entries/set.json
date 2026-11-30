@@ -1,0 +1,7 @@
+{
+  "title": "@entry.set.title",
+  "at": "s-mem",
+  "body": [
+    "@entry.set.body.0"
+  ]
+}

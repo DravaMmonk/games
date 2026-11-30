@@ -1,0 +1,52 @@
+{
+  "name": "@part.subAnti.name",
+  "desc": "@part.subAnti.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": [
+          "sa",
+          "sb",
+          "sc"
+        ],
+        "background": [
+          "dext"
+        ],
+        "solution": [
+          "f = qed/allI(body: c) {",
+          "  body {",
+          "    h1 = qed/impI[A=\"Mem(a, sa)\"](body: m1) {",
+          "      body {",
+          "        m1 = number-systems/subE(p, h1.body)",
+          "      }",
+          "    }",
+          "    h2 = qed/impI[A=\"Mem(a, sb)\"](body: m2) {",
+          "      body {",
+          "        m2 = number-systems/subE(q, h2.body)",
+          "      }",
+          "    }",
+          "    c = qed/andI(h1, h2)",
+          "  }",
+          "}",
+          "e0 = qed/allE[t=sa](dext)",
+          "e1 = qed/allE[t=sb](e0)",
+          "r = qed/mp(e1, f)",
+          "goal <- r"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "dext": "∀s. ∀t. (∀x. Mem(x, s) ↔ Mem(x, t)) → s = t",
+              "p": "Sub(sa, sb)",
+              "q": "Sub(sb, sa)"
+            },
+            "goal": "sa = sb"
+          }
+        ]
+      }
+    }
+  ]
+}

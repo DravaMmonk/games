@@ -1,0 +1,91 @@
+{
+  "name": "@part.interE.name",
+  "desc": "@part.interE.desc",
+  "family": "logic/lemma",
+  "settings": {
+    "form": {
+      "control": "select",
+      "options": [
+        {
+          "value": "left",
+          "label": "@part.interE.inside.left.label"
+        },
+        {
+          "value": "right",
+          "label": "@part.interE.inside.right.label"
+        }
+      ],
+      "default": "left"
+    }
+  },
+  "inside": [
+    {
+      "id": "left",
+      "form": "left",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": [
+          "sa",
+          "sb",
+          "ep"
+        ],
+        "background": [
+          "dint"
+        ],
+        "solution": [
+          "d0 = qed/allE[t=sa](dint)",
+          "d1 = qed/allE[t=sb](d0)",
+          "d2 = qed/allE[t=ep](d1)",
+          "du = qed/andE(d2)",
+          "m = qed/mp(du.left, p)",
+          "l = qed/andE(m)",
+          "goal <- l.left"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "dint": "∀s. ∀t. ∀x. Mem(x, inter(s, t)) ↔ Mem(x, s) ∧ Mem(x, t)",
+              "p": "Mem(ep, inter(sa, sb))"
+            },
+            "goal": "Mem(ep, sa)"
+          }
+        ]
+      },
+      "label": "@part.interE.inside.left.label"
+    },
+    {
+      "id": "right",
+      "form": "right",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": [
+          "sa",
+          "sb",
+          "ep"
+        ],
+        "background": [
+          "dint"
+        ],
+        "solution": [
+          "d0 = qed/allE[t=sa](dint)",
+          "d1 = qed/allE[t=sb](d0)",
+          "d2 = qed/allE[t=ep](d1)",
+          "du = qed/andE(d2)",
+          "m = qed/mp(du.left, p)",
+          "l = qed/andE(m)",
+          "goal <- l.right"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "dint": "∀s. ∀t. ∀x. Mem(x, inter(s, t)) ↔ Mem(x, s) ∧ Mem(x, t)",
+              "p": "Mem(ep, inter(sa, sb))"
+            },
+            "goal": "Mem(ep, sb)"
+          }
+        ]
+      },
+      "label": "@part.interE.inside.right.label"
+    }
+  ]
+}

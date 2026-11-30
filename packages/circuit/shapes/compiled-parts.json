@@ -1726,6 +1726,14 @@
                     "reference": {
                       "type": "obj",
                       "fields": {
+                        "consts": {
+                          "type": "any",
+                          "optional": true
+                        },
+                        "background": {
+                          "type": "any",
+                          "optional": true
+                        },
                         "kind": {
                           "type": "any",
                           "optional": true

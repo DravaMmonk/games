@@ -1,0 +1,53 @@
+{
+  "target": "@numbers",
+  "dependencies": {
+    "kernel": {
+      "version": "0.0.0",
+      "hash": "94f22d814c4186637cdb00f7061345d476d58fd86f35015f0a78ccc6f71e0dac"
+    },
+    "notation": {
+      "version": "0.0.0",
+      "hash": "bcab7bea6ee514c649d8f21243e6fc74d12f940387607136c533f1e4702dea99"
+    },
+    "numlib": {
+      "version": "0.0.0",
+      "hash": "89184c96b363bcc60809bd8f5ca62ae976133269092cbbba9ae1bb5534dab239"
+    },
+    "optimization": {
+      "version": "0.0.0",
+      "hash": "bab5aa379da44f0f524c5b7a746e36946a1365f1c56962c94437f0610b5fda4f"
+    },
+    "progress": {
+      "version": "0.0.0",
+      "hash": "7fab37de889fda6045e6a97b785a8fbe9f75cacd5bd930d9059c16c75913a418"
+    },
+    "circuit": {
+      "version": "0.0.0",
+      "hash": "27611fbeeb47d797544b61e8061c895001f11bdc27146130b160a3e39dd9c25a"
+    },
+    "sentence": {
+      "version": "0.0.0",
+      "hash": "9b8359681ff83b0a01a5359e97a9fcd55ae5a779520dcef81532cbdcff696bb5"
+    },
+    "wiki": {
+      "version": "0.0.0",
+      "hash": "5642d5e4427a84dbb8d3b3f30caf61adc3070dba2f6071968febd0802e62d05a"
+    },
+    "logic": {
+      "version": "0.0.0",
+      "hash": "8061d99f8df857400d5c98eace78587aeaad47f5a9655979f163cf1025e580cb"
+    },
+    "workshop": {
+      "version": "0.0.0",
+      "hash": "a7b236efe3da50a712b1f87dbebb47acbbfdad9e860b47ed6de843269932c190"
+    },
+    "qed": {
+      "version": "0.0.0",
+      "hash": "91c73543592a4c87680147f27fd409d0ca9a09a0497a6f5083e6698c1f270e88"
+    },
+    "number-systems": {
+      "version": "0.0.0",
+      "hash": "89725e4eb7795a0ccc1857b7f46cde4d0fe2e576a032f3d8012b9df3c0097f1f"
+    }
+  }
+}

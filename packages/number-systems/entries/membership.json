@@ -1,0 +1,7 @@
+{
+  "title": "@entry.membership.title",
+  "at": "s-mem",
+  "body": [
+    "@entry.membership.body.0"
+  ]
+}

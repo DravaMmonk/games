@@ -1,0 +1,122 @@
+{
+  "title": "@level.s-empty.title",
+  "intro": [
+    {
+      "t": "@level.s-empty.intro.0.t"
+    }
+  ],
+  "after": "@level.s-empty.after",
+  "tasks": [
+    {
+      "id": "s-empty-def",
+      "kind": "logic/translate",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "empty"
+      ],
+      "say": "@level.s-empty.tasks.s-empty-def.say",
+      "target": "∀x. ¬Mem(x, empty)",
+      "decoys": [
+        "¬∀x. Mem(x, empty)",
+        "∀x. ¬Mem(empty, x)"
+      ],
+      "brief": "@level.s-empty.tasks.s-empty-def.brief",
+      "step": "@level.s-empty.tasks.s-empty-def.step"
+    },
+    {
+      "id": "s-empty-sub",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "sa",
+        "empty"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "demp": "∀x. ¬Mem(x, empty)"
+          },
+          "goal": "Sub(empty, sa)"
+        }
+      ],
+      "brief": "@level.s-empty.tasks.s-empty-sub.brief",
+      "solution": [
+        "f = qed/allI(body: h) {",
+        "  body {",
+        "    h = qed/impI[A=\"Mem(a, empty)\"](body: b) {",
+        "      body {",
+        "        n = qed/allE[t=a](demp)",
+        "        m = qed/mp(n, h.body)",
+        "        b = qed/botE[C=\"Mem(a, sa)\"](m)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "s = number-systems/subI(f)",
+        "goal <- s"
+      ],
+      "sentences": [
+        "Mem(x, empty)",
+        "Mem(x, sa)"
+      ],
+      "hint": [
+        "@level.s-empty.tasks.s-empty-sub.hint.0"
+      ],
+      "step": "@level.s-empty.tasks.s-empty-sub.step",
+      "publishes": [
+        {
+          "part": "emptySub",
+          "variant": "base"
+        }
+      ]
+    },
+    {
+      "id": "s-empty-inter",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "sa",
+        "empty"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {},
+          "goal": "inter(sa, empty) = empty"
+        }
+      ],
+      "brief": "@level.s-empty.tasks.s-empty-inter.brief",
+      "solution": [
+        "f = qed/allI(body: h) {",
+        "  body {",
+        "    h = qed/impI[A=\"Mem(a, inter(sa, empty))\"](body: h2) {",
+        "      body {",
+        "        h2 = number-systems/interE[form=right](h.body)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "s = number-systems/subI(f)",
+        "e = number-systems/emptySub[sa=\"inter(sa, empty)\"]()",
+        "r = number-systems/subAnti(s, e)",
+        "goal <- r"
+      ],
+      "sentences": [
+        "Mem(x, inter(sa, empty))"
+      ],
+      "hint": [
+        "@level.s-empty.tasks.s-empty-inter.hint.0"
+      ],
+      "step": "@level.s-empty.tasks.s-empty-inter.step"
+    }
+  ]
+}

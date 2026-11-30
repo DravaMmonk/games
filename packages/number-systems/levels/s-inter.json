@@ -1,0 +1,151 @@
+{
+  "title": "@level.s-inter.title",
+  "intro": [
+    {
+      "t": "@level.s-inter.intro.0.t"
+    }
+  ],
+  "after": "@level.s-inter.after",
+  "tasks": [
+    {
+      "id": "s-inter-def",
+      "kind": "logic/translate",
+      "words": [
+        "sets"
+      ],
+      "consts": [],
+      "say": "@level.s-inter.tasks.s-inter-def.say",
+      "target": "∀s. ∀t. ∀x. Mem(x, inter(s, t)) ↔ Mem(x, s) ∧ Mem(x, t)",
+      "decoys": [
+        "∀s. ∀t. ∀x. Mem(x, inter(s, t)) ↔ Mem(x, s) ∨ Mem(x, t)",
+        "∀s. ∀t. ∀x. Mem(x, inter(s, t)) → Mem(x, s) ∧ Mem(x, t)"
+      ],
+      "brief": "@level.s-inter.tasks.s-inter-def.brief",
+      "hint": [
+        "@level.s-inter.tasks.s-inter-def.hint.0"
+      ],
+      "step": "@level.s-inter.tasks.s-inter-def.step"
+    },
+    {
+      "id": "s-inter-intro",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "sa",
+        "sb",
+        "ep"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dint": "∀s. ∀t. ∀x. Mem(x, inter(s, t)) ↔ Mem(x, s) ∧ Mem(x, t)",
+            "p": "Mem(ep, sa)",
+            "q": "Mem(ep, sb)"
+          },
+          "goal": "Mem(ep, inter(sa, sb))"
+        }
+      ],
+      "brief": "@level.s-inter.tasks.s-inter-intro.brief",
+      "solution": [
+        "d0 = qed/allE[t=sa](dint)",
+        "d1 = qed/allE[t=sb](d0)",
+        "d2 = qed/allE[t=ep](d1)",
+        "du = qed/andE(d2)",
+        "c = qed/andI(p, q)",
+        "r = qed/mp(du.right, c)",
+        "goal <- r"
+      ],
+      "step": "@level.s-inter.tasks.s-inter-intro.step",
+      "publishes": [
+        {
+          "part": "interI",
+          "variant": "base"
+        }
+      ]
+    },
+    {
+      "id": "s-inter-left",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "sa",
+        "sb",
+        "ep"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dint": "∀s. ∀t. ∀x. Mem(x, inter(s, t)) ↔ Mem(x, s) ∧ Mem(x, t)",
+            "p": "Mem(ep, inter(sa, sb))"
+          },
+          "goal": "Mem(ep, sa)"
+        }
+      ],
+      "brief": "@level.s-inter.tasks.s-inter-left.brief",
+      "solution": [
+        "d0 = qed/allE[t=sa](dint)",
+        "d1 = qed/allE[t=sb](d0)",
+        "d2 = qed/allE[t=ep](d1)",
+        "du = qed/andE(d2)",
+        "m = qed/mp(du.left, p)",
+        "l = qed/andE(m)",
+        "goal <- l.left"
+      ],
+      "step": "@level.s-inter.tasks.s-inter-left.step",
+      "publishes": [
+        {
+          "part": "interE",
+          "variant": "left"
+        }
+      ]
+    },
+    {
+      "id": "s-inter-right",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "sa",
+        "sb",
+        "ep"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dint": "∀s. ∀t. ∀x. Mem(x, inter(s, t)) ↔ Mem(x, s) ∧ Mem(x, t)",
+            "p": "Mem(ep, inter(sa, sb))"
+          },
+          "goal": "Mem(ep, sb)"
+        }
+      ],
+      "brief": "@level.s-inter.tasks.s-inter-right.brief",
+      "solution": [
+        "d0 = qed/allE[t=sa](dint)",
+        "d1 = qed/allE[t=sb](d0)",
+        "d2 = qed/allE[t=ep](d1)",
+        "du = qed/andE(d2)",
+        "m = qed/mp(du.left, p)",
+        "l = qed/andE(m)",
+        "goal <- l.right"
+      ],
+      "step": "@level.s-inter.tasks.s-inter-right.step",
+      "publishes": [
+        {
+          "part": "interE",
+          "variant": "right"
+        }
+      ]
+    }
+  ]
+}

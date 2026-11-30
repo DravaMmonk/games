@@ -1,0 +1,14 @@
+{
+  "title": "@section.sets.title",
+  "values": [
+    "set",
+    "membership",
+    "subset",
+    "extensionality",
+    "intersection",
+    "union",
+    "empty-set",
+    "difference",
+    "russell"
+  ]
+}

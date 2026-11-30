@@ -10,6 +10,7 @@ const SIGNS = {
   '≡': '\\equiv', '⟼': '\\longmapsto', '↷': '\\curvearrowright', '↻': '\\circlearrowright', '↪': '\\hookrightarrow',
   // A goal moved to the end: a down arrow to a bar (⤓), which KaTeX has no glyph for.
   '⤓': '\\underline{\\downarrow}', '✓': '\\checkmark', '⋀': '\\bigwedge', '⟦': '\\llbracket', '⟧': '\\rrbracket',
+  '⊆': '\\subseteq', '∩': '\\cap', '∪': '\\cup', '∅': '\\varnothing', '∖': '\\setminus', '∉': '\\notin', '∼': '\\sim',
   '≐': '\\doteq', '×': '\\times', '·': '\\cdot', '≠': '\\neq', '≤': '\\le', '≥': '\\ge', '∈': '\\in', '—': '\\text{—}',
 }
 const SUBS = '₀₁₂₃₄₅₆₇₈₉'

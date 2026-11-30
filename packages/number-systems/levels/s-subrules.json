@@ -1,0 +1,118 @@
+{
+  "title": "@level.s-subrules.title",
+  "intro": [
+    {
+      "t": "@level.s-subrules.intro.0.t"
+    },
+    {
+      "t": "@level.s-subrules.intro.1.t"
+    }
+  ],
+  "after": "@level.s-subrules.after",
+  "tasks": [
+    {
+      "id": "s-subrules-intro",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "sa",
+        "sb",
+        "sc"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dsub": "∀s. ∀t. Sub(s, t) ↔ (∀x. Mem(x, s) → Mem(x, t))",
+            "h": "∀x. Mem(x, sa) → Mem(x, sb)"
+          },
+          "goal": "Sub(sa, sb)"
+        }
+      ],
+      "brief": "@level.s-subrules.tasks.s-subrules-intro.brief",
+      "solution": [
+        "d0 = qed/allE[t=sa](dsub)",
+        "d1 = qed/allE[t=sb](d0)",
+        "du = qed/andE(d1)",
+        "r = qed/mp(du.right, h)",
+        "goal <- r"
+      ],
+      "hint": [
+        "@level.s-subrules.tasks.s-subrules-intro.hint.0",
+        "@level.s-subrules.tasks.s-subrules-intro.hint.1"
+      ],
+      "step": "@level.s-subrules.tasks.s-subrules-intro.step",
+      "intro": [
+        {
+          "t": "@level.s-subrules.tasks.s-subrules-intro.intro.0.t"
+        }
+      ],
+      "publishes": [
+        {
+          "part": "subI",
+          "variant": "base"
+        }
+      ],
+      "adds": [
+        "qed/impI",
+        "qed/mp",
+        "qed/andI",
+        "qed/andE",
+        "qed/orI",
+        "qed/orE",
+        "qed/botE",
+        "qed/raa",
+        "qed/allI",
+        "qed/allE",
+        "qed/exI",
+        "qed/exE",
+        "qed/refl",
+        "qed/rewrite"
+      ]
+    },
+    {
+      "id": "s-subrules-elim",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "sa",
+        "sb",
+        "ep"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dsub": "∀s. ∀t. Sub(s, t) ↔ (∀x. Mem(x, s) → Mem(x, t))",
+            "p": "Sub(sa, sb)",
+            "q": "Mem(ep, sa)"
+          },
+          "goal": "Mem(ep, sb)"
+        }
+      ],
+      "brief": "@level.s-subrules.tasks.s-subrules-elim.brief",
+      "solution": [
+        "d0 = qed/allE[t=sa](dsub)",
+        "d1 = qed/allE[t=sb](d0)",
+        "du = qed/andE(d1)",
+        "m = qed/mp(du.left, p)",
+        "i = qed/allE[t=ep](m)",
+        "r = qed/mp(i, q)",
+        "goal <- r"
+      ],
+      "step": "@level.s-subrules.tasks.s-subrules-elim.step",
+      "publishes": [
+        {
+          "part": "subE",
+          "variant": "base"
+        }
+      ]
+    }
+  ]
+}

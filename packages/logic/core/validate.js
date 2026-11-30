@@ -228,7 +228,10 @@ export function validate({ levels: given, course, logic, memo = (_id, _name, f) 
       if (!part) continue
       const form = key ? { form: key } : {}
       const card = { id: 'x', type, params: { ...form, ...Object.fromEntries(paramsOf(part, { params: form }).filter((m) => m !== 'form').map((m) => [m, m])) } }
-      const names = Object.keys(level.schema.premises ?? {})
+      // A theorem's background premises (the definitions its proof unfolds) are no input of its card.
+      const lemma = logic.lemmas?.[type]
+      const background = (lemma?.forms ? lemma.forms.find((f) => f.key === key)?.background : lemma?.background) ?? []
+      const names = Object.keys(level.schema.premises ?? {}).filter((name) => !background.includes(name))
       const alone = { nodes: [...startProof(level).nodes, card], wires: [...names.map((name, k) => ({ from: name, to: 'x', port: `p${k}` })), { from: 'x', to: 'goal', port: 'in' }] }
       out.push(...memo(level.id, `lemma ${type} ${key} ${level.task ?? 0}`, () => {
         const { built: run } = checkWorks((work) => runProof(level, work), { built: alone })
@@ -257,6 +260,8 @@ export function validate({ levels: given, course, logic, memo = (_id, _name, f) 
       // Induction is no first-order consequence (worlds with numbers past every S…S 0 satisfy the definitions and not
       // the conclusion), so a proof that uses it is not held to the countermodel search.
       const induction = (level.solution?.nodes ?? []).some((n) => (level.partResources?.[n.type] ?? n.type) === 'logic/natInd')
+        // A theorem about things carries the definitions it was proved from, which the test does not list.
+        || (level.solution?.nodes ?? []).some((n) => level.lemmas?.[n.type]?.terms)
       for (const test of induction ? [] : level.tests) {
         const m = countermodel(...sequentOf(test))
         if (m) out.push({ level: level.id, fail: true, text: `${level.id}: ${test.goal} has a countermodel, so no proof can exist` })
@@ -284,7 +289,8 @@ export function validate({ levels: given, course, logic, memo = (_id, _name, f) 
       const sentenceChips = chipsFrom(offer.formula, { consts: level.consts ?? [] })
       for (const n of level.solution.nodes) {
         for (const [key, value] of Object.entries(n.params ?? {})) {
-          const kind = SETTING_KINDS[level.partResources?.[n.type] ?? n.type]?.[key] ?? 'formula'
+          // A theorem's things chosen on its card are terms.
+          const kind = level.lemmas?.[n.type]?.terms?.includes(key) ? 'term' : SETTING_KINDS[level.partResources?.[n.type] ?? n.type]?.[key] ?? 'formula'
           if (kind === 'occurrence' || typeof value !== 'string' || ['name', 'side', 'form'].includes(key) || !(level.parts[n.type]?.params ?? []).includes(key)) continue
           // A sentence is built from the parts of the level's sentences; a thing is picked from those offered.
           if (kind === 'formula' || kind === 'exists') {

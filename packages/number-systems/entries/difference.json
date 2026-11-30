@@ -1,0 +1,7 @@
+{
+  "title": "@entry.difference.title",
+  "at": "s-diff",
+  "body": [
+    "@entry.difference.body.0"
+  ]
+}

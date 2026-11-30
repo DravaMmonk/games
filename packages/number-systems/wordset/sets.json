@@ -1,0 +1,17 @@
+{
+  "Mem": "{0} ∈ {1}",
+  "Sub": "{0} ⊆ {1}",
+  "inter": "{0} ∩ {1}",
+  "union": "{0} ∪ {1}",
+  "diff": "{0} ∖ {1}",
+  "=": "{0} = {1}",
+  "empty": "∅",
+  "sa": "A",
+  "sb": "B",
+  "sc": "C",
+  "ep": "p",
+  "rr": "R",
+  "choir": "@wordset.sets.choir",
+  "team": "@wordset.sets.team",
+  "school": "@wordset.sets.school"
+}

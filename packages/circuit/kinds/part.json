@@ -188,6 +188,14 @@
                       "type": "any",
                       "optional": true
                     },
+                    "consts": {
+                      "type": "any",
+                      "optional": true
+                    },
+                    "background": {
+                      "type": "any",
+                      "optional": true
+                    },
                     "play": {
                       "type": "any",
                       "optional": true

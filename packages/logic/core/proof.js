@@ -21,7 +21,7 @@ import { runBoard } from 'circuit'
 import { runOutputTests } from 'kernel'
 import { circuitBoard } from 'circuit'
 import { frameTree, regionAddress } from 'circuit'
-import { BOT, FORMULA_TEXT, all, allVars, and, asAnd, asImp, bin, eq, fn, freeVars, imp, mapFormulaOccurrences, mapTermOccurrences, mentionsSentence, occurrences, or, parse, replaceAtoms, replaceFormula, replaceTerm, same, signature, subst, substSentence, termsOf, tvar } from './formula.js'
+import { BOT, FORMULA_TEXT, all, allVars, sameTerm, and, asAnd, asImp, bin, eq, fn, freeVars, imp, mapFormulaOccurrences, mapTermOccurrences, mentionsSentence, occurrences, or, parse, replaceAtoms, replaceFormula, replaceTerm, same, signature, subst, substSentence, termsOf, tvar } from './formula.js'
 import { say, sayTerm } from './notation.js'
 import { choicesOf } from './choices.js'
 import { bindsThing, boxNames, pickableAt, reservedIn } from './names.js'
@@ -302,37 +302,69 @@ const iffSides = (formula, node) => node?.params?.direction === 'reverse' ? [for
 
 /* ---------- lemmas: rules the player proved ---------- */
 
-// Match a schema (with schematic letters) against a formula, extending `bind`; false when they do not fit.
-function match(schema, f0, bind) {
+// Match a schema (with schematic letters) against a formula, extending `bind`; false when they do not fit. A theorem
+// about things (`terms`: the constants its proof task names, A and B of A ∩ B ⊆ A) holds for any things: each of those
+// constants in the schema takes the term standing in its place, recorded in `bind` under `#name`.
+function match(schema, f0, bind, terms = NO_TERMS, bound = {}) {
   if (schema.op === 'meta') {
     if (bind[schema.name]) return same(bind[schema.name], f0)
     bind[schema.name] = f0
     return true
   }
   // ¬A is A → ⊥ and A ↔ B is (A → B) ∧ (B → A) here too, whichever side writes it which way.
-  if (schema.op === '↔') return match(asAnd(schema), f0, bind)
+  if (schema.op === '↔') return match(asAnd(schema), f0, bind, terms, bound)
   const f = schema.op === '→' ? asImp(f0) : schema.op === '∧' ? asAnd(f0) : f0
   const g = schema.op === '¬' && f.op === '→' && same(f.b, BOT) ? asImp(schema) : schema
   if (g.op !== f.op) return false
-  if (g.op === 'atom') return same(g, f)
+  if (g.op === 'atom') {
+    if (!terms.size && !Object.keys(bound).length) return same(g, f)
+    return g.pred === f.pred && g.args.length === f.args.length && g.args.every((t, k) => matchTerm(t, f.args[k], bind, terms, bound))
+  }
   if (g.op === '⊥') return true
-  if (g.op === '¬') return match(g.a, f.a, bind)
+  if (g.op === '¬') return match(g.a, f.a, bind, terms, bound)
   // A quantifier over a letter (∀x. P, the body a letter) fits any variable: the letter takes the body, and the variable
   // the lemma writes is the one fitted, so what it gives binds the same one (¬∀y. D(y) gives ∃y. ¬D(y)).
   if (g.op === '∀' || g.op === '∃') {
-    if (!metasIn(g.body).size) return same(g, f)
+    if (!metasIn(g.body).size && !terms.size) return same(g, f)
     const v = `$${g.v}`
     if (bind[v] && bind[v] !== f.v) return false
     bind[v] = f.v
-    return match(g.body, f.body, bind)
+    return match(g.body, f.body, bind, terms, { ...bound, [g.v]: f.v })
   }
-  return match(g.a, f.a, bind) && match(g.b, f.b, bind)
+  return match(g.a, f.a, bind, terms, bound) && match(g.b, f.b, bind, terms, bound)
 }
-function instantiate(f, bind) {
+const NO_TERMS = new Set()
+function matchTerm(s, t, bind, terms, bound) {
+  if (s.t === 'var') return Object.hasOwn(bound, s.name) ? t.t === 'var' && t.name === bound[s.name] : sameTerm(s, t)
+  if (!s.args.length && terms.has(s.f)) {
+    const key = `#${s.f}`
+    // A thing the theorem is about stands for a term of the sentence, never for a variable a quantifier there binds.
+    if (Object.values(bound).some((v) => termVars(t).has(v))) return false
+    if (bind[key]) return sameTerm(bind[key], t)
+    bind[key] = t
+    return true
+  }
+  return t.t === 'fn' && s.f === t.f && s.args.length === t.args.length && s.args.every((a, k) => matchTerm(a, t.args[k], bind, terms, bound))
+}
+const termVars = (t, out = new Set()) => {
+  if (t.t === 'var') out.add(t.name)
+  else t.args.forEach((a) => termVars(a, out))
+  return out
+}
+function instantiateTerm(t, bind, renamed) {
+  if (t.t === 'var') return renamed[t.name] ? tvar(renamed[t.name]) : t
+  if (!t.args.length && bind[`#${t.f}`]) return bind[`#${t.f}`]
+  return t.args.length ? fn(t.f, t.args.map((a) => instantiateTerm(a, bind, renamed))) : t
+}
+function instantiate(f, bind, renamed = {}) {
   if (f.op === 'meta') return bind[f.name]
-  if (f.op === '¬') return { op: '¬', a: instantiate(f.a, bind) }
-  if (f.op === '∀' || f.op === '∃') return { ...f, v: bind[`$${f.v}`] ?? f.v, body: instantiate(f.body, bind) }
-  if (f.a) return bin(f.op, instantiate(f.a, bind), instantiate(f.b, bind))
+  if (f.op === 'atom') return f.args.length ? { ...f, args: f.args.map((t) => instantiateTerm(t, bind, renamed)) } : f
+  if (f.op === '¬') return { op: '¬', a: instantiate(f.a, bind, renamed) }
+  if (f.op === '∀' || f.op === '∃') {
+    const v = bind[`$${f.v}`] ?? f.v
+    return { ...f, v, body: instantiate(f.body, bind, v === f.v ? renamed : { ...renamed, [f.v]: v }) }
+  }
+  if (f.a) return bin(f.op, instantiate(f.a, bind, renamed), instantiate(f.b, bind, renamed))
   return f
 }
 const metasIn = (f, out = new Set()) => {
@@ -353,7 +385,7 @@ const metasIn = (f, out = new Set()) => {
  * terms, whatever the proof inside: a named theorem is used by its name.
  */
 export function lemma(l) {
-  if (l.forms) return formed(l.forms.map((f, k) => ({ key: f.key, ...lemmaForm({ name: l.name, metas: l.metas, ...f }, f.key, k ? `.${f.key}` : '') })))
+  if (l.forms) return formed(l.forms.map((f, k) => ({ key: f.key, ...lemmaForm({ name: l.name, metas: l.metas, terms: l.terms, consts: l.consts, ...f }, f.key, k ? `.${f.key}` : '') })))
   return lemmaForm(l, '')
 }
 // The quantifier variable each letter of a schema stands under, if any (in ¬∃x. P, P stands under x).
@@ -366,26 +398,36 @@ function bindersIn(f, out = {}, v = null) {
 }
 // One shape of a lemma (`key`: its form, '' for a lemma of one shape); its proof term names the card (and the form,
 // for any but the first).
-function lemmaForm({ name, statement, premises = [], metas }, key, suffix = '') {
-  const conclusion = parse(statement, { metas })
-  const schemas = premises.map((p) => parse(p, { metas }))
+function lemmaForm({ name, statement, premises = [], metas, terms = [], consts = terms }, key, suffix = '') {
+  const conclusion = parse(statement, { metas, consts })
+  const schemas = premises.map((p) => parse(p, { metas, consts }))
+  const things = new Set(terms)
   const fixed = new Set(schemas.flatMap((s) => [...metasIn(s)]))
   const open = [...metasIn(conclusion)].filter((m) => !fixed.has(m))
+  // The things no premise fixes are chosen on the card, as Choose an instance chooses one.
+  const named = new Set(schemas.flatMap((s) => termsOf(s).filter((t) => t.t === 'fn' && things.has(t.f)).map((t) => t.f)))
+  const choose = terms.filter((t) => !named.has(t) && termsOf(conclusion).some((u) => u.t === 'fn' && u.f === t))
   const binders = [...schemas, conclusion].reduce((out, f) => bindersIn(f, out), {})
   return {
     inputs: schemas.map((_, k) => `p${k}`),
     inputTypes: Object.fromEntries(schemas.map((_, k) => [`p${k}`, 'logic/judgment'])),
     outputType: 'logic/judgment',
     params: open,
+    things: choose,
     eval: (ins, node, ctx) => {
       const bind = {}
+      for (const t of choose) {
+        const text = node.params?.[t]
+        if (!text) throw fail('先在元件上选好每一样东西', 'Choose every thing on the part first')
+        bind[`#${t}`] = parse(`${text} = ${text}`, { consts: ctx.consts ?? [] }).args[0]
+      }
       const given = schemas.map((s, k) => {
         const j = ins[`p${k}`]
-        if (!match(s, j.formula, bind)) throw need(ctx, SHAPE.fits, j.formula)
+        if (!match(s, j.formula, bind, things)) throw need(ctx, SHAPE.fits, j.formula)
         return j
       })
       for (const m of open) bind[m] = param(node, m, ctx)
-      const use = { type: node.type, key, name: name ?? { zh: node.type, en: node.type }, bind, binders }
+      const use = { type: node.type, key, name: name ?? { zh: node.type, en: node.type }, bind, binders, things }
       const derived = byProof(use, given.map((j) => j.formula), instantiate(conclusion, bind), ctx)
       return proved(derived, union(...given), given.reduce((t, j) => papp(t, j.term), pconst(`${node.type}${suffix}`)))
     },
@@ -399,13 +441,21 @@ function lemmaForm({ name, statement, premises = [], metas }, key, suffix = '') 
  * the task's names, in order) are the sentences wired in, each its own hypothesis, and the task's letters on its cards
  * are this use's sentences (a letter under a quantifier is the property of the thing there).
  */
-function byProof({ type, key, name, bind, binders }, givens, want, ctx) {
+function byProof({ type, key, name, bind, binders, things }, givens, want, ctx) {
   const proof = ctx.proofs?.[type]?.[key]
   if (!proof) throw fail(`「${name.zh}」还没有证明`, `“${name.en}” has no proof`)
   if ((ctx.proving ?? []).includes(type)) throw fail(`「${name.zh}」的证明用到了它自己`, `The proof of “${name.en}” uses “${name.en}” itself`)
   const { level } = proof
   const circuit = proof.board()
   const consts = level.consts ?? []
+  // A theorem about things was proved for the things its task names, from its premises alone: its proof runs on those,
+  // and what it proves there holds for whatever things stand in their places here.
+  if (things?.size) {
+    const own = (text) => parse(text, { consts })
+    const original = Object.values(level.schema.premises ?? {}).map(own)
+    const proved = byProof({ type, key, name, bind: {}, binders: {} }, original, own(level.schema.goal), ctx)
+    return same(proved, own(level.schema.goal)) ? want : proved
+  }
   const names = Object.keys(level.schema.premises ?? {})
   const arity = signature([...Object.values(level.schema.premises ?? {}), level.schema.goal].map((t) => parse(t, { consts }))).preds
   const property = (m, f) => ({ op: 'λ', v: bind[`$${binders[m]}`] ?? binders[m], body: f })
@@ -424,12 +474,14 @@ function byProof({ type, key, name, bind, binders }, givens, want, ctx) {
 
 /** Does a proof task's schema ({ premises, goal }, in letters) prove this shape of a lemma: its goal the statement and
  *  its premises the lemma's, in order, each letter the same letter (P under ∀x the property P(x))? */
-export function provesShape({ statement, premises = [], metas }, schema, consts = []) {
+export function provesShape({ statement, premises = [], metas, terms = [] }, schema, consts = []) {
   const givens = Object.values(schema.premises ?? {}).map((t) => parse(t, { consts }))
   const bind = {}
-  if (givens.length !== premises.length || !match(parse(statement, { metas }), parse(schema.goal, { consts }), bind)) return false
-  if (!premises.every((p, k) => match(parse(p, { metas }), givens[k], bind))) return false
-  return Object.entries(bind).every(([m, f]) => (m.startsWith('$') ? f === m.slice(1) : f.op === 'atom' && f.pred === m))
+  const things = new Set(terms)
+  const read = (text) => parse(text, { metas, consts: terms })
+  if (givens.length !== premises.length || !match(read(statement), parse(schema.goal, { consts }), bind, things)) return false
+  if (!premises.every((p, k) => match(read(p), givens[k], bind, things))) return false
+  return Object.entries(bind).every(([m, f]) => (m.startsWith('$') ? f === m.slice(1) : m.startsWith('#') ? f.t === 'fn' && f.f === m.slice(1) && !f.args.length : f.op === 'atom' && f.pred === m))
 }
 
 /**
@@ -437,15 +489,16 @@ export function provesShape({ statement, premises = [], metas }, schema, consts 
  * proves in one step teaches nothing new: `npm run check` reports it.
  */
 export function lemmaGives(l, givens, goal, forms = null) {
-  if (l.forms) return l.forms.filter((f) => !forms || forms.includes(f.key)).some((f) => lemmaGives({ metas: l.metas, ...f }, givens, goal))
-  const { statement, premises = [], metas } = l
-  const schemas = premises.map((p) => parse(p, { metas }))
+  if (l.forms) return l.forms.filter((f) => !forms || forms.includes(f.key)).some((f) => lemmaGives({ metas: l.metas, terms: l.terms, consts: l.consts, ...f }, givens, goal))
+  const { statement, premises = [], metas, terms = [], consts = terms } = l
+  const things = new Set(terms)
+  const schemas = premises.map((p) => parse(p, { metas, consts }))
   const fit = (k, bind) => k === schemas.length || givens.some((g) => {
     const next = { ...bind }
-    return match(schemas[k], g, next) && fit(k + 1, next)
+    return match(schemas[k], g, next, things) && fit(k + 1, next)
   })
   const bind = {}
-  return match(parse(statement, { metas }), goal, bind) && fit(0, bind)
+  return match(parse(statement, { metas, consts }), goal, bind, things) && fit(0, bind)
 }
 
 /**
@@ -582,8 +635,12 @@ export const OPTIONS = {
 export function lemmaParts(lemmas = {}) {
   return Object.fromEntries(Object.entries(lemmas).map(([type, l]) => {
     const forms = l.forms ?? [l]
-    const open = [...new Set(forms.flatMap((f) => lemmaForm({ metas: l.metas, ...f }, '').params))]
-    const inputs = (forms[0].premises ?? []).map((premise, k) => ({ name: `p${k}`, type: 'logic/judgment', label: l.ports?.[k] ?? premise }))
+    const open = [...new Set(forms.flatMap((f) => lemmaForm({ metas: l.metas, terms: l.terms, consts: l.consts, ...f }, '').params))]
+    const choose = [...new Set(forms.flatMap((f) => lemmaForm({ metas: l.metas, terms: l.terms, consts: l.consts, ...f }, '').things))]
+    // Shapes may take different numbers of premises (⊆ in, from one; ⊆ out, from two): the card has room for the most.
+    const widest = forms.reduce((a, f) => ((f.premises ?? []).length > (a.premises ?? []).length ? f : a), forms[0])
+    const fewest = Math.min(...forms.map((f) => (f.premises ?? []).length))
+    const inputs = (widest.premises ?? []).map((premise, k) => ({ name: `p${k}`, type: 'logic/judgment', label: widest === forms[0] ? l.ports?.[k] ?? premise : premise, ...(k >= fewest ? { optional: true } : {}) }))
     return [type, {
       name: l.name,
       desc: l.desc,
@@ -594,6 +651,7 @@ export function lemmaParts(lemmas = {}) {
       settings: [
         ...(l.forms ? [{ key: 'form', control: 'select', formula: true, label: T("形状"), options: l.forms.map((f) => ({ value: f.key, label: { zh: f.label, en: f.label } })) }] : []),
         ...open.map((m) => ({ key: m, control: 'tree', label: l.params?.[m] ?? { zh: m, en: m } })),
+        ...choose.map((t) => ({ key: t, control: 'select', from: 'logic/instances()', label: l.params?.[t] ?? { zh: t, en: t } })),
       ],
       op: l.card ?? 'logic/lemma',
     }]

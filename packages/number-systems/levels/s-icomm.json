@@ -1,0 +1,87 @@
+{
+  "title": "@level.s-icomm.title",
+  "intro": [
+    {
+      "t": "@level.s-icomm.intro.0.t"
+    }
+  ],
+  "after": "@level.s-icomm.after",
+  "tasks": [
+    {
+      "id": "s-icomm-sub",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "sa",
+        "sb"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {},
+          "goal": "Sub(inter(sa, sb), inter(sb, sa))"
+        }
+      ],
+      "brief": "@level.s-icomm.tasks.s-icomm-sub.brief",
+      "solution": [
+        "f = qed/allI(body: h) {",
+        "  body {",
+        "    h = qed/impI[A=\"Mem(a, inter(sa, sb))\"](body: r) {",
+        "      body {",
+        "        l = number-systems/interE[form=left](h.body)",
+        "        g = number-systems/interE[form=right](h.body)",
+        "        r = number-systems/interI(g, l)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "s = number-systems/subI(f)",
+        "goal <- s"
+      ],
+      "sentences": [
+        "Mem(x, inter(sa, sb))"
+      ],
+      "step": "@level.s-icomm.tasks.s-icomm-sub.step",
+      "publishes": [
+        {
+          "part": "interSwap",
+          "variant": "base"
+        }
+      ]
+    },
+    {
+      "id": "s-icomm-eq",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "sa",
+        "sb"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {},
+          "goal": "inter(sa, sb) = inter(sb, sa)"
+        }
+      ],
+      "brief": "@level.s-icomm.tasks.s-icomm-eq.brief",
+      "solution": [
+        "p = number-systems/interSwap[sa=sa, sb=sb]()",
+        "q = number-systems/interSwap[sa=sb, sb=sa]()",
+        "r = number-systems/subAnti(p, q)",
+        "goal <- r"
+      ],
+      "hint": [
+        "@level.s-icomm.tasks.s-icomm-eq.hint.0",
+        "@level.s-icomm.tasks.s-icomm-eq.hint.1"
+      ],
+      "step": "@level.s-icomm.tasks.s-icomm-eq.step"
+    }
+  ]
+}

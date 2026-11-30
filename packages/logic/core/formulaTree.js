@@ -83,7 +83,7 @@ export function chipsOf(level) {
   const symbols = level.notation.formulaSymbols
   const ordered = (marks) => symbols ? Object.keys(symbols).filter((symbol) => marks.includes(symbol)) : marks
   const quantifiers = ordered(QUANTIFIERS).filter((q) => level.notation.symbols.includes(q))
-  const vars = level.vars ?? (level.kind === 'logic/query' ? ['x', 'y', 'z'] : quantifiers.length ? ['x', 'y'] : [])
+  const vars = level.vars ?? level.vocab.vars ?? (level.kind === 'logic/query' ? ['x', 'y', 'z'] : quantifiers.length ? ['x', 'y'] : [])
   const fns = level.vocab.fns ?? []
   const connectives = ordered(level.connectives ?? CONNECTIVES)
   return [

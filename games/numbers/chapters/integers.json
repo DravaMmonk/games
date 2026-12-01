@@ -1,4 +1,5 @@
 {
+  "number": 7,
   "machine": "prover",
   "levels": [
     "number-systems/z-pair",

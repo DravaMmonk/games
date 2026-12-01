@@ -95,7 +95,10 @@ function renderNode(f, notation, lang, outer, mark) {
     case 'meta': return f.args?.length ? `${f.name}(${f.args.map((t) => termWords(t, notation, lang, mark)).join(', ')})` : f.name
     case '⟹': return `⟦${draw(f.a)}⟧ ⟹ ${draw(f.b)}`
     case '⊥': return known('⊥') ? '⊥' : sideOf(catalogText('矛盾', {}, 'notation'), lang)
-    case '¬': return known('¬') ? `¬${draw(f.a, 9)}` : sideOf(catalogText('并非{formula}', { formula: part(f.a) }), lang)
+    case '¬':
+      // Where the words ask for it (`#neq`), ¬(a = b) reads a ≠ b.
+      if (notation.words?.['#neq'] && f.a.op === 'atom' && f.a.pred === '=' && f.a.args.length === 2) return `${termWords(f.a.args[0], notation, lang, mark)} ≠ ${termWords(f.a.args[1], notation, lang, mark)}`
+      return known('¬') ? `¬${draw(f.a, 9)}` : sideOf(catalogText('并非{formula}', { formula: part(f.a) }), lang)
     case '∀': case '∃': {
       const arity = f.prop ? arityIn(f.body, f.v) : -1
       if (notation.propertyWords && notation.words && (arity === 0 || arity === 1)) {

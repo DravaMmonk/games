@@ -1841,3 +1841,10 @@ test('a forward match cannot fill an older unknown through a newer alias outside
   assert.ok(unify([[alias, witness]], σ, { scopes, fixed: ['a'] }).fail)
   assert.equal(unify([[alias, witness]], σ, { scopes: { ...scopes, '?t': ['a'] }, fixed: ['a'] }).fail, undefined)
 })
+
+test('words can ask for numerals and for ≠: S S 0 reads 2 and ¬(a = b) reads a ≠ b', () => {
+  const words = { s: 'S {0}', zero: '0', plus: '{0} + {1}' }
+  const f = parse('¬(plus(s(s(zero)), a) = zero)', { consts: ['zero', 'a'] })
+  assert.equal(render(f, { words, symbols: ['¬'] }, 'en'), '¬S (S 0) + a = 0')
+  assert.equal(render(f, { words: { ...words, '#numerals': 'on', '#neq': 'on' }, symbols: ['¬'] }, 'en'), '2 + a ≠ 0')
+})

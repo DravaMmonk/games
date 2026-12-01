@@ -1,4 +1,5 @@
 {
+  "number": 6,
   "machine": "prover",
   "levels": [
     "number-systems/q-class",

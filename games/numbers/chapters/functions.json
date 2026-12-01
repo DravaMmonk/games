@@ -1,4 +1,5 @@
 {
+  "number": 3,
   "machine": "prover",
   "chapter": {
     "title": "@chapter.functions.title",

@@ -7,6 +7,82 @@
   ],
   "tasks": [
     {
+      "id": "d-order-below",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "cc",
+        "cd",
+        "ep"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "downc": "(∀x. ∀y. Mem(x, cc) ∧ Lt(y, x) → Mem(y, cc))",
+            "downd": "(∀x. ∀y. Mem(x, cd) ∧ Lt(y, x) → Mem(y, cd))",
+            "trich": "∀x. ∀y. Lt(x, y) ∨ (x = y ∨ Lt(y, x))",
+            "hp": "Mem(ep, cd)",
+            "hn": "¬Mem(ep, cc)"
+          },
+          "goal": "Sub(cc, cd)"
+        }
+      ],
+      "solution": [
+        "f2 = qed/allI(body: g2) {",
+        "  body {",
+        "    g2 = qed/impI[A=\"Mem(a, cc)\"](body: o2) {",
+        "      body {",
+        "        t0 = qed/allE[t=a](trich)",
+        "        t1 = qed/allE[t=ep](t0)",
+        "        o2 = qed/orE(t1, left: x1, right: o3) {",
+        "          left {",
+        "            d0 = qed/allE[t=ep](downd)",
+        "            d1 = qed/allE[t=a](d0)",
+        "            dc = qed/andI(hp, o2.left)",
+        "            x1 = qed/mp(d1, dc)",
+        "          }",
+        "          right {",
+        "            o3 = qed/orE(o2.right, left: x2, right: x3) {",
+        "              left {",
+        "                rb = qed/refl[t=a]()",
+        "                fl = qed/rewrite[at=[0]](o3.left, rb)",
+        "                x2 = qed/rewrite[at=[0]](fl, hp)",
+        "              }",
+        "              right {",
+        "                c0 = qed/allE[t=a](downc)",
+        "                c1 = qed/allE[t=ep](c0)",
+        "                cb = qed/andI(g2.body, o3.right)",
+        "                ac = qed/mp(c1, cb)",
+        "                bt = qed/mp(hn, ac)",
+        "                x3 = qed/botE[C=\"Mem(a, cd)\"](bt)",
+        "              }",
+        "            }",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "s = number-systems/subI(f2)",
+        "goal <- s"
+      ],
+      "step": "@level.d-order.tasks.d-order-below.step",
+      "brief": "@level.d-order.tasks.d-order-below.brief",
+      "hint": [
+        "@level.d-order.tasks.d-order-below.hint.0"
+      ],
+      "publishes": [
+        {
+          "part": "cutBelow",
+          "variant": "base"
+        }
+      ]
+    },
+    {
       "id": "d-order",
       "kind": "logic/proof",
       "words": [
@@ -41,42 +117,7 @@
         "          body {",
         "            n = qed/impI[A=\"~Mem(a, cc)\"](body: c) {",
         "              body {",
-        "                f2 = qed/allI(body: g2) {",
-        "                  body {",
-        "                    g2 = qed/impI[A=\"Mem(b, cc)\"](body: o2) {",
-        "                      body {",
-        "                        t0 = qed/allE[t=b](trich)",
-        "                        t1 = qed/allE[t=a](t0)",
-        "                        o2 = qed/orE(t1, left: x1, right: o3) {",
-        "                          left {",
-        "                            d0 = qed/allE[t=a](downd)",
-        "                            d1 = qed/allE[t=b](d0)",
-        "                            dc = qed/andI(g.body, o2.left)",
-        "                            x1 = qed/mp(d1, dc)",
-        "                          }",
-        "                          right {",
-        "                            o3 = qed/orE(o2.right, left: x2, right: x3) {",
-        "                              left {",
-        "                                rb = qed/refl[t=b]()",
-        "                                fl = qed/rewrite[at=[0]](o3.left, rb)",
-        "                                x2 = qed/rewrite[at=[0]](fl, g.body)",
-        "                              }",
-        "                              right {",
-        "                                c0 = qed/allE[t=b](downc)",
-        "                                c1 = qed/allE[t=a](c0)",
-        "                                cb = qed/andI(g2.body, o3.right)",
-        "                                ac = qed/mp(c1, cb)",
-        "                                bt = qed/mp(n.body, ac)",
-        "                                x3 = qed/botE[C=\"Mem(b, cd)\"](bt)",
-        "                              }",
-        "                            }",
-        "                          }",
-        "                        }",
-        "                      }",
-        "                    }",
-        "                  }",
-        "                }",
-        "                s = number-systems/subI(f2)",
+        "                s = number-systems/cutBelow(g.body, n.body)",
         "                c = qed/mp(o.right, s)",
         "              }",
         "            }",
@@ -94,11 +135,11 @@
       "sentences": [
         "¬Mem(x, cc)"
       ],
+      "step": "@level.d-order.tasks.d-order.step",
       "brief": "@level.d-order.tasks.d-order.brief",
       "hint": [
         "@level.d-order.tasks.d-order.hint.0",
-        "@level.d-order.tasks.d-order.hint.1",
-        "@level.d-order.tasks.d-order.hint.2"
+        "@level.d-order.tasks.d-order.hint.1"
       ]
     }
   ],

@@ -10,6 +10,112 @@
   ],
   "tasks": [
     {
+      "id": "g-gap-low",
+      "kind": "logic/proof",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "consts": [
+        "sa",
+        "two",
+        "es"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "below": "∀x. Lt(sq(x), two) → (∃q. Mem(q, sa) ∧ Lt(x, q))",
+            "lt": "∀x. ∀y. Lt(x, y) → ¬Le(y, x)",
+            "h": "Lt(sq(es), two)",
+            "ub": "(∀x. Mem(x, sa) → Le(x, es))"
+          },
+          "goal": "⊥"
+        }
+      ],
+      "solution": [
+        "g1 = qed/allE[t=es](below)",
+        "g2 = qed/mp(g1, h)",
+        "m = qed/exE(g2, body: l1) {",
+        "  body {",
+        "    mq = qed/andE(m.body)",
+        "    u0 = qed/allE[t=a](ub)",
+        "    u1 = qed/mp(u0, mq.left)",
+        "    n0 = qed/allE[t=es](lt)",
+        "    n1 = qed/allE[t=a](n0)",
+        "    n2 = qed/mp(n1, mq.right)",
+        "    l1 = qed/mp(n2, u1)",
+        "  }",
+        "}",
+        "goal <- m"
+      ],
+      "step": "@level.g-gap.tasks.g-gap-low.step",
+      "brief": "@level.g-gap.tasks.g-gap-low.brief",
+      "hint": [
+        "@level.g-gap.tasks.g-gap-low.hint.0"
+      ],
+      "publishes": [
+        {
+          "part": "gapLow",
+          "variant": "base"
+        }
+      ]
+    },
+    {
+      "id": "g-gap-high",
+      "kind": "logic/proof",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "consts": [
+        "sa",
+        "two",
+        "es"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "above": "∀x. Lt(two, sq(x)) → (∃u. (∀x. Mem(x, sa) → Le(x, u)) ∧ Lt(u, x))",
+            "lt": "∀x. ∀y. Lt(x, y) → ¬Le(y, x)",
+            "h": "Lt(two, sq(es))",
+            "least": "∀u. (∀x. Mem(x, sa) → Le(x, u)) → Le(es, u)"
+          },
+          "goal": "⊥"
+        }
+      ],
+      "solution": [
+        "a1 = qed/allE[t=es](above)",
+        "a2 = qed/mp(a1, h)",
+        "m = qed/exE(a2, body: p1) {",
+        "  body {",
+        "    mu = qed/andE(m.body)",
+        "    v0 = qed/allE[t=a](least)",
+        "    v1 = qed/mp(v0, mu.left)",
+        "    t0 = qed/allE[t=a](lt)",
+        "    t1 = qed/allE[t=es](t0)",
+        "    t2 = qed/mp(t1, mu.right)",
+        "    p1 = qed/mp(t2, v1)",
+        "  }",
+        "}",
+        "goal <- m"
+      ],
+      "step": "@level.g-gap.tasks.g-gap-high.step",
+      "brief": "@level.g-gap.tasks.g-gap-high.brief",
+      "hint": [
+        "@level.g-gap.tasks.g-gap-high.hint.0"
+      ],
+      "publishes": [
+        {
+          "part": "gapHigh",
+          "variant": "base"
+        }
+      ]
+    },
+    {
       "id": "g-gap",
       "kind": "logic/proof",
       "words": [
@@ -41,42 +147,18 @@
         "      body {",
         "        hs = qed/andE(f.body)",
         "        e3 = qed/allE[t=a](tri)",
-        "        o = qed/orE(e3, left: m, right: o2) {",
+        "        o = qed/orE(e3, left: l, right: o2) {",
         "          left {",
-        "            g1 = qed/allE[t=a](below)",
-        "            g2 = qed/mp(g1, o.left)",
-        "            m = qed/exE(g2, body: l1) {",
-        "              body {",
-        "                mq = qed/andE(m.body)",
-        "                u0 = qed/allE[t=b](hs.left)",
-        "                u1 = qed/mp(u0, mq.left)",
-        "                n0 = qed/allE[t=a](lt)",
-        "                n1 = qed/allE[t=b](n0)",
-        "                n2 = qed/mp(n1, mq.right)",
-        "                l1 = qed/mp(n2, u1)",
-        "              }",
-        "            }",
+        "            l = number-systems/gapLow(o.left, hs.left)",
         "          }",
         "          right {",
-        "            o2 = qed/orE(o.right, left: k, right: m2) {",
+        "            o2 = qed/orE(o.right, left: k, right: p) {",
         "              left {",
         "                k0 = qed/allE[t=a](irr)",
         "                k = qed/mp(k0, o2.left)",
         "              }",
         "              right {",
-        "                a1 = qed/allE[t=a](above)",
-        "                a2 = qed/mp(a1, o2.right)",
-        "                m2 = qed/exE(a2, body: p1) {",
-        "                  body {",
-        "                    mu = qed/andE(m2.body)",
-        "                    v0 = qed/allE[t=b](hs.right)",
-        "                    v1 = qed/mp(v0, mu.left)",
-        "                    t0 = qed/allE[t=b](lt)",
-        "                    t1 = qed/allE[t=a](t0)",
-        "                    t2 = qed/mp(t1, mu.right)",
-        "                    p1 = qed/mp(t2, v1)",
-        "                  }",
-        "                }",
+        "                p = number-systems/gapHigh(o2.right, hs.right)",
         "              }",
         "            }",
         "          }",
@@ -87,10 +169,10 @@
         "}",
         "goal <- g"
       ],
+      "step": "@level.g-gap.tasks.g-gap.step",
       "brief": "@level.g-gap.tasks.g-gap.brief",
       "hint": [
-        "@level.g-gap.tasks.g-gap.hint.0",
-        "@level.g-gap.tasks.g-gap.hint.1"
+        "@level.g-gap.tasks.g-gap.hint.0"
       ]
     }
   ],

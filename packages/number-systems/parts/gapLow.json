@@ -1,0 +1,49 @@
+{
+  "name": "@part.gapLow.name",
+  "desc": "@part.gapLow.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": [
+          "sa",
+          "two",
+          "es"
+        ],
+        "background": [
+          "below",
+          "lt"
+        ],
+        "solution": [
+          "g1 = qed/allE[t=es](below)",
+          "g2 = qed/mp(g1, h)",
+          "m = qed/exE(g2, body: l1) {",
+          "  body {",
+          "    mq = qed/andE(m.body)",
+          "    u0 = qed/allE[t=a](ub)",
+          "    u1 = qed/mp(u0, mq.left)",
+          "    n0 = qed/allE[t=es](lt)",
+          "    n1 = qed/allE[t=a](n0)",
+          "    n2 = qed/mp(n1, mq.right)",
+          "    l1 = qed/mp(n2, u1)",
+          "  }",
+          "}",
+          "goal <- m"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "below": "∀x. Lt(sq(x), two) → (∃q. Mem(q, sa) ∧ Lt(x, q))",
+              "lt": "∀x. ∀y. Lt(x, y) → ¬Le(y, x)",
+              "h": "Lt(sq(es), two)",
+              "ub": "(∀x. Mem(x, sa) → Le(x, es))"
+            },
+            "goal": "⊥"
+          }
+        ]
+      }
+    }
+  ]
+}

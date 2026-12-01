@@ -1,0 +1,73 @@
+{
+  "title": "@level.g-sup.title",
+  "intro": [
+    {
+      "t": "@level.g-sup.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "g-sup-def",
+      "kind": "logic/translate",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "sa",
+        "es"
+      ],
+      "say": "@level.g-sup.tasks.g-sup-def.say",
+      "target": "(∀x. Mem(x, sa) → Le(x, es)) ∧ (∀u. (∀x. Mem(x, sa) → Le(x, u)) → Le(es, u))",
+      "decoys": [
+        "(∀x. Mem(x, sa) → Le(x, es)) ∧ (∀u. (∀x. Mem(x, sa) → Le(x, u)) → Le(u, es))",
+        "(∀x. Mem(x, sa) → Le(x, es)) ∧ (∀u. Le(es, u))"
+      ],
+      "brief": "@level.g-sup.tasks.g-sup-def.brief",
+      "step": "@level.g-sup.tasks.g-sup-def.step"
+    },
+    {
+      "id": "g-sup",
+      "kind": "logic/proof",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "consts": [
+        "sa",
+        "es",
+        "et"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "anti": "∀x. ∀y. Le(x, y) ∧ Le(y, x) → x = y",
+            "hs": "(∀x. Mem(x, sa) → Le(x, es)) ∧ (∀u. (∀x. Mem(x, sa) → Le(x, u)) → Le(es, u))",
+            "ht": "(∀x. Mem(x, sa) → Le(x, et)) ∧ (∀u. (∀x. Mem(x, sa) → Le(x, u)) → Le(et, u))"
+          },
+          "goal": "es = et"
+        }
+      ],
+      "solution": [
+        "a = qed/andE(hs)",
+        "b = qed/andE(ht)",
+        "l1 = qed/allE[t=et](a.right)",
+        "x1 = qed/mp(l1, b.left)",
+        "l2 = qed/allE[t=es](b.right)",
+        "x2 = qed/mp(l2, a.left)",
+        "c = qed/andI(x1, x2)",
+        "an0 = qed/allE[t=es](anti)",
+        "an1 = qed/allE[t=et](an0)",
+        "r = qed/mp(an1, c)",
+        "goal <- r"
+      ],
+      "step": "@level.g-sup.tasks.g-sup.step",
+      "brief": "@level.g-sup.tasks.g-sup.brief",
+      "hint": [
+        "@level.g-sup.tasks.g-sup.hint.0"
+      ]
+    }
+  ],
+  "after": "@level.g-sup.after"
+}

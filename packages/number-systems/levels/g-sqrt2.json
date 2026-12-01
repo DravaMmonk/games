@@ -1,0 +1,110 @@
+{
+  "title": "@level.g-sqrt2.title",
+  "intro": [
+    {
+      "t": "@level.g-sqrt2.intro.0.t"
+    },
+    {
+      "t": "@level.g-sqrt2.intro.1.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "g-sqrt2-sq",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.g-sqrt2.tasks.g-sqrt2-sq.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "defs": [
+        "plus",
+        "mult"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "∀k. mult(plus(k, k), plus(k, k)) = plus(plus(mult(k, k), mult(k, k)), plus(mult(k, k), mult(k, k)))"
+        }
+      ],
+      "solution": [
+        "c3 = qed/repeat(in, body: c3_b) {",
+        "  body {",
+        "    c3_b = logic/directBackward-qed_allI[use=[\"allI\"]](c3.body)",
+        "  }",
+        "}",
+        "c5 = number-systems/ringNorm(c3)",
+        "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c5)",
+        "out <- c9"
+      ],
+      "step": "@level.g-sqrt2.tasks.g-sqrt2-sq.step",
+      "brief": "@level.g-sqrt2.tasks.g-sqrt2-sq.brief"
+    },
+    {
+      "id": "g-sqrt2",
+      "kind": "logic/proof",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "consts": [
+        "em",
+        "en"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "sqeven": "∀x. (∃k. mult(x, x) = plus(k, k)) → (∃k. x = plus(k, k))",
+            "half": "∀x. ∀y. plus(x, x) = plus(y, y) → x = y",
+            "sq4": "∀k. mult(plus(k, k), plus(k, k)) = plus(plus(mult(k, k), mult(k, k)), plus(mult(k, k), mult(k, k)))",
+            "lowest": "¬((∃k. em = plus(k, k)) ∧ (∃k. en = plus(k, k)))",
+            "h": "mult(em, em) = plus(mult(en, en), mult(en, en))"
+          },
+          "goal": "⊥"
+        }
+      ],
+      "solution": [
+        "ev = qed/exI[target=\"exists k. mult(em, em) = plus(k, k)\"](h)",
+        "q0 = qed/allE[t=em](sqeven)",
+        "me = qed/mp(q0, ev)",
+        "m = qed/exE(me, body: b0) {",
+        "  body {",
+        "    r = qed/refl[t=\"mult(em, em)\"]()",
+        "    w1 = qed/rewrite[at=[2, 3]](m.body, r)",
+        "    i0 = qed/allE[t=a](sq4)",
+        "    w2 = qed/rewrite[at=[0]](i0, w1)",
+        "    w3 = qed/rewrite[at=[0]](h, w2)",
+        "    hf0 = qed/allE[t=\"mult(en, en)\"](half)",
+        "    hf1 = qed/allE[t=\"plus(mult(a, a), mult(a, a))\"](hf0)",
+        "    w4 = qed/mp(hf1, w3)",
+        "    ne = qed/exI[target=\"exists k. mult(en, en) = plus(k, k)\"](w4)",
+        "    q1 = qed/allE[t=en](sqeven)",
+        "    ne2 = qed/mp(q1, ne)",
+        "    c = qed/andI(me, ne2)",
+        "    b0 = qed/mp(lowest, c)",
+        "  }",
+        "}",
+        "goal <- m"
+      ],
+      "step": "@level.g-sqrt2.tasks.g-sqrt2.step",
+      "brief": "@level.g-sqrt2.tasks.g-sqrt2.brief",
+      "hint": [
+        "@level.g-sqrt2.tasks.g-sqrt2.hint.0",
+        "@level.g-sqrt2.tasks.g-sqrt2.hint.1"
+      ]
+    }
+  ],
+  "after": "@level.g-sqrt2.after"
+}

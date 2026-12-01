@@ -1,0 +1,104 @@
+{
+  "title": "@level.g-notboth.title",
+  "intro": [
+    {
+      "t": "@level.g-notboth.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "g-notboth",
+      "kind": "logic/proof",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "consts": [
+        "zero"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "pd": "∀x. par(plus(x, x)) = zero",
+            "po": "∀x. par(s(plus(x, x))) = s(zero)",
+            "nz": "∀x. ¬(zero = s(x))"
+          },
+          "goal": "∀k. ∀j. ¬(plus(k, k) = s(plus(j, j)))"
+        }
+      ],
+      "solution": [
+        "g = qed/allI(body: g2) {",
+        "  body {",
+        "    g2 = qed/allI(body: f) {",
+        "      body {",
+        "        f = qed/impI[A=\"plus(a, a) = s(plus(b, b))\"](body: y) {",
+        "          body {",
+        "            r = qed/refl[t=\"par(plus(a, a))\"]()",
+        "            w1 = qed/rewrite[at=[1]](f.body, r)",
+        "            p1 = qed/allE[t=a](pd)",
+        "            w2 = qed/rewrite[at=[0]](p1, w1)",
+        "            p2 = qed/allE[t=b](po)",
+        "            w3 = qed/rewrite[at=[0]](p2, w2)",
+        "            n0 = qed/allE[t=zero](nz)",
+        "            y = qed/mp(n0, w3)",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "step": "@level.g-notboth.tasks.g-notboth.step",
+      "brief": "@level.g-notboth.tasks.g-notboth.brief",
+      "hint": [
+        "@level.g-notboth.tasks.g-notboth.hint.0"
+      ]
+    },
+    {
+      "id": "g-notboth-half",
+      "kind": "logic/proof",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "consts": [],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "hd": "∀x. half(plus(x, x)) = x"
+          },
+          "goal": "∀x. ∀y. plus(x, x) = plus(y, y) → x = y"
+        }
+      ],
+      "solution": [
+        "g = qed/allI(body: g2) {",
+        "  body {",
+        "    g2 = qed/allI(body: f) {",
+        "      body {",
+        "        f = qed/impI[A=\"plus(a, a) = plus(b, b)\"](body: w3) {",
+        "          body {",
+        "            r = qed/refl[t=\"half(plus(a, a))\"]()",
+        "            w1 = qed/rewrite[at=[1]](f.body, r)",
+        "            h1 = qed/allE[t=a](hd)",
+        "            w2 = qed/rewrite[at=[0]](h1, w1)",
+        "            h2 = qed/allE[t=b](hd)",
+        "            w3 = qed/rewrite[at=[0]](h2, w2)",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "step": "@level.g-notboth.tasks.g-notboth-half.step",
+      "brief": "@level.g-notboth.tasks.g-notboth-half.brief"
+    }
+  ],
+  "after": "@level.g-notboth.after"
+}

@@ -1,0 +1,98 @@
+{
+  "title": "@level.g-gap.title",
+  "intro": [
+    {
+      "t": "@level.g-gap.intro.0.t"
+    },
+    {
+      "t": "@level.g-gap.intro.1.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "g-gap",
+      "kind": "logic/proof",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "consts": [
+        "sa",
+        "two"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "tri": "∀x. Lt(sq(x), two) ∨ (sq(x) = two ∨ Lt(two, sq(x)))",
+            "below": "∀x. Lt(sq(x), two) → (∃q. Mem(q, sa) ∧ Lt(x, q))",
+            "above": "∀x. Lt(two, sq(x)) → (∃u. (∀x. Mem(x, sa) → Le(x, u)) ∧ Lt(u, x))",
+            "irr": "∀x. sq(x) = two → ⊥",
+            "lt": "∀x. ∀y. Lt(x, y) → ¬Le(y, x)"
+          },
+          "goal": "∀s. ¬((∀x. Mem(x, sa) → Le(x, s)) ∧ (∀u. (∀x. Mem(x, sa) → Le(x, u)) → Le(s, u)))"
+        }
+      ],
+      "solution": [
+        "g = qed/allI(body: f) {",
+        "  body {",
+        "    f = qed/impI[A=\"(forall x. Mem(x, sa) -> Le(x, a)) & (forall u. (forall x. Mem(x, sa) -> Le(x, u)) -> Le(a, u))\"](body: o) {",
+        "      body {",
+        "        hs = qed/andE(f.body)",
+        "        e3 = qed/allE[t=a](tri)",
+        "        o = qed/orE(e3, left: m, right: o2) {",
+        "          left {",
+        "            g1 = qed/allE[t=a](below)",
+        "            g2 = qed/mp(g1, o.left)",
+        "            m = qed/exE(g2, body: l1) {",
+        "              body {",
+        "                mq = qed/andE(m.body)",
+        "                u0 = qed/allE[t=b](hs.left)",
+        "                u1 = qed/mp(u0, mq.left)",
+        "                n0 = qed/allE[t=a](lt)",
+        "                n1 = qed/allE[t=b](n0)",
+        "                n2 = qed/mp(n1, mq.right)",
+        "                l1 = qed/mp(n2, u1)",
+        "              }",
+        "            }",
+        "          }",
+        "          right {",
+        "            o2 = qed/orE(o.right, left: k, right: m2) {",
+        "              left {",
+        "                k0 = qed/allE[t=a](irr)",
+        "                k = qed/mp(k0, o2.left)",
+        "              }",
+        "              right {",
+        "                a1 = qed/allE[t=a](above)",
+        "                a2 = qed/mp(a1, o2.right)",
+        "                m2 = qed/exE(a2, body: p1) {",
+        "                  body {",
+        "                    mu = qed/andE(m2.body)",
+        "                    v0 = qed/allE[t=b](hs.right)",
+        "                    v1 = qed/mp(v0, mu.left)",
+        "                    t0 = qed/allE[t=b](lt)",
+        "                    t1 = qed/allE[t=a](t0)",
+        "                    t2 = qed/mp(t1, mu.right)",
+        "                    p1 = qed/mp(t2, v1)",
+        "                  }",
+        "                }",
+        "              }",
+        "            }",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "brief": "@level.g-gap.tasks.g-gap.brief",
+      "hint": [
+        "@level.g-gap.tasks.g-gap.hint.0",
+        "@level.g-gap.tasks.g-gap.hint.1"
+      ]
+    }
+  ],
+  "after": "@level.g-gap.after"
+}

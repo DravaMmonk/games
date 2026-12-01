@@ -51,8 +51,8 @@ export function choicesOf(level) {
   const schema = [...Object.values(premises), goal].map((t) => parse(t, { consts }))
   const extra = (level.sentences ?? []).map((t) => parse(t, { consts }))
   const sentences = unique(subformulas([...schema, ...extra]).flatMap((f) => named(f, names)))
-  // A compound term (s(x)) is offered with names in its places too.
-  const terms = schema.flatMap(compoundTerms).flatMap((t) => named(parse(`T(${t})`, { consts }), names).map((g) => showTerm(g.args[0])))
+  // A compound term (s(x)) is offered with names in its places too, the level's extra sentences' as well.
+  const terms = [...schema, ...extra].flatMap(compoundTerms).flatMap((t) => named(parse(`T(${t})`, { consts }), names).map((g) => showTerm(g.args[0])))
   // A ∀ over sentences (∀R. …): the for-any box may take R, and choosing an instance may put in a sentence.
   const over = subformulas([...schema, ...extra]).filter((f) => f.op === '∀' && f.prop)
   const term = [...new Set([...consts, ...names, ...terms])]

@@ -3,6 +3,8 @@
   "chapter.cardinality.title": "基数",
   "chapter.functions.desc": "给每样东西指定一样东西：单射、满射、复合与逆",
   "chapter.functions.title": "函数",
+  "chapter.gaps.desc": "√2 不是有理数，有上界的集合未必有上确界",
+  "chapter.gaps.title": "ℚ 的缝隙",
   "chapter.integers.desc": "自然数对的商：减法总能做，负负得正",
   "chapter.integers.title": "整数",
   "chapter.naturals.desc": "从 0 和后继出发，递归定义加法与乘法，用归纳法证明运算律",

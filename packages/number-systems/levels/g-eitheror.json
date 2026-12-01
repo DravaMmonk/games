@@ -1,0 +1,86 @@
+{
+  "title": "@level.g-eitheror.title",
+  "intro": [
+    {
+      "t": "@level.g-eitheror.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "g-eitheror",
+      "kind": "logic/proof",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "consts": [
+        "zero"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "d0": "∀y. plus(zero, y) = y",
+            "d1": "∀x. ∀y. plus(s(x), y) = s(plus(x, y))",
+            "as": "∀x. ∀y. plus(x, s(y)) = s(plus(x, y))"
+          },
+          "goal": "∀x. (∃k. x = plus(k, k)) ∨ (∃k. x = s(plus(k, k)))"
+        }
+      ],
+      "solution": [
+        "n = number-systems/natInd[P=\"forall x. (exists k. x = plus(k, k)) | (exists k. x = s(plus(k, k)))\"](zero: z, step: o) {",
+        "  zero {",
+        "    z0 = qed/allE[t=zero](d0)",
+        "    r0 = qed/refl[t=\"plus(zero, zero)\"]()",
+        "    z1 = qed/rewrite[at=[0]](z0, r0)",
+        "    z2 = qed/exI[target=\"exists k. zero = plus(k, k)\"](z1)",
+        "    z = qed/orI[other=\"exists k. zero = s(plus(k, k))\", side=right](z2)",
+        "  }",
+        "  step {",
+        "    o = qed/orE(n.step, left: l, right: r) {",
+        "      left {",
+        "        m = qed/exE(o.left, body: l1) {",
+        "          body {",
+        "            r1 = qed/refl[t=\"s(a)\"]()",
+        "            w1 = qed/rewrite[at=[1]](m.body, r1)",
+        "            l1 = qed/exI[target=\"exists k. s(a) = s(plus(k, k))\"](w1)",
+        "          }",
+        "        }",
+        "        l = qed/orI[other=\"exists k. s(a) = plus(k, k)\", side=left](m)",
+        "      }",
+        "      right {",
+        "        m2 = qed/exE(o.right, body: r2) {",
+        "          body {",
+        "            e1 = qed/allE[t=b](d1)",
+        "            e2 = qed/allE[t=\"s(b)\"](e1)",
+        "            e3 = qed/allE[t=b](as)",
+        "            e4 = qed/allE[t=b](e3)",
+        "            w2 = qed/rewrite[at=[0]](e4, e2)",
+        "            r4 = qed/refl[t=\"plus(s(b), s(b))\"]()",
+        "            w5 = qed/rewrite[at=[0]](w2, r4)",
+        "            r3 = qed/refl[t=\"s(a)\"]()",
+        "            w3 = qed/rewrite[at=[1]](m2.body, r3)",
+        "            w4 = qed/rewrite[at=[0]](w5, w3)",
+        "            r2 = qed/exI[target=\"exists k. s(a) = plus(k, k)\"](w4)",
+        "          }",
+        "        }",
+        "        r = qed/orI[other=\"exists k. s(a) = s(plus(k, k))\", side=right](m2)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- n"
+      ],
+      "sentences": [
+        "plus(zero, zero) = zero",
+        "plus(s(x), s(x)) = s(s(plus(x, x)))"
+      ],
+      "brief": "@level.g-eitheror.tasks.g-eitheror.brief",
+      "hint": [
+        "@level.g-eitheror.tasks.g-eitheror.hint.0",
+        "@level.g-eitheror.tasks.g-eitheror.hint.1"
+      ]
+    }
+  ]
+}

@@ -3,6 +3,8 @@
   "chapter.cardinality.title": "Cardinality",
   "chapter.functions.desc": "Assigning a thing to every thing: injections, surjections, composition and inverses",
   "chapter.functions.title": "Functions",
+  "chapter.gaps.desc": "√2 is not rational, and a bounded set need not have a supremum",
+  "chapter.gaps.title": "Gaps in ℚ",
   "chapter.integers.desc": "A quotient of pairs of naturals: subtraction always works, and minus times minus is plus",
   "chapter.integers.title": "Integers",
   "chapter.naturals.desc": "From 0 and successor, define addition and multiplication by recursion and prove their laws by induction",

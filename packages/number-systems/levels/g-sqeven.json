@@ -1,0 +1,122 @@
+{
+  "title": "@level.g-sqeven.title",
+  "intro": [
+    {
+      "t": "@level.g-sqeven.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "g-sqeven-sq",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.g-sqeven.tasks.g-sqeven-sq.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "defs": [
+        "plus",
+        "mult"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "∀k. mult(s(plus(k, k)), s(plus(k, k))) = s(plus(plus(mult(k, plus(k, k)), plus(k, k)), plus(mult(k, plus(k, k)), plus(k, k))))"
+        }
+      ],
+      "solution": [
+        "c3 = qed/repeat(in, body: c3_b) {",
+        "  body {",
+        "    c3_b = logic/directBackward-qed_allI[use=[\"allI\"]](c3.body)",
+        "  }",
+        "}",
+        "c2 = qed/repeat(c3, body: c2_b) {",
+        "  body {",
+        "    c2_r0 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c2.body)",
+        "    c2_r1 = logic/directRewrite-math[use=[\"number-systems/addSucc\"],at=goal-0](c2.body)",
+        "    c2_r2 = logic/directRewrite-math[use=[\"def.3\"],at=goal-0](c2.body)",
+        "    c2_r3 = logic/directRewrite-math[use=[\"number-systems/multSucc\"],at=goal-0](c2.body)",
+        "    c2_b = qed/append[ways=\"4\"](first: c2_r0, second: c2_r1, third: c2_r2, fourth: c2_r3)",
+        "  }",
+        "}",
+        "c5 = number-systems/ringNorm(c2)",
+        "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c5)",
+        "out <- c9"
+      ],
+      "step": "@level.g-sqeven.tasks.g-sqeven-sq.step",
+      "brief": "@level.g-sqeven.tasks.g-sqeven-sq.brief",
+      "hint": [
+        "@level.g-sqeven.tasks.g-sqeven-sq.hint.0"
+      ]
+    },
+    {
+      "id": "g-sqeven",
+      "kind": "logic/proof",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "consts": [],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "evod": "∀x. (∃k. x = plus(k, k)) ∨ (∃k. x = s(plus(k, k)))",
+            "notb": "∀k. ∀j. ¬(plus(k, k) = s(plus(j, j)))",
+            "oddsq": "∀k. mult(s(plus(k, k)), s(plus(k, k))) = s(plus(plus(mult(k, plus(k, k)), plus(k, k)), plus(mult(k, plus(k, k)), plus(k, k))))"
+          },
+          "goal": "∀x. (∃k. mult(x, x) = plus(k, k)) → (∃k. x = plus(k, k))"
+        }
+      ],
+      "solution": [
+        "g = qed/allI(body: f) {",
+        "  body {",
+        "    f = qed/impI[A=\"exists k. mult(a, a) = plus(k, k)\"](body: o) {",
+        "      body {",
+        "        e = qed/allE[t=a](evod)",
+        "        o = qed/orE(e, left: o.left, right: m) {",
+        "          right {",
+        "            m = qed/exE(o.right, body: n) {",
+        "              body {",
+        "                s0 = qed/allE[t=b](oddsq)",
+        "                r = qed/refl[t=\"mult(a, a)\"]()",
+        "                w1 = qed/rewrite[at=[2, 3]](m.body, r)",
+        "                w2 = qed/rewrite[at=[0]](s0, w1)",
+        "                n = qed/exE(f.body, body: y) {",
+        "                  body {",
+        "                    w3 = qed/rewrite[at=[0]](n.body, w2)",
+        "                    nb0 = qed/allE[t=c](notb)",
+        "                    nb1 = qed/allE[t=\"plus(mult(b, plus(b, b)), plus(b, b))\"](nb0)",
+        "                    y0 = qed/mp(nb1, w3)",
+        "                    y = qed/botE[C=\"exists k. a = plus(k, k)\"](y0)",
+        "                  }",
+        "                }",
+        "              }",
+        "            }",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "step": "@level.g-sqeven.tasks.g-sqeven.step",
+      "brief": "@level.g-sqeven.tasks.g-sqeven.brief",
+      "hint": [
+        "@level.g-sqeven.tasks.g-sqeven.hint.0"
+      ]
+    }
+  ]
+}

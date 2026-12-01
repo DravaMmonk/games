@@ -22,7 +22,8 @@
     "@numbers/quotients",
     "@numbers/integers",
     "@numbers/rationals",
-    "@numbers/cardinality"
+    "@numbers/cardinality",
+    "@numbers/gaps"
   ],
   "title": "@game.title",
   "lede": "@game.lede",
@@ -40,6 +41,7 @@
     "number-systems/quotients",
     "number-systems/integers",
     "number-systems/rationals",
-    "number-systems/cardinality"
+    "number-systems/cardinality",
+    "number-systems/gaps"
   ]
 }

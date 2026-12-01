@@ -7,7 +7,8 @@
       "number-systems/r-total",
       "number-systems/f-pre",
       "number-systems/o-addl",
-      "number-systems/o-massoc"
+      "number-systems/o-massoc",
+      "number-systems/c-pairs"
     ]
   }
 }

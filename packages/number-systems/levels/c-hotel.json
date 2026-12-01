@@ -1,0 +1,105 @@
+{
+  "title": "@level.c-hotel.title",
+  "intro": [
+    {
+      "t": "@level.c-hotel.intro.0.t"
+    },
+    {
+      "t": "@level.c-hotel.intro.1.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "c-hotel-onto",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "zero"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "ex": "∀y. y = zero ∨ (∃x. y = s(x))"
+          },
+          "goal": "∀y. ¬(y = zero) → (∃x. s(x) = y)"
+        }
+      ],
+      "solution": [
+        "g = qed/allI(body: h) {",
+        "  body {",
+        "    h = qed/impI[A=\"~(a = zero)\"](body: o) {",
+        "      body {",
+        "        e = qed/allE[t=a](ex)",
+        "        o = qed/orE(e, left: l, right: m) {",
+        "          left {",
+        "            b = qed/mp(h.body, o.left)",
+        "            l = qed/botE[C=\"exists x. s(x) = a\"](b)",
+        "          }",
+        "          right {",
+        "            m = qed/exE(o.right, body: k) {",
+        "              body {",
+        "                r = qed/refl[t=a]()",
+        "                w = qed/rewrite[at=[0]](m.body, r)",
+        "                k = qed/exI[target=\"exists x. s(x) = a\"](w)",
+        "              }",
+        "            }",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "step": "@level.c-hotel.tasks.c-hotel-onto.step",
+      "brief": "@level.c-hotel.tasks.c-hotel-onto.brief",
+      "hint": [
+        "@level.c-hotel.tasks.c-hotel-onto.hint.0"
+      ]
+    },
+    {
+      "id": "c-hotel-free",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "zero"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "nz": "∀x. ¬(s(x) = zero)"
+          },
+          "goal": "¬(∀y. ∃x. s(x) = y)"
+        }
+      ],
+      "solution": [
+        "f = qed/impI[A=\"forall y. exists x. s(x) = y\"](body: m) {",
+        "  body {",
+        "    e = qed/allE[t=zero](f.body)",
+        "    m = qed/exE(e, body: b) {",
+        "      body {",
+        "        n0 = qed/allE[t=a](nz)",
+        "        b = qed/mp(n0, m.body)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- f"
+      ],
+      "step": "@level.c-hotel.tasks.c-hotel-free.step",
+      "brief": "@level.c-hotel.tasks.c-hotel-free.brief",
+      "hint": [
+        "@level.c-hotel.tasks.c-hotel-free.hint.0"
+      ]
+    }
+  ],
+  "after": "@level.c-hotel.after"
+}

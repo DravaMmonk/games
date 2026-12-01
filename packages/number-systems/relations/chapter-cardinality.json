@@ -1,0 +1,29 @@
+{
+  "kind": "requires",
+  "edges": [
+    {
+      "from": "number-systems/f-embed",
+      "to": "number-systems/c-bij"
+    },
+    {
+      "from": "number-systems/c-bij",
+      "to": "number-systems/c-comp"
+    },
+    {
+      "from": "number-systems/c-bij",
+      "to": "number-systems/c-hotel"
+    },
+    {
+      "from": "number-systems/c-bij",
+      "to": "number-systems/c-diag"
+    },
+    {
+      "from": "number-systems/c-diag",
+      "to": "number-systems/c-cantor"
+    },
+    {
+      "from": "number-systems/c-bij",
+      "to": "number-systems/c-pairs"
+    }
+  ]
+}

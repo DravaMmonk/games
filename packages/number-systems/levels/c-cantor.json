@@ -1,0 +1,48 @@
+{
+  "title": "@level.c-cantor.title",
+  "intro": [
+    {
+      "t": "@level.c-cantor.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "c-cantor",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ff",
+        "dd"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dD": "∀x. Mem(x, dd) ↔ ¬Mem(x, app(ff, x))"
+          },
+          "goal": "¬(∀s. ∃x. app(ff, x) = s)"
+        }
+      ],
+      "solution": [
+        "f = qed/impI[A=\"forall s. exists x. app(ff, x) = s\"](body: m) {",
+        "  body {",
+        "    e = qed/allE[t=dd](f.body)",
+        "    m = qed/exE(e, body: b) {",
+        "      body {",
+        "        d = qed/allE[t=a](dD)",
+        "        w = qed/rewrite[at=[0]](m.body, d)",
+        "        b = qed/liar(w)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- f"
+      ],
+      "brief": "@level.c-cantor.tasks.c-cantor.brief"
+    }
+  ],
+  "after": "@level.c-cantor.after"
+}

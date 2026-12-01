@@ -1,0 +1,42 @@
+{
+  "title": "@level.c-comp.title",
+  "intro": [
+    {
+      "t": "@level.c-comp.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "c-comp",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ff",
+        "fg"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dcomp": "∀u. ∀v. ∀x. app(comp(u, v), x) = app(u, app(v, x))",
+            "bf": "(∀x. ∀y. app(ff, x) = app(ff, y) → x = y) ∧ (∀y. ∃x. app(ff, x) = y)",
+            "bg": "(∀x. ∀y. app(fg, x) = app(fg, y) → x = y) ∧ (∀y. ∃x. app(fg, x) = y)"
+          },
+          "goal": "(∀x. ∀y. app(comp(fg, ff), x) = app(comp(fg, ff), y) → x = y) ∧ (∀y. ∃x. app(comp(fg, ff), x) = y)"
+        }
+      ],
+      "solution": [
+        "a = qed/andE(bf)",
+        "b = qed/andE(bg)",
+        "i = number-systems/compInj(a.left, b.left)",
+        "s = number-systems/compSurj(a.right, b.right)",
+        "r = qed/andI(i, s)",
+        "goal <- r"
+      ],
+      "brief": "@level.c-comp.tasks.c-comp.brief"
+    }
+  ]
+}

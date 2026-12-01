@@ -1,4 +1,6 @@
 {
+  "chapter.cardinality.desc": "不数数也能比多少：一一配对、希尔伯特旅馆与康托尔对角线",
+  "chapter.cardinality.title": "基数",
   "chapter.functions.desc": "给每样东西指定一样东西：单射、满射、复合与逆",
   "chapter.functions.title": "函数",
   "chapter.integers.desc": "自然数对的商：减法总能做，负负得正",

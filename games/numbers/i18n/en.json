@@ -1,4 +1,6 @@
 {
+  "chapter.cardinality.desc": "Comparing without counting: pairing one to one, Hilbert's hotel and Cantor's diagonal",
+  "chapter.cardinality.title": "Cardinality",
   "chapter.functions.desc": "Assigning a thing to every thing: injections, surjections, composition and inverses",
   "chapter.functions.title": "Functions",
   "chapter.integers.desc": "A quotient of pairs of naturals: subtraction always works, and minus times minus is plus",

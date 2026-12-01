@@ -21,7 +21,8 @@
     "@numbers/order",
     "@numbers/quotients",
     "@numbers/integers",
-    "@numbers/rationals"
+    "@numbers/rationals",
+    "@numbers/cardinality"
   ],
   "title": "@game.title",
   "lede": "@game.lede",
@@ -38,6 +39,7 @@
     "number-systems/order",
     "number-systems/quotients",
     "number-systems/integers",
-    "number-systems/rationals"
+    "number-systems/rationals",
+    "number-systems/cardinality"
   ]
 }

@@ -1,0 +1,80 @@
+{
+  "title": "@level.c-bij.title",
+  "intro": [
+    {
+      "t": "@level.c-bij.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "c-bij-def",
+      "kind": "logic/translate",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ff"
+      ],
+      "say": "@level.c-bij.tasks.c-bij-def.say",
+      "target": "(∀x. ∀y. app(ff, x) = app(ff, y) → x = y) ∧ (∀y. ∃x. app(ff, x) = y)",
+      "decoys": [
+        "(∀x. ∀y. app(ff, x) = app(ff, y) → x = y) ∨ (∀y. ∃x. app(ff, x) = y)",
+        "(∀x. ∀y. app(ff, x) = app(ff, y) → x = y) ∧ (∃x. ∀y. app(ff, x) = y)"
+      ],
+      "brief": "@level.c-bij.tasks.c-bij-def.brief",
+      "step": "@level.c-bij.tasks.c-bij-def.step"
+    },
+    {
+      "id": "c-bij-id",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "fi"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "did": "∀x. app(fi, x) = x"
+          },
+          "goal": "(∀x. ∀y. app(fi, x) = app(fi, y) → x = y) ∧ (∀y. ∃x. app(fi, x) = y)"
+        }
+      ],
+      "solution": [
+        "i = qed/allI(body: i2) {",
+        "  body {",
+        "    i2 = qed/allI(body: f) {",
+        "      body {",
+        "        f = qed/impI[A=\"app(fi, a) = app(fi, b)\"](body: w2) {",
+        "          body {",
+        "            d1 = qed/allE[t=a](did)",
+        "            w1 = qed/rewrite[at=[0]](d1, f.body)",
+        "            d2 = qed/allE[t=b](did)",
+        "            w2 = qed/rewrite[at=[0]](d2, w1)",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "s = qed/allI(body: x) {",
+        "  body {",
+        "    d3 = qed/allE[t=a](did)",
+        "    x = qed/exI[target=\"exists x. app(fi, x) = a\"](d3)",
+        "  }",
+        "}",
+        "r = qed/andI(i, s)",
+        "goal <- r"
+      ],
+      "step": "@level.c-bij.tasks.c-bij-id.step",
+      "brief": "@level.c-bij.tasks.c-bij-id.brief",
+      "hint": [
+        "@level.c-bij.tasks.c-bij-id.hint.0"
+      ]
+    }
+  ],
+  "after": "@level.c-bij.after"
+}

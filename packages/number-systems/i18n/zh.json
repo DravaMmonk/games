@@ -1160,9 +1160,9 @@
   "tray.nat-proof.title": "证明规则",
   "tray.prover.desc": "逆用规则、用等式改写，再用重复框和汇合候选组织步骤。",
   "tray.prover.title": "数学证明器",
-  "wordset.sets.Knows": "{0}认识{1}",
+  "wordset.sets.Knows": "{0} 认识 {1}",
   "wordset.sets.Nat": "自然数",
-  "wordset.sets.Tall": "{0}高",
+  "wordset.sets.Tall": "{0} 高",
   "wordset.sets.choir": "合唱团",
   "wordset.sets.school": "学校",
   "wordset.sets.team": "球队"

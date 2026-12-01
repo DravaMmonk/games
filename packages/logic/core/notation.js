@@ -96,8 +96,12 @@ function renderNode(f, notation, lang, outer, mark) {
     case '⟹': return `⟦${draw(f.a)}⟧ ⟹ ${draw(f.b)}`
     case '⊥': return known('⊥') ? '⊥' : sideOf(catalogText('矛盾', {}, 'notation'), lang)
     case '¬':
-      // Where the words ask for it (`#neq`), ¬(a = b) reads a ≠ b.
-      if (notation.words?.['#neq'] && f.a.op === 'atom' && f.a.pred === '=' && f.a.args.length === 2) return `${termWords(f.a.args[0], notation, lang, mark)} ≠ ${termWords(f.a.args[1], notation, lang, mark)}`
+      // Where the words ask for it (`#neq`), ¬(a = b) reads a ≠ b and a relation between two things keeps its
+      // brackets, ¬(y ≤ x), which would otherwise read as (¬y) ≤ x.
+      if (notation.words?.['#neq'] && f.a.op === 'atom' && f.a.args.length === 2) {
+        if (f.a.pred === '=') return `${termWords(f.a.args[0], notation, lang, mark)} ≠ ${termWords(f.a.args[1], notation, lang, mark)}`
+        if (known('¬')) return `¬(${draw(f.a)})`
+      }
       return known('¬') ? `¬${draw(f.a, 9)}` : sideOf(catalogText('并非{formula}', { formula: part(f.a) }), lang)
     case '∀': case '∃': {
       const arity = f.prop ? arityIn(f.body, f.v) : -1

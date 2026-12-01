@@ -35,7 +35,7 @@
     },
     "logic": {
       "version": "0.0.0",
-      "hash": "db9449efca08f7c7ff2a5fe90ee8937abe5abc37baf45e3253875451e874b4c7"
+      "hash": "d1016ae2c54e280496a60b61f0e2702692d5f2422600f8f3a5866adc23a9faca"
     },
     "workshop": {
       "version": "0.0.0",
@@ -47,7 +47,7 @@
     },
     "number-systems": {
       "version": "0.0.0",
-      "hash": "2f8cb4da809322de1917f61f1fa21a417e3c3e01e750b5728d047a13b28de128"
+      "hash": "e26288dcd23ec749a222fbeef60e1b227476bd5f680783d79080f8d806295798"
     }
   }
 }

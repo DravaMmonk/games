@@ -3,6 +3,9 @@
   "intro": [
     {
       "t": "@level.o-sort.intro.0.t"
+    },
+    {
+      "t": "@level.o-sort.intro.1.t"
     }
   ],
   "tasks": [
@@ -10,7 +13,7 @@
       "id": "o-sort",
       "kind": "logic/machine",
       "tray": "number-systems/prover",
-      "want": "logic/proved",
+      "want": "logic/becomes",
       "backtrack": true,
       "inputs": [
         {
@@ -29,19 +32,32 @@
       ],
       "tests": [
         {
-          "goal": "∀x. ∀y. ∀z. plus(x, plus(y, z)) = plus(z, plus(y, x))"
+          "goal": "plus(c, plus(b, a)) = d",
+          "becomes": [
+            [
+              "⊢ plus(a, plus(b, c)) = d"
+            ]
+          ]
         },
         {
-          "goal": "∀x. ∀y. plus(plus(y, x), x) = plus(x, plus(x, y))"
+          "goal": "plus(plus(b, c), a) = plus(c, plus(a, b))",
+          "becomes": [
+            [
+              "⊢ plus(a, plus(b, c)) = plus(a, plus(b, c))"
+            ]
+          ]
+        },
+        {
+          "goal": "plus(mult(a, b), c) = plus(plus(b, a), a)",
+          "becomes": [
+            [
+              "⊢ plus(c, mult(a, b)) = plus(a, plus(a, b))"
+            ]
+          ]
         }
       ],
       "solution": [
-        "c3 = qed/repeat(in, body: c3_b) {",
-        "  body {",
-        "    c3_b = logic/directBackward-qed_allI[use=[\"allI\"]](c3.body)",
-        "  }",
-        "}",
-        "c2 = qed/repeat(c3, body: c2_b) {",
+        "c2 = qed/repeat(in, body: c2_b) {",
         "  body {",
         "    c2_r0 = logic/directRewrite-math[use=[\"number-systems/addAssoc\"],at=goal-0](c2.body)",
         "    c2_r1 = logic/directRewrite-math[use=[\"number-systems/addComm\"],at=goal-0](c2.body)",
@@ -49,12 +65,17 @@
         "    c2_b = qed/append[ways=\"3\"](first: c2_r0, second: c2_r1, third: c2_r2)",
         "  }",
         "}",
-        "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c2)",
-        "out <- c9"
+        "out <- c2"
       ],
       "brief": "@level.o-sort.tasks.o-sort.brief",
       "hint": [
         "@level.o-sort.tasks.o-sort.hint.0"
+      ],
+      "publishes": [
+        {
+          "part": "sortSum",
+          "variant": "base"
+        }
       ]
     }
   ],

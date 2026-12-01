@@ -1,0 +1,98 @@
+{
+  "title": "@level.z-neg.title",
+  "intro": [
+    {
+      "t": "@level.z-neg.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "z-neg-def",
+      "kind": "logic/define",
+      "words": [
+        "sets"
+      ],
+      "fn": "zneg",
+      "step": "@level.z-neg.tasks.z-neg-def.step",
+      "rows": [
+        {
+          "lhs": "zneg(pair(x, y))",
+          "choices": [
+            "pair(y, x)",
+            "pair(x, y)",
+            "pair(zero, x)"
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "term": "zneg(pair(s(s(s(zero))), s(zero)))",
+          "value": "pair(s(zero), s(s(s(zero))))"
+        }
+      ],
+      "solution": [
+        "pair(y, x)"
+      ],
+      "naive": [
+        "pair(zero, x)"
+      ],
+      "brief": "@level.z-neg.tasks.z-neg-def.brief"
+    },
+    {
+      "id": "z-neg",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.z-neg.tasks.z-neg.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets"
+      ],
+      "defs": [
+        "plus",
+        "zadd",
+        "zneg"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "∀x. ∀y. Zeq(zadd(pair(x, y), zneg(pair(x, y))), pair(zero, zero))",
+          "hyps": [
+            "∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)"
+          ]
+        }
+      ],
+      "solution": [
+        "c3 = qed/repeat(in, body: c3_b) {",
+        "  body {",
+        "    c3_b = logic/directBackward-qed_allI[use=[\"allI\"]](c3.body)",
+        "  }",
+        "}",
+        "c2 = qed/repeat(c3, body: c2_b) {",
+        "  body {",
+        "    c2_r0 = logic/directRewrite-math[use=[\"def.0\"],at=goal-0](c2.body)",
+        "    c2_r1 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c2.body)",
+        "    c2_r2 = logic/directRewrite-math[use=[\"def.2\"],at=goal-0](c2.body)",
+        "    c2_r3 = logic/directRewrite-math[use=[\"def.3\"],at=goal-0](c2.body)",
+        "    c2_r4 = logic/directRewrite-math[use=[\"number-systems/addZero\"],at=goal-0](c2.body)",
+        "    c2_r5 = logic/directRewrite-logic_hyp[use=[\"hyp\"],at=goal-0](c2.body)",
+        "    c2_b = qed/append[ways=\"6\"](first: c2_r0, second: c2_r1, third: c2_r2, fourth: c2_r3, fifth: c2_r4, sixth: c2_r5)",
+        "  }",
+        "}",
+        "c5 = number-systems/sortSum(c2)",
+        "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c5)",
+        "out <- c9"
+      ],
+      "brief": "@level.z-neg.tasks.z-neg.brief",
+      "step": "@level.z-neg.tasks.z-neg.step"
+    }
+  ],
+  "after": "@level.z-neg.after"
+}

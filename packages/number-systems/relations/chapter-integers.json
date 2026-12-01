@@ -1,0 +1,61 @@
+{
+  "kind": "requires",
+  "edges": [
+    {
+      "from": "number-systems/q-wd",
+      "to": "number-systems/z-pair"
+    },
+    {
+      "from": "number-systems/o-sort",
+      "to": "number-systems/z-pair"
+    },
+    {
+      "from": "number-systems/z-pair",
+      "to": "number-systems/z-eqv"
+    },
+    {
+      "from": "number-systems/z-eqv",
+      "to": "number-systems/z-trans"
+    },
+    {
+      "from": "number-systems/z-pair",
+      "to": "number-systems/z-add"
+    },
+    {
+      "from": "number-systems/z-add",
+      "to": "number-systems/z-addwd"
+    },
+    {
+      "from": "number-systems/z-trans",
+      "to": "number-systems/z-addwd"
+    },
+    {
+      "from": "number-systems/z-add",
+      "to": "number-systems/z-neg"
+    },
+    {
+      "from": "number-systems/z-neg",
+      "to": "number-systems/z-laws"
+    },
+    {
+      "from": "number-systems/z-add",
+      "to": "number-systems/z-embed"
+    },
+    {
+      "from": "number-systems/z-pair",
+      "to": "number-systems/z-mul"
+    },
+    {
+      "from": "number-systems/n-times",
+      "to": "number-systems/z-mul"
+    },
+    {
+      "from": "number-systems/z-mul",
+      "to": "number-systems/z-negneg"
+    },
+    {
+      "from": "number-systems/z-neg",
+      "to": "number-systems/z-negneg"
+    }
+  ]
+}

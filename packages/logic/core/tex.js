@@ -11,7 +11,7 @@ const SIGNS = {
   // A goal moved to the end: a down arrow to a bar (⤓), which KaTeX has no glyph for.
   '⤓': '\\underline{\\downarrow}', '✓': '\\checkmark', '⋀': '\\bigwedge', '⟦': '\\llbracket', '⟧': '\\rrbracket',
   '⊆': '\\subseteq', '∩': '\\cap', '∪': '\\cup', '∅': '\\varnothing', '∖': '\\setminus', '∉': '\\notin', '∼': '\\sim',
-  '≐': '\\doteq', '∘': '\\circ', '×': '\\times', '·': '\\cdot', '≠': '\\neq', '≤': '\\le', '≥': '\\ge', '∈': '\\in', '—': '\\text{—}',
+  '≐': '\\doteq', '∘': '\\circ', '−': '-', '×': '\\times', '·': '\\cdot', '≠': '\\neq', '≤': '\\le', '≥': '\\ge', '∈': '\\in', '—': '\\text{—}',
 }
 const SUBS = '₀₁₂₃₄₅₆₇₈₉'
 const ESCAPE = { '\\': '\\textbackslash{}', '{': '\\{', '}': '\\}', $: '\\$', '&': '\\&', '#': '\\#', '^': '\\^{}', _: '\\_', '%': '\\%', '~': '\\~{}' }

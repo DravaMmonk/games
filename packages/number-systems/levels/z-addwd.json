@@ -1,0 +1,103 @@
+{
+  "title": "@level.z-addwd.title",
+  "intro": [
+    {
+      "t": "@level.z-addwd.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "z-addwd-sort",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.z-addwd.tasks.z-addwd-sort.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets"
+      ],
+      "defs": [
+        "plus"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "plus(plus(em, eq), plus(er, ev)) = plus(plus(em, er), plus(eq, ev))"
+        },
+        {
+          "goal": "plus(plus(en, ep), plus(es, eu)) = plus(plus(en, es), plus(ep, eu))"
+        }
+      ],
+      "solution": [
+        "c1 = number-systems/sortSum(in)",
+        "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c1)",
+        "out <- c9"
+      ],
+      "consts": [
+        "em",
+        "en",
+        "ep",
+        "eq",
+        "er",
+        "es",
+        "eu",
+        "ev"
+      ],
+      "step": "@level.z-addwd.tasks.z-addwd-sort.step",
+      "brief": "@level.z-addwd.tasks.z-addwd-sort.brief"
+    },
+    {
+      "id": "z-addwd",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "em",
+        "en",
+        "ep",
+        "eq",
+        "er",
+        "es",
+        "eu",
+        "ev"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dz": "∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)",
+            "id1": "plus(plus(em, eq), plus(er, ev)) = plus(plus(em, er), plus(eq, ev))",
+            "id2": "plus(plus(en, ep), plus(es, eu)) = plus(plus(en, es), plus(ep, eu))",
+            "h1": "Zeq(pair(em, en), pair(ep, eq))",
+            "h2": "Zeq(pair(er, es), pair(eu, ev))"
+          },
+          "goal": "Zeq(pair(plus(em, er), plus(en, es)), pair(plus(ep, eu), plus(eq, ev)))"
+        }
+      ],
+      "solution": [
+        "e1 = number-systems/zE(h1)",
+        "e2 = number-systems/zE(h2)",
+        "e3 = number-systems/eqAdd(e1, e2)",
+        "w1 = qed/rewrite[at=[0]](id1, e3)",
+        "w2 = qed/rewrite[at=[0]](id2, w1)",
+        "r = number-systems/zI(w2)",
+        "goal <- r"
+      ],
+      "step": "@level.z-addwd.tasks.z-addwd.step",
+      "brief": "@level.z-addwd.tasks.z-addwd.brief",
+      "hint": [
+        "@level.z-addwd.tasks.z-addwd.hint.0"
+      ]
+    }
+  ],
+  "after": "@level.z-addwd.after"
+}

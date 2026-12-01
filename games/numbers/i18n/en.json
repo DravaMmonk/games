@@ -1,6 +1,8 @@
 {
   "chapter.functions.desc": "Assigning a thing to every thing: injections, surjections, composition and inverses",
   "chapter.functions.title": "Functions",
+  "chapter.integers.desc": "A quotient of pairs of naturals: subtraction always works, and minus times minus is plus",
+  "chapter.integers.title": "Integers",
   "chapter.naturals.desc": "From 0 and successor, define addition and multiplication by recursion and prove their laws by induction",
   "chapter.naturals.title": "Natural numbers",
   "chapter.order.desc": "Defining ≤ and making it a partial order, cancellation, and the laws of multiplication",

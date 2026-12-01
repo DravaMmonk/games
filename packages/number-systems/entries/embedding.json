@@ -1,0 +1,7 @@
+{
+  "title": "@entry.embedding.title",
+  "at": "z-embed",
+  "body": [
+    "@entry.embedding.body.0"
+  ]
+}

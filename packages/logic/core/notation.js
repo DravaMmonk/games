@@ -32,11 +32,24 @@ function renderTerm(t, notation, lang, mark) {
 }
 // A template's places filled in. An argument that is itself an operation keeps brackets, (a·b)⁻¹; after a name
 // written in front (S {0}, Vec {0}), any argument applied to something does: S (S 0), Vec (x + y).
+// A term its own word already brackets whole, (m, n), takes none more.
+function bracketed(text) {
+  if (text[0] !== '(') return false
+  let depth = 0
+  for (const [k, c] of [...text].entries()) {
+    depth += c === '(' ? 1 : c === ')' ? -1 : 0
+    if (!depth) return k === [...text].length - 1
+  }
+  return false
+}
 // A predicate's places hold things, which bind tighter than any relation between them: x + y = z needs no brackets;
 // a function's places may (S (x + y), (x + y) · z).
 function fill(word, args, notation, lang, mark, relation = false) {
   const prefix = /^[^{\s]+ \{/.test(word)
-  const arg = (a) => (!relation && a.t === 'fn' && a.args.length > (prefix ? 0 : 1) ? `(${termWords(a, notation, lang, mark)})` : termWords(a, notation, lang, mark))
+  const arg = (a) => {
+    const text = termWords(a, notation, lang, mark)
+    return !relation && a.t === 'fn' && a.args.length > (prefix ? 0 : 1) && !bracketed(text) ? `(${text})` : text
+  }
   // A place the template already brackets (f({1}), ({0}, {1})) or sets apart with commas needs no brackets of its own.
   const enclosed = (at, end) => /[([,]\s*$/.test(word.slice(0, at)) && /^\s*[)\],]/.test(word.slice(end))
   return word.replace(/\{(\d)\}/g, (whole, k, at) => (enclosed(at, at + whole.length) ? termWords(args[Number(k)], notation, lang, mark) : arg(args[Number(k)])))

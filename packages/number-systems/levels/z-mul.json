@@ -1,0 +1,99 @@
+{
+  "title": "@level.z-mul.title",
+  "intro": [
+    {
+      "t": "@level.z-mul.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "z-mul-def",
+      "kind": "logic/define",
+      "words": [
+        "sets"
+      ],
+      "fn": "zmul",
+      "defs": [
+        "plus",
+        "mult"
+      ],
+      "step": "@level.z-mul.tasks.z-mul-def.step",
+      "rows": [
+        {
+          "lhs": "zmul(pair(x, y), pair(u, v))",
+          "choices": [
+            "pair(plus(mult(x, u), mult(y, v)), plus(mult(x, v), mult(y, u)))",
+            "pair(mult(x, u), mult(y, v))",
+            "pair(plus(mult(x, u), mult(y, u)), plus(mult(x, v), mult(y, v)))"
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "term": "zmul(pair(zero, s(zero)), pair(zero, s(zero)))",
+          "value": "pair(s(zero), zero)"
+        },
+        {
+          "term": "zmul(pair(s(s(zero)), zero), pair(zero, s(s(s(zero)))))",
+          "value": "pair(zero, s(s(s(s(s(s(zero)))))))"
+        }
+      ],
+      "solution": [
+        "pair(plus(mult(x, u), mult(y, v)), plus(mult(x, v), mult(y, u)))"
+      ],
+      "naive": [
+        "pair(mult(x, u), mult(y, v))"
+      ],
+      "brief": "@level.z-mul.tasks.z-mul-def.brief"
+    },
+    {
+      "id": "z-mul",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.z-mul.tasks.z-mul.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets"
+      ],
+      "defs": [
+        "plus",
+        "mult",
+        "zmul"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "Zeq(zmul(pair(zero, s(zero)), pair(zero, s(zero))), pair(s(zero), zero))",
+          "hyps": [
+            "∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)"
+          ]
+        }
+      ],
+      "solution": [
+        "c2 = qed/repeat(in, body: c2_b) {",
+        "  body {",
+        "    c2_r0 = logic/directRewrite-math[use=[\"def.0\"],at=goal-0](c2.body)",
+        "    c2_r1 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c2.body)",
+        "    c2_r2 = logic/directRewrite-math[use=[\"def.2\"],at=goal-0](c2.body)",
+        "    c2_r3 = logic/directRewrite-math[use=[\"def.3\"],at=goal-0](c2.body)",
+        "    c2_r4 = logic/directRewrite-math[use=[\"def.4\"],at=goal-0](c2.body)",
+        "    c2_r5 = logic/directRewrite-logic_hyp[use=[\"hyp\"],at=goal-0](c2.body)",
+        "    c2_b = qed/append[ways=\"6\"](first: c2_r0, second: c2_r1, third: c2_r2, fourth: c2_r3, fifth: c2_r4, sixth: c2_r5)",
+        "  }",
+        "}",
+        "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c2)",
+        "out <- c9"
+      ],
+      "brief": "@level.z-mul.tasks.z-mul.brief",
+      "step": "@level.z-mul.tasks.z-mul.step"
+    }
+  ]
+}

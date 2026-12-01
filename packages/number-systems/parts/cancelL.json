@@ -1,0 +1,38 @@
+{
+  "name": "@part.cancelL.name",
+  "desc": "@part.cancelL.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": [
+          "em",
+          "en",
+          "ep"
+        ],
+        "background": [
+          "cancel"
+        ],
+        "solution": [
+          "c0 = qed/allE[t=em](cancel)",
+          "c1 = qed/allE[t=en](c0)",
+          "c2 = qed/allE[t=ep](c1)",
+          "cu = qed/andE(c2)",
+          "r = qed/mp(cu.left, h)",
+          "goal <- r"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "cancel": "∀x. ∀y. ∀z. plus(x, y) = plus(x, z) ↔ y = z",
+              "h": "plus(em, en) = plus(em, ep)"
+            },
+            "goal": "en = ep"
+          }
+        ]
+      }
+    }
+  ]
+}

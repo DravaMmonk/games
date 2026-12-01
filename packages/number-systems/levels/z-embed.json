@@ -1,0 +1,70 @@
+{
+  "title": "@level.z-embed.title",
+  "intro": [
+    {
+      "t": "@level.z-embed.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "z-embed",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.z-embed.tasks.z-embed.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets"
+      ],
+      "defs": [
+        "plus",
+        "zadd"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "∀x. ∀y. zadd(pair(x, zero), pair(y, zero)) = pair(plus(x, y), zero)",
+          "hyps": [
+            "∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)"
+          ]
+        },
+        {
+          "goal": "∀x. ∀y. Zeq(pair(x, zero), pair(y, zero)) → x = y",
+          "hyps": [
+            "∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)"
+          ]
+        }
+      ],
+      "solution": [
+        "c3 = qed/repeat(in, body: c3_b) {",
+        "  body {",
+        "    c3_b = logic/directBackward-qed_allI[use=[\"allI\"]](c3.body)",
+        "  }",
+        "}",
+        "c2 = qed/repeat(c3, body: c2_b) {",
+        "  body {",
+        "    c2_r0 = logic/directRewrite-math[use=[\"def.0\"],at=goal-0](c2.body)",
+        "    c2_r1 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c2.body)",
+        "    c2_r2 = logic/directRewrite-math[use=[\"def.2\"],at=goal-0](c2.body)",
+        "    c2_r3 = logic/directRewrite-math[use=[\"number-systems/addZero\"],at=goal-0](c2.body)",
+        "    c2_r4 = logic/directRewrite-logic_hyp[use=[\"hyp\"],at=goal-0](c2.body)",
+        "    c2_b = qed/append[ways=\"5\"](first: c2_r0, second: c2_r1, third: c2_r2, fourth: c2_r3, fifth: c2_r4)",
+        "  }",
+        "}",
+        "c5 = logic/directBackward-qed_impI[use=[\"impI\"]](c2)",
+        "c6 = logic/directBackward-logic_assumption[use=[\"assumption\"]](c5)",
+        "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c6)",
+        "out <- c9"
+      ],
+      "brief": "@level.z-embed.tasks.z-embed.brief"
+    }
+  ],
+  "after": "@level.z-embed.after"
+}

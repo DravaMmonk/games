@@ -1,0 +1,170 @@
+{
+  "title": "@level.z-pair.title",
+  "intro": [
+    {
+      "t": "@level.z-pair.intro.0.t"
+    },
+    {
+      "t": "@level.z-pair.intro.1.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "z-pair-def",
+      "kind": "logic/translate",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "em",
+        "en",
+        "ep",
+        "eq"
+      ],
+      "say": "@level.z-pair.tasks.z-pair-def.say",
+      "target": "Zeq(pair(em, en), pair(ep, eq)) ↔ plus(em, eq) = plus(en, ep)",
+      "decoys": [
+        "Zeq(pair(em, en), pair(ep, eq)) ↔ plus(em, ep) = plus(en, eq)",
+        "Zeq(pair(em, en), pair(ep, eq)) ↔ em = ep ∧ en = eq"
+      ],
+      "brief": "@level.z-pair.tasks.z-pair-def.brief",
+      "step": "@level.z-pair.tasks.z-pair-def.step"
+    },
+    {
+      "id": "z-pair-intro",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "em",
+        "en",
+        "ep",
+        "eq"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dz": "∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)",
+            "h": "plus(em, eq) = plus(en, ep)"
+          },
+          "goal": "Zeq(pair(em, en), pair(ep, eq))"
+        }
+      ],
+      "solution": [
+        "d0 = qed/allE[t=em](dz)",
+        "d1 = qed/allE[t=en](d0)",
+        "d2 = qed/allE[t=ep](d1)",
+        "d3 = qed/allE[t=eq](d2)",
+        "du = qed/andE(d3)",
+        "r = qed/mp(du.right, h)",
+        "goal <- r"
+      ],
+      "brief": "@level.z-pair.tasks.z-pair-intro.brief",
+      "step": "@level.z-pair.tasks.z-pair-intro.step",
+      "publishes": [
+        {
+          "part": "zI",
+          "variant": "base"
+        }
+      ]
+    },
+    {
+      "id": "z-pair-elim",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "em",
+        "en",
+        "ep",
+        "eq"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dz": "∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)",
+            "h": "Zeq(pair(em, en), pair(ep, eq))"
+          },
+          "goal": "plus(em, eq) = plus(en, ep)"
+        }
+      ],
+      "solution": [
+        "d0 = qed/allE[t=em](dz)",
+        "d1 = qed/allE[t=en](d0)",
+        "d2 = qed/allE[t=ep](d1)",
+        "d3 = qed/allE[t=eq](d2)",
+        "du = qed/andE(d3)",
+        "r = qed/mp(du.left, h)",
+        "goal <- r"
+      ],
+      "brief": "@level.z-pair.tasks.z-pair-elim.brief",
+      "step": "@level.z-pair.tasks.z-pair-elim.step",
+      "publishes": [
+        {
+          "part": "zE",
+          "variant": "base"
+        }
+      ]
+    },
+    {
+      "id": "z-pair-calc",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.z-pair.tasks.z-pair-calc.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets"
+      ],
+      "defs": [
+        "plus"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "Zeq(pair(s(s(s(s(s(zero))))), s(s(s(zero)))), pair(s(s(zero)), zero))",
+          "hyps": [
+            "∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)"
+          ]
+        },
+        {
+          "goal": "Zeq(pair(s(zero), s(s(s(s(zero))))), pair(zero, s(s(s(zero)))))",
+          "hyps": [
+            "∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)"
+          ]
+        }
+      ],
+      "solution": [
+        "c2 = qed/repeat(in, body: c2_b) {",
+        "  body {",
+        "    c2_r0 = logic/directRewrite-logic_hyp[use=[\"hyp\"],at=goal-0](c2.body)",
+        "    c2_r1 = logic/directRewrite-math[use=[\"def.0\"],at=goal-0](c2.body)",
+        "    c2_r2 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c2.body)",
+        "    c2_b = qed/append[ways=\"3\"](first: c2_r0, second: c2_r1, third: c2_r2)",
+        "  }",
+        "}",
+        "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c2)",
+        "out <- c9"
+      ],
+      "brief": "@level.z-pair.tasks.z-pair-calc.brief",
+      "step": "@level.z-pair.tasks.z-pair-calc.step",
+      "hint": [
+        "@level.z-pair.tasks.z-pair-calc.hint.0"
+      ]
+    }
+  ],
+  "after": "@level.z-pair.after"
+}

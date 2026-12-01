@@ -39,5 +39,10 @@
   "ek": "k",
   "cls": "[{0}]",
   "Tall": "@wordset.sets.Tall",
-  "par": "{0} mod 2"
+  "par": "{0} mod 2",
+  "ev": "v",
+  "Zeq": "{0} ∼ {1}",
+  "zadd": "{0} + {1}",
+  "zneg": "−{0}",
+  "zmul": "{0} · {1}"
 }

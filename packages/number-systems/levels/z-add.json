@@ -1,0 +1,95 @@
+{
+  "title": "@level.z-add.title",
+  "intro": [
+    {
+      "t": "@level.z-add.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "z-add-def",
+      "kind": "logic/define",
+      "words": [
+        "sets"
+      ],
+      "fn": "zadd",
+      "defs": [
+        "plus"
+      ],
+      "step": "@level.z-add.tasks.z-add-def.step",
+      "rows": [
+        {
+          "lhs": "zadd(pair(x, y), pair(u, v))",
+          "choices": [
+            "pair(plus(x, u), plus(y, v))",
+            "pair(plus(x, v), plus(y, u))",
+            "pair(plus(x, y), plus(u, v))"
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "term": "zadd(pair(s(s(s(zero))), s(zero)), pair(s(zero), s(s(zero))))",
+          "value": "pair(s(s(s(s(zero)))), s(s(s(zero))))"
+        },
+        {
+          "term": "zadd(pair(zero, s(s(zero))), pair(s(zero), zero))",
+          "value": "pair(s(zero), s(s(zero)))"
+        }
+      ],
+      "solution": [
+        "pair(plus(x, u), plus(y, v))"
+      ],
+      "naive": [
+        "pair(plus(x, v), plus(y, u))"
+      ],
+      "brief": "@level.z-add.tasks.z-add-def.brief"
+    },
+    {
+      "id": "z-add",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.z-add.tasks.z-add.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets"
+      ],
+      "defs": [
+        "plus",
+        "zadd"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "Zeq(zadd(pair(s(s(s(s(s(zero))))), s(s(s(zero)))), pair(s(zero), s(s(s(s(zero)))))), pair(zero, s(zero)))",
+          "hyps": [
+            "∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)"
+          ]
+        }
+      ],
+      "solution": [
+        "c2 = qed/repeat(in, body: c2_b) {",
+        "  body {",
+        "    c2_r0 = logic/directRewrite-math[use=[\"def.0\"],at=goal-0](c2.body)",
+        "    c2_r1 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c2.body)",
+        "    c2_r2 = logic/directRewrite-math[use=[\"def.2\"],at=goal-0](c2.body)",
+        "    c2_r3 = logic/directRewrite-logic_hyp[use=[\"hyp\"],at=goal-0](c2.body)",
+        "    c2_b = qed/append[ways=\"4\"](first: c2_r0, second: c2_r1, third: c2_r2, fourth: c2_r3)",
+        "  }",
+        "}",
+        "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c2)",
+        "out <- c9"
+      ],
+      "brief": "@level.z-add.tasks.z-add.brief",
+      "step": "@level.z-add.tasks.z-add.step"
+    }
+  ]
+}

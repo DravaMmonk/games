@@ -1,0 +1,7 @@
+{
+  "title": "@entry.integer.title",
+  "at": "z-pair",
+  "body": [
+    "@entry.integer.body.0"
+  ]
+}

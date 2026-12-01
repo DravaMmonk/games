@@ -1,0 +1,66 @@
+{
+  "title": "@level.z-negneg.title",
+  "intro": [
+    {
+      "t": "@level.z-negneg.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "z-negneg",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.z-negneg.tasks.z-negneg.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets"
+      ],
+      "defs": [
+        "plus",
+        "mult",
+        "zneg",
+        "zmul"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "∀x. ∀y. ∀u. ∀v. Zeq(zmul(zneg(pair(x, y)), zneg(pair(u, v))), zmul(pair(x, y), pair(u, v)))",
+          "hyps": [
+            "∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)"
+          ]
+        }
+      ],
+      "solution": [
+        "c3 = qed/repeat(in, body: c3_b) {",
+        "  body {",
+        "    c3_b = logic/directBackward-qed_allI[use=[\"allI\"]](c3.body)",
+        "  }",
+        "}",
+        "c2 = qed/repeat(c3, body: c2_b) {",
+        "  body {",
+        "    c2_r0 = logic/directRewrite-math[use=[\"def.4\"],at=goal-0](c2.body)",
+        "    c2_r1 = logic/directRewrite-math[use=[\"def.5\"],at=goal-0](c2.body)",
+        "    c2_r2 = logic/directRewrite-logic_hyp[use=[\"hyp\"],at=goal-0](c2.body)",
+        "    c2_b = qed/append[ways=\"3\"](first: c2_r0, second: c2_r1, third: c2_r2)",
+        "  }",
+        "}",
+        "c5 = number-systems/sortSum(c2)",
+        "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c5)",
+        "out <- c9"
+      ],
+      "brief": "@level.z-negneg.tasks.z-negneg.brief",
+      "hint": [
+        "@level.z-negneg.tasks.z-negneg.hint.0"
+      ]
+    }
+  ],
+  "after": "@level.z-negneg.after"
+}

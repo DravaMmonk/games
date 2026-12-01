@@ -6,6 +6,7 @@
   "values": [
     "logic/assumption",
     "logic/hyp",
+    "sortSum",
     "#qed/proof-implication",
     "#qed/proof-and",
     "#qed/proof-or",

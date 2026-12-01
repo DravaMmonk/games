@@ -4,6 +4,7 @@
   "levels": [
     "number-systems/f-tools",
     "number-systems/f-norm",
+    "number-systems/f-zlaws",
     "number-systems/f-frac",
     "number-systems/f-eqv",
     "number-systems/f-ops",
@@ -18,6 +19,9 @@
     ],
     [
       "number-systems/f-norm"
+    ],
+    [
+      "number-systems/f-zlaws"
     ],
     [
       "number-systems/f-frac"

@@ -15,6 +15,10 @@
     },
     {
       "from": "number-systems/f-norm",
+      "to": "number-systems/f-zlaws"
+    },
+    {
+      "from": "number-systems/f-zlaws",
       "to": "number-systems/f-frac"
     },
     {

@@ -1,0 +1,150 @@
+{
+  "title": "@level.f-ops.title",
+  "intro": [
+    {
+      "t": "@level.f-ops.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "f-ops-add",
+      "kind": "logic/define",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "fn": "fadd",
+      "defs": [
+        "plus",
+        "mult"
+      ],
+      "step": "@level.f-ops.tasks.f-ops-add.step",
+      "rows": [
+        {
+          "lhs": "fadd(frac(x, y), frac(u, v))",
+          "choices": [
+            "frac(plus(mult(x, v), mult(y, u)), mult(y, v))",
+            "frac(plus(x, u), plus(y, v))",
+            "frac(plus(x, u), mult(y, v))"
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "term": "fadd(frac(s(zero), s(s(zero))), frac(s(zero), s(s(s(zero)))))",
+          "value": "frac(s(s(s(s(s(zero))))), s(s(s(s(s(s(zero)))))))"
+        },
+        {
+          "term": "fadd(frac(s(zero), s(s(zero))), frac(s(zero), s(s(zero))))",
+          "value": "frac(s(s(s(s(zero)))), s(s(s(s(zero)))))"
+        }
+      ],
+      "solution": [
+        "frac(plus(mult(x, v), mult(y, u)), mult(y, v))"
+      ],
+      "naive": [
+        "frac(plus(x, u), plus(y, v))"
+      ],
+      "brief": "@level.f-ops.tasks.f-ops-add.brief",
+      "hint": [
+        "@level.f-ops.tasks.f-ops-add.hint.0"
+      ]
+    },
+    {
+      "id": "f-ops-mul",
+      "kind": "logic/define",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "fn": "fmul",
+      "defs": [
+        "plus",
+        "mult"
+      ],
+      "step": "@level.f-ops.tasks.f-ops-mul.step",
+      "rows": [
+        {
+          "lhs": "fmul(frac(x, y), frac(u, v))",
+          "choices": [
+            "frac(mult(x, u), mult(y, v))",
+            "frac(mult(x, v), mult(y, u))",
+            "frac(plus(x, u), mult(y, v))"
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "term": "fmul(frac(s(s(zero)), s(s(s(zero)))), frac(s(s(s(zero))), s(s(s(s(zero))))))",
+          "value": "frac(s(s(s(s(s(s(zero)))))), s(s(s(s(s(s(s(s(s(s(s(s(zero)))))))))))))"
+        }
+      ],
+      "solution": [
+        "frac(mult(x, u), mult(y, v))"
+      ],
+      "naive": [
+        "frac(mult(x, v), mult(y, u))"
+      ],
+      "brief": "@level.f-ops.tasks.f-ops-mul.brief"
+    },
+    {
+      "id": "f-ops",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.f-ops.tasks.f-ops.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "defs": [
+        "plus",
+        "mult",
+        "fadd",
+        "fmul"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "Qeq(fadd(frac(s(zero), s(s(zero))), frac(s(zero), s(s(zero)))), frac(s(zero), s(zero)))",
+          "hyps": [
+            "∀x. ∀y. ∀u. ∀v. Qeq(frac(x, y), frac(u, v)) ↔ mult(x, v) = mult(y, u)"
+          ]
+        },
+        {
+          "goal": "Qeq(fmul(frac(s(zero), s(s(zero))), frac(s(s(zero)), s(s(s(zero))))), frac(s(zero), s(s(s(zero)))))",
+          "hyps": [
+            "∀x. ∀y. ∀u. ∀v. Qeq(frac(x, y), frac(u, v)) ↔ mult(x, v) = mult(y, u)"
+          ]
+        }
+      ],
+      "solution": [
+        "c2 = qed/repeat(in, body: c2_b) {",
+        "  body {",
+        "    c2_r0 = logic/directRewrite-math[use=[\"def.0\"],at=goal-0](c2.body)",
+        "    c2_r1 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c2.body)",
+        "    c2_r2 = logic/directRewrite-math[use=[\"def.2\"],at=goal-0](c2.body)",
+        "    c2_r3 = logic/directRewrite-math[use=[\"def.3\"],at=goal-0](c2.body)",
+        "    c2_r4 = logic/directRewrite-math[use=[\"def.4\"],at=goal-0](c2.body)",
+        "    c2_r5 = logic/directRewrite-math[use=[\"def.5\"],at=goal-0](c2.body)",
+        "    c2_r6 = logic/directRewrite-logic_hyp[use=[\"hyp\"],at=goal-0](c2.body)",
+        "    c2_b_g = qed/append[ways=\"5\"](first: c2_r0, second: c2_r1, third: c2_r2, fourth: c2_r3, fifth: c2_r4)",
+        "    c2_b = qed/append[ways=\"3\"](first: c2_b_g, second: c2_r5, third: c2_r6)",
+        "  }",
+        "}",
+        "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c2)",
+        "out <- c9"
+      ],
+      "step": "@level.f-ops.tasks.f-ops.step",
+      "brief": "@level.f-ops.tasks.f-ops.brief"
+    }
+  ]
+}

@@ -9,6 +9,8 @@
   "chapter.order.title": "Order on the naturals",
   "chapter.quotients.desc": "Equivalence classes, partitions and well-definedness; a first quotient, odd and even",
   "chapter.quotients.title": "Equivalence and quotients",
+  "chapter.rationals.desc": "A quotient of pairs of integers: division always works, and the rationals form a field",
+  "chapter.rationals.title": "Rationals",
   "chapter.relations.desc": "Pairing things: ordered pairs, products and the properties of relations",
   "chapter.relations.title": "Relations",
   "chapter.sets.desc": "From membership, define subset, intersection, union and difference, and derive their rules",

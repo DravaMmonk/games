@@ -1,0 +1,57 @@
+{
+  "kind": "requires",
+  "edges": [
+    {
+      "from": "number-systems/z-negneg",
+      "to": "number-systems/f-tools"
+    },
+    {
+      "from": "number-systems/o-massoc",
+      "to": "number-systems/f-tools"
+    },
+    {
+      "from": "number-systems/f-tools",
+      "to": "number-systems/f-norm"
+    },
+    {
+      "from": "number-systems/f-norm",
+      "to": "number-systems/f-frac"
+    },
+    {
+      "from": "number-systems/z-trans",
+      "to": "number-systems/f-frac"
+    },
+    {
+      "from": "number-systems/f-frac",
+      "to": "number-systems/f-eqv"
+    },
+    {
+      "from": "number-systems/f-eqv",
+      "to": "number-systems/f-trans"
+    },
+    {
+      "from": "number-systems/f-frac",
+      "to": "number-systems/f-ops"
+    },
+    {
+      "from": "number-systems/f-ops",
+      "to": "number-systems/f-mulwd"
+    },
+    {
+      "from": "number-systems/z-addwd",
+      "to": "number-systems/f-mulwd"
+    },
+    {
+      "from": "number-systems/f-ops",
+      "to": "number-systems/f-inv"
+    },
+    {
+      "from": "number-systems/f-ops",
+      "to": "number-systems/f-embed"
+    },
+    {
+      "from": "number-systems/z-embed",
+      "to": "number-systems/f-embed"
+    }
+  ]
+}

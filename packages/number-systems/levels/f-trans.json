@@ -1,0 +1,156 @@
+{
+  "title": "@level.f-trans.title",
+  "intro": [
+    {
+      "t": "@level.f-trans.intro.0.t"
+    },
+    {
+      "t": "@level.f-trans.intro.1.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "f-trans-cancel",
+      "kind": "logic/proof",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "consts": [
+        "em",
+        "en",
+        "ep",
+        "zero"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "cancel": "∀x. ∀y. ∀z. ¬(z = zero) → mult(x, z) = mult(y, z) → x = y",
+            "ne": "¬(ep = zero)",
+            "h": "mult(em, ep) = mult(en, ep)"
+          },
+          "goal": "em = en"
+        }
+      ],
+      "solution": [
+        "c0 = qed/allE[t=em](cancel)",
+        "c1 = qed/allE[t=en](c0)",
+        "c2 = qed/allE[t=ep](c1)",
+        "c3 = qed/mp(c2, ne)",
+        "r = qed/mp(c3, h)",
+        "goal <- r"
+      ],
+      "step": "@level.f-trans.tasks.f-trans-cancel.step",
+      "brief": "@level.f-trans.tasks.f-trans-cancel.brief",
+      "publishes": [
+        {
+          "part": "cancelM",
+          "variant": "base"
+        }
+      ]
+    },
+    {
+      "id": "f-trans-sort",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.f-trans.tasks.f-trans-sort.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "defs": [
+        "plus",
+        "mult"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "mult(mult(em, es), eq) = mult(mult(em, eq), es)"
+        },
+        {
+          "goal": "mult(mult(en, ep), es) = mult(en, mult(ep, es))"
+        },
+        {
+          "goal": "mult(en, mult(eq, er)) = mult(mult(en, er), eq)"
+        }
+      ],
+      "solution": [
+        "c1 = number-systems/ringNorm(in)",
+        "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c1)",
+        "out <- c9"
+      ],
+      "consts": [
+        "em",
+        "en",
+        "ep",
+        "eq",
+        "er",
+        "es"
+      ],
+      "step": "@level.f-trans.tasks.f-trans-sort.step",
+      "brief": "@level.f-trans.tasks.f-trans-sort.brief"
+    },
+    {
+      "id": "f-trans",
+      "kind": "logic/proof",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "consts": [
+        "em",
+        "en",
+        "ep",
+        "eq",
+        "er",
+        "es",
+        "zero"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dq": "∀x. ∀y. ∀u. ∀v. Qeq(frac(x, y), frac(u, v)) ↔ mult(x, v) = mult(y, u)",
+            "id1": "mult(mult(em, es), eq) = mult(mult(em, eq), es)",
+            "id2": "mult(mult(en, ep), es) = mult(en, mult(ep, es))",
+            "id3": "mult(en, mult(eq, er)) = mult(mult(en, er), eq)",
+            "ne": "¬(eq = zero)",
+            "h1": "Qeq(frac(em, en), frac(ep, eq))",
+            "h2": "Qeq(frac(ep, eq), frac(er, es))"
+          },
+          "goal": "Qeq(frac(em, en), frac(er, es))"
+        }
+      ],
+      "solution": [
+        "e1 = number-systems/fE(h1)",
+        "e2 = number-systems/fE(h2)",
+        "w1 = qed/rewrite[at=[0]](e1, id1)",
+        "w2 = qed/rewrite[at=[0]](id2, w1)",
+        "w3 = qed/rewrite[at=[0]](e2, w2)",
+        "w4 = qed/rewrite[at=[0]](id3, w3)",
+        "c = number-systems/cancelM(ne, w4)",
+        "r = number-systems/fI(c)",
+        "goal <- r"
+      ],
+      "step": "@level.f-trans.tasks.f-trans.step",
+      "brief": "@level.f-trans.tasks.f-trans.brief",
+      "hint": [
+        "@level.f-trans.tasks.f-trans.hint.0",
+        "@level.f-trans.tasks.f-trans.hint.1"
+      ]
+    }
+  ],
+  "after": "@level.f-trans.after"
+}

@@ -23,8 +23,16 @@ function termWords(t, notation, lang, mark) {
   return mark ? mark(t, text) : text
 }
 
+// S S 0 is 2 where the words ask for numerals (a word set with `#numerals`); without, the successors stay visible.
+const numeral = (t) => {
+  let k = 0
+  for (; t.t === 'fn' && t.f === 's' && t.args.length === 1; t = t.args[0]) k++
+  return t.t === 'fn' && t.f === 'zero' && !t.args.length ? k : null
+}
+
 function renderTerm(t, notation, lang, mark) {
   if (t.t !== 'fn') return showTerm(t)
+  if (notation.words?.['#numerals'] && numeral(t) !== null) return String(numeral(t))
   // A word with places is a function's: a bare name of the same letter (a thing a box took, c) is just itself.
   const word = sideOf(notation.words?.[t.f], lang)
   if (!word || (!t.args.length && /\{\d\}/.test(word))) return t.args.length ? `${t.f}(${t.args.map((a) => termWords(a, notation, lang, mark)).join(', ')})` : t.f

@@ -20,7 +20,8 @@
     "@numbers/naturals",
     "@numbers/order",
     "@numbers/quotients",
-    "@numbers/integers"
+    "@numbers/integers",
+    "@numbers/rationals"
   ],
   "title": "@game.title",
   "lede": "@game.lede",
@@ -36,6 +37,7 @@
     "number-systems/naturals",
     "number-systems/order",
     "number-systems/quotients",
-    "number-systems/integers"
+    "number-systems/integers",
+    "number-systems/rationals"
   ]
 }

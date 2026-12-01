@@ -1,0 +1,40 @@
+{
+  "name": "@part.cancelM.name",
+  "desc": "@part.cancelM.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": [
+          "em",
+          "en",
+          "ep",
+          "zero"
+        ],
+        "background": [
+          "cancel"
+        ],
+        "solution": [
+          "c0 = qed/allE[t=em](cancel)",
+          "c1 = qed/allE[t=en](c0)",
+          "c2 = qed/allE[t=ep](c1)",
+          "c3 = qed/mp(c2, ne)",
+          "r = qed/mp(c3, h)",
+          "goal <- r"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "cancel": "∀x. ∀y. ∀z. ¬(z = zero) → mult(x, z) = mult(y, z) → x = y",
+              "ne": "¬(ep = zero)",
+              "h": "mult(em, ep) = mult(en, ep)"
+            },
+            "goal": "em = en"
+          }
+        ]
+      }
+    }
+  ]
+}

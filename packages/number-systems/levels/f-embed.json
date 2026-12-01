@@ -1,0 +1,79 @@
+{
+  "title": "@level.f-embed.title",
+  "intro": [
+    {
+      "t": "@level.f-embed.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "f-embed",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.f-embed.tasks.f-embed.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "defs": [
+        "plus",
+        "mult",
+        "fadd",
+        "fmul"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "∀x. ∀y. Qeq(fadd(frac(x, s(zero)), frac(y, s(zero))), frac(plus(x, y), s(zero)))",
+          "hyps": [
+            "∀x. ∀y. ∀u. ∀v. Qeq(frac(x, y), frac(u, v)) ↔ mult(x, v) = mult(y, u)"
+          ]
+        },
+        {
+          "goal": "∀x. ∀y. Qeq(fmul(frac(x, s(zero)), frac(y, s(zero))), frac(mult(x, y), s(zero)))",
+          "hyps": [
+            "∀x. ∀y. ∀u. ∀v. Qeq(frac(x, y), frac(u, v)) ↔ mult(x, v) = mult(y, u)"
+          ]
+        }
+      ],
+      "solution": [
+        "c3 = qed/repeat(in, body: c3_b) {",
+        "  body {",
+        "    c3_b = logic/directBackward-qed_allI[use=[\"allI\"]](c3.body)",
+        "  }",
+        "}",
+        "c2 = qed/repeat(c3, body: c2_b) {",
+        "  body {",
+        "    c2_r0 = logic/directRewrite-math[use=[\"def.4\"],at=goal-0](c2.body)",
+        "    c2_r1 = logic/directRewrite-math[use=[\"def.5\"],at=goal-0](c2.body)",
+        "    c2_r2 = logic/directRewrite-logic_hyp[use=[\"hyp\"],at=goal-0](c2.body)",
+        "    c2_b = qed/append[ways=\"3\"](first: c2_r0, second: c2_r1, third: c2_r2)",
+        "  }",
+        "}",
+        "c4 = number-systems/ringNorm(c2)",
+        "c6 = qed/repeat(c4, body: c6_b) {",
+        "  body {",
+        "    c6_b = logic/directRewrite-math[use=[\"number-systems/multOne\"],at=goal-0](c6.body)",
+        "  }",
+        "}",
+        "c5 = number-systems/ringNorm(c6)",
+        "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c5)",
+        "out <- c9"
+      ],
+      "brief": "@level.f-embed.tasks.f-embed.brief",
+      "hint": [
+        "@level.f-embed.tasks.f-embed.hint.0"
+      ]
+    }
+  ],
+  "after": "@level.f-embed.after"
+}

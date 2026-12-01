@@ -56,3 +56,4 @@
 {"seq":56,"at":"2026-11-25T23:40:45.845Z","why":"One rule board for translations, declarations and checks: query tasks may check a query family by family (play logic/lookup); new UI words","adopt":true,"files":[{"file":"packages/logic/shapes/level.json","after":"8130e738733f9ed2"},{"file":"packages/logic/i18n/en.json","after":"d64a7f76625680e7"},{"file":"packages/logic/i18n/zh.json","after":"5b3c85c84e064990"},{"file":"packages/logic/capabilities/play.json","after":"7459e17ff6ab53b6"}]}
 {"seq":57,"at":"2026-12-01T10:39:59.801Z","why":"Ordered rewriting for permutative laws; predicate places without brackets","adopt":true,"files":[{"file":"packages/logic/i18n/en.json","after":"457a423f829dc1fb"}]}
 {"seq":58,"at":"2026-12-01T10:59:42.855Z","why":"Brackets once around a bracketed term; minus sign typeset","adopt":true,"files":[]}
+{"seq":59,"at":"2026-12-01T11:07:59.398Z","why":"Numerals where the words ask for them","adopt":true,"files":[]}

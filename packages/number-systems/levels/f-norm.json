@@ -1,0 +1,85 @@
+{
+  "title": "@level.f-norm.title",
+  "intro": [
+    {
+      "t": "@level.f-norm.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "f-norm",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/becomes",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.f-norm.tasks.f-norm.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "defs": [
+        "plus",
+        "mult"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "mult(plus(a, b), c) = d",
+          "becomes": [
+            [
+              "⊢ plus(mult(a, c), mult(b, c)) = d"
+            ]
+          ]
+        },
+        {
+          "goal": "mult(c, mult(b, a)) = mult(mult(a, c), b)",
+          "becomes": [
+            [
+              "⊢ mult(a, mult(b, c)) = mult(a, mult(b, c))"
+            ]
+          ]
+        },
+        {
+          "goal": "mult(plus(a, b), plus(a, b)) = e",
+          "becomes": [
+            [
+              "⊢ plus(mult(a, a), plus(mult(a, b), plus(mult(a, b), mult(b, b)))) = e"
+            ]
+          ]
+        }
+      ],
+      "solution": [
+        "c2 = qed/repeat(in, body: c2_b) {",
+        "  body {",
+        "    c2_r0 = logic/directRewrite-math[use=[\"number-systems/multDist\"],at=goal-0](c2.body)",
+        "    c2_r1 = logic/directRewrite-math[use=[\"number-systems/multDistL\"],at=goal-0](c2.body)",
+        "    c2_r2 = logic/directRewrite-math[use=[\"number-systems/multAssoc\"],at=goal-0](c2.body)",
+        "    c2_r3 = logic/directRewrite-math[use=[\"number-systems/multComm\"],at=goal-0](c2.body)",
+        "    c2_r4 = logic/directRewrite-math[use=[\"number-systems/multLComm\"],at=goal-0](c2.body)",
+        "    c2_r5 = logic/directRewrite-math[use=[\"number-systems/addAssoc\"],at=goal-0](c2.body)",
+        "    c2_r6 = logic/directRewrite-math[use=[\"number-systems/addComm\"],at=goal-0](c2.body)",
+        "    c2_r7 = logic/directRewrite-math[use=[\"number-systems/addLComm\"],at=goal-0](c2.body)",
+        "    c2_b_g = qed/append[ways=\"5\"](first: c2_r0, second: c2_r1, third: c2_r2, fourth: c2_r3, fifth: c2_r4)",
+        "    c2_b = qed/append[ways=\"4\"](first: c2_b_g, second: c2_r5, third: c2_r6, fourth: c2_r7)",
+        "  }",
+        "}",
+        "out <- c2"
+      ],
+      "brief": "@level.f-norm.tasks.f-norm.brief",
+      "publishes": [
+        {
+          "part": "ringNorm",
+          "variant": "base"
+        }
+      ]
+    }
+  ],
+  "after": "@level.f-norm.after"
+}

@@ -1,0 +1,142 @@
+{
+  "title": "@level.f-mulwd.title",
+  "intro": [
+    {
+      "t": "@level.f-mulwd.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "f-mulwd-mul",
+      "kind": "logic/proof",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "consts": [
+        "em",
+        "en",
+        "ep",
+        "eq"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "h1": "em = en",
+            "h2": "ep = eq"
+          },
+          "goal": "mult(em, ep) = mult(en, eq)"
+        }
+      ],
+      "solution": [
+        "r = qed/refl[t=\"mult(em, ep)\"]()",
+        "w1 = qed/rewrite[at=[1]](h1, r)",
+        "w2 = qed/rewrite[at=[1]](h2, w1)",
+        "goal <- w2"
+      ],
+      "step": "@level.f-mulwd.tasks.f-mulwd-mul.step",
+      "brief": "@level.f-mulwd.tasks.f-mulwd-mul.brief",
+      "publishes": [
+        {
+          "part": "eqMul",
+          "variant": "base"
+        }
+      ]
+    },
+    {
+      "id": "f-mulwd-sort",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.f-mulwd.tasks.f-mulwd-sort.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "defs": [
+        "plus",
+        "mult"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "mult(mult(em, eq), mult(er, ev)) = mult(mult(em, er), mult(eq, ev))"
+        },
+        {
+          "goal": "mult(mult(en, ep), mult(es, eu)) = mult(mult(en, es), mult(ep, eu))"
+        }
+      ],
+      "solution": [
+        "c1 = number-systems/ringNorm(in)",
+        "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c1)",
+        "out <- c9"
+      ],
+      "consts": [
+        "em",
+        "en",
+        "ep",
+        "eq",
+        "er",
+        "es",
+        "eu",
+        "ev"
+      ],
+      "step": "@level.f-mulwd.tasks.f-mulwd-sort.step",
+      "brief": "@level.f-mulwd.tasks.f-mulwd-sort.brief"
+    },
+    {
+      "id": "f-mulwd",
+      "kind": "logic/proof",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "consts": [
+        "em",
+        "en",
+        "ep",
+        "eq",
+        "er",
+        "es",
+        "eu",
+        "ev"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dq": "∀x. ∀y. ∀u. ∀v. Qeq(frac(x, y), frac(u, v)) ↔ mult(x, v) = mult(y, u)",
+            "id1": "mult(mult(em, eq), mult(er, ev)) = mult(mult(em, er), mult(eq, ev))",
+            "id2": "mult(mult(en, ep), mult(es, eu)) = mult(mult(en, es), mult(ep, eu))",
+            "h1": "Qeq(frac(em, en), frac(ep, eq))",
+            "h2": "Qeq(frac(er, es), frac(eu, ev))"
+          },
+          "goal": "Qeq(frac(mult(em, er), mult(en, es)), frac(mult(ep, eu), mult(eq, ev)))"
+        }
+      ],
+      "solution": [
+        "e1 = number-systems/fE(h1)",
+        "e2 = number-systems/fE(h2)",
+        "e3 = number-systems/eqMul(e1, e2)",
+        "w1 = qed/rewrite[at=[0]](id1, e3)",
+        "w2 = qed/rewrite[at=[0]](id2, w1)",
+        "r = number-systems/fI(w2)",
+        "goal <- r"
+      ],
+      "step": "@level.f-mulwd.tasks.f-mulwd.step",
+      "brief": "@level.f-mulwd.tasks.f-mulwd.brief"
+    }
+  ],
+  "after": "@level.f-mulwd.after"
+}

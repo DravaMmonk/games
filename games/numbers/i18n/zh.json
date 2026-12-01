@@ -9,6 +9,8 @@
   "chapter.order.title": "自然数的序",
   "chapter.quotients.desc": "等价类、划分与良定义，第一个商集：奇偶",
   "chapter.quotients.title": "等价与商",
+  "chapter.rationals.desc": "整数对的商：除法总能做，有理数是一个域",
+  "chapter.rationals.title": "有理数",
   "chapter.relations.desc": "两两配对：有序对、积，以及关系的各种性质",
   "chapter.relations.title": "关系",
   "chapter.sets.desc": "从属于出发，定义子集、交、并、差，并推出它们的规则",

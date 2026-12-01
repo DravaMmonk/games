@@ -1,0 +1,7 @@
+{
+  "title": "@entry.rational.title",
+  "at": "f-frac",
+  "body": [
+    "@entry.rational.body.0"
+  ]
+}

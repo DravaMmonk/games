@@ -1,0 +1,174 @@
+{
+  "title": "@level.f-frac.title",
+  "intro": [
+    {
+      "t": "@level.f-frac.intro.0.t"
+    },
+    {
+      "t": "@level.f-frac.intro.1.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "f-frac-def",
+      "kind": "logic/translate",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "consts": [
+        "em",
+        "en",
+        "ep",
+        "eq"
+      ],
+      "say": "@level.f-frac.tasks.f-frac-def.say",
+      "target": "Qeq(frac(em, en), frac(ep, eq)) ↔ mult(em, eq) = mult(en, ep)",
+      "decoys": [
+        "Qeq(frac(em, en), frac(ep, eq)) ↔ mult(em, ep) = mult(en, eq)",
+        "Qeq(frac(em, en), frac(ep, eq)) ↔ plus(em, eq) = plus(en, ep)"
+      ],
+      "brief": "@level.f-frac.tasks.f-frac-def.brief",
+      "step": "@level.f-frac.tasks.f-frac-def.step"
+    },
+    {
+      "id": "f-frac-intro",
+      "kind": "logic/proof",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "consts": [
+        "em",
+        "en",
+        "ep",
+        "eq"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dq": "∀x. ∀y. ∀u. ∀v. Qeq(frac(x, y), frac(u, v)) ↔ mult(x, v) = mult(y, u)",
+            "h": "mult(em, eq) = mult(en, ep)"
+          },
+          "goal": "Qeq(frac(em, en), frac(ep, eq))"
+        }
+      ],
+      "solution": [
+        "d0 = qed/allE[t=em](dq)",
+        "d1 = qed/allE[t=en](d0)",
+        "d2 = qed/allE[t=ep](d1)",
+        "d3 = qed/allE[t=eq](d2)",
+        "du = qed/andE(d3)",
+        "r = qed/mp(du.right, h)",
+        "goal <- r"
+      ],
+      "brief": "@level.f-frac.tasks.f-frac-intro.brief",
+      "step": "@level.f-frac.tasks.f-frac-intro.step",
+      "publishes": [
+        {
+          "part": "fI",
+          "variant": "base"
+        }
+      ]
+    },
+    {
+      "id": "f-frac-elim",
+      "kind": "logic/proof",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "consts": [
+        "em",
+        "en",
+        "ep",
+        "eq"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dq": "∀x. ∀y. ∀u. ∀v. Qeq(frac(x, y), frac(u, v)) ↔ mult(x, v) = mult(y, u)",
+            "h": "Qeq(frac(em, en), frac(ep, eq))"
+          },
+          "goal": "mult(em, eq) = mult(en, ep)"
+        }
+      ],
+      "solution": [
+        "d0 = qed/allE[t=em](dq)",
+        "d1 = qed/allE[t=en](d0)",
+        "d2 = qed/allE[t=ep](d1)",
+        "d3 = qed/allE[t=eq](d2)",
+        "du = qed/andE(d3)",
+        "r = qed/mp(du.left, h)",
+        "goal <- r"
+      ],
+      "brief": "@level.f-frac.tasks.f-frac-elim.brief",
+      "step": "@level.f-frac.tasks.f-frac-elim.step",
+      "publishes": [
+        {
+          "part": "fE",
+          "variant": "base"
+        }
+      ]
+    },
+    {
+      "id": "f-frac-calc",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.f-frac.tasks.f-frac-calc.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "defs": [
+        "plus",
+        "mult"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "Qeq(frac(s(zero), s(s(zero))), frac(s(s(zero)), s(s(s(s(zero))))))",
+          "hyps": [
+            "∀x. ∀y. ∀u. ∀v. Qeq(frac(x, y), frac(u, v)) ↔ mult(x, v) = mult(y, u)"
+          ]
+        },
+        {
+          "goal": "Qeq(frac(s(s(zero)), s(s(s(zero)))), frac(s(s(s(s(zero)))), s(s(s(s(s(s(zero))))))))",
+          "hyps": [
+            "∀x. ∀y. ∀u. ∀v. Qeq(frac(x, y), frac(u, v)) ↔ mult(x, v) = mult(y, u)"
+          ]
+        }
+      ],
+      "solution": [
+        "c2 = qed/repeat(in, body: c2_b) {",
+        "  body {",
+        "    c2_r0 = logic/directRewrite-logic_hyp[use=[\"hyp\"],at=goal-0](c2.body)",
+        "    c2_r1 = logic/directRewrite-math[use=[\"def.0\"],at=goal-0](c2.body)",
+        "    c2_r2 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c2.body)",
+        "    c2_r3 = logic/directRewrite-math[use=[\"def.2\"],at=goal-0](c2.body)",
+        "    c2_r4 = logic/directRewrite-math[use=[\"def.3\"],at=goal-0](c2.body)",
+        "    c2_b = qed/append[ways=\"5\"](first: c2_r0, second: c2_r1, third: c2_r2, fourth: c2_r3, fifth: c2_r4)",
+        "  }",
+        "}",
+        "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c2)",
+        "out <- c9"
+      ],
+      "brief": "@level.f-frac.tasks.f-frac-calc.brief",
+      "step": "@level.f-frac.tasks.f-frac-calc.step"
+    }
+  ],
+  "after": "@level.f-frac.after"
+}

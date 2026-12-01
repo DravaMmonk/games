@@ -1,0 +1,55 @@
+{
+  "title": "@level.q-wd.title",
+  "intro": [
+    {
+      "t": "@level.q-wd.intro.0.t"
+    },
+    {
+      "t": "@level.q-wd.intro.1.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "q-wd",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ep",
+        "eq",
+        "fg"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)",
+            "sym": "∀x. ∀y. Rel(x, y) → Rel(y, x)",
+            "trans": "∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z)",
+            "resp": "∀x. ∀y. Rel(x, y) → Rel(app(fg, x), app(fg, y))",
+            "h": "Mem(eq, cls(ep))"
+          },
+          "goal": "cls(app(fg, ep)) = cls(app(fg, eq))"
+        }
+      ],
+      "solution": [
+        "e = number-systems/clsE(h)",
+        "g0 = qed/allE[t=ep](resp)",
+        "g1 = qed/allE[t=eq](g0)",
+        "g2 = qed/mp(g1, e)",
+        "r = number-systems/clsEq(g2)",
+        "goal <- r"
+      ],
+      "brief": "@level.q-wd.tasks.q-wd.brief",
+      "publishes": [
+        {
+          "part": "clsResp",
+          "variant": "base"
+        }
+      ]
+    }
+  ],
+  "after": "@level.q-wd.after"
+}

@@ -1,0 +1,54 @@
+{
+  "title": "@level.q-back.title",
+  "intro": [
+    {
+      "t": "@level.q-back.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "q-back",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ep",
+        "eq"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)",
+            "refl": "∀x. Rel(x, x)",
+            "sym": "∀x. ∀y. Rel(x, y) → Rel(y, x)",
+            "p": "cls(ep) = cls(eq)"
+          },
+          "goal": "Rel(ep, eq)"
+        }
+      ],
+      "solution": [
+        "s0 = number-systems/clsSelf[ep=ep]()",
+        "w = qed/rewrite[at=[0]](p, s0)",
+        "e = number-systems/clsE(w)",
+        "y0 = qed/allE[t=eq](sym)",
+        "y1 = qed/allE[t=ep](y0)",
+        "r = qed/mp(y1, e)",
+        "goal <- r"
+      ],
+      "brief": "@level.q-back.tasks.q-back.brief",
+      "hint": [
+        "@level.q-back.tasks.q-back.hint.0"
+      ],
+      "publishes": [
+        {
+          "part": "clsRel",
+          "variant": "base"
+        }
+      ]
+    }
+  ],
+  "after": "@level.q-back.after"
+}

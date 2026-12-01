@@ -1,0 +1,79 @@
+{
+  "title": "@level.q-respect.title",
+  "intro": [
+    {
+      "t": "@level.q-respect.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "q-respect-world",
+      "kind": "logic/model",
+      "words": [
+        "sets"
+      ],
+      "consts": [],
+      "say": "@level.q-respect.tasks.q-respect-world.say",
+      "given": [
+        "∀x. Rel(x, x)",
+        "∀x. ∀y. Rel(x, y) → Rel(y, x)",
+        "∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z)"
+      ],
+      "goal": "∀x. ∀y. Rel(x, y) → (Tall(x) → Tall(y))",
+      "answer": {
+        "size": 2,
+        "preds": {
+          "Rel": [
+            "0,0",
+            "0,1",
+            "1,0",
+            "1,1"
+          ],
+          "Tall": [
+            "0"
+          ]
+        }
+      },
+      "brief": "@level.q-respect.tasks.q-respect-world.brief",
+      "step": "@level.q-respect.tasks.q-respect-world.step",
+      "hint": [
+        "@level.q-respect.tasks.q-respect-world.hint.0"
+      ]
+    },
+    {
+      "id": "q-respect",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ep",
+        "eq"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)",
+            "inv": "∀x. ∀y. Rel(x, y) → (Tall(x) → Tall(y))",
+            "h": "Mem(eq, cls(ep))",
+            "t": "Tall(ep)"
+          },
+          "goal": "Tall(eq)"
+        }
+      ],
+      "solution": [
+        "e = number-systems/clsE(h)",
+        "i0 = qed/allE[t=ep](inv)",
+        "i1 = qed/allE[t=eq](i0)",
+        "i2 = qed/mp(i1, e)",
+        "r = qed/mp(i2, t)",
+        "goal <- r"
+      ],
+      "step": "@level.q-respect.tasks.q-respect.step",
+      "brief": "@level.q-respect.tasks.q-respect.brief"
+    }
+  ],
+  "after": "@level.q-respect.after"
+}

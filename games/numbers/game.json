@@ -18,7 +18,8 @@
     "@numbers/relations",
     "@numbers/functions",
     "@numbers/naturals",
-    "@numbers/order"
+    "@numbers/order",
+    "@numbers/quotients"
   ],
   "title": "@game.title",
   "lede": "@game.lede",
@@ -32,6 +33,7 @@
     "number-systems/relations",
     "number-systems/functions",
     "number-systems/naturals",
-    "number-systems/order"
+    "number-systems/order",
+    "number-systems/quotients"
   ]
 }

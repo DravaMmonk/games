@@ -1,0 +1,150 @@
+{
+  "title": "@level.q-kernel.title",
+  "intro": [
+    {
+      "t": "@level.q-kernel.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "q-kernel-refl",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ff"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dker": "∀x. ∀y. Rel(x, y) ↔ app(ff, x) = app(ff, y)"
+          },
+          "goal": "∀x. Rel(x, x)"
+        }
+      ],
+      "solution": [
+        "g = qed/allI(body: r) {",
+        "  body {",
+        "    k0 = qed/allE[t=a](dker)",
+        "    k1 = qed/allE[t=a](k0)",
+        "    ku = qed/andE(k1)",
+        "    e = qed/refl[t=\"app(ff, a)\"]()",
+        "    r = qed/mp(ku.right, e)",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "step": "@level.q-kernel.tasks.q-kernel-refl.step",
+      "brief": "@level.q-kernel.tasks.q-kernel-refl.brief"
+    },
+    {
+      "id": "q-kernel-sym",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ff"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dker": "∀x. ∀y. Rel(x, y) ↔ app(ff, x) = app(ff, y)"
+          },
+          "goal": "∀x. ∀y. Rel(x, y) → Rel(y, x)"
+        }
+      ],
+      "solution": [
+        "g = qed/allI(body: g2) {",
+        "  body {",
+        "    g2 = qed/allI(body: f) {",
+        "      body {",
+        "        f = qed/impI[A=\"Rel(a, b)\"](body: r) {",
+        "          body {",
+        "            k0 = qed/allE[t=a](dker)",
+        "            k1 = qed/allE[t=b](k0)",
+        "            ku = qed/andE(k1)",
+        "            e = qed/mp(ku.left, f.body)",
+        "            rr = qed/refl[t=\"app(ff, a)\"]()",
+        "            w = qed/rewrite[at=[0]](e, rr)",
+        "            j0 = qed/allE[t=b](dker)",
+        "            j1 = qed/allE[t=a](j0)",
+        "            ju = qed/andE(j1)",
+        "            r = qed/mp(ju.right, w)",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "step": "@level.q-kernel.tasks.q-kernel-sym.step",
+      "brief": "@level.q-kernel.tasks.q-kernel-sym.brief",
+      "hint": [
+        "@level.q-kernel.tasks.q-kernel-sym.hint.0"
+      ]
+    },
+    {
+      "id": "q-kernel-trans",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ff"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dker": "∀x. ∀y. Rel(x, y) ↔ app(ff, x) = app(ff, y)"
+          },
+          "goal": "∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z)"
+        }
+      ],
+      "solution": [
+        "g = qed/allI(body: g2) {",
+        "  body {",
+        "    g2 = qed/allI(body: g3) {",
+        "      body {",
+        "        g3 = qed/allI(body: f) {",
+        "          body {",
+        "            f = qed/impI[A=\"Rel(a, b) & Rel(b, c)\"](body: r) {",
+        "              body {",
+        "                h = qed/andE(f.body)",
+        "                k0 = qed/allE[t=a](dker)",
+        "                k1 = qed/allE[t=b](k0)",
+        "                ku = qed/andE(k1)",
+        "                e1 = qed/mp(ku.left, h.left)",
+        "                j0 = qed/allE[t=b](dker)",
+        "                j1 = qed/allE[t=c](j0)",
+        "                ju = qed/andE(j1)",
+        "                e2 = qed/mp(ju.left, h.right)",
+        "                w = qed/rewrite[at=[0]](e2, e1)",
+        "                i0 = qed/allE[t=a](dker)",
+        "                i1 = qed/allE[t=c](i0)",
+        "                iu = qed/andE(i1)",
+        "                r = qed/mp(iu.right, w)",
+        "              }",
+        "            }",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "step": "@level.q-kernel.tasks.q-kernel-trans.step",
+      "brief": "@level.q-kernel.tasks.q-kernel-trans.brief"
+    }
+  ],
+  "after": "@level.q-kernel.after"
+}

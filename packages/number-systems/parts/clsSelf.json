@@ -1,0 +1,34 @@
+{
+  "name": "@part.clsSelf.name",
+  "desc": "@part.clsSelf.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": [
+          "ep"
+        ],
+        "background": [
+          "dcls",
+          "refl"
+        ],
+        "solution": [
+          "r0 = qed/allE[t=ep](refl)",
+          "r = number-systems/clsI(r0)",
+          "goal <- r"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)",
+              "refl": "∀x. Rel(x, x)"
+            },
+            "goal": "Mem(ep, cls(ep))"
+          }
+        ]
+      }
+    }
+  ]
+}

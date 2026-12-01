@@ -5,6 +5,8 @@
   "chapter.naturals.title": "Natural numbers",
   "chapter.order.desc": "Defining ≤ and making it a partial order, cancellation, and the laws of multiplication",
   "chapter.order.title": "Order on the naturals",
+  "chapter.quotients.desc": "Equivalence classes, partitions and well-definedness; a first quotient, odd and even",
+  "chapter.quotients.title": "Equivalence and quotients",
   "chapter.relations.desc": "Pairing things: ordered pairs, products and the properties of relations",
   "chapter.relations.title": "Relations",
   "chapter.sets.desc": "From membership, define subset, intersection, union and difference, and derive their rules",

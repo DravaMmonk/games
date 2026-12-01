@@ -1,0 +1,105 @@
+{
+  "title": "@level.q-meet.title",
+  "intro": [
+    {
+      "t": "@level.q-meet.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "q-meet",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ep",
+        "eq",
+        "er"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)",
+            "sym": "∀x. ∀y. Rel(x, y) → Rel(y, x)",
+            "trans": "∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z)",
+            "p": "Mem(er, cls(ep))",
+            "q": "Mem(er, cls(eq))"
+          },
+          "goal": "cls(ep) = cls(eq)"
+        }
+      ],
+      "solution": [
+        "e1 = number-systems/clsE(p)",
+        "e2 = number-systems/clsE(q)",
+        "y0 = qed/allE[t=eq](sym)",
+        "y1 = qed/allE[t=er](y0)",
+        "e3 = qed/mp(y1, e2)",
+        "t0 = qed/allE[t=ep](trans)",
+        "t1 = qed/allE[t=er](t0)",
+        "t2 = qed/allE[t=eq](t1)",
+        "c = qed/andI(e1, e3)",
+        "e4 = qed/mp(t2, c)",
+        "r = number-systems/clsEq(e4)",
+        "goal <- r"
+      ],
+      "brief": "@level.q-meet.tasks.q-meet.brief",
+      "step": "@level.q-meet.tasks.q-meet.step",
+      "publishes": [
+        {
+          "part": "clsMeet",
+          "variant": "base"
+        }
+      ]
+    },
+    {
+      "id": "q-meet-part",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "ep",
+        "eq"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)",
+            "sym": "∀x. ∀y. Rel(x, y) → Rel(y, x)",
+            "trans": "∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z)"
+          },
+          "goal": "cls(ep) = cls(eq) ∨ ¬(∃x. Mem(x, cls(ep)) ∧ Mem(x, cls(eq)))"
+        }
+      ],
+      "solution": [
+        "l = qed/lem[A=\"exists x. Mem(x, cls(ep)) & Mem(x, cls(eq))\"]()",
+        "o = qed/orE(l, left: c1, right: c2) {",
+        "  left {",
+        "    m = qed/exE(o.left, body: k) {",
+        "      body {",
+        "        a = qed/andE(m.body)",
+        "        k = number-systems/clsMeet(a.left, a.right)",
+        "      }",
+        "    }",
+        "    c1 = qed/orI[other=\"~(exists x. Mem(x, cls(ep)) & Mem(x, cls(eq)))\", side=right](m)",
+        "  }",
+        "  right {",
+        "    c2 = qed/orI[other=\"cls(ep) = cls(eq)\", side=left](o.right)",
+        "  }",
+        "}",
+        "goal <- o"
+      ],
+      "brief": "@level.q-meet.tasks.q-meet-part.brief",
+      "step": "@level.q-meet.tasks.q-meet-part.step",
+      "hint": [
+        "@level.q-meet.tasks.q-meet-part.hint.0"
+      ]
+    }
+  ],
+  "after": "@level.q-meet.after"
+}

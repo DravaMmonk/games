@@ -1,0 +1,126 @@
+{
+  "title": "@level.q-parity.title",
+  "intro": [
+    {
+      "t": "@level.q-parity.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "q-parity-def",
+      "kind": "logic/define",
+      "words": [
+        "sets"
+      ],
+      "fn": "par",
+      "on": 0,
+      "step": "@level.q-parity.tasks.q-parity-def.step",
+      "rows": [
+        {
+          "lhs": "par(zero)",
+          "choices": [
+            "zero",
+            "s(zero)"
+          ]
+        },
+        {
+          "lhs": "par(s(zero))",
+          "choices": [
+            "s(zero)",
+            "zero"
+          ]
+        },
+        {
+          "lhs": "par(s(s(x)))",
+          "choices": [
+            "par(x)",
+            "s(par(x))",
+            "par(s(x))"
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "term": "par(s(s(s(s(s(zero))))))",
+          "value": "s(zero)"
+        },
+        {
+          "term": "par(s(s(s(s(zero)))))",
+          "value": "zero"
+        },
+        {
+          "term": "par(s(zero))",
+          "value": "s(zero)"
+        }
+      ],
+      "solution": [
+        "zero",
+        "s(zero)",
+        "par(x)"
+      ],
+      "naive": [
+        "zero",
+        "s(zero)",
+        "par(s(x))"
+      ],
+      "brief": "@level.q-parity.tasks.q-parity-def.brief",
+      "hint": [
+        "@level.q-parity.tasks.q-parity-def.hint.0"
+      ]
+    },
+    {
+      "id": "q-parity",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.q-parity.tasks.q-parity.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets"
+      ],
+      "defs": [
+        "plus",
+        "par"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "par(s(s(s(zero)))) = par(s(zero))"
+        },
+        {
+          "goal": "par(plus(s(s(s(zero))), s(s(zero)))) = par(plus(s(zero), zero))"
+        },
+        {
+          "goal": "par(plus(s(s(zero)), s(s(s(s(zero)))))) = par(plus(zero, zero))"
+        }
+      ],
+      "solution": [
+        "c2 = qed/repeat(in, body: c2_b) {",
+        "  body {",
+        "    c2_r0 = logic/directRewrite-math[use=[\"def.0\"],at=goal-0](c2.body)",
+        "    c2_r1 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c2.body)",
+        "    c2_r2 = logic/directRewrite-math[use=[\"def.2\"],at=goal-0](c2.body)",
+        "    c2_r3 = logic/directRewrite-math[use=[\"def.3\"],at=goal-0](c2.body)",
+        "    c2_r4 = logic/directRewrite-math[use=[\"def.4\"],at=goal-0](c2.body)",
+        "    c2_b = qed/append[ways=\"5\"](first: c2_r0, second: c2_r1, third: c2_r2, fourth: c2_r3, fifth: c2_r4)",
+        "  }",
+        "}",
+        "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c2)",
+        "out <- c9"
+      ],
+      "step": "@level.q-parity.tasks.q-parity.step",
+      "brief": "@level.q-parity.tasks.q-parity.brief",
+      "hint": [
+        "@level.q-parity.tasks.q-parity.hint.0"
+      ]
+    }
+  ],
+  "after": "@level.q-parity.after"
+}

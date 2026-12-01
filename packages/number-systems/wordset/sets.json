@@ -36,5 +36,8 @@
   "plus": "{0} + {1}",
   "mult": "{0} · {1}",
   "pred": "pred {0}",
-  "ek": "k"
+  "ek": "k",
+  "cls": "[{0}]",
+  "Tall": "@wordset.sets.Tall",
+  "par": "{0} mod 2"
 }

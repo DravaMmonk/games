@@ -1,0 +1,49 @@
+{
+  "kind": "requires",
+  "edges": [
+    {
+      "from": "number-systems/r-eqv",
+      "to": "number-systems/q-class"
+    },
+    {
+      "from": "number-systems/o-anti",
+      "to": "number-systems/q-class"
+    },
+    {
+      "from": "number-systems/r-eqv",
+      "to": "number-systems/q-kernel"
+    },
+    {
+      "from": "number-systems/o-anti",
+      "to": "number-systems/q-kernel"
+    },
+    {
+      "from": "number-systems/q-class",
+      "to": "number-systems/q-self"
+    },
+    {
+      "from": "number-systems/q-class",
+      "to": "number-systems/q-respect"
+    },
+    {
+      "from": "number-systems/q-self",
+      "to": "number-systems/q-eq"
+    },
+    {
+      "from": "number-systems/q-self",
+      "to": "number-systems/q-back"
+    },
+    {
+      "from": "number-systems/q-eq",
+      "to": "number-systems/q-meet"
+    },
+    {
+      "from": "number-systems/q-eq",
+      "to": "number-systems/q-wd"
+    },
+    {
+      "from": "number-systems/q-kernel",
+      "to": "number-systems/q-parity"
+    }
+  ]
+}

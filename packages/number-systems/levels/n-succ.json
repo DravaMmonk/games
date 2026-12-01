@@ -1,34 +1,17 @@
 {
   "title": "@level.n-succ.title",
-  "intro": [
-    {
-      "t": "@level.n-succ.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.n-succ.intro.0.t" }],
   "tasks": [
     {
       "id": "n-succ",
       "kind": "logic/machine",
-      "tray": "number-systems/prover",
+      "tray": "qed/math-prover",
       "want": "logic/proved",
       "backtrack": true,
-      "inputs": [
-        {
-          "name": "in",
-          "label": "@level.n-succ.tasks.n-succ.inputs.0.label"
-        }
-      ],
-      "words": [
-        "sets"
-      ],
-      "defs": [
-        "plus"
-      ],
-      "tests": [
-        {
-          "goal": "∀x. ∀y. plus(x, s(y)) = s(plus(x, y))"
-        }
-      ],
+      "inputs": [{ "name": "in", "label": "@level.n-succ.tasks.n-succ.inputs.0.label" }],
+      "words": ["qed/sets"],
+      "defs": ["plus"],
+      "tests": [{ "goal": "∀x. ∀y. plus(x, s(y)) = s(plus(x, y))" }],
       "brief": "@level.n-succ.tasks.n-succ.brief",
       "solution": [
         "c0 = logic/directBackward-math[use=[\"nat.induct\"]](in)",
@@ -52,18 +35,9 @@
         "}",
         "out <- c1"
       ],
-      "types": [
-        "nat"
-      ],
-      "hint": [
-        "@level.n-succ.tasks.n-succ.hint.0"
-      ],
-      "publishes": [
-        {
-          "part": "addSucc",
-          "variant": "base"
-        }
-      ]
+      "types": ["nat"],
+      "hint": ["@level.n-succ.tasks.n-succ.hint.0"],
+      "publishes": [{ "part": "qed/addSucc", "variant": "base" }]
     }
   ]
 }

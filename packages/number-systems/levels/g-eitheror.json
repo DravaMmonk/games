@@ -1,22 +1,12 @@
 {
   "title": "@level.g-eitheror.title",
-  "intro": [
-    {
-      "t": "@level.g-eitheror.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.g-eitheror.intro.0.t" }],
   "tasks": [
     {
       "id": "g-eitheror-step",
       "kind": "logic/proof",
-      "words": [
-        "sets",
-        "numerals"
-      ],
-      "consts": [
-        "em",
-        "en"
-      ],
+      "words": ["qed/sets", "qed/numerals"],
+      "consts": ["em", "en"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -42,31 +32,17 @@
         "w4 = qed/rewrite[at=[0]](w5, w3)",
         "goal <- w4"
       ],
-      "sentences": [
-        "plus(s(en), s(en)) = s(em)"
-      ],
+      "sentences": ["plus(s(en), s(en)) = s(em)"],
       "step": "@level.g-eitheror.tasks.g-eitheror-step.step",
       "brief": "@level.g-eitheror.tasks.g-eitheror-step.brief",
-      "hint": [
-        "@level.g-eitheror.tasks.g-eitheror-step.hint.0"
-      ],
-      "publishes": [
-        {
-          "part": "succOdd",
-          "variant": "base"
-        }
-      ]
+      "hint": ["@level.g-eitheror.tasks.g-eitheror-step.hint.0"],
+      "publishes": [{ "part": "qed/succOdd", "variant": "base" }]
     },
     {
       "id": "g-eitheror",
       "kind": "logic/proof",
-      "words": [
-        "sets",
-        "numerals"
-      ],
-      "consts": [
-        "zero"
-      ],
+      "words": ["qed/sets", "qed/numerals"],
+      "consts": ["zero"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -80,7 +56,7 @@
         }
       ],
       "solution": [
-        "n = number-systems/natInd[P=\"forall x. (exists k. x = plus(k, k)) | (exists k. x = s(plus(k, k)))\"](zero: z, step: o) {",
+        "n = qed/natInd[P=\"forall x. (exists k. x = plus(k, k)) | (exists k. x = s(plus(k, k)))\"](zero: z, step: o) {",
         "  zero {",
         "    z0 = qed/allE[t=zero](d0)",
         "    r0 = qed/refl[t=\"plus(zero, zero)\"]()",
@@ -103,7 +79,7 @@
         "      right {",
         "        m2 = qed/exE(o.right, body: r2) {",
         "          body {",
-        "            w4 = number-systems/succOdd(m2.body)",
+        "            w4 = qed/succOdd(m2.body)",
         "            r2 = qed/exI[target=\"exists k. s(a) = plus(k, k)\"](w4)",
         "          }",
         "        }",
@@ -114,15 +90,10 @@
         "}",
         "goal <- n"
       ],
-      "sentences": [
-        "plus(zero, zero) = zero"
-      ],
+      "sentences": ["plus(zero, zero) = zero"],
       "step": "@level.g-eitheror.tasks.g-eitheror.step",
       "brief": "@level.g-eitheror.tasks.g-eitheror.brief",
-      "hint": [
-        "@level.g-eitheror.tasks.g-eitheror.hint.0",
-        "@level.g-eitheror.tasks.g-eitheror.hint.1"
-      ]
+      "hint": ["@level.g-eitheror.tasks.g-eitheror.hint.0", "@level.g-eitheror.tasks.g-eitheror.hint.1"]
     }
   ]
 }

@@ -1,7 +1,1 @@
-{
-  "title": "@entry.total.title",
-  "at": "r-total",
-  "body": [
-    "@entry.total.body.0"
-  ]
-}
+{ "title": "@entry.total.title", "at": "r-total", "body": ["@entry.total.body.0"] }

@@ -1,44 +1,25 @@
 {
   "title": "@level.z-eqv.title",
-  "intro": [
-    {
-      "t": "@level.z-eqv.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.z-eqv.intro.0.t" }],
   "tasks": [
     {
       "id": "z-eqv",
       "kind": "logic/machine",
-      "tray": "number-systems/prover",
+      "tray": "qed/math-prover",
       "want": "logic/proved",
       "backtrack": true,
-      "inputs": [
-        {
-          "name": "in",
-          "label": "@level.z-eqv.tasks.z-eqv.inputs.0.label"
-        }
-      ],
-      "words": [
-        "sets"
-      ],
-      "defs": [
-        "plus"
-      ],
-      "types": [
-        "nat"
-      ],
+      "inputs": [{ "name": "in", "label": "@level.z-eqv.tasks.z-eqv.inputs.0.label" }],
+      "words": ["qed/sets"],
+      "defs": ["plus"],
+      "types": ["nat"],
       "tests": [
         {
           "goal": "∀x. ∀y. Zeq(pair(x, y), pair(x, y))",
-          "hyps": [
-            "∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)"
-          ]
+          "hyps": ["∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)"]
         },
         {
           "goal": "∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) → Zeq(pair(u, v), pair(x, y))",
-          "hyps": [
-            "∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)"
-          ]
+          "hyps": ["∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)"]
         }
       ],
       "solution": [
@@ -53,16 +34,13 @@
         "  }",
         "}",
         "c6 = logic/directBackward-qed_impI[use=[\"impI\"]](c2)",
-        "c5 = number-systems/sortSum(c6)",
+        "c5 = qed/sortSum(c6)",
         "c7 = logic/directRewrite-qed_rewrite[use=[\"hyp.eq.reverse\"],at=goal-0](c5)",
         "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c7)",
         "out <- c9"
       ],
       "brief": "@level.z-eqv.tasks.z-eqv.brief",
-      "hint": [
-        "@level.z-eqv.tasks.z-eqv.hint.0",
-        "@level.z-eqv.tasks.z-eqv.hint.1"
-      ]
+      "hint": ["@level.z-eqv.tasks.z-eqv.hint.0", "@level.z-eqv.tasks.z-eqv.hint.1"]
     }
   ]
 }

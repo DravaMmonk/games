@@ -28,7 +28,8 @@
       "qed/toClauses",
       "qed/resolve",
       "qed/replay",
-      "qed/oracle"
+      "qed/oracle",
+      "qed/natInd"
     ]
   }
 }

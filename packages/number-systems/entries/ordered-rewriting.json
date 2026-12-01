@@ -1,7 +1,1 @@
-{
-  "title": "@entry.ordered-rewriting.title",
-  "at": "o-sort",
-  "body": [
-    "@entry.ordered-rewriting.body.0"
-  ]
-}
+{ "title": "@entry.ordered-rewriting.title", "at": "o-sort", "body": ["@entry.ordered-rewriting.body.0"] }

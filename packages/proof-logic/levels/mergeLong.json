@@ -1,0 +1,27 @@
+{
+  "title": "@level.mergeLong.title",
+  "tray": "qed/proof",
+  "intro": [{ "t": "@level.mergeLong.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "mergeLong",
+      "kind": "logic/proof",
+      "tests": [
+        { "premises": { "p": "A → B", "q": "B → C", "r": "C → (D → (A → E))", "d": "D" }, "goal": "A → E" }
+      ],
+      "cases": [
+        { "A": "Alarm", "B": "Up", "C": "Coffee", "D": "Bus", "E": "OnTime" },
+        { "A": "Rain", "B": "Wet", "C": "Slip", "D": "Bike", "E": "Fall" }
+      ],
+      "hint": ["@level.mergeLong.tasks.mergeLong.hint.0"],
+      "solution": [
+        "c1 = qed/chain(p, q)",
+        "c2 = qed/chain(c1, r)",
+        "w = qed/swap(c2)",
+        "m = qed/mp(w, d)",
+        "g = qed/merge(m)",
+        "goal <- g"
+      ]
+    }
+  ]
+}

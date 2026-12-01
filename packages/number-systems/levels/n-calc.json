@@ -1,29 +1,18 @@
 {
   "title": "@level.n-calc.title",
-  "intro": [
-    {
-      "t": "@level.n-calc.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.n-calc.intro.0.t" }],
   "after": "@level.n-calc.after",
   "tasks": [
     {
       "id": "n-calc",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "zero"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["zero"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "d0": "∀y. plus(zero, y) = y",
-            "d1": "∀x. ∀y. plus(s(x), y) = s(plus(x, y))"
-          },
+          "premises": { "d0": "∀y. plus(zero, y) = y", "d1": "∀x. ∀y. plus(s(x), y) = s(plus(x, y))" },
           "goal": "plus(s(zero), s(zero)) = s(s(zero))"
         }
       ],
@@ -35,10 +24,7 @@
         "w = qed/rewrite[at=[0]](e3, e2)",
         "goal <- w"
       ],
-      "hint": [
-        "@level.n-calc.tasks.n-calc.hint.0",
-        "@level.n-calc.tasks.n-calc.hint.1"
-      ]
+      "hint": ["@level.n-calc.tasks.n-calc.hint.0", "@level.n-calc.tasks.n-calc.hint.1"]
     }
   ]
 }

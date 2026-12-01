@@ -66,6 +66,17 @@ html.is-game-playing, html.is-game-playing body { height: 100%; overflow: hidden
 .map-hero-art .iso { padding: 0; border: 0; background: transparent; box-shadow: none; }
 .map-hero-heading:has(.map-hero-art) .map-hero-title { text-shadow: 0 0 .5em var(--canvas), 0 0 .25em var(--canvas); }
 
+/* A course in parts: the bar of parts stays over the map; the hero and the chapter rail sit below it. */
+.level-map.has-volumes { --volumes-h: 52px; grid-template-areas: "volumes volumes" "hero chapters"; }
+.map-volumes { grid-area: volumes; position: sticky; inset-block-start: 0; z-index: 3; box-sizing: border-box; block-size: var(--volumes-h); padding-inline: clamp(var(--sp-6), 3vw, var(--sp-9)); display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; touch-action: pan-y; border-bottom: 1px solid var(--hairline); background: color-mix(in srgb, var(--canvas) 90%, transparent); backdrop-filter: blur(8px); }
+.map-volumes::-webkit-scrollbar { display: none; }
+.map-volumes .task-steps { flex-wrap: nowrap; }
+.map-volumes .task-steps button { white-space: nowrap; }
+@media (pointer: coarse) { .map-volumes .task-steps button { height: 36px; } }
+.has-volumes .map-hero, .has-volumes .map-chapter-rail { inset-block-start: var(--volumes-h); block-size: calc(100dvh - var(--bar-h) - var(--volumes-h)); }
+.has-volumes .map-chapters { animation: fade-in 200ms ease; }
+.has-volumes .map-chapters > .map-chapter { scroll-margin-block-start: calc(var(--chapter-inset) + var(--volumes-h)); }
+
 /* Each chapter: a centered heading under a diamond, then its level tree, centered. */
 .map-chapters { --chapter-inset: var(--sp-7); grid-area: chapters; min-width: 0; padding-block: var(--chapter-inset); display: grid; gap: var(--sp-9); }
 .map-chapter { min-width: 0; }
@@ -295,6 +306,7 @@ html.is-game-playing, html.is-game-playing body { height: 100%; overflow: hidden
 }
 
 .level-map.is-stacked { grid-template: "hero" auto "chapters" auto / minmax(0, 1fr); }
+.level-map.is-stacked.has-volumes { grid-template: "volumes" auto "hero" auto "chapters" auto / minmax(0, 1fr); }
 .is-stacked .map-hero { --hero-gutter: var(--sp-6); position: static; block-size: auto; overflow: visible; padding-block: var(--sp-7); grid-template-rows: auto; }
 .is-stacked .map-hero h1 { font-size: 44px; }
 .is-stacked .map-hero-art { width: min(82%, 360px); }

@@ -1,0 +1,37 @@
+{
+  "name": "@part.eqvThird.name",
+  "desc": "@part.eqvThird.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["ep", "eq", "er"],
+        "background": ["sym", "trans"],
+        "solution": [
+          "s0 = allE[t=ep](sym)",
+          "s1 = allE[t=eq](s0)",
+          "y = mp(s1, p)",
+          "t0 = allE[t=eq](trans)",
+          "t1 = allE[t=ep](t0)",
+          "t2 = allE[t=er](t1)",
+          "c = andI(y, q)",
+          "r = mp(t2, c)",
+          "goal <- r"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "sym": "∀x. ∀y. Rel(x, y) → Rel(y, x)",
+              "trans": "∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z)",
+              "p": "Rel(ep, eq)",
+              "q": "Rel(ep, er)"
+            },
+            "goal": "Rel(eq, er)"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,25 +1,12 @@
 {
   "title": "@level.q-wd.title",
-  "intro": [
-    {
-      "t": "@level.q-wd.intro.0.t"
-    },
-    {
-      "t": "@level.q-wd.intro.1.t"
-    }
-  ],
+  "intro": [{ "t": "@level.q-wd.intro.0.t" }, { "t": "@level.q-wd.intro.1.t" }],
   "tasks": [
     {
       "id": "q-wd",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ep",
-        "eq",
-        "fg"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ep", "eq", "fg"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -35,20 +22,15 @@
         }
       ],
       "solution": [
-        "e = number-systems/clsE(h)",
+        "e = qed/clsE(h)",
         "g0 = qed/allE[t=ep](resp)",
         "g1 = qed/allE[t=eq](g0)",
         "g2 = qed/mp(g1, e)",
-        "r = number-systems/clsEq(g2)",
+        "r = qed/clsEq(g2)",
         "goal <- r"
       ],
       "brief": "@level.q-wd.tasks.q-wd.brief",
-      "publishes": [
-        {
-          "part": "clsResp",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/clsResp", "variant": "base" }]
     }
   ],
   "after": "@level.q-wd.after"

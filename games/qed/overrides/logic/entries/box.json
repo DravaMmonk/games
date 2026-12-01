@@ -1,7 +1,7 @@
 {
-  "at": "qed/assume",
+  "at": "proof-logic/assume",
   "see": [
-    "qed/assumption",
-    "qed/deduction"
+    "proof-logic/assumption",
+    "proof-logic/deduction"
   ]
 }

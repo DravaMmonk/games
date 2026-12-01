@@ -1,0 +1,35 @@
+{
+  "title": "@level.s-append.title",
+  "after": "@level.s-append.after",
+  "adds": ["qed/append"],
+  "withholds": ["qed/mp.use=impE", "qed/mp.use=cut", "qed/andE.use=conjE", "qed/allE.use=spec"],
+  "tray": "qed/prover",
+  "intro": [{ "t": "@level.s-append.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "s-append",
+      "kind": "logic/machine",
+      "want": "logic/proved",
+      "backtrack": true,
+      "brief": "@level.s-append.tasks.s-append.brief",
+      "hint": ["@level.s-append.tasks.s-append.hint.0"],
+      "tests": [
+        { "goal": "Rain ∨ Wind", "hyps": ["Wind"] },
+        { "goal": "Rain ∨ Wind", "hyps": ["Rain"] },
+        { "goal": "Wet ∨ Slip", "hyps": ["Slip"] }
+      ],
+      "solution": [
+        "left = logic/directBackward-qed_orI[use=[\"disjI1\"]](in)",
+        "right = logic/directBackward-qed_orI[use=[\"disjI2\"]](in)",
+        "both = qed/append(first: left, second: right)",
+        "close = logic/directBackward-logic_assumption(both)",
+        "out <- close"
+      ],
+      "naive": [
+        "left = logic/directBackward-qed_orI[use=[\"disjI1\"]](in)",
+        "close = logic/directBackward-logic_assumption(left)",
+        "out <- close"
+      ]
+    }
+  ]
+}

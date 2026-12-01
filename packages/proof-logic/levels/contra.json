@@ -1,0 +1,49 @@
+{
+  "title": "@level.contra.title",
+  "intro": [{ "t": "@level.contra.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "contra",
+      "kind": "logic/proof",
+      "tests": [{ "goal": "(A → B) → (¬B → ¬A)" }],
+      "cases": [{ "A": "Rain", "B": "Wet" }, { "A": "Exam", "B": "Study" }],
+      "hint": ["@level.contra.tasks.contra.hint.0", "@level.contra.tasks.contra.hint.1"],
+      "solution": [
+        "f = qed/impI[A=\"A -> B\"](body: g) {",
+        "  body {",
+        "    g = qed/impI[A=\"~B\"](body: t) {",
+        "      body {",
+        "        t = qed/chain(f.body, g.body)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- f"
+      ],
+      "tray": "qed/proof",
+      "step": "@level.contra.tasks.contra.step"
+    },
+    {
+      "id": "mt-1",
+      "kind": "logic/proof",
+      "step": "@level.contra.tasks.mt-1.step",
+      "tests": [{ "premises": { "p": "A → B", "q": "B → C", "r": "¬C" }, "goal": "¬A" }],
+      "cases": [{ "A": "Rain", "B": "Wet", "C": "Slip" }, { "A": "Alarm", "B": "Up", "C": "OnTime" }],
+      "hint": ["@level.contra.tasks.mt-1.hint.0"],
+      "solution": ["c1 = qed/chain(p, q)", "c2 = qed/chain(c1, r)", "goal <- c2"],
+      "tray": "qed/proof",
+      "intro": [{ "t": "@level.contra.tasks.mt-1.intro.0.t" }]
+    },
+    {
+      "id": "mt-2",
+      "kind": "logic/truth",
+      "step": "@level.contra.tasks.mt-2.step",
+      "ask": "counter",
+      "formulas": ["(Rain → Wet) → (¬Rain → ¬Wet)"],
+      "brief": "@level.contra.tasks.mt-2.brief",
+      "hint": ["@level.contra.tasks.mt-2.hint.0", "@level.contra.tasks.mt-2.hint.1"],
+      "intro": [{ "t": "@level.contra.tasks.mt-2.intro.0.t" }],
+      "tray": "qed/proof"
+    }
+  ]
+}

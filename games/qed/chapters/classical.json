@@ -5,35 +5,67 @@
     "desc": "@course.eras.classical.chapter.desc"
   },
   "levels": [
-    "qed/c-wall",
-    "qed/raa",
-    "qed/lemCases",
-    "qed/byContra",
-    "qed/s-lem",
-    "qed/kk-one",
-    "qed/c-dneg",
-    "qed/demorgan",
-    "qed/kk-two",
-    "qed/c-arrow",
-    "qed/q-dm",
-    "qed/kk-three",
-    "qed/c-dist",
-    "qed/peirce",
-    "qed/au-iff",
-    "qed/drinker",
-    "qed/sp-nnf",
-    "qed/c-contra",
-    "qed/c-either"
+    "proof-logic/c-wall",
+    "proof-logic/raa",
+    "proof-logic/lemCases",
+    "proof-logic/byContra",
+    "proof-logic/s-lem",
+    "proof-logic/kk-one",
+    "proof-logic/c-dneg",
+    "proof-logic/demorgan",
+    "proof-logic/kk-two",
+    "proof-logic/c-arrow",
+    "proof-logic/q-dm",
+    "proof-logic/kk-three",
+    "proof-logic/c-dist",
+    "proof-logic/peirce",
+    "proof-logic/au-iff",
+    "proof-logic/drinker",
+    "proof-logic/sp-nnf",
+    "proof-logic/c-contra",
+    "proof-logic/c-either"
   ],
   "rows": [
-    ["qed/c-wall"],
-    ["qed/raa"],
-    ["qed/lemCases", "qed/byContra", "qed/s-lem"],
-    ["qed/kk-one", "qed/c-dneg", "qed/demorgan"],
-    ["qed/kk-two", "qed/c-arrow", "qed/q-dm"],
-    ["qed/kk-three", "qed/c-dist", null],
-    ["qed/peirce", "qed/au-iff", "qed/drinker"],
-    [null, "qed/sp-nnf", "qed/c-contra"],
-    [null, null, "qed/c-either"]
+    [
+      "proof-logic/c-wall"
+    ],
+    [
+      "proof-logic/raa"
+    ],
+    [
+      "proof-logic/lemCases",
+      "proof-logic/byContra",
+      "proof-logic/s-lem"
+    ],
+    [
+      "proof-logic/kk-one",
+      "proof-logic/c-dneg",
+      "proof-logic/demorgan"
+    ],
+    [
+      "proof-logic/kk-two",
+      "proof-logic/c-arrow",
+      "proof-logic/q-dm"
+    ],
+    [
+      "proof-logic/kk-three",
+      "proof-logic/c-dist",
+      null
+    ],
+    [
+      "proof-logic/peirce",
+      "proof-logic/au-iff",
+      "proof-logic/drinker"
+    ],
+    [
+      null,
+      "proof-logic/sp-nnf",
+      "proof-logic/c-contra"
+    ],
+    [
+      null,
+      null,
+      "proof-logic/c-either"
+    ]
   ]
 }

@@ -1,0 +1,26 @@
+{
+  "title": "@level.au-negate.title",
+  "withholds": ["qed/mp.use=impE", "qed/mp.use=cut", "qed/andE.use=conjE", "qed/allE.use=spec"],
+  "tray": "qed/prover",
+  "intro": [{ "t": "@level.au-negate.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "au-negate",
+      "kind": "logic/machine",
+      "want": "logic/becomes",
+      "brief": "@level.au-negate.tasks.au-negate.brief",
+      "hint": ["@level.au-negate.tasks.au-negate.hint.0"],
+      "tests": [
+        { "goal": "Wet", "hyps": ["Rain → Wet", "Rain"], "becomes": [["Rain → Wet; Rain; ¬Wet ⊢ ⊥"]] },
+        { "goal": "Rain ∨ ¬Rain", "becomes": [["¬(Rain ∨ ¬Rain) ⊢ ⊥"]] },
+        {
+          "goal": "Bus → OnTime",
+          "hyps": ["Bus → Up", "Up → OnTime"],
+          "becomes": [["Bus → Up; Up → OnTime; ¬(Bus → OnTime) ⊢ ⊥"]]
+        }
+      ],
+      "solution": ["a = logic/directBackward-qed_raa(in)", "b = logic/directBackward-qed_impI(a)", "out <- b"],
+      "naive": ["a = logic/directBackward-qed_raa(in)", "out <- a"]
+    }
+  ]
+}

@@ -1,29 +1,16 @@
 {
   "title": "@level.q-kernel.title",
-  "intro": [
-    {
-      "t": "@level.q-kernel.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.q-kernel.intro.0.t" }],
   "tasks": [
     {
       "id": "q-kernel-refl",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ff"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ff"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
-        {
-          "premises": {
-            "dker": "∀x. ∀y. Rel(x, y) ↔ app(ff, x) = app(ff, y)"
-          },
-          "goal": "∀x. Rel(x, x)"
-        }
+        { "premises": { "dker": "∀x. ∀y. Rel(x, y) ↔ app(ff, x) = app(ff, y)" }, "goal": "∀x. Rel(x, x)" }
       ],
       "solution": [
         "g = qed/allI(body: r) {",
@@ -43,19 +30,13 @@
     {
       "id": "q-kernel-sym",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ff"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ff"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "dker": "∀x. ∀y. Rel(x, y) ↔ app(ff, x) = app(ff, y)"
-          },
+          "premises": { "dker": "∀x. ∀y. Rel(x, y) ↔ app(ff, x) = app(ff, y)" },
           "goal": "∀x. ∀y. Rel(x, y) → Rel(y, x)"
         }
       ],
@@ -86,26 +67,18 @@
       ],
       "step": "@level.q-kernel.tasks.q-kernel-sym.step",
       "brief": "@level.q-kernel.tasks.q-kernel-sym.brief",
-      "hint": [
-        "@level.q-kernel.tasks.q-kernel-sym.hint.0"
-      ]
+      "hint": ["@level.q-kernel.tasks.q-kernel-sym.hint.0"]
     },
     {
       "id": "q-kernel-trans",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ff"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ff"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "dker": "∀x. ∀y. Rel(x, y) ↔ app(ff, x) = app(ff, y)"
-          },
+          "premises": { "dker": "∀x. ∀y. Rel(x, y) ↔ app(ff, x) = app(ff, y)" },
           "goal": "∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z)"
         }
       ],

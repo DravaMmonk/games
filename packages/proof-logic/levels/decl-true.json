@@ -1,0 +1,50 @@
+{
+  "title": "@level.decl-true.title",
+  "intro": [{ "t": "@level.decl-true.intro.0.t" }],
+  "after": "@level.decl-true.after",
+  "tasks": [
+    {
+      "id": "decl-true",
+      "kind": "logic/iso",
+      "declare": "@level.decl-true.tasks.decl-true.declare",
+      "target": "Truth",
+      "symbolicWords": { "Truth": "⊤" },
+      "sentences": ["A"],
+      "tests": [
+        { "given": [], "make": true },
+        { "given": ["A"], "make": true },
+        { "given": ["Truth"], "goal": "B", "make": false },
+        { "given": ["Truth"], "goal": "A", "make": false },
+        { "given": ["Truth", "A", "A → C"], "goal": "C", "make": true }
+      ],
+      "solution": [{ "binds": [], "needs": [] }],
+      "play": "logic/audit",
+      "want": "logic/agree",
+      "boards": [{ "rules": [{ "binds": [], "needs": [] }] }],
+      "slots": [
+        { "given": [], "fixed": ["given", "goal"] },
+        { "given": ["A"], "fixed": ["given", "goal"] },
+        { "given": ["Truth"], "goal": "B", "fixed": ["given", "goal"] },
+        { "given": ["Truth"], "goal": "A", "fixed": ["given", "goal"] },
+        { "given": ["Truth", "A", "A → C"], "goal": "C", "fixed": ["given", "goal"] }
+      ],
+      "answer": [
+        { "given": [], "make": true },
+        { "given": ["A"], "make": true },
+        { "given": ["Truth"], "goal": "B", "make": false },
+        { "given": ["Truth"], "goal": "A", "make": false },
+        { "given": ["Truth", "A", "A → C"], "goal": "C", "make": true }
+      ],
+      "naive": [
+        { "given": [], "make": true },
+        { "given": ["A"], "make": true },
+        { "given": ["Truth"], "goal": "B", "make": false },
+        { "given": ["Truth"], "goal": "A", "make": true },
+        { "given": ["Truth", "A", "A → C"], "goal": "C", "make": true }
+      ],
+      "brief": "@level.decl-true.tasks.decl-true.brief",
+      "hint": ["@level.decl-true.tasks.decl-true.hint.0"],
+      "cases": [{ "A": "Rain", "B": "Moon", "C": "Wet" }, { "A": "Exam", "B": "Pigs", "C": "Pass" }]
+    }
+  ]
+}

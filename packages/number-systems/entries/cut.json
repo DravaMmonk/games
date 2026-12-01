@@ -1,7 +1,1 @@
-{
-  "title": "@entry.cut.title",
-  "at": "d-cut",
-  "body": [
-    "@entry.cut.body.0"
-  ]
-}
+{ "title": "@entry.cut.title", "at": "d-cut", "body": ["@entry.cut.body.0"] }

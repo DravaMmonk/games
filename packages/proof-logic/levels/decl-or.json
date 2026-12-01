@@ -1,0 +1,59 @@
+{
+  "title": "@level.decl-or.title",
+  "intro": [{ "t": "@level.decl-or.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "decl-or-1",
+      "kind": "logic/iso",
+      "step": "@level.decl-or.tasks.decl-or-1.step",
+      "say": "@level.decl-or.tasks.decl-or-1.say",
+      "play": "logic/audit",
+      "boards": [{ "rules": [{ "binds": [], "needs": ["A"] }] }],
+      "slots": 1,
+      "caseGoal": "A",
+      "answer": [{ "given": ["A ∨ B"], "goal": "A", "make": false }],
+      "naive": [{ "given": ["A"], "goal": "A", "make": true }],
+      "brief": "@level.decl-or.tasks.decl-or-1.brief",
+      "hint": ["@level.decl-or.tasks.decl-or-1.hint.0"],
+      "declare": "@level.decl-or.tasks.decl-or-1.declare",
+      "target": "A ∨ B",
+      "sentences": ["A", "B"],
+      "tests": [
+        { "given": ["A"], "make": true },
+        { "given": ["B"], "make": true },
+        { "given": ["A", "B"], "make": true },
+        { "given": [], "make": false },
+        { "given": ["A ∨ B"], "goal": "A", "make": false },
+        { "given": ["A ∨ B", "A → C", "B → C"], "goal": "C", "make": true },
+        { "given": ["A ∨ B", "A → C"], "goal": "C", "make": false }
+      ],
+      "solution": [{ "binds": [], "needs": ["A"] }, { "binds": [], "needs": ["B"] }],
+      "cases": [{ "A": "Sat", "B": "Sun", "C": "Rest" }, { "A": "Bus", "B": "Bike", "C": "OnTime" }],
+      "adds": ["qed/orE", "qed/orI"]
+    },
+    {
+      "id": "decl-or-3",
+      "kind": "logic/iso",
+      "step": "@level.decl-or.tasks.decl-or-3.step",
+      "brief": "@level.decl-or.tasks.decl-or-3.brief",
+      "say": "@level.decl-or.tasks.decl-or-3.say",
+      "hint": ["@level.decl-or.tasks.decl-or-3.hint.0"],
+      "declare": "@level.decl-or.tasks.decl-or-3.declare",
+      "target": "A ∨ B",
+      "sentences": ["A", "B"],
+      "tests": [
+        { "given": ["A"], "make": true },
+        { "given": ["B"], "make": true },
+        { "given": ["A", "B"], "make": true },
+        { "given": [], "make": false },
+        { "given": ["A ∨ B"], "goal": "A", "make": false },
+        { "given": ["A ∨ B", "A → C", "B → C"], "goal": "C", "make": true },
+        { "given": ["A ∨ B", "A → C"], "goal": "C", "make": false }
+      ],
+      "solution": [{ "binds": [], "needs": ["A"] }, { "binds": [], "needs": ["B"] }],
+      "naive": [{ "binds": [], "needs": ["A"] }],
+      "cases": [{ "A": "Sat", "B": "Sun", "C": "Rest" }, { "A": "Bus", "B": "Bike", "C": "OnTime" }],
+      "after": "@level.decl-or.tasks.decl-or-3.after"
+    }
+  ]
+}

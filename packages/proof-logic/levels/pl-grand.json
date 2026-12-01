@@ -1,0 +1,52 @@
+{
+  "title": "@level.pl-grand.title",
+  "after": "@level.pl-grand.after",
+  "withholds": ["qed/mp.use=impE", "qed/mp.use=cut", "qed/andE.use=conjE", "qed/allE.use=spec"],
+  "tray": "qed/prover",
+  "intro": [{ "t": "@level.pl-grand.intro.0.t" }, { "t": "@level.pl-grand.intro.1.t" }],
+  "tasks": [
+    {
+      "id": "pl-grand",
+      "kind": "logic/machine",
+      "want": "logic/answers",
+      "backtrack": true,
+      "rules": {
+        "grand": {
+          "name": "@level.pl-grand.tasks.pl-grand.rules.grand.name",
+          "premises": ["Parent(?x, ?y)", "Parent(?y, ?z)"],
+          "conclusion": "Grand(?x, ?z)"
+        }
+      },
+      "brief": "@level.pl-grand.tasks.pl-grand.brief",
+      "hint": ["@level.pl-grand.tasks.pl-grand.hint.0", "@level.pl-grand.tasks.pl-grand.hint.1"],
+      "tests": [
+        {
+          "goal": "Grand(?w, k)",
+          "hyps": ["Parent(i, j)", "Parent(j, k)", "Parent(j, l)", "Parent(l, m)", "Parent(n, m)"],
+          "answers": ["i"]
+        },
+        {
+          "goal": "Grand(j, ?w)",
+          "hyps": ["Parent(i, j)", "Parent(j, k)", "Parent(j, l)", "Parent(l, m)", "Parent(n, m)"],
+          "answers": ["m"]
+        },
+        {
+          "goal": "Grand(i, ?w)",
+          "hyps": ["Parent(i, j)", "Parent(j, k)", "Parent(j, l)", "Parent(l, m)", "Parent(n, m)"],
+          "answers": ["k", "l"]
+        }
+      ],
+      "solution": [
+        "step1 = logic/directBackward-grand(in)",
+        "step2 = logic/directBackward-logic_assumption(step1)",
+        "step3 = logic/directBackward-logic_assumption(step2)",
+        "out <- step3"
+      ],
+      "naive": [
+        "step1 = logic/directBackward-grand(in)",
+        "step2 = logic/directBackward-logic_assumption(step1)",
+        "out <- step2"
+      ]
+    }
+  ]
+}

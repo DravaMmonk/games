@@ -1,7 +1,0 @@
-{
-  "edges": {
-    "remove": [
-      { "from": "qed/decl-strength", "to": "qed/decl-or" }
-    ]
-  }
-}

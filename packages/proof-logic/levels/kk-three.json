@@ -1,0 +1,44 @@
+{
+  "title": "@level.kk-three.title",
+  "tasks": [
+    {
+      "id": "kk-three-1",
+      "kind": "logic/gates",
+      "tray": "qed/gates",
+      "step": "@level.kk-three.tasks.kk-three-1.step",
+      "blind": true,
+      "target": "KA ↔ ¬KA ∨ KB",
+      "brief": "@level.kk-three.tasks.kk-three-1.brief",
+      "hint": ["@level.kk-three.tasks.kk-three-1.hint.0"],
+      "solution": ["na = qed/gNot(KA)", "o = qed/gOr(na, KB)", "e = qed/gIff(KA, o)", "out <- e"]
+    },
+    {
+      "id": "kk-three-2",
+      "kind": "logic/proof",
+      "tray": "qed/proof",
+      "step": "@level.kk-three.tasks.kk-three-2.step",
+      "tests": [{ "premises": { "p": "A ↔ ¬A ∨ B" }, "goal": "A ∧ B" }],
+      "cases": [{ "A": "KA", "B": "KB" }, { "A": "KC", "B": "KD" }],
+      "hint": ["@level.kk-three.tasks.kk-three-2.hint.0", "@level.kk-three.tasks.kk-three-2.hint.1"],
+      "solution": [
+        "l = qed/lem[A=A]()",
+        "e = qed/andE(p)",
+        "o = qed/orE(l, left: o.left, right: m) {",
+        "  right {",
+        "    i = qed/orI[other=B, side=right](o.right)",
+        "    m = qed/mp(e.right, i)",
+        "  }",
+        "}",
+        "says = qed/mp(e.left, o)",
+        "c = qed/orE(says, left: no, right: c.right) {",
+        "  left {",
+        "    m2 = qed/mp(c.left, o)",
+        "    no = qed/botE[C=B](m2)",
+        "  }",
+        "}",
+        "both = qed/andI(o, c)",
+        "goal <- both"
+      ]
+    }
+  ]
+}

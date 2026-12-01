@@ -1,0 +1,26 @@
+{
+  "title": "@level.machine-cite.title",
+  "adds": ["logic/assumption"],
+  "withholds": ["qed/mp.use=impE", "qed/mp.use=cut", "qed/andE.use=conjE"],
+  "tray": "qed/prover",
+  "intro": [
+    { "t": "@level.machine-cite.intro.0.t" },
+    { "t": "@level.machine-cite.intro.1.t" },
+    { "t": "@level.machine-cite.intro.2.t" }
+  ],
+  "after": "@level.machine-cite.after",
+  "tasks": [
+    {
+      "id": "machine-cite",
+      "kind": "logic/machine",
+      "want": "logic/proved",
+      "brief": "@level.machine-cite.tasks.machine-cite.brief",
+      "hint": ["@level.machine-cite.tasks.machine-cite.hint.0"],
+      "tests": [
+        { "goal": "Rain", "hyps": ["Wind", "Rain"] },
+        { "goal": "Wet → Slip", "hyps": ["Wet → Slip", "Wind"] }
+      ],
+      "solution": ["step1 = logic/directBackward-logic_assumption(in)", "out <- step1"]
+    }
+  ]
+}

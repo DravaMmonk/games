@@ -1,0 +1,27 @@
+{
+  "title": "@level.x-merge.title",
+  "tray": "qed/proof",
+  "without": ["qed/impI", "qed/chain", "qed/swap", "qed/merge"],
+  "tasks": [
+    {
+      "id": "x-merge",
+      "kind": "logic/proof",
+      "sentences": ["A → A"],
+      "tests": [{ "premises": { "p": "A → (A → B)" }, "goal": "A → B" }],
+      "cases": [{ "A": "Rain", "B": "Wet" }, { "A": "Hungry", "B": "Eat" }],
+      "briefNote": "@level.x-merge.tasks.x-merge.briefNote",
+      "hint": ["@level.x-merge.tasks.x-merge.hint.0", "@level.x-merge.tasks.x-merge.hint.1"],
+      "solution": [
+        "s = qed/axS[A=A, B=A, C=B]()",
+        "s2 = qed/axS[A=A, B=\"A -> A\", C=A]()",
+        "k1 = qed/axK[A=A, B=\"A -> A\"]()",
+        "k2 = qed/axK[A=A, B=A]()",
+        "m = qed/mp(s, p)",
+        "m1 = qed/mp(s2, k1)",
+        "m2 = qed/mp(m1, k2)",
+        "m3 = qed/mp(m, m2)",
+        "goal <- m3"
+      ]
+    }
+  ]
+}

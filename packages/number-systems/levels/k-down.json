@@ -1,21 +1,12 @@
 {
   "title": "@level.k-down.title",
-  "intro": [
-    {
-      "t": "@level.k-down.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.k-down.intro.0.t" }],
   "tasks": [
     {
       "id": "k-down",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "fam",
-        "uu"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["fam", "uu"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -68,13 +59,8 @@
     {
       "id": "k-nomax",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "fam",
-        "uu"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["fam", "uu"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -121,9 +107,7 @@
         "}",
         "goal <- g"
       ],
-      "sentences": [
-        "∃x. Mem(x, fam) ∧ Mem(y, x)"
-      ],
+      "sentences": ["∃x. Mem(x, fam) ∧ Mem(y, x)"],
       "step": "@level.k-down.tasks.k-nomax.step",
       "brief": "@level.k-down.tasks.k-nomax.brief"
     }

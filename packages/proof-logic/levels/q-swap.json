@@ -1,0 +1,104 @@
+{
+  "title": "@level.q-swap.title",
+  "intro": [{ "t": "@level.q-swap.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "q-swap-1",
+      "kind": "logic/model",
+      "step": "@level.q-swap.tasks.q-swap-1.step",
+      "say": "@level.q-swap.tasks.q-swap-1.say",
+      "given": ["∀y. ∃x. Likes(x, y)"],
+      "goal": "∃x. ∀y. Likes(x, y)",
+      "answer": { "size": 2, "preds": { "Likes": ["0,0", "1,1"] } },
+      "brief": "@level.q-swap.tasks.q-swap-1.brief",
+      "hint": ["@level.q-swap.tasks.q-swap-1.hint.0"]
+    },
+    {
+      "id": "q-swap-2",
+      "kind": "logic/proof",
+      "step": "@level.q-swap.tasks.q-swap-2.step",
+      "tests": [{ "premises": { "p": "∃x. ∀y. R(x, y)" }, "goal": "∀y. ∃x. R(x, y)" }],
+      "cases": [{ "R": "Likes" }, { "R": "Older" }],
+      "hint": ["@level.q-swap.tasks.q-swap-2.hint.0", "@level.q-swap.tasks.q-swap-2.hint.1"],
+      "solution": [
+        "g = qed/allI(body: f) {",
+        "  body {",
+        "    f = qed/exE(p, body: i) {",
+        "      body {",
+        "        e = qed/allE[t=a](f.body)",
+        "        i = qed/exI(e)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "tray": "qed/proof",
+      "after": "@level.q-swap.tasks.q-swap-2.after"
+    },
+    {
+      "id": "q-move-1",
+      "kind": "logic/proof",
+      "step": "@level.q-swap.tasks.q-move-1.step",
+      "tests": [{ "premises": { "p": "∀x. P(x) → Q" }, "goal": "(∃x. P(x)) → Q" }],
+      "cases": [{ "P": "IsLate", "Q": "Angry" }, { "P": "Cries", "Q": "Woken" }],
+      "hint": ["@level.q-swap.tasks.q-move-1.hint.0"],
+      "solution": [
+        "g = qed/impI[A=\"exists x. P(x)\"](body: f) {",
+        "  body {",
+        "    f = qed/exE(g.body, body: m) {",
+        "      body {",
+        "        e = qed/allE[t=a](p)",
+        "        m = qed/mp(e, f.body)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "tray": "qed/proof",
+      "intro": [{ "t": "@level.q-swap.tasks.q-move-1.intro.0.t" }]
+    },
+    {
+      "id": "q-move-2",
+      "kind": "logic/proof",
+      "step": "@level.q-swap.tasks.q-move-2.step",
+      "tests": [{ "premises": { "p": "(∃x. P(x)) → Q" }, "goal": "∀x. P(x) → Q" }],
+      "cases": [{ "P": "IsLate", "Q": "Angry" }, { "P": "Cries", "Q": "Woken" }],
+      "hint": ["@level.q-swap.tasks.q-move-2.hint.0"],
+      "solution": [
+        "g = qed/allI(body: h) {",
+        "  body {",
+        "    h = qed/impI[A=\"P(a)\"](body: m) {",
+        "      body {",
+        "        i = qed/exI(h.body)",
+        "        m = qed/mp(p, i)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "tray": "qed/proof"
+    },
+    {
+      "id": "q-bigger",
+      "kind": "logic/proof",
+      "tests": [{ "premises": { "p": "∀x. R(x, s(x))" }, "goal": "∀x. ∃y. R(x, y)" }],
+      "cases": [{ "R": "Less" }, { "R": "Older" }],
+      "hint": ["@level.q-swap.tasks.q-bigger.hint.0"],
+      "solution": [
+        "g = qed/allI(body: i) {",
+        "  body {",
+        "    e = qed/allE[t=a](p)",
+        "    i = qed/exI(e)",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "tray": "qed/proof",
+      "intro": [{ "t": "@level.q-swap.tasks.q-bigger.intro.0.t" }],
+      "step": "@level.q-swap.tasks.q-bigger.step"
+    }
+  ]
+}

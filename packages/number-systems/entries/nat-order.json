@@ -1,7 +1,1 @@
-{
-  "title": "@entry.nat-order.title",
-  "at": "o-le",
-  "body": [
-    "@entry.nat-order.body.0"
-  ]
-}
+{ "title": "@entry.nat-order.title", "at": "o-le", "body": ["@entry.nat-order.body.0"] }

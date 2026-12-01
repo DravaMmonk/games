@@ -1,7 +1,1 @@
-{
-  "mark": "logic/formulaOr",
-  "icon": "Rows3",
-  "name": "∨",
-  "desc": "@symbol.formulaOr.desc",
-  "at": "g-or"
-}
+{ "mark": "logic/formulaOr", "icon": "Rows3", "name": "∨", "desc": "@symbol.formulaOr.desc" }

@@ -1,0 +1,35 @@
+{
+  "name": "@part.clsResp.name",
+  "desc": "@part.clsResp.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["ep", "eq", "fg"],
+        "background": ["dcls", "sym", "trans", "resp"],
+        "solution": [
+          "e = clsE(h)",
+          "g0 = allE[t=ep](resp)",
+          "g1 = allE[t=eq](g0)",
+          "g2 = mp(g1, e)",
+          "r = clsEq(g2)",
+          "goal <- r"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)",
+              "sym": "∀x. ∀y. Rel(x, y) → Rel(y, x)",
+              "trans": "∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z)",
+              "resp": "∀x. ∀y. Rel(x, y) → Rel(app(fg, x), app(fg, y))",
+              "h": "Mem(eq, cls(ep))"
+            },
+            "goal": "cls(app(fg, ep)) = cls(app(fg, eq))"
+          }
+        ]
+      }
+    }
+  ]
+}

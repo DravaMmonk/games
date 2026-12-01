@@ -1,0 +1,20 @@
+{
+  "title": "@level.mergeBoth.title",
+  "tray": "qed/proof",
+  "tasks": [
+    {
+      "id": "mergeBoth",
+      "kind": "logic/proof",
+      "tests": [{ "premises": { "p": "A → (A → B)", "q": "A → (B → C)" }, "goal": "A → C" }],
+      "cases": [{ "A": "Rain", "B": "Wet", "C": "Slip" }, { "A": "Hungry", "B": "Eat", "C": "Full" }],
+      "hint": ["@level.mergeBoth.tasks.mergeBoth.hint.0", "@level.mergeBoth.tasks.mergeBoth.hint.1"],
+      "solution": [
+        "g1 = qed/merge(p)",
+        "w = qed/swap(q)",
+        "c = qed/chain(g1, w)",
+        "g2 = qed/merge(c)",
+        "goal <- g2"
+      ]
+    }
+  ]
+}

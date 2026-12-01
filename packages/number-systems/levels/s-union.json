@@ -1,18 +1,12 @@
 {
   "title": "@level.s-union.title",
-  "intro": [
-    {
-      "t": "@level.s-union.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.s-union.intro.0.t" }],
   "after": "@level.s-union.after",
   "tasks": [
     {
       "id": "s-union-def",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "consts": [],
       "say": "@level.s-union.tasks.s-union-def.say",
       "target": "∀s. ∀t. ∀x. Mem(x, union(s, t)) ↔ Mem(x, s) ∨ Mem(x, t)",
@@ -26,22 +20,13 @@
     {
       "id": "s-union-left",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb",
-        "ep"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb", "ep"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "duni": "∀s. ∀t. ∀x. Mem(x, union(s, t)) ↔ Mem(x, s) ∨ Mem(x, t)",
-            "p": "Mem(ep, sa)"
-          },
+          "premises": { "duni": "∀s. ∀t. ∀x. Mem(x, union(s, t)) ↔ Mem(x, s) ∨ Mem(x, t)", "p": "Mem(ep, sa)" },
           "goal": "Mem(ep, union(sa, sb))"
         }
       ],
@@ -56,32 +41,18 @@
         "goal <- r"
       ],
       "step": "@level.s-union.tasks.s-union-left.step",
-      "publishes": [
-        {
-          "part": "unionL",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/unionL", "variant": "base" }]
     },
     {
       "id": "s-union-right",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb",
-        "ep"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb", "ep"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "duni": "∀s. ∀t. ∀x. Mem(x, union(s, t)) ↔ Mem(x, s) ∨ Mem(x, t)",
-            "p": "Mem(ep, sb)"
-          },
+          "premises": { "duni": "∀s. ∀t. ∀x. Mem(x, union(s, t)) ↔ Mem(x, s) ∨ Mem(x, t)", "p": "Mem(ep, sb)" },
           "goal": "Mem(ep, union(sa, sb))"
         }
       ],
@@ -96,24 +67,13 @@
         "goal <- r"
       ],
       "step": "@level.s-union.tasks.s-union-right.step",
-      "publishes": [
-        {
-          "part": "unionR",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/unionR", "variant": "base" }]
     },
     {
       "id": "s-union-elim",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb",
-        "ep"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb", "ep"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -135,59 +95,40 @@
         "goal <- r"
       ],
       "step": "@level.s-union.tasks.s-union-elim.step",
-      "publishes": [
-        {
-          "part": "unionE",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/unionE", "variant": "base" }]
     },
     {
       "id": "s-union-comm",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb"],
       "tray": "qed/proof",
       "cases": [],
-      "tests": [
-        {
-          "premises": {},
-          "goal": "Sub(union(sa, sb), union(sb, sa))"
-        }
-      ],
+      "tests": [{ "premises": {}, "goal": "Sub(union(sa, sb), union(sb, sa))" }],
       "brief": "@level.s-union.tasks.s-union-comm.brief",
       "solution": [
         "f = qed/allI(body: h) {",
         "  body {",
         "    h = qed/impI[A=\"Mem(a, union(sa, sb))\"](body: o) {",
         "      body {",
-        "        e = number-systems/unionE(h.body)",
+        "        e = qed/unionE(h.body)",
         "        o = qed/orE(e, left: l, right: r) {",
         "          left {",
-        "            l = number-systems/unionR[sa=sb](o.left)",
+        "            l = qed/unionR[sa=sb](o.left)",
         "          }",
         "          right {",
-        "            r = number-systems/unionL[sb=sa](o.right)",
+        "            r = qed/unionL[sb=sa](o.right)",
         "          }",
         "        }",
         "      }",
         "    }",
         "  }",
         "}",
-        "s = number-systems/subI(f)",
+        "s = qed/subI(f)",
         "goal <- s"
       ],
-      "sentences": [
-        "Mem(x, union(sa, sb))"
-      ],
-      "hint": [
-        "@level.s-union.tasks.s-union-comm.hint.0"
-      ],
+      "sentences": ["Mem(x, union(sa, sb))"],
+      "hint": ["@level.s-union.tasks.s-union-comm.hint.0"],
       "step": "@level.s-union.tasks.s-union-comm.step"
     }
   ]

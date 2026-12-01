@@ -1,0 +1,37 @@
+{
+  "adds": ["qed/replay", "qed/clausify"],
+  "tray": "qed/prover",
+  "title": "@level.au-wrong.title",
+  "intro": [{ "t": "@level.au-wrong.intro.0.t" }],
+  "after": "@level.au-wrong.after",
+  "tasks": [
+    {
+      "id": "au-wrong-1",
+      "kind": "logic/machine",
+      "want": "logic/fails",
+      "backtrack": true,
+      "step": "@level.au-wrong.tasks.au-wrong-1.step",
+      "preset": ["c1"],
+      "tests": [
+        { "goal": "Wet", "hyps": ["Rain ∨ Wind", "¬Rain ∨ ¬Wind"] },
+        { "goal": "Late", "hyps": ["Bus ∨ ¬Up", "Up ∨ ¬Bus"] }
+      ],
+      "adds": ["qed/oracle"],
+      "brief": "@level.au-wrong.tasks.au-wrong-1.brief",
+      "hint": ["@level.au-wrong.tasks.au-wrong-1.hint.0"],
+      "solution": ["c0 = qed/clausify(in)", "c1 = qed/oracle(c0)", "c2 = qed/replay(c1)", "out <- c2"],
+      "local": ["qed/oracle"]
+    },
+    {
+      "id": "au-wrong-2",
+      "kind": "logic/truth",
+      "step": "@level.au-wrong.tasks.au-wrong-2.step",
+      "ask": "counter",
+      "formulas": ["(Rain ∨ Wind) ∧ (¬Rain ∨ ¬Wind) → Wet"],
+      "intro": [{ "t": "@level.au-wrong.tasks.au-wrong-2.intro.0.t" }],
+      "brief": "@level.au-wrong.tasks.au-wrong-2.brief",
+      "hint": ["@level.au-wrong.tasks.au-wrong-2.hint.0"]
+    }
+  ],
+  "local": ["qed/replay", "qed/clausify"]
+}

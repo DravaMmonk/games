@@ -1,32 +1,16 @@
 {
   "title": "@level.c-hotel.title",
-  "intro": [
-    {
-      "t": "@level.c-hotel.intro.0.t"
-    },
-    {
-      "t": "@level.c-hotel.intro.1.t"
-    }
-  ],
+  "intro": [{ "t": "@level.c-hotel.intro.0.t" }, { "t": "@level.c-hotel.intro.1.t" }],
   "tasks": [
     {
       "id": "c-hotel-onto",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "zero"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["zero"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
-        {
-          "premises": {
-            "ex": "∀y. y = zero ∨ (∃x. y = s(x))"
-          },
-          "goal": "∀y. ¬(y = zero) → (∃x. s(x) = y)"
-        }
+        { "premises": { "ex": "∀y. y = zero ∨ (∃x. y = s(x))" }, "goal": "∀y. ¬(y = zero) → (∃x. s(x) = y)" }
       ],
       "solution": [
         "g = qed/allI(body: h) {",
@@ -57,29 +41,16 @@
       ],
       "step": "@level.c-hotel.tasks.c-hotel-onto.step",
       "brief": "@level.c-hotel.tasks.c-hotel-onto.brief",
-      "hint": [
-        "@level.c-hotel.tasks.c-hotel-onto.hint.0"
-      ]
+      "hint": ["@level.c-hotel.tasks.c-hotel-onto.hint.0"]
     },
     {
       "id": "c-hotel-free",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "zero"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["zero"],
       "tray": "qed/proof",
       "cases": [],
-      "tests": [
-        {
-          "premises": {
-            "nz": "∀x. ¬(s(x) = zero)"
-          },
-          "goal": "¬(∀y. ∃x. s(x) = y)"
-        }
-      ],
+      "tests": [{ "premises": { "nz": "∀x. ¬(s(x) = zero)" }, "goal": "¬(∀y. ∃x. s(x) = y)" }],
       "solution": [
         "f = qed/impI[A=\"forall y. exists x. s(x) = y\"](body: m) {",
         "  body {",
@@ -96,9 +67,7 @@
       ],
       "step": "@level.c-hotel.tasks.c-hotel-free.step",
       "brief": "@level.c-hotel.tasks.c-hotel-free.brief",
-      "hint": [
-        "@level.c-hotel.tasks.c-hotel-free.hint.0"
-      ]
+      "hint": ["@level.c-hotel.tasks.c-hotel-free.hint.0"]
     }
   ],
   "after": "@level.c-hotel.after"

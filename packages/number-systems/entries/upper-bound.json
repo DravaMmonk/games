@@ -1,7 +1,1 @@
-{
-  "title": "@entry.upper-bound.title",
-  "at": "r-bound",
-  "body": [
-    "@entry.upper-bound.body.0"
-  ]
-}
+{ "title": "@entry.upper-bound.title", "at": "r-bound", "body": ["@entry.upper-bound.body.0"] }

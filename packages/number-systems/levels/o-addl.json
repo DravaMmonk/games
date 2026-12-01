@@ -1,50 +1,35 @@
 {
   "title": "@level.o-addl.title",
-  "intro": [
-    {
-      "t": "@level.o-addl.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.o-addl.intro.0.t" }],
   "tasks": [
     {
       "id": "o-addl",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "em",
-        "en",
-        "ep"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["em", "en", "ep"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "assoc": "∀x. ∀y. ∀z. plus(plus(x, y), z) = plus(x, plus(y, z))",
-            "p": "Le(em, en)"
-          },
+          "premises": { "assoc": "∀x. ∀y. ∀z. plus(plus(x, y), z) = plus(x, plus(y, z))", "p": "Le(em, en)" },
           "goal": "Le(plus(ep, em), plus(ep, en))"
         }
       ],
       "solution": [
-        "e1 = number-systems/leE(p)",
+        "e1 = qed/leE(p)",
         "m = qed/exE(e1, body: r) {",
         "  body {",
         "    a0 = qed/allE[t=ep](assoc)",
         "    a1 = qed/allE[t=em](a0)",
         "    a2 = qed/allE[t=a](a1)",
         "    w1 = qed/rewrite[at=[0]](m.body, a2)",
-        "    r = number-systems/leI(w1)",
+        "    r = qed/leI(w1)",
         "  }",
         "}",
         "goal <- m"
       ],
       "brief": "@level.o-addl.tasks.o-addl.brief",
-      "hint": [
-        "@level.o-addl.tasks.o-addl.hint.0"
-      ]
+      "hint": ["@level.o-addl.tasks.o-addl.hint.0"]
     }
   ]
 }

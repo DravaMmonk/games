@@ -1,0 +1,26 @@
+{
+  "title": "@level.machine-rewrite.title",
+  "withholds": ["qed/mp.use=impE", "qed/mp.use=cut", "qed/andE.use=conjE"],
+  "tray": "qed/prover",
+  "intro": [{ "t": "@level.machine-rewrite.intro.0.t" }],
+  "after": "@level.machine-rewrite.after",
+  "tasks": [
+    {
+      "id": "machine-rewrite",
+      "kind": "logic/machine",
+      "want": "logic/proved",
+      "brief": "@level.machine-rewrite.tasks.machine-rewrite.brief",
+      "hint": ["@level.machine-rewrite.tasks.machine-rewrite.hint.0"],
+      "tests": [
+        { "goal": "Rain ∧ Wind", "hyps": ["Rain ↔ Wet", "Wet ∧ Wind"] },
+        { "goal": "Wind → Wet", "hyps": ["Wet ↔ Slip", "Wind → Slip"] }
+      ],
+      "solution": [
+        "step1 = logic/directRewrite-qed_iffSubst[use=[\"hyp.iff\"]](in)",
+        "close = logic/directBackward-logic_assumption(step1)",
+        "out <- close"
+      ],
+      "naive": ["step1 = logic/directBackward-logic_assumption(in)", "out <- step1"]
+    }
+  ]
+}

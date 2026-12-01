@@ -1,7 +1,7 @@
 {
-  "at": "qed/g-not",
+  "at": "proof-logic/g-not",
   "see": [
-    "qed/truth",
-    "qed/connective"
+    "proof-logic/truth",
+    "proof-logic/connective"
   ]
 }

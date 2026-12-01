@@ -1,8 +1,1 @@
-{
-  "title": "@section.cardinality.title",
-  "values": [
-    "equinumerous",
-    "infinite",
-    "cantor"
-  ]
-}
+{ "title": "@section.cardinality.title", "values": ["equinumerous", "infinite", "cantor"] }

@@ -3,7 +3,7 @@
   "body": [
     "@glossary.entries.map.body.0"
   ],
-  "at": "qed/table",
+  "at": "proof-logic/table",
   "see": [
     "@qed/proof-board"
   ]

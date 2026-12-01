@@ -1,0 +1,70 @@
+{
+  "title": "@level.orSwap.title",
+  "tasks": [
+    {
+      "id": "orSwap",
+      "kind": "logic/proof",
+      "tests": [{ "premises": { "p": "A ∨ B" }, "goal": "B ∨ A" }],
+      "cases": [{ "A": "Bus", "B": "Bike" }, { "A": "Coffee", "B": "Tea" }],
+      "hint": ["@level.orSwap.tasks.orSwap.hint.0"],
+      "solution": [
+        "e = qed/orE(p, left: l, right: r) {",
+        "  left {",
+        "    l = qed/orI[other=B, side=left](e.left)",
+        "  }",
+        "  right {",
+        "    r = qed/orI[other=A, side=right](e.right)",
+        "  }",
+        "}",
+        "goal <- e"
+      ],
+      "tray": "qed/proof",
+      "step": "@level.orSwap.tasks.orSwap.step"
+    },
+    {
+      "id": "dsyll",
+      "kind": "logic/proof",
+      "tests": [{ "premises": { "p": "A ∨ B", "q": "¬A" }, "goal": "B" }],
+      "cases": [{ "A": "Bus", "B": "Bike" }, { "A": "Coffee", "B": "Tea" }],
+      "hint": ["@level.orSwap.tasks.dsyll.hint.0"],
+      "solution": [
+        "e = qed/orE(p, left: b, right: e.right) {",
+        "  left {",
+        "    m = qed/mp(q, e.left)",
+        "    b = qed/botE[C=B](m)",
+        "  }",
+        "}",
+        "goal <- e"
+      ],
+      "tray": "qed/proof",
+      "intro": [{ "t": "@level.orSwap.tasks.dsyll.intro.0.t" }],
+      "step": "@level.orSwap.tasks.dsyll.step",
+      "after": "@level.orSwap.tasks.dsyll.after"
+    },
+    {
+      "id": "orImp",
+      "kind": "logic/proof",
+      "tests": [{ "premises": { "p": "A → C", "q": "B → C" }, "goal": "A ∨ B → C" }],
+      "cases": [{ "A": "Bus", "B": "Bike", "C": "OnTime" }, { "A": "Sat", "B": "Sun", "C": "Rest" }],
+      "hint": ["@level.orSwap.tasks.orImp.hint.0"],
+      "solution": [
+        "f = qed/impI[A=\"A | B\"](body: e) {",
+        "  body {",
+        "    e = qed/orE(f.body, left: m1, right: m2) {",
+        "      left {",
+        "        m1 = qed/mp(p, e.left)",
+        "      }",
+        "      right {",
+        "        m2 = qed/mp(q, e.right)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- f"
+      ],
+      "tray": "qed/proof",
+      "intro": [{ "t": "@level.orSwap.tasks.orImp.intro.0.t" }],
+      "step": "@level.orSwap.tasks.orImp.step"
+    }
+  ]
+}

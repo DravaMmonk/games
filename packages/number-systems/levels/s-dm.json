@@ -1,68 +1,47 @@
 {
   "title": "@level.s-dm.title",
-  "intro": [
-    {
-      "t": "@level.s-dm.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.s-dm.intro.0.t" }],
   "tasks": [
     {
       "id": "s-dm",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb",
-        "sc"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb", "sc"],
       "tray": "qed/proof",
       "cases": [],
-      "tests": [
-        {
-          "premises": {},
-          "goal": "Sub(diff(sa, union(sb, sc)), inter(diff(sa, sb), diff(sa, sc)))"
-        }
-      ],
+      "tests": [{ "premises": {}, "goal": "Sub(diff(sa, union(sb, sc)), inter(diff(sa, sb), diff(sa, sc)))" }],
       "brief": "@level.s-dm.tasks.s-dm.brief",
       "solution": [
         "f = qed/allI(body: h) {",
         "  body {",
         "    h = qed/impI[A=\"Mem(a, diff(sa, union(sb, sc)))\"](body: r) {",
         "      body {",
-        "        e = number-systems/diffE(h.body)",
+        "        e = qed/diffE(h.body)",
         "        n = qed/andE(e)",
         "        nb = qed/impI[A=\"Mem(a, sb)\"](body: m1) {",
         "          body {",
-        "            u1 = number-systems/unionL[sb=sc](nb.body)",
+        "            u1 = qed/unionL[sb=sc](nb.body)",
         "            m1 = qed/mp(n.right, u1)",
         "          }",
         "        }",
         "        nc = qed/impI[A=\"Mem(a, sc)\"](body: m2) {",
         "          body {",
-        "            u2 = number-systems/unionR[sa=sb](nc.body)",
+        "            u2 = qed/unionR[sa=sb](nc.body)",
         "            m2 = qed/mp(n.right, u2)",
         "          }",
         "        }",
-        "        d1 = number-systems/diffI(n.left, nb)",
-        "        d2 = number-systems/diffI(n.left, nc)",
-        "        r = number-systems/interI(d1, d2)",
+        "        d1 = qed/diffI(n.left, nb)",
+        "        d2 = qed/diffI(n.left, nc)",
+        "        r = qed/interI(d1, d2)",
         "      }",
         "    }",
         "  }",
         "}",
-        "s = number-systems/subI(f)",
+        "s = qed/subI(f)",
         "goal <- s"
       ],
-      "sentences": [
-        "Mem(x, diff(sa, union(sb, sc)))",
-        "Mem(x, sb)",
-        "Mem(x, sc)"
-      ],
-      "hint": [
-        "@level.s-dm.tasks.s-dm.hint.0"
-      ]
+      "sentences": ["Mem(x, diff(sa, union(sb, sc)))", "Mem(x, sb)", "Mem(x, sc)"],
+      "hint": ["@level.s-dm.tasks.s-dm.hint.0"]
     }
   ]
 }

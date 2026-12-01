@@ -1,0 +1,34 @@
+{
+  "name": "@part.unionL.name",
+  "desc": "@part.unionL.desc",
+  "family": "logic/lemma",
+  "settings": { "sb": { "control": "select", "label": "B", "from": "logic/instances()" } },
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["sa", "sb", "ep"],
+        "background": ["duni"],
+        "solution": [
+          "d0 = allE[t=sa](duni)",
+          "d1 = allE[t=sb](d0)",
+          "d2 = allE[t=ep](d1)",
+          "du = andE(d2)",
+          "o = orI[other=\"Mem(ep, sb)\", side=right](p)",
+          "r = mp(du.right, o)",
+          "goal <- r"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "duni": "∀s. ∀t. ∀x. Mem(x, union(s, t)) ↔ Mem(x, s) ∨ Mem(x, t)",
+              "p": "Mem(ep, sa)"
+            },
+            "goal": "Mem(ep, union(sa, sb))"
+          }
+        ]
+      }
+    }
+  ]
+}

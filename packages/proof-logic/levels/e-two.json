@@ -1,0 +1,22 @@
+{
+  "title": "@level.e-two.title",
+  "tray": "qed/gates",
+  "tasks": [
+    {
+      "id": "e-two",
+      "kind": "logic/gates",
+      "target": "(KA ↔ ¬KB) ∧ (KB ↔ KA ∧ KB)",
+      "blind": true,
+      "brief": "@level.e-two.tasks.e-two.brief",
+      "hint": ["@level.e-two.tasks.e-two.hint.0", "@level.e-two.tasks.e-two.hint.1"],
+      "solution": [
+        "nb = qed/gNot(KB)",
+        "ab = qed/gAnd(KA, KB)",
+        "e1 = qed/gIff(KA, nb)",
+        "e2 = qed/gIff(KB, ab)",
+        "all = qed/gAnd(e1, e2)",
+        "out <- all"
+      ]
+    }
+  ]
+}

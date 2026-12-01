@@ -1,7 +1,1 @@
-{
-  "title": "@entry.intersection.title",
-  "at": "s-inter",
-  "body": [
-    "@entry.intersection.body.0"
-  ]
-}
+{ "title": "@entry.intersection.title", "at": "s-inter", "body": ["@entry.intersection.body.0"] }

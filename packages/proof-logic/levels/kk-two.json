@@ -1,0 +1,52 @@
+{
+  "title": "@level.kk-two.title",
+  "intro": [{ "t": "@level.kk-two.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "kk-two-1",
+      "kind": "logic/gates",
+      "tray": "qed/gates",
+      "step": "@level.kk-two.tasks.kk-two-1.step",
+      "blind": true,
+      "target": "KA ↔ ¬KA ∧ ¬KB",
+      "brief": "@level.kk-two.tasks.kk-two-1.brief",
+      "hint": ["@level.kk-two.tasks.kk-two-1.hint.0"],
+      "solution": [
+        "na = qed/gNot(KA)",
+        "nb = qed/gNot(KB)",
+        "both = qed/gAnd(na, nb)",
+        "e = qed/gIff(KA, both)",
+        "out <- e"
+      ]
+    },
+    {
+      "id": "kk-two-2",
+      "kind": "logic/proof",
+      "tray": "qed/proof",
+      "step": "@level.kk-two.tasks.kk-two-2.step",
+      "tests": [{ "premises": { "p": "A ↔ ¬A ∧ ¬B" }, "goal": "¬A ∧ B" }],
+      "cases": [{ "A": "KA", "B": "KB" }, { "A": "KC", "B": "KD" }],
+      "hint": ["@level.kk-two.tasks.kk-two-2.hint.0", "@level.kk-two.tasks.kk-two-2.hint.1"],
+      "solution": [
+        "na = qed/impI[A=A](body: m2) {",
+        "  body {",
+        "    m1 = qed/mp(e.left, na.body)",
+        "    s = qed/andE(m1)",
+        "    m2 = qed/mp(s.left, na.body)",
+        "  }",
+        "}",
+        "nnb = qed/impI[A=\"~B\"](body: m3) {",
+        "  body {",
+        "    c = qed/andI(na, nnb.body)",
+        "    m3 = qed/mp(t, c)",
+        "  }",
+        "}",
+        "e = qed/andE(p)",
+        "b = qed/raa(nnb)",
+        "t = qed/chain(e.right, na)",
+        "both = qed/andI(na, b)",
+        "goal <- both"
+      ]
+    }
+  ]
+}

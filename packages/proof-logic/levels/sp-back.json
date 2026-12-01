@@ -1,0 +1,21 @@
+{
+  "title": "@level.sp-back.title",
+  "withholds": ["qed/mp.use=impE", "qed/mp.use=cut", "qed/andE.use=conjE", "qed/allE.use=spec"],
+  "tray": "qed/prover",
+  "intro": [{ "t": "@level.sp-back.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "sp-back",
+      "kind": "logic/machine",
+      "want": "logic/becomes",
+      "brief": "@level.sp-back.tasks.sp-back.brief",
+      "hint": ["@level.sp-back.tasks.sp-back.hint.0"],
+      "tests": [
+        { "goal": "Wind ∧ Wet", "hyps": ["Rain ↔ Wet"], "becomes": [["Rain ↔ Wet ⊢ Wind ∧ Rain"]] },
+        { "goal": "Fall → Wet", "hyps": ["Slip ↔ Fall"], "becomes": [["Slip ↔ Fall ⊢ Slip → Wet"]] }
+      ],
+      "solution": ["a = logic/directRewrite-qed_iffSubst[use=[\"hyp.iff.reverse\"]](in)", "out <- a"],
+      "naive": ["a = logic/directRewrite-qed_iffSubst[use=[\"hyp.iff\"]](in)", "out <- a"]
+    }
+  ]
+}

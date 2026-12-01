@@ -1,7 +1,1 @@
-{
-  "title": "@entry.subset.title",
-  "at": "s-sub",
-  "body": [
-    "@entry.subset.body.0"
-  ]
-}
+{ "title": "@entry.subset.title", "at": "s-sub", "body": ["@entry.subset.body.0"] }

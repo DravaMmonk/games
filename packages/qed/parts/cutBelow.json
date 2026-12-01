@@ -1,0 +1,66 @@
+{
+  "name": "@part.cutBelow.name",
+  "desc": "@part.cutBelow.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["cc", "cd", "ep"],
+        "background": ["downc", "downd", "trich"],
+        "solution": [
+          "f2 = allI(body: g2) {",
+          "  body {",
+          "    g2 = impI[A=\"Mem(a, cc)\"](body: o2) {",
+          "      body {",
+          "        t0 = allE[t=a](trich)",
+          "        t1 = allE[t=ep](t0)",
+          "        o2 = orE(t1, left: x1, right: o3) {",
+          "          left {",
+          "            d0 = allE[t=ep](downd)",
+          "            d1 = allE[t=a](d0)",
+          "            dc = andI(hp, o2.left)",
+          "            x1 = mp(d1, dc)",
+          "          }",
+          "          right {",
+          "            o3 = orE(o2.right, left: x2, right: x3) {",
+          "              left {",
+          "                rb = refl[t=a]()",
+          "                fl = rewrite[at=[0]](o3.left, rb)",
+          "                x2 = rewrite[at=[0]](fl, hp)",
+          "              }",
+          "              right {",
+          "                c0 = allE[t=a](downc)",
+          "                c1 = allE[t=ep](c0)",
+          "                cb = andI(g2.body, o3.right)",
+          "                ac = mp(c1, cb)",
+          "                bt = mp(hn, ac)",
+          "                x3 = botE[C=\"Mem(a, cd)\"](bt)",
+          "              }",
+          "            }",
+          "          }",
+          "        }",
+          "      }",
+          "    }",
+          "  }",
+          "}",
+          "s = subI(f2)",
+          "goal <- s"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "downc": "(∀x. ∀y. Mem(x, cc) ∧ Lt(y, x) → Mem(y, cc))",
+              "downd": "(∀x. ∀y. Mem(x, cd) ∧ Lt(y, x) → Mem(y, cd))",
+              "trich": "∀x. ∀y. Lt(x, y) ∨ (x = y ∨ Lt(y, x))",
+              "hp": "Mem(ep, cd)",
+              "hn": "¬Mem(ep, cc)"
+            },
+            "goal": "Sub(cc, cd)"
+          }
+        ]
+      }
+    }
+  ]
+}

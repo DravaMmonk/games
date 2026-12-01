@@ -1,7 +1,1 @@
-{
-  "title": "@entry.cancellation.title",
-  "at": "o-cancel",
-  "body": [
-    "@entry.cancellation.body.0"
-  ]
-}
+{ "title": "@entry.cancellation.title", "at": "o-cancel", "body": ["@entry.cancellation.body.0"] }

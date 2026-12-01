@@ -1,0 +1,24 @@
+{
+  "title": "@level.x-chain.title",
+  "tray": "qed/proof",
+  "without": ["qed/impI", "qed/chain", "qed/swap", "qed/merge"],
+  "after": "@level.x-chain.after",
+  "tasks": [
+    {
+      "id": "x-chain",
+      "kind": "logic/proof",
+      "tests": [{ "premises": { "p": "A → B", "q": "B → C" }, "goal": "A → C" }],
+      "cases": [{ "A": "Rain", "B": "Wet", "C": "Slip" }, { "A": "Alarm", "B": "Up", "C": "OnTime" }],
+      "briefNote": "@level.x-chain.tasks.x-chain.briefNote",
+      "hint": ["@level.x-chain.tasks.x-chain.hint.0", "@level.x-chain.tasks.x-chain.hint.1"],
+      "solution": [
+        "k = qed/axK[A=\"B -> C\", B=A]()",
+        "s = qed/axS[A=A, B=B, C=C]()",
+        "m1 = qed/mp(k, q)",
+        "m2 = qed/mp(s, m1)",
+        "m3 = qed/mp(m2, p)",
+        "goal <- m3"
+      ]
+    }
+  ]
+}

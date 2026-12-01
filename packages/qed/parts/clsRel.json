@@ -1,0 +1,35 @@
+{
+  "name": "@part.clsRel.name",
+  "desc": "@part.clsRel.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["ep", "eq"],
+        "background": ["dcls", "refl", "sym"],
+        "solution": [
+          "s0 = clsSelf[ep=ep]()",
+          "w = rewrite[at=[0]](p, s0)",
+          "e = clsE(w)",
+          "y0 = allE[t=eq](sym)",
+          "y1 = allE[t=ep](y0)",
+          "r = mp(y1, e)",
+          "goal <- r"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)",
+              "refl": "∀x. Rel(x, x)",
+              "sym": "∀x. ∀y. Rel(x, y) → Rel(y, x)",
+              "p": "cls(ep) = cls(eq)"
+            },
+            "goal": "Rel(ep, eq)"
+          }
+        ]
+      }
+    }
+  ]
+}

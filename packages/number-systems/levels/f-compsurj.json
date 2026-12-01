@@ -1,21 +1,12 @@
 {
   "title": "@level.f-compsurj.title",
-  "intro": [
-    {
-      "t": "@level.f-compsurj.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.f-compsurj.intro.0.t" }],
   "tasks": [
     {
       "id": "f-compsurj",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ff",
-        "fg"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ff", "fg"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -52,19 +43,9 @@
         "}",
         "goal <- g1"
       ],
-      "sentences": [
-        "exists x. app(comp(fg, ff), x) = x"
-      ],
-      "hint": [
-        "@level.f-compsurj.tasks.f-compsurj.hint.0",
-        "@level.f-compsurj.tasks.f-compsurj.hint.1"
-      ],
-      "publishes": [
-        {
-          "part": "compSurj",
-          "variant": "base"
-        }
-      ]
+      "sentences": ["exists x. app(comp(fg, ff), x) = x"],
+      "hint": ["@level.f-compsurj.tasks.f-compsurj.hint.0", "@level.f-compsurj.tasks.f-compsurj.hint.1"],
+      "publishes": [{ "part": "qed/compSurj", "variant": "base" }]
     }
   ]
 }

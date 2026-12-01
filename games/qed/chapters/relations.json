@@ -1,0 +1,41 @@
+{
+  "machine": "prover",
+  "chapter": {
+    "title": "@chapter.relations.title",
+    "desc": "@chapter.relations.desc"
+  },
+  "levels": [
+    "number-systems/r-rel",
+    "number-systems/r-trans",
+    "number-systems/r-pair",
+    "number-systems/r-fake",
+    "number-systems/r-order",
+    "number-systems/r-prod",
+    "number-systems/r-eqv",
+    "number-systems/r-bound",
+    "number-systems/r-total",
+    "number-systems/r-least"
+  ],
+  "rows": [
+    [
+      "number-systems/r-rel"
+    ],
+    [
+      "number-systems/r-trans",
+      "number-systems/r-pair"
+    ],
+    [
+      "number-systems/r-fake",
+      "number-systems/r-order",
+      "number-systems/r-prod"
+    ],
+    [
+      "number-systems/r-eqv",
+      "number-systems/r-bound",
+      "number-systems/r-total"
+    ],
+    [
+      "number-systems/r-least"
+    ]
+  ]
+}

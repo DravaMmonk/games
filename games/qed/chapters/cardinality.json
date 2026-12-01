@@ -1,0 +1,29 @@
+{
+  "machine": "prover",
+  "levels": [
+    "number-systems/c-bij",
+    "number-systems/c-comp",
+    "number-systems/c-hotel",
+    "number-systems/c-diag",
+    "number-systems/c-cantor",
+    "number-systems/c-pairs"
+  ],
+  "rows": [
+    [
+      "number-systems/c-bij"
+    ],
+    [
+      "number-systems/c-comp",
+      "number-systems/c-hotel",
+      "number-systems/c-diag"
+    ],
+    [
+      "number-systems/c-cantor",
+      "number-systems/c-pairs"
+    ]
+  ],
+  "chapter": {
+    "title": "@chapter.cardinality.title",
+    "desc": "@chapter.cardinality.desc"
+  }
+}

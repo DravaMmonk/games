@@ -1,0 +1,28 @@
+{
+  "title": "@level.c-either.title",
+  "tray": "qed/proof",
+  "intro": [{ "t": "@level.c-either.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "c-either",
+      "kind": "logic/proof",
+      "tests": [{ "premises": { "p": "A → B", "q": "¬A → C" }, "goal": "B ∨ C" }],
+      "cases": [{ "A": "Rain", "B": "Bus", "C": "Bike" }, { "A": "Exam", "B": "Study", "C": "Rest" }],
+      "hint": ["@level.c-either.tasks.c-either.hint.0", "@level.c-either.tasks.c-either.hint.1"],
+      "solution": [
+        "l = qed/lem[A=A]()",
+        "e = qed/orE(l, left: i1, right: i2) {",
+        "  left {",
+        "    m1 = qed/mp(p, e.left)",
+        "    i1 = qed/orI[other=C, side=right](m1)",
+        "  }",
+        "  right {",
+        "    m2 = qed/mp(q, e.right)",
+        "    i2 = qed/orI[other=B, side=left](m2)",
+        "  }",
+        "}",
+        "goal <- e"
+      ]
+    }
+  ]
+}

@@ -1,52 +1,5 @@
 {
   "title": "@level.s-mem.title",
-  "opens": [
-    "qed/impI",
-    "qed/mp",
-    "qed/andI",
-    "qed/andE",
-    "qed/orI",
-    "qed/orE",
-    "qed/botE",
-    "qed/raa",
-    "qed/allI",
-    "qed/allE",
-    "qed/exI",
-    "qed/exE",
-    "qed/rewrite",
-    "qed/iffSubst",
-    "qed/refl",
-    "qed/chain",
-    "qed/merge",
-    "qed/swap",
-    "qed/axK",
-    "qed/axS",
-    "qed/dist",
-    "qed/dm",
-    "qed/dneg",
-    "qed/arrow",
-    "qed/iff",
-    "qed/lem",
-    "qed/liar",
-    "qed/res",
-    "logic/assumption",
-    "logic/hyp",
-    "qed/append",
-    "qed/repeat",
-    "qed/each",
-    "qed/search",
-    "qed/skolem",
-    "qed/toClauses",
-    "qed/resolve",
-    "qed/replay",
-    "qed/oracle",
-    "qed/auto",
-    "qed/simp",
-    "qed/cnf",
-    "qed/clausify",
-    "qed/saturate",
-    "qed/metis"
-  ],
   "intro": [
     {
       "t": "@level.s-mem.intro.0.t"
@@ -60,7 +13,7 @@
       "id": "s-mem-all",
       "kind": "logic/translate",
       "words": [
-        "sets"
+        "qed/sets"
       ],
       "consts": [
         "choir",
@@ -83,7 +36,7 @@
       "id": "s-mem-some",
       "kind": "logic/translate",
       "words": [
-        "sets"
+        "qed/sets"
       ],
       "consts": [
         "choir",
@@ -103,7 +56,7 @@
       "id": "s-mem-world",
       "kind": "logic/model",
       "words": [
-        "sets"
+        "qed/sets"
       ],
       "consts": [
         "choir",

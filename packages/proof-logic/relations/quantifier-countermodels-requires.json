@@ -1,0 +1,10 @@
+{
+  "kind": "requires",
+  "edges": [
+    { "from": "fo-atoms", "to": "fo-all" },
+    { "from": "fo-atoms", "to": "fo-some" },
+    { "from": "fo-all", "to": "fo-nested" },
+    { "from": "fo-some", "to": "fo-nested" },
+    { "from": "fo-nested", "to": "p-only" }
+  ]
+}

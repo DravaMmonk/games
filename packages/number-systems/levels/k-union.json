@@ -1,24 +1,12 @@
 {
   "title": "@level.k-union.title",
-  "intro": [
-    {
-      "t": "@level.k-union.intro.0.t"
-    },
-    {
-      "t": "@level.k-union.intro.1.t"
-    }
-  ],
+  "intro": [{ "t": "@level.k-union.intro.0.t" }, { "t": "@level.k-union.intro.1.t" }],
   "tasks": [
     {
       "id": "k-union-ne",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "fam",
-        "uu"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["fam", "uu"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -52,21 +40,13 @@
       ],
       "step": "@level.k-union.tasks.k-union-ne.step",
       "brief": "@level.k-union.tasks.k-union-ne.brief",
-      "hint": [
-        "@level.k-union.tasks.k-union-ne.hint.0"
-      ]
+      "hint": ["@level.k-union.tasks.k-union-ne.hint.0"]
     },
     {
       "id": "k-union-out",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "fam",
-        "uu",
-        "bb"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["fam", "uu", "bb"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -92,7 +72,7 @@
         "            p = qed/andE(m.body)",
         "            s0 = qed/allE[t=b](hb)",
         "            s1 = qed/mp(s0, p.left)",
-        "            ab = number-systems/subE(s1, p.right)",
+        "            ab = qed/subE(s1, p.right)",
         "            bt = qed/mp(m0.body, ab)",
         "          }",
         "        }",
@@ -105,9 +85,7 @@
       ],
       "step": "@level.k-union.tasks.k-union-out.step",
       "brief": "@level.k-union.tasks.k-union-out.brief",
-      "hint": [
-        "@level.k-union.tasks.k-union-out.hint.0"
-      ]
+      "hint": ["@level.k-union.tasks.k-union-out.hint.0"]
     }
   ]
 }

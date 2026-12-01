@@ -1,21 +1,12 @@
 {
   "title": "@level.c-comp.title",
-  "intro": [
-    {
-      "t": "@level.c-comp.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.c-comp.intro.0.t" }],
   "tasks": [
     {
       "id": "c-comp",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ff",
-        "fg"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ff", "fg"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -31,8 +22,8 @@
       "solution": [
         "a = qed/andE(bf)",
         "b = qed/andE(bg)",
-        "i = number-systems/compInj(a.left, b.left)",
-        "s = number-systems/compSurj(a.right, b.right)",
+        "i = qed/compInj(a.left, b.left)",
+        "s = qed/compSurj(a.right, b.right)",
         "r = qed/andI(i, s)",
         "goal <- r"
       ],

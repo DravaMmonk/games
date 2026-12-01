@@ -1,7 +1,1 @@
-{
-  "mark": "logic/formulaForall",
-  "icon": "Rows3",
-  "name": "∀",
-  "desc": "@symbol.formulaForall.desc",
-  "at": "fo-all"
-}
+{ "mark": "logic/formulaForall", "icon": "Rows3", "name": "∀", "desc": "@symbol.formulaForall.desc" }

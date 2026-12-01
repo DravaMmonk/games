@@ -1,7 +1,1 @@
-{
-  "title": "@entry.partition.title",
-  "at": "q-meet",
-  "body": [
-    "@entry.partition.body.0"
-  ]
-}
+{ "title": "@entry.partition.title", "at": "q-meet", "body": ["@entry.partition.body.0"] }

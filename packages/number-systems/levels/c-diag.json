@@ -1,49 +1,27 @@
 {
   "title": "@level.c-diag.title",
-  "intro": [
-    {
-      "t": "@level.c-diag.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.c-diag.intro.0.t" }],
   "tasks": [
     {
       "id": "c-diag-def",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ff",
-        "dd"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ff", "dd"],
       "say": "@level.c-diag.tasks.c-diag-def.say",
       "target": "∀x. Mem(x, dd) ↔ ¬Mem(x, app(ff, x))",
-      "decoys": [
-        "∀x. Mem(x, dd) ↔ Mem(x, app(ff, x))",
-        "∀x. Mem(x, app(ff, x)) ↔ ¬Mem(x, dd)"
-      ],
+      "decoys": ["∀x. Mem(x, dd) ↔ Mem(x, app(ff, x))", "∀x. Mem(x, app(ff, x)) ↔ ¬Mem(x, dd)"],
       "brief": "@level.c-diag.tasks.c-diag-def.brief",
       "step": "@level.c-diag.tasks.c-diag-def.step"
     },
     {
       "id": "c-diag",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ff",
-        "dd"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ff", "dd"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
-        {
-          "premises": {
-            "dD": "∀x. Mem(x, dd) ↔ ¬Mem(x, app(ff, x))"
-          },
-          "goal": "∀x. ¬(app(ff, x) = dd)"
-        }
+        { "premises": { "dD": "∀x. Mem(x, dd) ↔ ¬Mem(x, app(ff, x))" }, "goal": "∀x. ¬(app(ff, x) = dd)" }
       ],
       "solution": [
         "g = qed/allI(body: f) {",
@@ -61,10 +39,7 @@
       ],
       "step": "@level.c-diag.tasks.c-diag.step",
       "brief": "@level.c-diag.tasks.c-diag.brief",
-      "hint": [
-        "@level.c-diag.tasks.c-diag.hint.0",
-        "@level.c-diag.tasks.c-diag.hint.1"
-      ]
+      "hint": ["@level.c-diag.tasks.c-diag.hint.0", "@level.c-diag.tasks.c-diag.hint.1"]
     }
   ],
   "after": "@level.c-diag.after"

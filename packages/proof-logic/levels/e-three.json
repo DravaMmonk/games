@@ -1,0 +1,28 @@
+{
+  "title": "@level.e-three.title",
+  "tray": "qed/gates",
+  "intro": [{ "t": "@level.e-three.intro.0.t" }],
+  "after": "@level.e-three.after",
+  "tasks": [
+    {
+      "id": "e-three",
+      "kind": "logic/gates",
+      "target": "(KA ↔ ¬KB) ∧ (KB ↔ ¬KC) ∧ (KC ↔ ¬KA ∧ ¬KB)",
+      "blind": true,
+      "brief": "@level.e-three.tasks.e-three.brief",
+      "hint": ["@level.e-three.tasks.e-three.hint.0", "@level.e-three.tasks.e-three.hint.1"],
+      "solution": [
+        "na = qed/gNot(KA)",
+        "nb = qed/gNot(KB)",
+        "nc = qed/gNot(KC)",
+        "e1 = qed/gIff(KA, nb)",
+        "e2 = qed/gIff(KB, nc)",
+        "c = qed/gAnd(na, nb)",
+        "e3 = qed/gIff(KC, c)",
+        "b12 = qed/gAnd(e1, e2)",
+        "all = qed/gAnd(b12, e3)",
+        "out <- all"
+      ]
+    }
+  ]
+}

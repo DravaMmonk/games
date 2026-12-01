@@ -1,7 +1,1 @@
-{
-  "title": "@entry.constructor.title",
-  "at": "n-decl",
-  "body": [
-    "@entry.constructor.body.0"
-  ]
-}
+{ "title": "@entry.constructor.title", "at": "n-decl", "body": ["@entry.constructor.body.0"] }

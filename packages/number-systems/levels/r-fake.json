@@ -1,41 +1,25 @@
 {
   "title": "@level.r-fake.title",
-  "intro": [
-    {
-      "t": "@level.r-fake.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.r-fake.intro.0.t" }],
   "after": "@level.r-fake.after",
   "tasks": [
     {
       "id": "r-fake-world",
       "kind": "logic/model",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "consts": [],
       "say": "@level.r-fake.tasks.r-fake-world.say",
-      "given": [
-        "∀x. ∀y. Rel(x, y) → Rel(y, x)",
-        "∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z)"
-      ],
+      "given": ["∀x. ∀y. Rel(x, y) → Rel(y, x)", "∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z)"],
       "goal": "∀x. Rel(x, x)",
-      "answer": {
-        "size": 1,
-        "preds": {}
-      },
+      "answer": { "size": 1, "preds": {} },
       "brief": "@level.r-fake.tasks.r-fake-world.brief",
-      "hint": [
-        "@level.r-fake.tasks.r-fake-world.hint.0"
-      ],
+      "hint": ["@level.r-fake.tasks.r-fake-world.hint.0"],
       "step": "@level.r-fake.tasks.r-fake-world.step"
     },
     {
       "id": "r-fake-fix",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "consts": [],
       "tray": "qed/proof",
       "cases": [],
@@ -70,9 +54,7 @@
         "}",
         "goal <- f"
       ],
-      "hint": [
-        "@level.r-fake.tasks.r-fake-fix.hint.0"
-      ],
+      "hint": ["@level.r-fake.tasks.r-fake-fix.hint.0"],
       "step": "@level.r-fake.tasks.r-fake-fix.step"
     }
   ]

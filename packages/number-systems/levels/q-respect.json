@@ -1,17 +1,11 @@
 {
   "title": "@level.q-respect.title",
-  "intro": [
-    {
-      "t": "@level.q-respect.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.q-respect.intro.0.t" }],
   "tasks": [
     {
       "id": "q-respect-world",
       "kind": "logic/model",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "consts": [],
       "say": "@level.q-respect.tasks.q-respect-world.say",
       "given": [
@@ -20,36 +14,16 @@
         "∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z)"
       ],
       "goal": "∀x. ∀y. Rel(x, y) → (Tall(x) → Tall(y))",
-      "answer": {
-        "size": 2,
-        "preds": {
-          "Rel": [
-            "0,0",
-            "0,1",
-            "1,0",
-            "1,1"
-          ],
-          "Tall": [
-            "0"
-          ]
-        }
-      },
+      "answer": { "size": 2, "preds": { "Rel": ["0,0", "0,1", "1,0", "1,1"], "Tall": ["0"] } },
       "brief": "@level.q-respect.tasks.q-respect-world.brief",
       "step": "@level.q-respect.tasks.q-respect-world.step",
-      "hint": [
-        "@level.q-respect.tasks.q-respect-world.hint.0"
-      ]
+      "hint": ["@level.q-respect.tasks.q-respect-world.hint.0"]
     },
     {
       "id": "q-respect",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ep",
-        "eq"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ep", "eq"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -64,7 +38,7 @@
         }
       ],
       "solution": [
-        "e = number-systems/clsE(h)",
+        "e = qed/clsE(h)",
         "i0 = qed/allE[t=ep](inv)",
         "i1 = qed/allE[t=eq](i0)",
         "i2 = qed/mp(i1, e)",

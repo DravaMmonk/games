@@ -1,28 +1,17 @@
 {
   "title": "@level.k-sup.title",
-  "intro": [
-    {
-      "t": "@level.k-sup.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.k-sup.intro.0.t" }],
   "tasks": [
     {
       "id": "k-sup-ub",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "fam",
-        "uu"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["fam", "uu"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "dU": "∀x. Mem(x, uu) ↔ (∃c. Mem(c, fam) ∧ Mem(x, c))"
-          },
+          "premises": { "dU": "∀x. Mem(x, uu) ↔ (∃c. Mem(c, fam) ∧ Mem(x, c))" },
           "goal": "(∀c. Mem(c, fam) → Sub(c, uu))"
         }
       ],
@@ -44,7 +33,7 @@
         "            }",
         "          }",
         "        }",
-        "        s = number-systems/subI(h)",
+        "        s = qed/subI(h)",
         "      }",
         "    }",
         "  }",
@@ -57,20 +46,13 @@
     {
       "id": "k-sup-least",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "fam",
-        "uu"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["fam", "uu"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "dU": "∀x. Mem(x, uu) ↔ (∃c. Mem(c, fam) ∧ Mem(x, c))"
-          },
+          "premises": { "dU": "∀x. Mem(x, uu) ↔ (∃c. Mem(c, fam) ∧ Mem(x, c))" },
           "goal": "∀b. (∀c. Mem(c, fam) → Sub(c, b)) → Sub(uu, b)"
         }
       ],
@@ -91,14 +73,14 @@
         "                    p = qed/andE(m.body)",
         "                    s0 = qed/allE[t=d](f.body)",
         "                    s1 = qed/mp(s0, p.left)",
-        "                    w = number-systems/subE(s1, p.right)",
+        "                    w = qed/subE(s1, p.right)",
         "                  }",
         "                }",
         "              }",
         "            }",
         "          }",
         "        }",
-        "        s = number-systems/subI(h)",
+        "        s = qed/subI(h)",
         "      }",
         "    }",
         "  }",
@@ -111,13 +93,8 @@
     {
       "id": "k-sup",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "fam",
-        "uu"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["fam", "uu"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [

@@ -1,0 +1,41 @@
+{
+  "name": "@part.clsMeet.name",
+  "desc": "@part.clsMeet.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["ep", "eq", "er"],
+        "background": ["dcls", "sym", "trans"],
+        "solution": [
+          "e1 = clsE(p)",
+          "e2 = clsE(q)",
+          "y0 = allE[t=eq](sym)",
+          "y1 = allE[t=er](y0)",
+          "e3 = mp(y1, e2)",
+          "t0 = allE[t=ep](trans)",
+          "t1 = allE[t=er](t0)",
+          "t2 = allE[t=eq](t1)",
+          "c = andI(e1, e3)",
+          "e4 = mp(t2, c)",
+          "r = clsEq(e4)",
+          "goal <- r"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)",
+              "sym": "∀x. ∀y. Rel(x, y) → Rel(y, x)",
+              "trans": "∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z)",
+              "p": "Mem(er, cls(ep))",
+              "q": "Mem(er, cls(eq))"
+            },
+            "goal": "cls(ep) = cls(eq)"
+          }
+        ]
+      }
+    }
+  ]
+}

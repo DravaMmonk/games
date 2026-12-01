@@ -1,28 +1,17 @@
 {
   "title": "@level.d-rat.title",
-  "intro": [
-    {
-      "t": "@level.d-rat.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.d-rat.intro.0.t" }],
   "tasks": [
     {
       "id": "d-rat-ne",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "eq"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["eq"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "drc": "∀x. Mem(x, rc(eq)) ↔ Lt(x, eq)",
-            "noleast": "∀x. ∃y. Lt(y, x)"
-          },
+          "premises": { "drc": "∀x. Mem(x, rc(eq)) ↔ Lt(x, eq)", "noleast": "∀x. ∃y. Lt(y, x)" },
           "goal": "(∃x. Mem(x, rc(eq)))"
         }
       ],
@@ -44,20 +33,13 @@
     {
       "id": "d-rat-out",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "eq"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["eq"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "drc": "∀x. Mem(x, rc(eq)) ↔ Lt(x, eq)",
-            "irr": "∀x. ¬Lt(x, x)"
-          },
+          "premises": { "drc": "∀x. Mem(x, rc(eq)) ↔ Lt(x, eq)", "irr": "∀x. ¬Lt(x, x)" },
           "goal": "(∃x. ¬Mem(x, rc(eq)))"
         }
       ],
@@ -76,19 +58,13 @@
       ],
       "step": "@level.d-rat.tasks.d-rat-out.step",
       "brief": "@level.d-rat.tasks.d-rat-out.brief",
-      "hint": [
-        "@level.d-rat.tasks.d-rat-out.hint.0"
-      ]
+      "hint": ["@level.d-rat.tasks.d-rat-out.hint.0"]
     },
     {
       "id": "d-rat-down",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "eq"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["eq"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -133,12 +109,8 @@
     {
       "id": "d-rat-nomax",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "eq"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["eq"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -179,9 +151,7 @@
       ],
       "step": "@level.d-rat.tasks.d-rat-nomax.step",
       "brief": "@level.d-rat.tasks.d-rat-nomax.brief",
-      "hint": [
-        "@level.d-rat.tasks.d-rat-nomax.hint.0"
-      ]
+      "hint": ["@level.d-rat.tasks.d-rat-nomax.hint.0"]
     }
   ],
   "after": "@level.d-rat.after"

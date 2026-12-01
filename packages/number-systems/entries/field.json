@@ -1,7 +1,1 @@
-{
-  "title": "@entry.field.title",
-  "at": "f-inv",
-  "body": [
-    "@entry.field.body.0"
-  ]
-}
+{ "title": "@entry.field.title", "at": "f-inv", "body": ["@entry.field.body.0"] }

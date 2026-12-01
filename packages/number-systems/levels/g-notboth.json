@@ -1,21 +1,12 @@
 {
   "title": "@level.g-notboth.title",
-  "intro": [
-    {
-      "t": "@level.g-notboth.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.g-notboth.intro.0.t" }],
   "tasks": [
     {
       "id": "g-notboth",
       "kind": "logic/proof",
-      "words": [
-        "sets",
-        "numerals"
-      ],
-      "consts": [
-        "zero"
-      ],
+      "words": ["qed/sets", "qed/numerals"],
+      "consts": ["zero"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -53,27 +44,17 @@
       ],
       "step": "@level.g-notboth.tasks.g-notboth.step",
       "brief": "@level.g-notboth.tasks.g-notboth.brief",
-      "hint": [
-        "@level.g-notboth.tasks.g-notboth.hint.0"
-      ]
+      "hint": ["@level.g-notboth.tasks.g-notboth.hint.0"]
     },
     {
       "id": "g-notboth-half",
       "kind": "logic/proof",
-      "words": [
-        "sets",
-        "numerals"
-      ],
+      "words": ["qed/sets", "qed/numerals"],
       "consts": [],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
-        {
-          "premises": {
-            "hd": "∀x. half(plus(x, x)) = x"
-          },
-          "goal": "∀x. ∀y. plus(x, x) = plus(y, y) → x = y"
-        }
+        { "premises": { "hd": "∀x. half(plus(x, x)) = x" }, "goal": "∀x. ∀y. plus(x, x) = plus(y, y) → x = y" }
       ],
       "solution": [
         "g = qed/allI(body: g2) {",

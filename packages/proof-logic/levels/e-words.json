@@ -1,0 +1,44 @@
+{
+  "title": "@level.e-words.title",
+  "after": "@level.e-words.after",
+  "tray": "qed/gates",
+  "intro": [{ "t": "@level.e-words.intro.0.t" }, { "t": "@level.e-words.intro.1.t" }],
+  "tasks": [
+    {
+      "id": "e-words-warmup",
+      "kind": "logic/translate",
+      "target": "Rain ∧ Wet",
+      "step": "@level.e-words.tasks.e-words-warmup.step",
+      "brief": "@level.e-words.tasks.e-words-warmup.brief",
+      "say": "@level.e-words.tasks.e-words-warmup.say",
+      "hint": ["@level.e-words.tasks.e-words-warmup.hint.0"]
+    },
+    {
+      "id": "e-words-translate",
+      "kind": "logic/translate",
+      "target": "(Rain → Wet) ∧ (Rain ∧ ¬Wet)",
+      "step": "@level.e-words.tasks.e-words-translate.step",
+      "brief": "@level.e-words.tasks.e-words-translate.brief",
+      "say": "@level.e-words.tasks.e-words-translate.say",
+      "hint": ["@level.e-words.tasks.e-words-translate.hint.0", "@level.e-words.tasks.e-words-translate.hint.1"]
+    },
+    {
+      "id": "g-always-2",
+      "kind": "logic/gates",
+      "step": "@level.e-words.tasks.g-always-2.step",
+      "target": "(Rain → Wet) ∧ (Rain ∧ ¬Wet)",
+      "brief": "@level.e-words.tasks.g-always-2.brief",
+      "hint": ["@level.e-words.tasks.g-always-2.hint.0"],
+      "translationFrom": "e-words-translate",
+      "blind": true,
+      "solution": [
+        "i = qed/gImp(Rain, Wet)",
+        "n = qed/gNot(Wet)",
+        "a1 = qed/gAnd(Rain, n)",
+        "a2 = qed/gAnd(i, a1)",
+        "out <- a2"
+      ],
+      "publishes": [{ "part": "qed/gFalse", "variant": "base" }]
+    }
+  ]
+}

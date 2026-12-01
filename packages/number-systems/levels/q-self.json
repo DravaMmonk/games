@@ -1,75 +1,46 @@
 {
   "title": "@level.q-self.title",
-  "intro": [
-    {
-      "t": "@level.q-self.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.q-self.intro.0.t" }],
   "tasks": [
     {
       "id": "q-self",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ep"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ep"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)",
-            "refl": "∀x. Rel(x, x)"
-          },
+          "premises": { "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)", "refl": "∀x. Rel(x, x)" },
           "goal": "Mem(ep, cls(ep))"
         }
       ],
-      "solution": [
-        "r0 = qed/allE[t=ep](refl)",
-        "r = number-systems/clsI(r0)",
-        "goal <- r"
-      ],
+      "solution": ["r0 = qed/allE[t=ep](refl)", "r = qed/clsI(r0)", "goal <- r"],
       "step": "@level.q-self.tasks.q-self.step",
       "brief": "@level.q-self.tasks.q-self.brief",
-      "publishes": [
-        {
-          "part": "clsSelf",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/clsSelf", "variant": "base" }]
     },
     {
       "id": "q-self-some",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ep"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ep"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)",
-            "refl": "∀x. Rel(x, x)"
-          },
+          "premises": { "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)", "refl": "∀x. Rel(x, x)" },
           "goal": "∃y. Mem(ep, cls(y))"
         }
       ],
       "solution": [
-        "s = number-systems/clsSelf[ep=ep]()",
+        "s = qed/clsSelf[ep=ep]()",
         "x = qed/exI[target=\"exists y. Mem(ep, cls(y))\"](s)",
         "goal <- x"
       ],
       "step": "@level.q-self.tasks.q-self-some.step",
       "brief": "@level.q-self.tasks.q-self-some.brief",
-      "hint": [
-        "@level.q-self.tasks.q-self-some.hint.0"
-      ]
+      "hint": ["@level.q-self.tasks.q-self-some.hint.0"]
     }
   ],
   "after": "@level.q-self.after"

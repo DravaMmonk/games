@@ -1,18 +1,12 @@
 {
   "title": "@level.r-trans.title",
-  "intro": [
-    {
-      "t": "@level.r-trans.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.r-trans.intro.0.t" }],
   "after": "@level.r-trans.after",
   "tasks": [
     {
       "id": "r-trans-def",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "consts": [],
       "say": "@level.r-trans.tasks.r-trans-def.say",
       "target": "∀x. ∀y. ∀z. Knows(x, y) ∧ Knows(y, z) → Knows(x, z)",
@@ -26,54 +20,27 @@
     {
       "id": "r-trans-sym",
       "kind": "logic/model",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "consts": [],
       "say": "@level.r-trans.tasks.r-trans-sym.say",
-      "given": [
-        "∀x. ∀y. ∀z. Knows(x, y) ∧ Knows(y, z) → Knows(x, z)"
-      ],
+      "given": ["∀x. ∀y. ∀z. Knows(x, y) ∧ Knows(y, z) → Knows(x, z)"],
       "goal": "∀x. ∀y. Knows(x, y) → Knows(y, x)",
-      "answer": {
-        "size": 2,
-        "preds": {
-          "Knows": [
-            "0,1"
-          ]
-        }
-      },
+      "answer": { "size": 2, "preds": { "Knows": ["0,1"] } },
       "brief": "@level.r-trans.tasks.r-trans-sym.brief",
-      "hint": [
-        "@level.r-trans.tasks.r-trans-sym.hint.0"
-      ],
+      "hint": ["@level.r-trans.tasks.r-trans-sym.hint.0"],
       "step": "@level.r-trans.tasks.r-trans-sym.step"
     },
     {
       "id": "r-trans-back",
       "kind": "logic/model",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "consts": [],
       "say": "@level.r-trans.tasks.r-trans-back.say",
-      "given": [
-        "∀x. ∀y. Knows(x, y) → Knows(y, x)"
-      ],
+      "given": ["∀x. ∀y. Knows(x, y) → Knows(y, x)"],
       "goal": "∀x. ∀y. ∀z. Knows(x, y) ∧ Knows(y, z) → Knows(x, z)",
-      "answer": {
-        "size": 2,
-        "preds": {
-          "Knows": [
-            "0,1",
-            "1,0"
-          ]
-        }
-      },
+      "answer": { "size": 2, "preds": { "Knows": ["0,1", "1,0"] } },
       "brief": "@level.r-trans.tasks.r-trans-back.brief",
-      "hint": [
-        "@level.r-trans.tasks.r-trans-back.hint.0"
-      ],
+      "hint": ["@level.r-trans.tasks.r-trans-back.hint.0"],
       "step": "@level.r-trans.tasks.r-trans-back.step"
     }
   ]

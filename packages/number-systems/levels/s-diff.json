@@ -1,17 +1,11 @@
 {
   "title": "@level.s-diff.title",
-  "intro": [
-    {
-      "t": "@level.s-diff.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.s-diff.intro.0.t" }],
   "tasks": [
     {
       "id": "s-diff-def",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "consts": [],
       "say": "@level.s-diff.tasks.s-diff-def.say",
       "target": "∀s. ∀t. ∀x. Mem(x, diff(s, t)) ↔ Mem(x, s) ∧ ¬Mem(x, t)",
@@ -25,14 +19,8 @@
     {
       "id": "s-diff-elim",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb",
-        "ep"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb", "ep"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -54,24 +42,13 @@
         "goal <- r"
       ],
       "step": "@level.s-diff.tasks.s-diff-elim.step",
-      "publishes": [
-        {
-          "part": "diffE",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/diffE", "variant": "base" }]
     },
     {
       "id": "s-diff-intro",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb",
-        "ep"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb", "ep"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -95,41 +72,25 @@
         "goal <- r"
       ],
       "step": "@level.s-diff.tasks.s-diff-intro.step",
-      "publishes": [
-        {
-          "part": "diffI",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/diffI", "variant": "base" }]
     },
     {
       "id": "s-diff-disjoint",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb",
-        "empty"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb", "empty"],
       "tray": "qed/proof",
       "cases": [],
-      "tests": [
-        {
-          "premises": {},
-          "goal": "inter(diff(sa, sb), sb) = empty"
-        }
-      ],
+      "tests": [{ "premises": {}, "goal": "inter(diff(sa, sb), sb) = empty" }],
       "brief": "@level.s-diff.tasks.s-diff-disjoint.brief",
       "solution": [
         "f = qed/allI(body: h) {",
         "  body {",
         "    h = qed/impI[A=\"Mem(a, inter(diff(sa, sb), sb))\"](body: b) {",
         "      body {",
-        "        l = number-systems/interE[form=left](h.body)",
-        "        r = number-systems/interE[form=right](h.body)",
-        "        e = number-systems/diffE(l)",
+        "        l = qed/interE[form=left](h.body)",
+        "        r = qed/interE[form=right](h.body)",
+        "        e = qed/diffE(l)",
         "        n = qed/andE(e)",
         "        m = qed/mp(n.right, r)",
         "        b = qed/botE[C=\"Mem(a, empty)\"](m)",
@@ -137,18 +98,13 @@
         "    }",
         "  }",
         "}",
-        "s = number-systems/subI(f)",
-        "z = number-systems/emptySub[sa=\"inter(diff(sa, sb), sb)\"]()",
-        "q = number-systems/subAnti(s, z)",
+        "s = qed/subI(f)",
+        "z = qed/emptySub[sa=\"inter(diff(sa, sb), sb)\"]()",
+        "q = qed/subAnti(s, z)",
         "goal <- q"
       ],
-      "sentences": [
-        "Mem(x, inter(diff(sa, sb), sb))",
-        "Mem(x, empty)"
-      ],
-      "hint": [
-        "@level.s-diff.tasks.s-diff-disjoint.hint.0"
-      ],
+      "sentences": ["Mem(x, inter(diff(sa, sb), sb))", "Mem(x, empty)"],
+      "hint": ["@level.s-diff.tasks.s-diff-disjoint.hint.0"],
       "step": "@level.s-diff.tasks.s-diff-disjoint.step"
     }
   ]

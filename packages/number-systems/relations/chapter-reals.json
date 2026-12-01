@@ -1,33 +1,12 @@
 {
   "kind": "requires",
   "edges": [
-    {
-      "from": "number-systems/g-complete",
-      "to": "number-systems/d-cut"
-    },
-    {
-      "from": "number-systems/d-cut",
-      "to": "number-systems/d-rat"
-    },
-    {
-      "from": "number-systems/d-cut",
-      "to": "number-systems/d-order"
-    },
-    {
-      "from": "number-systems/d-rat",
-      "to": "number-systems/k-union"
-    },
-    {
-      "from": "number-systems/d-order",
-      "to": "number-systems/k-union"
-    },
-    {
-      "from": "number-systems/k-union",
-      "to": "number-systems/k-down"
-    },
-    {
-      "from": "number-systems/k-down",
-      "to": "number-systems/k-sup"
-    }
+    { "from": "g-complete", "to": "d-cut" },
+    { "from": "d-cut", "to": "d-rat" },
+    { "from": "d-cut", "to": "d-order" },
+    { "from": "d-rat", "to": "k-union" },
+    { "from": "d-order", "to": "k-union" },
+    { "from": "k-union", "to": "k-down" },
+    { "from": "k-down", "to": "k-sup" }
   ]
 }

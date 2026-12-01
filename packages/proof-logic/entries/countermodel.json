@@ -1,0 +1,6 @@
+{
+  "title": "@glossary.entries.countermodel.title",
+  "at": "fo-all",
+  "body": ["@glossary.entries.countermodel.body.0"],
+  "see": ["world", "soundness"]
+}

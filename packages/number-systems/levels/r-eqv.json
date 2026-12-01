@@ -1,18 +1,12 @@
 {
   "title": "@level.r-eqv.title",
-  "intro": [
-    {
-      "t": "@level.r-eqv.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.r-eqv.intro.0.t" }],
   "after": "@level.r-eqv.after",
   "tasks": [
     {
       "id": "r-eqv-def",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "consts": [],
       "say": "@level.r-eqv.tasks.r-eqv-def.say",
       "target": "(∀x. Rel(x, x)) ∧ (∀x. ∀y. Rel(x, y) → Rel(y, x)) ∧ (∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z))",
@@ -26,14 +20,8 @@
     {
       "id": "r-eqv-third",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ep",
-        "eq",
-        "er"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ep", "eq", "er"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -59,16 +47,9 @@
         "r = qed/mp(t2, c)",
         "goal <- r"
       ],
-      "hint": [
-        "@level.r-eqv.tasks.r-eqv-third.hint.0"
-      ],
+      "hint": ["@level.r-eqv.tasks.r-eqv-third.hint.0"],
       "step": "@level.r-eqv.tasks.r-eqv-third.step",
-      "publishes": [
-        {
-          "part": "eqvThird",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/eqvThird", "variant": "base" }]
     }
   ]
 }

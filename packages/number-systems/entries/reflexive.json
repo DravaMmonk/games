@@ -1,7 +1,1 @@
-{
-  "title": "@entry.reflexive.title",
-  "at": "r-rel",
-  "body": [
-    "@entry.reflexive.body.0"
-  ]
-}
+{ "title": "@entry.reflexive.title", "at": "r-rel", "body": ["@entry.reflexive.body.0"] }

@@ -1,0 +1,28 @@
+{
+  "name": "@part.leE.name",
+  "desc": "@part.leE.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["em", "en"],
+        "background": ["dle"],
+        "solution": [
+          "d0 = allE[t=em](dle)",
+          "d1 = allE[t=en](d0)",
+          "du = andE(d1)",
+          "r = mp(du.left, h)",
+          "goal <- r"
+        ],
+        "tests": [
+          {
+            "premises": { "dle": "∀x. ∀y. Le(x, y) ↔ (∃k. plus(x, k) = y)", "h": "Le(em, en)" },
+            "goal": "∃k. plus(em, k) = en"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "title": "@level.e-one.title",
+  "tray": "qed/gates",
+  "tasks": [
+    {
+      "id": "e-one",
+      "kind": "logic/gates",
+      "target": "KA ↔ (¬KA ∨ ¬KB)",
+      "blind": true,
+      "brief": "@level.e-one.tasks.e-one.brief",
+      "hint": ["@level.e-one.tasks.e-one.hint.0", "@level.e-one.tasks.e-one.hint.1"],
+      "solution": [
+        "na = qed/gNot(KA)",
+        "nb = qed/gNot(KB)",
+        "s = qed/gOr(na, nb)",
+        "e = qed/gIff(KA, s)",
+        "out <- e"
+      ]
+    }
+  ]
+}

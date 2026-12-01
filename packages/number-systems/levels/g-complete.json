@@ -1,20 +1,12 @@
 {
   "title": "@level.g-complete.title",
-  "intro": [
-    {
-      "t": "@level.g-complete.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.g-complete.intro.0.t" }],
   "tasks": [
     {
       "id": "g-complete",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa"],
       "say": "@level.g-complete.tasks.g-complete.say",
       "target": "(∃x. Mem(x, sa)) ∧ (∃u. (∀x. Mem(x, sa) → Le(x, u))) → (∃s. (∀x. Mem(x, sa) → Le(x, s)) ∧ (∀u. (∀x. Mem(x, sa) → Le(x, u)) → Le(s, u)))",
       "decoys": [

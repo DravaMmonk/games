@@ -1,0 +1,48 @@
+{
+  "consts": ["h", "i", "j", "k", "l", "m", "n"],
+  "title": "@level.fo-atoms.title",
+  "brief": "@level.fo-atoms.brief",
+  "intro": [
+    { "t": "@level.fo-atoms.intro.0.t" },
+    { "t": "@level.fo-atoms.intro.1.t" },
+    { "t": "@level.fo-atoms.intro.2.t" }
+  ],
+  "tasks": [
+    {
+      "id": "fo-atoms-1",
+      "kind": "logic/translate",
+      "step": "@level.fo-atoms.tasks.fo-atoms-1.step",
+      "decoys": ["Bird(h) ∨ Human(h)", "Likes(i, j) → Human(j)", "Mortal(h)"],
+      "say": "@level.fo-atoms.tasks.fo-atoms-1.say",
+      "target": "Parent(i, j) ∧ ¬Likes(j, i)",
+      "hint": ["@level.fo-atoms.tasks.fo-atoms-1.hint.0", "@level.fo-atoms.tasks.fo-atoms-1.hint.1"]
+    },
+    {
+      "id": "fo-atoms-2",
+      "kind": "logic/translate",
+      "step": "@level.fo-atoms.tasks.fo-atoms-2.step",
+      "decoys": ["Parent(i, j) ∧ ¬Likes(j, i)", "Likes(i, j) → Human(j)", "Mortal(h)"],
+      "say": "@level.fo-atoms.tasks.fo-atoms-2.say",
+      "target": "Bird(h) ∨ Human(h)",
+      "hint": ["@level.fo-atoms.tasks.fo-atoms-2.hint.0"]
+    },
+    {
+      "id": "fo-atoms-as-long-as",
+      "kind": "logic/translate",
+      "step": "@level.fo-atoms.tasks.fo-atoms-as-long-as.step",
+      "decoys": ["Parent(i, j) ∧ ¬Likes(j, i)", "Bird(h) ∨ Human(h)", "Likes(i, j) → Human(j)"],
+      "say": "@level.fo-atoms.tasks.fo-atoms-as-long-as.say",
+      "target": "Human(j) → Likes(i, j)",
+      "hint": ["@level.fo-atoms.tasks.fo-atoms-as-long-as.hint.0"]
+    },
+    {
+      "id": "fo-atoms-3",
+      "kind": "logic/translate",
+      "step": "@level.fo-atoms.tasks.fo-atoms-3.step",
+      "decoys": ["Parent(i, j) ∧ ¬Likes(j, i)", "Bird(h) ∨ Human(h)", "Mortal(h)"],
+      "say": "@level.fo-atoms.tasks.fo-atoms-3.say",
+      "target": "Likes(i, j) → Human(j)",
+      "hint": ["@level.fo-atoms.tasks.fo-atoms-3.hint.0"]
+    }
+  ]
+}

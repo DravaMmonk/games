@@ -12,6 +12,19 @@ export const CHAPTER = S.obj({
   ...COURSE_FIELDS,
 })
 export const CHAPTERS = S.list(S.str({ reference: 'chapter' }))
+/** A long course in parts: each part runs from its `from` chapter up to the next part's. */
+export const VOLUMES = S.list(S.obj({ title: S.text(), topic: S.opt(S.text()), from: S.str({ reference: 'chapter' }) }), { min: 2 })
+
+/** Problems with a game's parts: each starts at one of its chapters, the first at the first, the rest in order. */
+export function volumeProblems(volumes = [], chapters = []) {
+  const starts = volumes.map((volume) => chapters.indexOf(volume.from))
+  return starts.flatMap((start, k) => {
+    if (start < 0) return [{ at: `game/volumes/${k}`, says: `${volumes[k].from} is not one of the game's chapters` }]
+    if (k === 0 && start !== 0) return [{ at: 'game/volumes/0', says: 'the first part starts at the first chapter' }]
+    if (k > 0 && start <= starts[k - 1]) return [{ at: `game/volumes/${k}`, says: 'each part starts after the one before it' }]
+    return []
+  })
+}
 
 /** Add a level schema with its own task shape. Shared required fields stay required. */
 export function extendLevelSchema(base, extension, { extensionTasksFirst = false } = {}) {

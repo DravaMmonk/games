@@ -1,0 +1,53 @@
+{
+  "title": "@level.u-cantor.title",
+  "tray": "qed/proof",
+  "after": "@level.u-cantor.after",
+  "tasks": [
+    {
+      "id": "u-cantor",
+      "kind": "logic/proof",
+      "tests": [
+        {
+          "premises": { "s": "∀z. ∃x. ∀y. P(y, f(x)) ↔ P(y, z)", "d": "∃z. ∀y. P(y, z) ↔ ¬P(y, f(y))" },
+          "goal": "⊥"
+        }
+      ],
+      "cases": [{ "P": "In" }],
+      "brief": "@level.u-cantor.tasks.u-cantor.brief",
+      "hint": [
+        "@level.u-cantor.tasks.u-cantor.hint.0",
+        "@level.u-cantor.tasks.u-cantor.hint.1",
+        "@level.u-cantor.tasks.u-cantor.hint.2"
+      ],
+      "solution": [
+        "e1 = qed/exE(d, body: e2) {",
+        "  body {",
+        "    a1 = qed/allE[t=a](s)",
+        "    e2 = qed/exE(a1, body: l) {",
+        "      body {",
+        "        a3 = qed/allE[t=b](e1.body)",
+        "        a2 = qed/allE[t=b](e2.body)",
+        "        s2 = qed/andE(a3)",
+        "        s1 = qed/andE(a2)",
+        "        c1 = qed/chain(s1.left, s2.left)",
+        "        c2 = qed/chain(s2.right, s1.right)",
+        "        j = qed/andI(c1, c2)",
+        "        l = qed/liar(j)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- e1"
+      ],
+      "naive": [
+        "e1 = qed/exE(d, body: l) {",
+        "  body {",
+        "    a3 = qed/allE[t=a](e1.body)",
+        "    l = qed/liar(a3)",
+        "  }",
+        "}",
+        "goal <- e1"
+      ]
+    }
+  ]
+}

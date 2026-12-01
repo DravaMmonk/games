@@ -1,7 +1,1 @@
-{
-  "title": "@entry.modulus.title",
-  "at": "x-conj",
-  "body": [
-    "@entry.modulus.body.0"
-  ]
-}
+{ "title": "@entry.modulus.title", "at": "x-conj", "body": ["@entry.modulus.body.0"] }

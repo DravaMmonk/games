@@ -1,83 +1,35 @@
 {
   "title": "@level.o-inject.title",
-  "intro": [
-    {
-      "t": "@level.o-inject.intro.0.t"
-    },
-    {
-      "t": "@level.o-inject.intro.1.t"
-    }
-  ],
+  "intro": [{ "t": "@level.o-inject.intro.0.t" }, { "t": "@level.o-inject.intro.1.t" }],
   "tasks": [
     {
       "id": "o-inject-pred",
       "kind": "logic/define",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "fn": "pred",
       "on": 0,
       "rows": [
-        {
-          "lhs": "pred(zero)",
-          "choices": [
-            "zero",
-            "s(zero)"
-          ]
-        },
-        {
-          "lhs": "pred(s(x))",
-          "choices": [
-            "x",
-            "s(x)",
-            "pred(x)"
-          ]
-        }
+        { "lhs": "pred(zero)", "choices": ["zero", "s(zero)"] },
+        { "lhs": "pred(s(x))", "choices": ["x", "s(x)", "pred(x)"] }
       ],
       "tests": [
-        {
-          "term": "pred(s(s(zero)))",
-          "value": "s(zero)"
-        },
-        {
-          "term": "pred(s(zero))",
-          "value": "zero"
-        },
-        {
-          "term": "pred(zero)",
-          "value": "zero"
-        }
+        { "term": "pred(s(s(zero)))", "value": "s(zero)" },
+        { "term": "pred(s(zero))", "value": "zero" },
+        { "term": "pred(zero)", "value": "zero" }
       ],
-      "solution": [
-        "zero",
-        "x"
-      ],
-      "naive": [
-        "zero",
-        "pred(x)"
-      ],
+      "solution": ["zero", "x"],
+      "naive": ["zero", "pred(x)"],
       "step": "@level.o-inject.tasks.o-inject-pred.step",
       "brief": "@level.o-inject.tasks.o-inject-pred.brief"
     },
     {
       "id": "o-inject",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "zero"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["zero"],
       "tray": "qed/proof",
       "cases": [],
-      "tests": [
-        {
-          "premises": {
-            "p": "∀x. pred(s(x)) = x"
-          },
-          "goal": "∀x. ∀y. s(x) = s(y) ↔ x = y"
-        }
-      ],
+      "tests": [{ "premises": { "p": "∀x. pred(s(x)) = x" }, "goal": "∀x. ∀y. s(x) = s(y) ↔ x = y" }],
       "solution": [
         "gx = qed/allI(body: gy) {",
         "  body {",
@@ -106,16 +58,8 @@
       ],
       "step": "@level.o-inject.tasks.o-inject.step",
       "brief": "@level.o-inject.tasks.o-inject.brief",
-      "hint": [
-        "@level.o-inject.tasks.o-inject.hint.0",
-        "@level.o-inject.tasks.o-inject.hint.1"
-      ],
-      "publishes": [
-        {
-          "part": "succInj",
-          "variant": "base"
-        }
-      ]
+      "hint": ["@level.o-inject.tasks.o-inject.hint.0", "@level.o-inject.tasks.o-inject.hint.1"],
+      "publishes": [{ "part": "qed/succInj", "variant": "base" }]
     }
   ],
   "after": "@level.o-inject.after"

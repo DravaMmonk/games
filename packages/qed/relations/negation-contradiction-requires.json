@@ -1,9 +1,0 @@
-{
-  "kind": "requires",
-  "edges": [
-    {
-      "from": "decl-bot",
-      "to": "bot"
-    }
-  ]
-}

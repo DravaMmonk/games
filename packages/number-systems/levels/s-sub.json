@@ -1,61 +1,31 @@
 {
   "title": "@level.s-sub.title",
-  "intro": [
-    {
-      "t": "@level.s-sub.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.s-sub.intro.0.t" }],
   "tasks": [
     {
       "id": "s-sub-def",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb"],
       "say": "@level.s-sub.tasks.s-sub-def.say",
       "target": "Sub(sa, sb) ↔ (∀x. Mem(x, sa) → Mem(x, sb))",
-      "decoys": [
-        "Sub(sa, sb) ↔ (∀x. Mem(x, sa) ∧ Mem(x, sb))",
-        "Sub(sa, sb) ↔ (∀x. Mem(x, sb) → Mem(x, sa))"
-      ],
+      "decoys": ["Sub(sa, sb) ↔ (∀x. Mem(x, sa) ∧ Mem(x, sb))", "Sub(sa, sb) ↔ (∀x. Mem(x, sb) → Mem(x, sa))"],
       "brief": "@level.s-sub.tasks.s-sub-def.brief",
       "step": "@level.s-sub.tasks.s-sub-def.step"
     },
     {
       "id": "s-sub-and",
       "kind": "logic/model",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb"],
       "say": "@level.s-sub.tasks.s-sub-and.say",
       "meant": "∀x. Mem(x, sa) → Mem(x, sb)",
       "wrong": "∀x. Mem(x, sa) ∧ Mem(x, sb)",
-      "answer": {
-        "size": 1,
-        "preds": {},
-        "consts": {
-          "sa": 0,
-          "sb": 0
-        }
-      },
+      "answer": { "size": 1, "preds": {}, "consts": { "sa": 0, "sb": 0 } },
       "brief": "@level.s-sub.tasks.s-sub-and.brief",
-      "hint": [
-        "@level.s-sub.tasks.s-sub-and.hint.0"
-      ],
+      "hint": ["@level.s-sub.tasks.s-sub-and.hint.0"],
       "step": "@level.s-sub.tasks.s-sub-and.step",
-      "intro": [
-        {
-          "t": "@level.s-sub.tasks.s-sub-and.intro.0.t"
-        }
-      ],
+      "intro": [{ "t": "@level.s-sub.tasks.s-sub-and.intro.0.t" }],
       "after": "@level.s-sub.tasks.s-sub-and.after"
     }
   ]

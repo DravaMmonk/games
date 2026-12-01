@@ -1,0 +1,26 @@
+{
+  "title": "@level.lemCases.title",
+  "tray": "qed/proof",
+  "intro": [{ "t": "@level.lemCases.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "lemCases",
+      "kind": "logic/proof",
+      "tests": [{ "premises": { "p": "A → B", "q": "¬A → B" }, "goal": "B" }],
+      "cases": [{ "A": "Rain", "B": "Coffee" }, { "A": "Bus", "B": "OnTime" }],
+      "hint": ["@level.lemCases.tasks.lemCases.hint.0", "@level.lemCases.tasks.lemCases.hint.1"],
+      "solution": [
+        "l = qed/lem[A=A]()",
+        "e = qed/orE(l, left: m1, right: m2) {",
+        "  left {",
+        "    m1 = qed/mp(p, e.left)",
+        "  }",
+        "  right {",
+        "    m2 = qed/mp(q, e.right)",
+        "  }",
+        "}",
+        "goal <- e"
+      ]
+    }
+  ]
+}

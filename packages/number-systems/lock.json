@@ -3,7 +3,7 @@
   "dependencies": {
     "kernel": {
       "version": "0.0.0",
-      "hash": "b70dc9135f7b296210f5cfb45e133dcc2032010dfa53fe630711c10fcf662cd1"
+      "hash": "4beda5d38a7b2400f9fddb3d396a229571e133a9040bcb8708f9927cbdc7c3d3"
     },
     "notation": {
       "version": "0.0.0",
@@ -39,7 +39,11 @@
     },
     "qed": {
       "version": "0.0.0",
-      "hash": "91c73543592a4c87680147f27fd409d0ca9a09a0497a6f5083e6698c1f270e88"
+      "hash": "37eca3a01e3d0ecda11a27acb0a771431d7020edbf8358b148902e5811551e8a"
+    },
+    "proof-logic": {
+      "version": "0.0.0",
+      "hash": "52ecb32b42ba31e5aa97badba2c566cc134d2366580b64c0347d3052e5022c5f"
     }
   }
 }

@@ -1,49 +1,28 @@
 {
   "title": "@level.o-le.title",
-  "intro": [
-    {
-      "t": "@level.o-le.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.o-le.intro.0.t" }],
   "tasks": [
     {
       "id": "o-le-def",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "em",
-        "en"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["em", "en"],
       "say": "@level.o-le.tasks.o-le-def.say",
       "target": "Le(em, en) ↔ (∃k. plus(em, k) = en)",
-      "decoys": [
-        "Le(em, en) ↔ (∃k. plus(en, k) = em)",
-        "Le(em, en) ↔ (∀k. plus(em, k) = en)"
-      ],
+      "decoys": ["Le(em, en) ↔ (∃k. plus(en, k) = em)", "Le(em, en) ↔ (∀k. plus(em, k) = en)"],
       "brief": "@level.o-le.tasks.o-le-def.brief",
       "step": "@level.o-le.tasks.o-le-def.step"
     },
     {
       "id": "o-le-intro",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "em",
-        "en",
-        "ek"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["em", "en", "ek"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "dle": "∀x. ∀y. Le(x, y) ↔ (∃k. plus(x, k) = y)",
-            "h": "plus(em, ek) = en"
-          },
+          "premises": { "dle": "∀x. ∀y. Le(x, y) ↔ (∃k. plus(x, k) = y)", "h": "plus(em, ek) = en" },
           "goal": "Le(em, en)"
         }
       ],
@@ -55,39 +34,22 @@
         "r = qed/mp(du.right, x)",
         "goal <- r"
       ],
-      "sentences": [
-        "exists k. plus(em, k) = en"
-      ],
+      "sentences": ["exists k. plus(em, k) = en"],
       "brief": "@level.o-le.tasks.o-le-intro.brief",
       "step": "@level.o-le.tasks.o-le-intro.step",
-      "hint": [
-        "@level.o-le.tasks.o-le-intro.hint.0"
-      ],
-      "publishes": [
-        {
-          "part": "leI",
-          "variant": "base"
-        }
-      ]
+      "hint": ["@level.o-le.tasks.o-le-intro.hint.0"],
+      "publishes": [{ "part": "qed/leI", "variant": "base" }]
     },
     {
       "id": "o-le-elim",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "em",
-        "en"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["em", "en"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "dle": "∀x. ∀y. Le(x, y) ↔ (∃k. plus(x, k) = y)",
-            "h": "Le(em, en)"
-          },
+          "premises": { "dle": "∀x. ∀y. Le(x, y) ↔ (∃k. plus(x, k) = y)", "h": "Le(em, en)" },
           "goal": "∃k. plus(em, k) = en"
         }
       ],
@@ -100,12 +62,7 @@
       ],
       "brief": "@level.o-le.tasks.o-le-elim.brief",
       "step": "@level.o-le.tasks.o-le-elim.step",
-      "publishes": [
-        {
-          "part": "leE",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/leE", "variant": "base" }]
     }
   ],
   "after": "@level.o-le.after"

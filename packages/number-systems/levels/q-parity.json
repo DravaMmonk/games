@@ -1,105 +1,43 @@
 {
   "title": "@level.q-parity.title",
-  "intro": [
-    {
-      "t": "@level.q-parity.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.q-parity.intro.0.t" }],
   "tasks": [
     {
       "id": "q-parity-def",
       "kind": "logic/define",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "fn": "par",
       "on": 0,
       "step": "@level.q-parity.tasks.q-parity-def.step",
       "rows": [
-        {
-          "lhs": "par(zero)",
-          "choices": [
-            "zero",
-            "s(zero)"
-          ]
-        },
-        {
-          "lhs": "par(s(zero))",
-          "choices": [
-            "s(zero)",
-            "zero"
-          ]
-        },
-        {
-          "lhs": "par(s(s(x)))",
-          "choices": [
-            "par(x)",
-            "s(par(x))",
-            "par(s(x))"
-          ]
-        }
+        { "lhs": "par(zero)", "choices": ["zero", "s(zero)"] },
+        { "lhs": "par(s(zero))", "choices": ["s(zero)", "zero"] },
+        { "lhs": "par(s(s(x)))", "choices": ["par(x)", "s(par(x))", "par(s(x))"] }
       ],
       "tests": [
-        {
-          "term": "par(s(s(s(s(s(zero))))))",
-          "value": "s(zero)"
-        },
-        {
-          "term": "par(s(s(s(s(zero)))))",
-          "value": "zero"
-        },
-        {
-          "term": "par(s(zero))",
-          "value": "s(zero)"
-        }
+        { "term": "par(s(s(s(s(s(zero))))))", "value": "s(zero)" },
+        { "term": "par(s(s(s(s(zero)))))", "value": "zero" },
+        { "term": "par(s(zero))", "value": "s(zero)" }
       ],
-      "solution": [
-        "zero",
-        "s(zero)",
-        "par(x)"
-      ],
-      "naive": [
-        "zero",
-        "s(zero)",
-        "par(s(x))"
-      ],
+      "solution": ["zero", "s(zero)", "par(x)"],
+      "naive": ["zero", "s(zero)", "par(s(x))"],
       "brief": "@level.q-parity.tasks.q-parity-def.brief",
-      "hint": [
-        "@level.q-parity.tasks.q-parity-def.hint.0"
-      ]
+      "hint": ["@level.q-parity.tasks.q-parity-def.hint.0"]
     },
     {
       "id": "q-parity",
       "kind": "logic/machine",
-      "tray": "number-systems/prover",
+      "tray": "qed/math-prover",
       "want": "logic/proved",
       "backtrack": true,
-      "inputs": [
-        {
-          "name": "in",
-          "label": "@level.q-parity.tasks.q-parity.inputs.0.label"
-        }
-      ],
-      "words": [
-        "sets"
-      ],
-      "defs": [
-        "plus",
-        "par"
-      ],
-      "types": [
-        "nat"
-      ],
+      "inputs": [{ "name": "in", "label": "@level.q-parity.tasks.q-parity.inputs.0.label" }],
+      "words": ["qed/sets"],
+      "defs": ["plus", "par"],
+      "types": ["nat"],
       "tests": [
-        {
-          "goal": "par(s(s(s(zero)))) = par(s(zero))"
-        },
-        {
-          "goal": "par(plus(s(s(s(zero))), s(s(zero)))) = par(plus(s(zero), zero))"
-        },
-        {
-          "goal": "par(plus(s(s(zero)), s(s(s(s(zero)))))) = par(plus(zero, zero))"
-        }
+        { "goal": "par(s(s(s(zero)))) = par(s(zero))" },
+        { "goal": "par(plus(s(s(s(zero))), s(s(zero)))) = par(plus(s(zero), zero))" },
+        { "goal": "par(plus(s(s(zero)), s(s(s(s(zero)))))) = par(plus(zero, zero))" }
       ],
       "solution": [
         "c2 = qed/repeat(in, body: c2_b) {",
@@ -117,9 +55,7 @@
       ],
       "step": "@level.q-parity.tasks.q-parity.step",
       "brief": "@level.q-parity.tasks.q-parity.brief",
-      "hint": [
-        "@level.q-parity.tasks.q-parity.hint.0"
-      ]
+      "hint": ["@level.q-parity.tasks.q-parity.hint.0"]
     }
   ],
   "after": "@level.q-parity.after"

@@ -1,6 +1,8 @@
 {
   "kernel": "^0.0.0",
   "packages": {
+    "proof-logic": "^0.0.0",
+    "number-systems": "^0.0.0",
     "qed": "^0.0.0",
     "circuit": "^0.0.0",
     "notation": "^0.0.0",
@@ -25,18 +27,55 @@
     "@qed/simplifier",
     "@qed/tactics",
     "@qed/classical",
-    "@qed/automation"
+    "@qed/automation",
+    "@qed/sets",
+    "@qed/relations",
+    "@qed/functions",
+    "@qed/naturals",
+    "@qed/order",
+    "@qed/quotients",
+    "@qed/integers",
+    "@qed/rationals",
+    "@qed/cardinality",
+    "@qed/gaps",
+    "@qed/reals",
+    "@qed/complete",
+    "@qed/complexes"
   ],
-  "partRulesAt": "qed/try-rules",
+  "volumes": [
+    {
+      "title": "@volume.logic.title",
+      "topic": "@volume.logic.topic",
+      "from": "@qed/paper"
+    },
+    {
+      "title": "@volume.numbers.title",
+      "topic": "@volume.numbers.topic",
+      "from": "@qed/sets"
+    }
+  ],
+  "partRulesAt": "proof-logic/try-rules",
   "encyclopedia": [
     "@qed/play",
-    "qed/prop",
-    "qed/entries-proof",
-    "qed/fol",
-    "qed/rules",
-    "qed/types",
-    "qed/limits",
-    "qed/assist"
+    "proof-logic/prop",
+    "proof-logic/entries-proof",
+    "proof-logic/fol",
+    "proof-logic/rules",
+    "proof-logic/types",
+    "proof-logic/limits",
+    "proof-logic/assist",
+    "number-systems/sets",
+    "number-systems/relations",
+    "number-systems/functions",
+    "number-systems/naturals",
+    "number-systems/order",
+    "number-systems/quotients",
+    "number-systems/integers",
+    "number-systems/rationals",
+    "number-systems/cardinality",
+    "number-systems/gaps",
+    "number-systems/reals",
+    "number-systems/complexes"
   ],
   "hero": "qed/hero",
   "words": "qed/everyday",

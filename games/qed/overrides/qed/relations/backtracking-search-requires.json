@@ -1,8 +1,0 @@
-{
-  "edges": {
-    "add": [
-      { "from": "qed/mergeBoth", "to": "qed/k" },
-      { "from": "qed/mergeBoth", "to": "qed/s" }
-    ]
-  }
-}

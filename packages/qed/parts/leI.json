@@ -1,0 +1,29 @@
+{
+  "name": "@part.leI.name",
+  "desc": "@part.leI.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["em", "en", "ek"],
+        "background": ["dle"],
+        "solution": [
+          "d0 = allE[t=em](dle)",
+          "d1 = allE[t=en](d0)",
+          "du = andE(d1)",
+          "x = exI[target=\"exists k. plus(em, k) = en\"](h)",
+          "r = mp(du.right, x)",
+          "goal <- r"
+        ],
+        "tests": [
+          {
+            "premises": { "dle": "∀x. ∀y. Le(x, y) ↔ (∃k. plus(x, k) = y)", "h": "plus(em, ek) = en" },
+            "goal": "Le(em, en)"
+          }
+        ]
+      }
+    }
+  ]
+}

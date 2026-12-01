@@ -5,38 +5,71 @@
     "desc": "@course.eras.kernel.chapter.desc"
   },
   "levels": [
-    "qed/copy",
-    "qed/mp",
-    "qed/assume",
-    "qed/nested",
-    "qed/box",
-    "qed/chain",
-    "qed/twice",
-    "qed/swap",
-    "qed/mergeUse",
-    "qed/mergeLong",
-    "qed/mergeBoth",
-    "qed/k",
-    "qed/s",
-    "qed/x-k",
-    "qed/x-chain",
-    "qed/x-swap",
-    "qed/x-self",
-    "qed/x-merge"
+    "proof-logic/copy",
+    "proof-logic/mp",
+    "proof-logic/assume",
+    "proof-logic/nested",
+    "proof-logic/box",
+    "proof-logic/chain",
+    "proof-logic/twice",
+    "proof-logic/swap",
+    "proof-logic/mergeUse",
+    "proof-logic/mergeLong",
+    "proof-logic/mergeBoth",
+    "proof-logic/k",
+    "proof-logic/s",
+    "proof-logic/x-k",
+    "proof-logic/x-chain",
+    "proof-logic/x-swap",
+    "proof-logic/x-self",
+    "proof-logic/x-merge"
   ],
   "rows": [
-    ["qed/copy"],
-    ["qed/mp", "qed/assume"],
-    ["qed/nested", null],
-    ["qed/box"],
-    ["qed/chain", "qed/twice"],
-    ["qed/swap", null],
-    ["qed/mergeUse"],
-    ["qed/mergeLong"],
-    ["qed/mergeBoth"],
-    ["qed/k", "qed/s"],
-    ["qed/x-k"],
-    ["qed/x-chain", "qed/x-self"],
-    ["qed/x-swap", "qed/x-merge"]
+    [
+      "proof-logic/copy"
+    ],
+    [
+      "proof-logic/mp",
+      "proof-logic/assume"
+    ],
+    [
+      "proof-logic/nested",
+      null
+    ],
+    [
+      "proof-logic/box"
+    ],
+    [
+      "proof-logic/chain",
+      "proof-logic/twice"
+    ],
+    [
+      "proof-logic/swap",
+      null
+    ],
+    [
+      "proof-logic/mergeUse"
+    ],
+    [
+      "proof-logic/mergeLong"
+    ],
+    [
+      "proof-logic/mergeBoth"
+    ],
+    [
+      "proof-logic/k",
+      "proof-logic/s"
+    ],
+    [
+      "proof-logic/x-k"
+    ],
+    [
+      "proof-logic/x-chain",
+      "proof-logic/x-self"
+    ],
+    [
+      "proof-logic/x-swap",
+      "proof-logic/x-merge"
+    ]
   ]
 }

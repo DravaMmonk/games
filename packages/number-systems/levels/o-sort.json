@@ -1,82 +1,42 @@
 {
   "title": "@level.o-sort.title",
-  "intro": [
-    {
-      "t": "@level.o-sort.intro.0.t"
-    },
-    {
-      "t": "@level.o-sort.intro.1.t"
-    }
-  ],
+  "intro": [{ "t": "@level.o-sort.intro.0.t" }, { "t": "@level.o-sort.intro.1.t" }],
   "tasks": [
     {
       "id": "o-sort",
       "kind": "logic/machine",
-      "tray": "number-systems/prover",
+      "tray": "qed/math-prover",
       "want": "logic/becomes",
       "backtrack": true,
-      "inputs": [
-        {
-          "name": "in",
-          "label": "@level.o-sort.tasks.o-sort.inputs.0.label"
-        }
-      ],
-      "words": [
-        "sets"
-      ],
-      "defs": [
-        "plus"
-      ],
-      "types": [
-        "nat"
-      ],
+      "inputs": [{ "name": "in", "label": "@level.o-sort.tasks.o-sort.inputs.0.label" }],
+      "words": ["qed/sets"],
+      "defs": ["plus"],
+      "types": ["nat"],
       "tests": [
-        {
-          "goal": "plus(c, plus(b, a)) = d",
-          "becomes": [
-            [
-              "⊢ plus(a, plus(b, c)) = d"
-            ]
-          ]
-        },
+        { "goal": "plus(c, plus(b, a)) = d", "becomes": [["⊢ plus(a, plus(b, c)) = d"]] },
         {
           "goal": "plus(plus(b, c), a) = plus(c, plus(a, b))",
-          "becomes": [
-            [
-              "⊢ plus(a, plus(b, c)) = plus(a, plus(b, c))"
-            ]
-          ]
+          "becomes": [["⊢ plus(a, plus(b, c)) = plus(a, plus(b, c))"]]
         },
         {
           "goal": "plus(mult(a, b), c) = plus(plus(b, a), a)",
-          "becomes": [
-            [
-              "⊢ plus(c, mult(a, b)) = plus(a, plus(a, b))"
-            ]
-          ]
+          "becomes": [["⊢ plus(c, mult(a, b)) = plus(a, plus(a, b))"]]
         }
       ],
       "solution": [
         "c2 = qed/repeat(in, body: c2_b) {",
         "  body {",
-        "    c2_r0 = logic/directRewrite-math[use=[\"number-systems/addAssoc\"],at=goal-0](c2.body)",
-        "    c2_r1 = logic/directRewrite-math[use=[\"number-systems/addComm\"],at=goal-0](c2.body)",
-        "    c2_r2 = logic/directRewrite-math[use=[\"number-systems/addLComm\"],at=goal-0](c2.body)",
+        "    c2_r0 = logic/directRewrite-math[use=[qed/addAssoc],at=goal-0](c2.body)",
+        "    c2_r1 = logic/directRewrite-math[use=[qed/addComm],at=goal-0](c2.body)",
+        "    c2_r2 = logic/directRewrite-math[use=[qed/addLComm],at=goal-0](c2.body)",
         "    c2_b = qed/append[ways=\"3\"](first: c2_r0, second: c2_r1, third: c2_r2)",
         "  }",
         "}",
         "out <- c2"
       ],
       "brief": "@level.o-sort.tasks.o-sort.brief",
-      "hint": [
-        "@level.o-sort.tasks.o-sort.hint.0"
-      ],
-      "publishes": [
-        {
-          "part": "sortSum",
-          "variant": "base"
-        }
-      ]
+      "hint": ["@level.o-sort.tasks.o-sort.hint.0"],
+      "publishes": [{ "part": "qed/sortSum", "variant": "base" }]
     }
   ],
   "after": "@level.o-sort.after"

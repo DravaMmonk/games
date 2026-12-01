@@ -5,8 +5,8 @@
     "desc": "@course.eras.paper.chapter.desc"
   },
   "levels": [
-    "qed/table",
-    "qed/always",
-    "qed/onerow"
+    "proof-logic/table",
+    "proof-logic/always",
+    "proof-logic/onerow"
   ]
 }

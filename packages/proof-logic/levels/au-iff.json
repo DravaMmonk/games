@@ -1,0 +1,41 @@
+{
+  "title": "@level.au-iff.title",
+  "intro": [{ "t": "@level.au-iff.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "au-iff-1",
+      "kind": "logic/proof",
+      "tray": "qed/proof",
+      "step": "@level.au-iff.tasks.au-iff-1.step",
+      "tests": [{ "premises": { "p": "A ↔ B" }, "goal": "(¬A ∨ B) ∧ (¬B ∨ A)" }],
+      "cases": [{ "A": "Sat", "B": "Rest" }, { "A": "KA", "B": "KB" }],
+      "hint": ["@level.au-iff.tasks.au-iff-1.hint.0"],
+      "solution": [
+        "e = qed/andE(p)",
+        "a1 = qed/arrow(e.left)",
+        "a2 = qed/arrow(e.right)",
+        "c = qed/andI(a1, a2)",
+        "goal <- c"
+      ],
+      "publishes": [{ "part": "qed/iff", "variant": "elim" }]
+    },
+    {
+      "id": "au-iff-2",
+      "kind": "logic/proof",
+      "tray": "qed/proof",
+      "step": "@level.au-iff.tasks.au-iff-2.step",
+      "tests": [{ "premises": { "p": "(¬A ∨ B) ∧ (¬B ∨ A)" }, "goal": "A ↔ B" }],
+      "cases": [{ "A": "Sat", "B": "Rest" }, { "A": "KA", "B": "KB" }],
+      "hint": ["@level.au-iff.tasks.au-iff-2.hint.0"],
+      "solution": [
+        "e = qed/andE(p)",
+        "a1 = qed/arrow[form=intro](e.left)",
+        "a2 = qed/arrow[form=intro](e.right)",
+        "c = qed/andI(a1, a2)",
+        "goal <- c"
+      ],
+      "publishes": [{ "part": "qed/iff", "variant": "intro" }],
+      "awards": ["qed/iff-intro"]
+    }
+  ]
+}

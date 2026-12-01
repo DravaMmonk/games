@@ -1,42 +1,25 @@
 {
   "title": "@level.s-ext.title",
-  "intro": [
-    {
-      "t": "@level.s-ext.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.s-ext.intro.0.t" }],
   "after": "@level.s-ext.after",
   "tasks": [
     {
       "id": "s-ext-def",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "consts": [],
       "say": "@level.s-ext.tasks.s-ext-def.say",
       "target": "∀s. ∀t. (∀x. Mem(x, s) ↔ Mem(x, t)) → s = t",
-      "decoys": [
-        "∀s. ∀t. s = t → (∀x. Mem(x, s) ↔ Mem(x, t))",
-        "∀s. ∀t. (∃x. Mem(x, s) ∧ Mem(x, t)) → s = t"
-      ],
+      "decoys": ["∀s. ∀t. s = t → (∀x. Mem(x, s) ↔ Mem(x, t))", "∀s. ∀t. (∃x. Mem(x, s) ∧ Mem(x, t)) → s = t"],
       "brief": "@level.s-ext.tasks.s-ext-def.brief",
-      "hint": [
-        "@level.s-ext.tasks.s-ext-def.hint.0"
-      ],
+      "hint": ["@level.s-ext.tasks.s-ext-def.hint.0"],
       "step": "@level.s-ext.tasks.s-ext-def.step"
     },
     {
       "id": "s-ext-anti",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb",
-        "sc"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb", "sc"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -55,12 +38,12 @@
         "  body {",
         "    h1 = qed/impI[A=\"Mem(a, sa)\"](body: m1) {",
         "      body {",
-        "        m1 = number-systems/subE(p, h1.body)",
+        "        m1 = qed/subE(p, h1.body)",
         "      }",
         "    }",
         "    h2 = qed/impI[A=\"Mem(a, sb)\"](body: m2) {",
         "      body {",
-        "        m2 = number-systems/subE(q, h2.body)",
+        "        m2 = qed/subE(q, h2.body)",
         "      }",
         "    }",
         "    c = qed/andI(h1, h2)",
@@ -71,20 +54,10 @@
         "r = qed/mp(e1, f)",
         "goal <- r"
       ],
-      "sentences": [
-        "Mem(x, sa)",
-        "Mem(x, sb)"
-      ],
-      "hint": [
-        "@level.s-ext.tasks.s-ext-anti.hint.0"
-      ],
+      "sentences": ["Mem(x, sa)", "Mem(x, sb)"],
+      "hint": ["@level.s-ext.tasks.s-ext-anti.hint.0"],
       "step": "@level.s-ext.tasks.s-ext-anti.step",
-      "publishes": [
-        {
-          "part": "subAnti",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/subAnti", "variant": "base" }]
     }
   ]
 }

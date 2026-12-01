@@ -1,74 +1,35 @@
 {
   "title": "@level.z-addwd.title",
-  "intro": [
-    {
-      "t": "@level.z-addwd.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.z-addwd.intro.0.t" }],
   "tasks": [
     {
       "id": "z-addwd-sort",
       "kind": "logic/machine",
-      "tray": "number-systems/prover",
+      "tray": "qed/math-prover",
       "want": "logic/proved",
       "backtrack": true,
-      "inputs": [
-        {
-          "name": "in",
-          "label": "@level.z-addwd.tasks.z-addwd-sort.inputs.0.label"
-        }
-      ],
-      "words": [
-        "sets"
-      ],
-      "defs": [
-        "plus"
-      ],
-      "types": [
-        "nat"
-      ],
+      "inputs": [{ "name": "in", "label": "@level.z-addwd.tasks.z-addwd-sort.inputs.0.label" }],
+      "words": ["qed/sets"],
+      "defs": ["plus"],
+      "types": ["nat"],
       "tests": [
-        {
-          "goal": "plus(plus(em, eq), plus(er, ev)) = plus(plus(em, er), plus(eq, ev))"
-        },
-        {
-          "goal": "plus(plus(en, ep), plus(es, eu)) = plus(plus(en, es), plus(ep, eu))"
-        }
+        { "goal": "plus(plus(em, eq), plus(er, ev)) = plus(plus(em, er), plus(eq, ev))" },
+        { "goal": "plus(plus(en, ep), plus(es, eu)) = plus(plus(en, es), plus(ep, eu))" }
       ],
       "solution": [
-        "c1 = number-systems/sortSum(in)",
+        "c1 = qed/sortSum(in)",
         "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c1)",
         "out <- c9"
       ],
-      "consts": [
-        "em",
-        "en",
-        "ep",
-        "eq",
-        "er",
-        "es",
-        "eu",
-        "ev"
-      ],
+      "consts": ["em", "en", "ep", "eq", "er", "es", "eu", "ev"],
       "step": "@level.z-addwd.tasks.z-addwd-sort.step",
       "brief": "@level.z-addwd.tasks.z-addwd-sort.brief"
     },
     {
       "id": "z-addwd",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "em",
-        "en",
-        "ep",
-        "eq",
-        "er",
-        "es",
-        "eu",
-        "ev"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["em", "en", "ep", "eq", "er", "es", "eu", "ev"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -84,19 +45,17 @@
         }
       ],
       "solution": [
-        "e1 = number-systems/zE(h1)",
-        "e2 = number-systems/zE(h2)",
-        "e3 = number-systems/eqAdd(e1, e2)",
+        "e1 = qed/zE(h1)",
+        "e2 = qed/zE(h2)",
+        "e3 = qed/eqAdd(e1, e2)",
         "w1 = qed/rewrite[at=[0]](id1, e3)",
         "w2 = qed/rewrite[at=[0]](id2, w1)",
-        "r = number-systems/zI(w2)",
+        "r = qed/zI(w2)",
         "goal <- r"
       ],
       "step": "@level.z-addwd.tasks.z-addwd.step",
       "brief": "@level.z-addwd.tasks.z-addwd.brief",
-      "hint": [
-        "@level.z-addwd.tasks.z-addwd.hint.0"
-      ]
+      "hint": ["@level.z-addwd.tasks.z-addwd.hint.0"]
     }
   ],
   "after": "@level.z-addwd.after"

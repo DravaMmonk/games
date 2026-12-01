@@ -1,0 +1,22 @@
+{
+  "name": "@part.injApply.name",
+  "desc": "@part.injApply.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["ff", "ep", "eq"],
+        "background": [],
+        "solution": ["a = allE[t=ep](inj)", "b = allE[t=eq](a)", "r = mp(b, p)", "goal <- r"],
+        "tests": [
+          {
+            "premises": { "inj": "∀x. ∀y. app(ff, x) = app(ff, y) → x = y", "p": "app(ff, ep) = app(ff, eq)" },
+            "goal": "ep = eq"
+          }
+        ]
+      }
+    }
+  ]
+}

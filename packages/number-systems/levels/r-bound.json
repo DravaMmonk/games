@@ -1,75 +1,41 @@
 {
   "title": "@level.r-bound.title",
-  "intro": [
-    {
-      "t": "@level.r-bound.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.r-bound.intro.0.t" }],
   "after": "@level.r-bound.after",
   "tasks": [
     {
       "id": "r-bound-up",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "eu"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "eu"],
       "say": "@level.r-bound.tasks.r-bound-up.say",
       "target": "∀x. Mem(x, sa) → Le(x, eu)",
-      "decoys": [
-        "∀x. Mem(x, sa) ∧ Le(x, eu)",
-        "∀x. Mem(x, sa) → Le(eu, x)"
-      ],
+      "decoys": ["∀x. Mem(x, sa) ∧ Le(x, eu)", "∀x. Mem(x, sa) → Le(eu, x)"],
       "brief": "@level.r-bound.tasks.r-bound-up.brief",
       "step": "@level.r-bound.tasks.r-bound-up.step"
     },
     {
       "id": "r-bound-least",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "em"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "em"],
       "say": "@level.r-bound.tasks.r-bound-least.say",
       "target": "Mem(em, sa) ∧ (∀x. Mem(x, sa) → Le(em, x))",
-      "decoys": [
-        "∀x. Mem(x, sa) → Le(em, x)",
-        "Mem(em, sa) ∧ (∀x. Mem(x, sa) → Le(x, em))"
-      ],
+      "decoys": ["∀x. Mem(x, sa) → Le(em, x)", "Mem(em, sa) ∧ (∀x. Mem(x, sa) → Le(x, em))"],
       "brief": "@level.r-bound.tasks.r-bound-least.brief",
       "step": "@level.r-bound.tasks.r-bound-least.step"
     },
     {
       "id": "r-bound-out",
       "kind": "logic/model",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "em"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "em"],
       "say": "@level.r-bound.tasks.r-bound-out.say",
       "meant": "Mem(em, sa) ∧ (∀x. Mem(x, sa) → Le(em, x))",
       "wrong": "∀x. Mem(x, sa) → Le(em, x)",
-      "answer": {
-        "size": 2,
-        "preds": {},
-        "consts": {
-          "sa": 1,
-          "em": 0
-        }
-      },
+      "answer": { "size": 2, "preds": {}, "consts": { "sa": 1, "em": 0 } },
       "brief": "@level.r-bound.tasks.r-bound-out.brief",
-      "hint": [
-        "@level.r-bound.tasks.r-bound-out.hint.0"
-      ],
+      "hint": ["@level.r-bound.tasks.r-bound-out.hint.0"],
       "step": "@level.r-bound.tasks.r-bound-out.step"
     }
   ]

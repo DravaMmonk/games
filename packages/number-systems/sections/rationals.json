@@ -1,7 +1,1 @@
-{
-  "title": "@section.rationals.title",
-  "values": [
-    "rational",
-    "field"
-  ]
-}
+{ "title": "@section.rationals.title", "values": ["rational", "field"] }

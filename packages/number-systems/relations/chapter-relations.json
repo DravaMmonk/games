@@ -1,45 +1,15 @@
 {
   "kind": "requires",
   "edges": [
-    {
-      "from": "number-systems/s-ext",
-      "to": "number-systems/r-rel"
-    },
-    {
-      "from": "number-systems/r-rel",
-      "to": "number-systems/r-trans"
-    },
-    {
-      "from": "number-systems/r-rel",
-      "to": "number-systems/r-pair"
-    },
-    {
-      "from": "number-systems/r-trans",
-      "to": "number-systems/r-fake"
-    },
-    {
-      "from": "number-systems/r-trans",
-      "to": "number-systems/r-order"
-    },
-    {
-      "from": "number-systems/r-pair",
-      "to": "number-systems/r-prod"
-    },
-    {
-      "from": "number-systems/r-fake",
-      "to": "number-systems/r-eqv"
-    },
-    {
-      "from": "number-systems/r-order",
-      "to": "number-systems/r-bound"
-    },
-    {
-      "from": "number-systems/r-order",
-      "to": "number-systems/r-total"
-    },
-    {
-      "from": "number-systems/r-bound",
-      "to": "number-systems/r-least"
-    }
+    { "from": "s-ext", "to": "r-rel" },
+    { "from": "r-rel", "to": "r-trans" },
+    { "from": "r-rel", "to": "r-pair" },
+    { "from": "r-trans", "to": "r-fake" },
+    { "from": "r-trans", "to": "r-order" },
+    { "from": "r-pair", "to": "r-prod" },
+    { "from": "r-fake", "to": "r-eqv" },
+    { "from": "r-order", "to": "r-bound" },
+    { "from": "r-order", "to": "r-total" },
+    { "from": "r-bound", "to": "r-least" }
   ]
 }

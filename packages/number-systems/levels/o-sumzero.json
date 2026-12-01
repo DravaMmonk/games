@@ -1,37 +1,18 @@
 {
   "title": "@level.o-sumzero.title",
-  "intro": [
-    {
-      "t": "@level.o-sumzero.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.o-sumzero.intro.0.t" }],
   "tasks": [
     {
       "id": "o-sumzero",
       "kind": "logic/machine",
-      "tray": "number-systems/prover",
+      "tray": "qed/math-prover",
       "want": "logic/proved",
       "backtrack": true,
-      "inputs": [
-        {
-          "name": "in",
-          "label": "@level.o-sumzero.tasks.o-sumzero.inputs.0.label"
-        }
-      ],
-      "words": [
-        "sets"
-      ],
-      "defs": [
-        "plus"
-      ],
-      "types": [
-        "nat"
-      ],
-      "tests": [
-        {
-          "goal": "∀x. ∀y. plus(x, y) = zero → x = zero"
-        }
-      ],
+      "inputs": [{ "name": "in", "label": "@level.o-sumzero.tasks.o-sumzero.inputs.0.label" }],
+      "words": ["qed/sets"],
+      "defs": ["plus"],
+      "types": ["nat"],
+      "tests": [{ "goal": "∀x. ∀y. plus(x, y) = zero → x = zero" }],
       "solution": [
         "c0 = logic/directBackward-math[use=[\"nat.induct\"]](in)",
         "c1 = qed/each(c0, body: c9) {",
@@ -52,15 +33,8 @@
         "out <- c1"
       ],
       "brief": "@level.o-sumzero.tasks.o-sumzero.brief",
-      "hint": [
-        "@level.o-sumzero.tasks.o-sumzero.hint.0"
-      ],
-      "publishes": [
-        {
-          "part": "sumZero",
-          "variant": "base"
-        }
-      ]
+      "hint": ["@level.o-sumzero.tasks.o-sumzero.hint.0"],
+      "publishes": [{ "part": "qed/sumZero", "variant": "base" }]
     }
   ]
 }

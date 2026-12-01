@@ -8,6 +8,7 @@ import { meaningsOf, derivedFields } from './kind-meanings.js'
 import { registryVocabularies } from './objects.js'
 import { createRegistries, expandNames, fullName, registryOf } from './names.js'
 import { referenceResolver, readTag, expandReferences, expandRelations, assembleChapters } from './objects.js'
+import { volumeProblems } from './course-schema.js'
 
 const schemaKey = Symbol.for('games.content-schema')
 export const contentSchemas = {
@@ -80,6 +81,7 @@ export function assemble({ id, packageId = id, schemas, contentObjects = {}, cou
   const relationEdges = expandRelations(relationMap, resolve, scheduled, objectProblems, marks.optional, relationDefinitions)
   levels = levels.map(([name, value]) => [name, refs(value, schemas.level)])
   game = refs(game, schemas.game)
+  objectProblems.push(...volumeProblems(game.volumes, game.chapters))
   const eras = sourceChapters && assembleChapters(sourceChapters, { expand: resolve, relations: relationEdges, ...marks, problems: objectProblems })
   const projections = Object.assign({}, ...meaningsOf(schemas).map(meaning => meaning.assemble?.({ game, id, packageId, registries, relationEdges, resolve, problems: objectProblems, schemas })))
   const content = {

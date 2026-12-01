@@ -1,7 +1,1 @@
-{
-  "title": "@entry.quotient.title",
-  "at": "q-parity",
-  "body": [
-    "@entry.quotient.body.0"
-  ]
-}
+{ "title": "@entry.quotient.title", "at": "q-parity", "body": ["@entry.quotient.body.0"] }

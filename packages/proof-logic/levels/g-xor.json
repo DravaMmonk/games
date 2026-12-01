@@ -1,0 +1,32 @@
+{
+  "title": "@level.g-xor.title",
+  "tray": "qed/gates",
+  "after": "@level.g-xor.after",
+  "tasks": [
+    {
+      "id": "g-xor",
+      "kind": "logic/gates",
+      "target": "(Rain ∨ Wind) ∧ ¬(Rain ∧ Wind)",
+      "blind": true,
+      "budget": 4,
+      "brief": "@level.g-xor.tasks.g-xor.brief",
+      "hint": ["@level.g-xor.tasks.g-xor.hint.0"],
+      "solution": [
+        "o = qed/gOr(Rain, Wind)",
+        "a = qed/gAnd(Rain, Wind)",
+        "n = qed/gNot(a)",
+        "b = qed/gAnd(o, n)",
+        "out <- b"
+      ],
+      "naive": [
+        "n1 = qed/gNot(Wind)",
+        "n2 = qed/gNot(Rain)",
+        "a1 = qed/gAnd(Rain, n1)",
+        "a2 = qed/gAnd(n2, Wind)",
+        "o = qed/gOr(a1, a2)",
+        "out <- o"
+      ],
+      "publishes": [{ "part": "qed/gXor", "variant": "base" }]
+    }
+  ]
+}

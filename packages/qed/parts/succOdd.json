@@ -1,0 +1,38 @@
+{
+  "name": "@part.succOdd.name",
+  "desc": "@part.succOdd.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["em", "en"],
+        "background": ["d1", "as"],
+        "solution": [
+          "e1 = allE[t=en](d1)",
+          "e2 = allE[t=\"s(en)\"](e1)",
+          "e3 = allE[t=en](as)",
+          "e4 = allE[t=en](e3)",
+          "w2 = rewrite[at=[0]](e4, e2)",
+          "r4 = refl[t=\"plus(s(en), s(en))\"]()",
+          "w5 = rewrite[at=[0]](w2, r4)",
+          "r3 = refl[t=\"s(em)\"]()",
+          "w3 = rewrite[at=[1]](h, r3)",
+          "w4 = rewrite[at=[0]](w5, w3)",
+          "goal <- w4"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "d1": "∀x. ∀y. plus(s(x), y) = s(plus(x, y))",
+              "as": "∀x. ∀y. plus(x, s(y)) = s(plus(x, y))",
+              "h": "em = s(plus(en, en))"
+            },
+            "goal": "s(em) = plus(s(en), s(en))"
+          }
+        ]
+      }
+    }
+  ]
+}

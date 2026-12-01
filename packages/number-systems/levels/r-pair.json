@@ -1,18 +1,12 @@
 {
   "title": "@level.r-pair.title",
-  "intro": [
-    {
-      "t": "@level.r-pair.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.r-pair.intro.0.t" }],
   "after": "@level.r-pair.after",
   "tasks": [
     {
       "id": "r-pair-def",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "consts": [],
       "say": "@level.r-pair.tasks.r-pair-def.say",
       "target": "∀x. ∀y. ∀u. ∀v. pair(x, y) = pair(u, v) ↔ x = u ∧ y = v",
@@ -26,15 +20,8 @@
     {
       "id": "r-pair-eq",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ep",
-        "eq",
-        "er",
-        "es"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ep", "eq", "er", "es"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -57,39 +44,18 @@
         "goal <- r"
       ],
       "step": "@level.r-pair.tasks.r-pair-eq.step",
-      "publishes": [
-        {
-          "part": "pairEq",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/pairEq", "variant": "base" }]
     },
     {
       "id": "r-pair-swap",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ep",
-        "eq"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ep", "eq"],
       "tray": "qed/proof",
       "cases": [],
-      "tests": [
-        {
-          "premises": {
-            "p": "pair(ep, eq) = pair(eq, ep)"
-          },
-          "goal": "ep = eq"
-        }
-      ],
+      "tests": [{ "premises": { "p": "pair(ep, eq) = pair(eq, ep)" }, "goal": "ep = eq" }],
       "brief": "@level.r-pair.tasks.r-pair-swap.brief",
-      "solution": [
-        "e = number-systems/pairEq(p)",
-        "l = qed/andE(e)",
-        "goal <- l.left"
-      ],
+      "solution": ["e = qed/pairEq(p)", "l = qed/andE(e)", "goal <- l.left"],
       "step": "@level.r-pair.tasks.r-pair-swap.step"
     }
   ]

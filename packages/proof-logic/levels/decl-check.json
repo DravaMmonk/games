@@ -1,0 +1,74 @@
+{
+  "title": "@level.decl-check.title",
+  "declare": "@level.decl-check.declare",
+  "target": "A ∧ B",
+  "sentences": ["A", "B"],
+  "tests": [
+    { "given": ["A", "B"], "make": true },
+    { "given": ["A"], "make": false },
+    { "given": ["B"], "make": false },
+    { "given": [], "make": false },
+    { "given": ["A ∧ B"], "goal": "A", "make": true },
+    { "given": ["A ∧ B"], "goal": "B", "make": true },
+    { "given": ["A ∧ B"], "goal": "C", "make": false },
+    { "given": ["A ∧ B", "A → (B → C)"], "goal": "C", "make": true }
+  ],
+  "solution": [{ "binds": [], "needs": ["A", "B"] }],
+  "intro": [
+    { "t": "@level.decl-check.intro.0.t" },
+    { "t": "@level.decl-check.intro.1.t" },
+    { "t": "@level.decl-check.intro.2.t" }
+  ],
+  "after": "@level.decl-check.after",
+  "tasks": [
+    {
+      "id": "decl-check-1",
+      "kind": "logic/iso",
+      "step": "@level.decl-check.tasks.decl-check-1.step",
+      "play": "logic/audit",
+      "want": "logic/agree",
+      "carry": "decl-and",
+      "boards": [{ "rules": [{ "binds": [], "needs": ["A", "B"] }] }],
+      "slots": 1,
+      "answer": [{ "given": ["A", "B"], "make": true }],
+      "naive": [{ "given": ["A"], "make": true }],
+      "intro": [{ "t": "@level.decl-check.tasks.decl-check-1.intro.0.t" }],
+      "brief": "@level.decl-check.tasks.decl-check-1.brief",
+      "hint": ["@level.decl-check.tasks.decl-check-1.hint.0"]
+    },
+    {
+      "id": "decl-check-2",
+      "kind": "logic/iso",
+      "step": "@level.decl-check.tasks.decl-check-2.step",
+      "play": "logic/audit",
+      "boards": [{ "rules": [{ "binds": [], "needs": ["A"] }] }],
+      "slots": 1,
+      "answer": [{ "given": ["A"], "make": false }],
+      "naive": [{ "given": ["A", "B"], "make": true }],
+      "intro": [{ "t": "@level.decl-check.tasks.decl-check-2.intro.0.t" }],
+      "brief": "@level.decl-check.tasks.decl-check-2.brief",
+      "hint": ["@level.decl-check.tasks.decl-check-2.hint.0"]
+    },
+    {
+      "id": "decl-check-3",
+      "kind": "logic/iso",
+      "step": "@level.decl-check.tasks.decl-check-3.step",
+      "play": "logic/audit",
+      "boards": [{ "rules": [{ "binds": [], "needs": ["A", "B"] }, { "binds": [], "needs": ["A ∧ B"] }] }],
+      "slots": [
+        { "given": ["A", "B"], "make": true, "fixed": ["given", "goal", "make"] },
+        { "given": ["A ∧ B"], "keep": ["A ∧ B"], "fixed": [] }
+      ],
+      "answer": [{ "given": ["A", "B"], "make": true }, { "given": ["A ∧ B"], "goal": "A", "make": true }],
+      "naive": [{ "given": ["A", "B"], "make": true }, { "given": ["A ∧ B"], "goal": "C", "make": false }],
+      "intro": [
+        { "t": "@level.decl-check.tasks.decl-check-3.intro.0.t" },
+        { "t": "@level.decl-check.tasks.decl-check-3.intro.1.t" }
+      ],
+      "brief": "@level.decl-check.tasks.decl-check-3.brief",
+      "hint": ["@level.decl-check.tasks.decl-check-3.hint.0", "@level.decl-check.tasks.decl-check-3.hint.1"],
+      "after": "@level.decl-check.tasks.decl-check-3.after"
+    }
+  ],
+  "cases": [{ "A": "Rain", "B": "Wind", "C": "Wet" }, { "A": "Exam", "B": "Study", "C": "Pass" }]
+}

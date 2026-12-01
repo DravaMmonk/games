@@ -1,21 +1,12 @@
 {
   "title": "@level.q-back.title",
-  "intro": [
-    {
-      "t": "@level.q-back.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.q-back.intro.0.t" }],
   "tasks": [
     {
       "id": "q-back",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ep",
-        "eq"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ep", "eq"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -30,24 +21,17 @@
         }
       ],
       "solution": [
-        "s0 = number-systems/clsSelf[ep=ep]()",
+        "s0 = qed/clsSelf[ep=ep]()",
         "w = qed/rewrite[at=[0]](p, s0)",
-        "e = number-systems/clsE(w)",
+        "e = qed/clsE(w)",
         "y0 = qed/allE[t=eq](sym)",
         "y1 = qed/allE[t=ep](y0)",
         "r = qed/mp(y1, e)",
         "goal <- r"
       ],
       "brief": "@level.q-back.tasks.q-back.brief",
-      "hint": [
-        "@level.q-back.tasks.q-back.hint.0"
-      ],
-      "publishes": [
-        {
-          "part": "clsRel",
-          "variant": "base"
-        }
-      ]
+      "hint": ["@level.q-back.tasks.q-back.hint.0"],
+      "publishes": [{ "part": "qed/clsRel", "variant": "base" }]
     }
   ],
   "after": "@level.q-back.after"

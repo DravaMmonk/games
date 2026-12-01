@@ -1,0 +1,44 @@
+{
+  "name": "@part.leTrans.name",
+  "desc": "@part.leTrans.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["em", "en", "ep"],
+        "background": ["assoc"],
+        "solution": [
+          "e1 = leE(p)",
+          "m = exE(e1, body: n) {",
+          "  body {",
+          "    e2 = leE(q)",
+          "    n = exE(e2, body: r) {",
+          "      body {",
+          "        a0 = allE[t=em](assoc)",
+          "        a1 = allE[t=a](a0)",
+          "        a2 = allE[t=b](a1)",
+          "        w1 = rewrite[at=[0]](m.body, a2)",
+          "        w2 = rewrite[at=[0]](w1, n.body)",
+          "        r = leI(w2)",
+          "      }",
+          "    }",
+          "  }",
+          "}",
+          "goal <- m"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "assoc": "∀x. ∀y. ∀z. plus(plus(x, y), z) = plus(x, plus(y, z))",
+              "p": "Le(em, en)",
+              "q": "Le(en, ep)"
+            },
+            "goal": "Le(em, ep)"
+          }
+        ]
+      }
+    }
+  ]
+}

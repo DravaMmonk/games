@@ -1,20 +1,12 @@
 {
   "title": "@level.c-bij.title",
-  "intro": [
-    {
-      "t": "@level.c-bij.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.c-bij.intro.0.t" }],
   "tasks": [
     {
       "id": "c-bij-def",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ff"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ff"],
       "say": "@level.c-bij.tasks.c-bij-def.say",
       "target": "(∀x. ∀y. app(ff, x) = app(ff, y) → x = y) ∧ (∀y. ∃x. app(ff, x) = y)",
       "decoys": [
@@ -27,19 +19,13 @@
     {
       "id": "c-bij-id",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "fi"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["fi"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "did": "∀x. app(fi, x) = x"
-          },
+          "premises": { "did": "∀x. app(fi, x) = x" },
           "goal": "(∀x. ∀y. app(fi, x) = app(fi, y) → x = y) ∧ (∀y. ∃x. app(fi, x) = y)"
         }
       ],
@@ -71,9 +57,7 @@
       ],
       "step": "@level.c-bij.tasks.c-bij-id.step",
       "brief": "@level.c-bij.tasks.c-bij-id.brief",
-      "hint": [
-        "@level.c-bij.tasks.c-bij-id.hint.0"
-      ]
+      "hint": ["@level.c-bij.tasks.c-bij-id.hint.0"]
     }
   ],
   "after": "@level.c-bij.after"

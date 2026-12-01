@@ -5,47 +5,47 @@
     "desc": "@course.eras.boxes.chapter.desc"
   },
   "levels": [
-    "qed/decl-and",
-    "qed/decl-or",
-    "qed/decl-bot",
-    "qed/and",
-    "qed/or",
-    "qed/bot",
-    "qed/notI",
-    "qed/contra",
-    "qed/decl-equiv",
-    "qed/iffUse",
-    "qed/machine-backward-and",
-    "qed/curry",
-    "qed/orSwap"
+    "proof-logic/decl-and",
+    "proof-logic/decl-or",
+    "proof-logic/decl-bot",
+    "proof-logic/and",
+    "proof-logic/or",
+    "proof-logic/bot",
+    "proof-logic/notI",
+    "proof-logic/contra",
+    "proof-logic/decl-equiv",
+    "proof-logic/iffUse",
+    "proof-logic/machine-backward-and",
+    "proof-logic/curry",
+    "proof-logic/orSwap"
   ],
   "rows": [
     [
-      "qed/decl-and",
-      "qed/decl-or",
-      "qed/decl-bot"
+      "proof-logic/decl-and",
+      "proof-logic/decl-or",
+      "proof-logic/decl-bot"
     ],
     [
-      "qed/and",
-      "qed/or",
-      "qed/bot"
+      "proof-logic/and",
+      "proof-logic/or",
+      "proof-logic/bot"
     ],
     [
-      "qed/notI"
+      "proof-logic/notI"
     ],
     [
-      "qed/contra"
+      "proof-logic/contra"
     ],
     [
-      "qed/decl-equiv"
+      "proof-logic/decl-equiv"
     ],
     [
-      "qed/iffUse"
+      "proof-logic/iffUse"
     ],
     [
-      "qed/machine-backward-and",
-      "qed/curry",
-      "qed/orSwap"
+      "proof-logic/machine-backward-and",
+      "proof-logic/curry",
+      "proof-logic/orSwap"
     ]
   ]
 }

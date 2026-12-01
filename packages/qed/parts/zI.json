@@ -1,0 +1,33 @@
+{
+  "name": "@part.zI.name",
+  "desc": "@part.zI.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["em", "en", "ep", "eq"],
+        "background": ["dz"],
+        "solution": [
+          "d0 = allE[t=em](dz)",
+          "d1 = allE[t=en](d0)",
+          "d2 = allE[t=ep](d1)",
+          "d3 = allE[t=eq](d2)",
+          "du = andE(d3)",
+          "r = mp(du.right, h)",
+          "goal <- r"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "dz": "∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)",
+              "h": "plus(em, eq) = plus(en, ep)"
+            },
+            "goal": "Zeq(pair(em, en), pair(ep, eq))"
+          }
+        ]
+      }
+    }
+  ]
+}

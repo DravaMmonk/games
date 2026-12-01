@@ -1,25 +1,12 @@
 {
   "title": "@level.o-anti.title",
-  "intro": [
-    {
-      "t": "@level.o-anti.intro.0.t"
-    },
-    {
-      "t": "@level.o-anti.intro.1.t"
-    }
-  ],
+  "intro": [{ "t": "@level.o-anti.intro.0.t" }, { "t": "@level.o-anti.intro.1.t" }],
   "tasks": [
     {
       "id": "o-anti",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "em",
-        "en",
-        "zero"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["em", "en", "zero"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -36,10 +23,10 @@
         }
       ],
       "solution": [
-        "e1 = number-systems/leE(p)",
+        "e1 = qed/leE(p)",
         "m = qed/exE(e1, body: n) {",
         "  body {",
-        "    e2 = number-systems/leE(q)",
+        "    e2 = qed/leE(q)",
         "    n = qed/exE(e2, body: r) {",
         "      body {",
         "        a0 = qed/allE[t=em](assoc)",
@@ -63,10 +50,7 @@
         "goal <- m"
       ],
       "brief": "@level.o-anti.tasks.o-anti.brief",
-      "hint": [
-        "@level.o-anti.tasks.o-anti.hint.0",
-        "@level.o-anti.tasks.o-anti.hint.1"
-      ]
+      "hint": ["@level.o-anti.tasks.o-anti.hint.0", "@level.o-anti.tasks.o-anti.hint.1"]
     }
   ],
   "after": "@level.o-anti.after"

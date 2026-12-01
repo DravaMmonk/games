@@ -1,108 +1,45 @@
 {
   "title": "@level.s-counter.title",
-  "intro": [
-    {
-      "t": "@level.s-counter.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.s-counter.intro.0.t" }],
   "after": "@level.s-counter.after",
   "tasks": [
     {
       "id": "s-counter-union",
       "kind": "logic/model",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb"],
       "say": "@level.s-counter.tasks.s-counter-union.say",
       "given": [],
       "goal": "∀x. Mem(x, sa) ∨ Mem(x, sb) → Mem(x, sa)",
-      "answer": {
-        "size": 2,
-        "preds": {
-          "Mem": [
-            "0,1"
-          ]
-        },
-        "consts": {
-          "sa": 0,
-          "sb": 1
-        }
-      },
+      "answer": { "size": 2, "preds": { "Mem": ["0,1"] }, "consts": { "sa": 0, "sb": 1 } },
       "brief": "@level.s-counter.tasks.s-counter-union.brief",
-      "hint": [
-        "@level.s-counter.tasks.s-counter-union.hint.0"
-      ],
+      "hint": ["@level.s-counter.tasks.s-counter-union.hint.0"],
       "step": "@level.s-counter.tasks.s-counter-union.step"
     },
     {
       "id": "s-counter-cancel",
       "kind": "logic/model",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb",
-        "sc"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb", "sc"],
       "say": "@level.s-counter.tasks.s-counter-cancel.say",
-      "given": [
-        "∀x. Mem(x, sa) ∧ Mem(x, sb) ↔ Mem(x, sa) ∧ Mem(x, sc)"
-      ],
+      "given": ["∀x. Mem(x, sa) ∧ Mem(x, sb) ↔ Mem(x, sa) ∧ Mem(x, sc)"],
       "goal": "∀x. Mem(x, sb) ↔ Mem(x, sc)",
-      "answer": {
-        "size": 2,
-        "preds": {
-          "Mem": [
-            "0,1"
-          ]
-        },
-        "consts": {
-          "sa": 0,
-          "sb": 1,
-          "sc": 0
-        }
-      },
+      "answer": { "size": 2, "preds": { "Mem": ["0,1"] }, "consts": { "sa": 0, "sb": 1, "sc": 0 } },
       "brief": "@level.s-counter.tasks.s-counter-cancel.brief",
-      "hint": [
-        "@level.s-counter.tasks.s-counter-cancel.hint.0"
-      ],
+      "hint": ["@level.s-counter.tasks.s-counter-cancel.hint.0"],
       "step": "@level.s-counter.tasks.s-counter-cancel.step"
     },
     {
       "id": "s-counter-sub",
       "kind": "logic/model",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb"],
       "say": "@level.s-counter.tasks.s-counter-sub.say",
       "given": [],
       "goal": "(∀x. Mem(x, sa) → Mem(x, sb)) ∨ (∀x. Mem(x, sb) → Mem(x, sa))",
-      "answer": {
-        "size": 3,
-        "preds": {
-          "Mem": [
-            "0,1",
-            "1,2"
-          ]
-        },
-        "consts": {
-          "sa": 1,
-          "sb": 2
-        }
-      },
+      "answer": { "size": 3, "preds": { "Mem": ["0,1", "1,2"] }, "consts": { "sa": 1, "sb": 2 } },
       "brief": "@level.s-counter.tasks.s-counter-sub.brief",
-      "hint": [
-        "@level.s-counter.tasks.s-counter-sub.hint.0"
-      ],
+      "hint": ["@level.s-counter.tasks.s-counter-sub.hint.0"],
       "step": "@level.s-counter.tasks.s-counter-sub.step"
     }
   ]

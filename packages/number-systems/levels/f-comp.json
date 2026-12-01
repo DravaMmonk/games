@@ -1,17 +1,11 @@
 {
   "title": "@level.f-comp.title",
-  "intro": [
-    {
-      "t": "@level.f-comp.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.f-comp.intro.0.t" }],
   "tasks": [
     {
       "id": "f-comp-def",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "consts": [],
       "say": "@level.f-comp.tasks.f-comp-def.say",
       "target": "∀u. ∀v. ∀x. app(comp(u, v), x) = app(u, app(v, x))",
@@ -25,13 +19,8 @@
     {
       "id": "f-comp-inj",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ff",
-        "fg"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ff", "fg"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -58,8 +47,8 @@
         "            cb = qed/allE[t=b](c1)",
         "            w1 = qed/rewrite[at=[0]](ca, h.body)",
         "            w2 = qed/rewrite[at=[0]](cb, w1)",
-        "            e1 = number-systems/injApply(ing, w2)",
-        "            e2 = number-systems/injApply(inf, e1)",
+        "            e1 = qed/injApply(ing, w2)",
+        "            e2 = qed/injApply(inf, e1)",
         "          }",
         "        }",
         "      }",
@@ -68,20 +57,10 @@
         "}",
         "goal <- g1"
       ],
-      "sentences": [
-        "app(comp(fg, ff), x) = app(comp(fg, ff), b)"
-      ],
-      "hint": [
-        "@level.f-comp.tasks.f-comp-inj.hint.0",
-        "@level.f-comp.tasks.f-comp-inj.hint.1"
-      ],
+      "sentences": ["app(comp(fg, ff), x) = app(comp(fg, ff), b)"],
+      "hint": ["@level.f-comp.tasks.f-comp-inj.hint.0", "@level.f-comp.tasks.f-comp-inj.hint.1"],
       "step": "@level.f-comp.tasks.f-comp-inj.step",
-      "publishes": [
-        {
-          "part": "compInj",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/compInj", "variant": "base" }]
     }
   ]
 }

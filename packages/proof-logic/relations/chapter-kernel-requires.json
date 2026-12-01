@@ -1,0 +1,24 @@
+{
+  "kind": "requires",
+  "edges": [
+    { "from": "e-words", "to": "copy" },
+    { "from": "copy", "to": "mp" },
+    { "from": "mp", "to": "nested" },
+    { "from": "copy", "to": "assume" },
+    { "from": "nested", "to": "box" },
+    { "from": "assume", "to": "box" },
+    { "from": "box", "to": "chain" },
+    { "from": "chain", "to": "swap" },
+    { "from": "box", "to": "twice" },
+    { "from": "swap", "to": "mergeUse" },
+    { "from": "twice", "to": "mergeUse" },
+    { "required": true, "from": "k", "to": "x-k" },
+    { "required": true, "from": "s", "to": "x-k" },
+    { "required": true, "from": "x-k", "to": "x-chain" },
+    { "required": true, "from": "x-chain", "to": "x-swap" },
+    { "required": true, "from": "x-k", "to": "x-self" },
+    { "required": true, "from": "x-self", "to": "x-merge" },
+    { "from": "mergeUse", "to": "mergeLong" },
+    { "required": true, "from": "mergeLong", "to": "mergeBoth" }
+  ]
+}

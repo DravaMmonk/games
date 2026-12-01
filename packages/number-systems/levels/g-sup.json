@@ -1,21 +1,12 @@
 {
   "title": "@level.g-sup.title",
-  "intro": [
-    {
-      "t": "@level.g-sup.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.g-sup.intro.0.t" }],
   "tasks": [
     {
       "id": "g-sup-def",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "es"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "es"],
       "say": "@level.g-sup.tasks.g-sup-def.say",
       "target": "(∀x. Mem(x, sa) → Le(x, es)) ∧ (∀u. (∀x. Mem(x, sa) → Le(x, u)) → Le(es, u))",
       "decoys": [
@@ -28,15 +19,8 @@
     {
       "id": "g-sup",
       "kind": "logic/proof",
-      "words": [
-        "sets",
-        "numerals"
-      ],
-      "consts": [
-        "sa",
-        "es",
-        "et"
-      ],
+      "words": ["qed/sets", "qed/numerals"],
+      "consts": ["sa", "es", "et"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -64,9 +48,7 @@
       ],
       "step": "@level.g-sup.tasks.g-sup.step",
       "brief": "@level.g-sup.tasks.g-sup.brief",
-      "hint": [
-        "@level.g-sup.tasks.g-sup.hint.0"
-      ]
+      "hint": ["@level.g-sup.tasks.g-sup.hint.0"]
     }
   ],
   "after": "@level.g-sup.after"

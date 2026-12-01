@@ -1,34 +1,17 @@
 {
   "title": "@level.n-assoc.title",
-  "intro": [
-    {
-      "t": "@level.n-assoc.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.n-assoc.intro.0.t" }],
   "tasks": [
     {
       "id": "n-assoc",
       "kind": "logic/machine",
-      "tray": "number-systems/prover",
+      "tray": "qed/math-prover",
       "want": "logic/proved",
       "backtrack": true,
-      "inputs": [
-        {
-          "name": "in",
-          "label": "@level.n-assoc.tasks.n-assoc.inputs.0.label"
-        }
-      ],
-      "words": [
-        "sets"
-      ],
-      "defs": [
-        "plus"
-      ],
-      "tests": [
-        {
-          "goal": "∀x. ∀y. ∀z. plus(plus(x, y), z) = plus(x, plus(y, z))"
-        }
-      ],
+      "inputs": [{ "name": "in", "label": "@level.n-assoc.tasks.n-assoc.inputs.0.label" }],
+      "words": ["qed/sets"],
+      "defs": ["plus"],
+      "tests": [{ "goal": "∀x. ∀y. ∀z. plus(plus(x, y), z) = plus(x, plus(y, z))" }],
       "brief": "@level.n-assoc.tasks.n-assoc.brief",
       "solution": [
         "c0 = logic/directBackward-math[use=[\"nat.induct\"]](in)",
@@ -52,15 +35,8 @@
         "}",
         "out <- c1"
       ],
-      "types": [
-        "nat"
-      ],
-      "publishes": [
-        {
-          "part": "addAssoc",
-          "variant": "base"
-        }
-      ]
+      "types": ["nat"],
+      "publishes": [{ "part": "qed/addAssoc", "variant": "base" }]
     }
   ]
 }

@@ -1,22 +1,12 @@
 {
   "title": "@level.q-meet.title",
-  "intro": [
-    {
-      "t": "@level.q-meet.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.q-meet.intro.0.t" }],
   "tasks": [
     {
       "id": "q-meet",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ep",
-        "eq",
-        "er"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ep", "eq", "er"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -32,8 +22,8 @@
         }
       ],
       "solution": [
-        "e1 = number-systems/clsE(p)",
-        "e2 = number-systems/clsE(q)",
+        "e1 = qed/clsE(p)",
+        "e2 = qed/clsE(q)",
         "y0 = qed/allE[t=eq](sym)",
         "y1 = qed/allE[t=er](y0)",
         "e3 = qed/mp(y1, e2)",
@@ -42,28 +32,18 @@
         "t2 = qed/allE[t=eq](t1)",
         "c = qed/andI(e1, e3)",
         "e4 = qed/mp(t2, c)",
-        "r = number-systems/clsEq(e4)",
+        "r = qed/clsEq(e4)",
         "goal <- r"
       ],
       "brief": "@level.q-meet.tasks.q-meet.brief",
       "step": "@level.q-meet.tasks.q-meet.step",
-      "publishes": [
-        {
-          "part": "clsMeet",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/clsMeet", "variant": "base" }]
     },
     {
       "id": "q-meet-part",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ep",
-        "eq"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ep", "eq"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -83,7 +63,7 @@
         "    m = qed/exE(o.left, body: k) {",
         "      body {",
         "        a = qed/andE(m.body)",
-        "        k = number-systems/clsMeet(a.left, a.right)",
+        "        k = qed/clsMeet(a.left, a.right)",
         "      }",
         "    }",
         "    c1 = qed/orI[other=\"~(exists x. Mem(x, cls(ep)) & Mem(x, cls(eq)))\", side=right](m)",
@@ -96,9 +76,7 @@
       ],
       "brief": "@level.q-meet.tasks.q-meet-part.brief",
       "step": "@level.q-meet.tasks.q-meet-part.step",
-      "hint": [
-        "@level.q-meet.tasks.q-meet-part.hint.0"
-      ]
+      "hint": ["@level.q-meet.tasks.q-meet-part.hint.0"]
     }
   ],
   "after": "@level.q-meet.after"

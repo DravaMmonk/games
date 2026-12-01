@@ -1,0 +1,33 @@
+{
+  "name": "@part.fE.name",
+  "desc": "@part.fE.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["em", "en", "ep", "eq"],
+        "background": ["dq"],
+        "solution": [
+          "d0 = allE[t=em](dq)",
+          "d1 = allE[t=en](d0)",
+          "d2 = allE[t=ep](d1)",
+          "d3 = allE[t=eq](d2)",
+          "du = andE(d3)",
+          "r = mp(du.left, h)",
+          "goal <- r"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "dq": "∀x. ∀y. ∀u. ∀v. Qeq(frac(x, y), frac(u, v)) ↔ mult(x, v) = mult(y, u)",
+              "h": "Qeq(frac(em, en), frac(ep, eq))"
+            },
+            "goal": "mult(em, eq) = mult(en, ep)"
+          }
+        ]
+      }
+    }
+  ]
+}

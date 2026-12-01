@@ -1,0 +1,30 @@
+{
+  "name": "@part.subTrans.name",
+  "desc": "@part.subTrans.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["sa", "sb", "sc"],
+        "background": [],
+        "solution": [
+          "f = allI(body: h) {",
+          "  body {",
+          "    h = impI[A=\"Mem(a, sa)\"](body: m2) {",
+          "      body {",
+          "        m1 = subE(p, h.body)",
+          "        m2 = subE(q, m1)",
+          "      }",
+          "    }",
+          "  }",
+          "}",
+          "r = subI(f)",
+          "goal <- r"
+        ],
+        "tests": [{ "premises": { "p": "Sub(sa, sb)", "q": "Sub(sb, sc)" }, "goal": "Sub(sa, sc)" }]
+      }
+    }
+  ]
+}

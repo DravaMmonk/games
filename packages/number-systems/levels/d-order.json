@@ -1,22 +1,12 @@
 {
   "title": "@level.d-order.title",
-  "intro": [
-    {
-      "t": "@level.d-order.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.d-order.intro.0.t" }],
   "tasks": [
     {
       "id": "d-order-below",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "cc",
-        "cd",
-        "ep"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["cc", "cd", "ep"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -67,31 +57,19 @@
         "    }",
         "  }",
         "}",
-        "s = number-systems/subI(f2)",
+        "s = qed/subI(f2)",
         "goal <- s"
       ],
       "step": "@level.d-order.tasks.d-order-below.step",
       "brief": "@level.d-order.tasks.d-order-below.brief",
-      "hint": [
-        "@level.d-order.tasks.d-order-below.hint.0"
-      ],
-      "publishes": [
-        {
-          "part": "cutBelow",
-          "variant": "base"
-        }
-      ]
+      "hint": ["@level.d-order.tasks.d-order-below.hint.0"],
+      "publishes": [{ "part": "qed/cutBelow", "variant": "base" }]
     },
     {
       "id": "d-order",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "cc",
-        "cd"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["cc", "cd"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -117,7 +95,7 @@
         "          body {",
         "            n = qed/impI[A=\"~Mem(a, cc)\"](body: c) {",
         "              body {",
-        "                s = number-systems/cutBelow(g.body, n.body)",
+        "                s = qed/cutBelow(g.body, n.body)",
         "                c = qed/mp(o.right, s)",
         "              }",
         "            }",
@@ -126,21 +104,16 @@
         "        }",
         "      }",
         "    }",
-        "    r0 = number-systems/subI(f)",
+        "    r0 = qed/subI(f)",
         "    rt = qed/orI[other=\"Sub(cc, cd)\", side=left](r0)",
         "  }",
         "}",
         "goal <- o"
       ],
-      "sentences": [
-        "¬Mem(x, cc)"
-      ],
+      "sentences": ["¬Mem(x, cc)"],
       "step": "@level.d-order.tasks.d-order.step",
       "brief": "@level.d-order.tasks.d-order.brief",
-      "hint": [
-        "@level.d-order.tasks.d-order.hint.0",
-        "@level.d-order.tasks.d-order.hint.1"
-      ]
+      "hint": ["@level.d-order.tasks.d-order.hint.0", "@level.d-order.tasks.d-order.hint.1"]
     }
   ],
   "after": "@level.d-order.after"

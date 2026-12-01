@@ -1,7 +1,1 @@
-{
-  "mark": "logic/formulaNot",
-  "icon": "Rows3",
-  "name": "¬",
-  "desc": "@symbol.formulaNot.desc",
-  "at": "g-not"
-}
+{ "mark": "logic/formulaNot", "icon": "Rows3", "name": "¬", "desc": "@symbol.formulaNot.desc" }

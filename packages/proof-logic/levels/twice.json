@@ -1,0 +1,25 @@
+{
+  "title": "@level.twice.title",
+  "tray": "qed/proof",
+  "intro": [{ "t": "@level.twice.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "twice",
+      "kind": "logic/proof",
+      "tests": [{ "premises": { "p": "A → (A → B)" }, "goal": "A → B" }],
+      "cases": [{ "A": "Rain", "B": "Wet" }, { "A": "Hungry", "B": "Eat" }],
+      "hint": ["@level.twice.tasks.twice.hint.0", "@level.twice.tasks.twice.hint.1"],
+      "solution": [
+        "f = qed/impI[A=A](body: m2) {",
+        "  body {",
+        "    m1 = qed/mp(p, f.body)",
+        "    m2 = qed/mp(m1, f.body)",
+        "  }",
+        "}",
+        "goal <- f"
+      ],
+      "naive": ["m = qed/mp(p, p)", "goal <- m"],
+      "publishes": [{ "part": "qed/merge", "variant": "base" }]
+    }
+  ]
+}

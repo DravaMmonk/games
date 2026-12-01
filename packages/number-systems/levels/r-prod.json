@@ -1,17 +1,11 @@
 {
   "title": "@level.r-prod.title",
-  "intro": [
-    {
-      "t": "@level.r-prod.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.r-prod.intro.0.t" }],
   "tasks": [
     {
       "id": "r-prod-def",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "consts": [],
       "say": "@level.r-prod.tasks.r-prod-def.say",
       "target": "∀s. ∀t. ∀z. Mem(z, prod(s, t)) ↔ (∃x. ∃y. Mem(x, s) ∧ Mem(y, t) ∧ z = pair(x, y))",
@@ -25,15 +19,8 @@
     {
       "id": "r-prod-in",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb",
-        "ep",
-        "eq"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb", "ep", "eq"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -64,29 +51,15 @@
         "exists y. Mem(ep, sa) & Mem(y, sb) & pair(ep, eq) = pair(ep, y)",
         "exists x. exists y. Mem(x, sa) & Mem(y, sb) & pair(ep, eq) = pair(x, y)"
       ],
-      "hint": [
-        "@level.r-prod.tasks.r-prod-in.hint.0"
-      ],
+      "hint": ["@level.r-prod.tasks.r-prod-in.hint.0"],
       "step": "@level.r-prod.tasks.r-prod-in.step",
-      "publishes": [
-        {
-          "part": "prodI",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/prodI", "variant": "base" }]
     },
     {
       "id": "r-prod-out",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb",
-        "ep",
-        "eq"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb", "ep", "eq"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -111,7 +84,7 @@
         "      body {",
         "        c = qed/andE(g.body)",
         "        c2 = qed/andE(c.left)",
-        "        e = number-systems/pairEq(c.right)",
+        "        e = qed/pairEq(c.right)",
         "        e2 = qed/andE(e)",
         "        rf = qed/refl[t=ep]()",
         "        sw = qed/rewrite[at=[0]](e2.left, rf)",
@@ -122,10 +95,7 @@
         "}",
         "goal <- f"
       ],
-      "hint": [
-        "@level.r-prod.tasks.r-prod-out.hint.0",
-        "@level.r-prod.tasks.r-prod-out.hint.1"
-      ],
+      "hint": ["@level.r-prod.tasks.r-prod-out.hint.0", "@level.r-prod.tasks.r-prod-out.hint.1"],
       "step": "@level.r-prod.tasks.r-prod-out.step"
     }
   ]

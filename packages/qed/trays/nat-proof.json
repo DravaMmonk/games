@@ -1,0 +1,5 @@
+{
+  "title": "@tray.nat-proof.title",
+  "desc": "@tray.nat-proof.desc",
+  "values": ["natInd", "#proof-forall", "#proof-equality", "#proof-implication"]
+}

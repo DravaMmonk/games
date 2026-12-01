@@ -1,0 +1,29 @@
+{
+  "adds": ["qed/res"],
+  "tray": "qed/resolution",
+  "title": "@level.au-refute.title",
+  "intro": [{ "t": "@level.au-refute.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "au-refute-1",
+      "kind": "logic/proof",
+      "step": "@level.au-refute.tasks.au-refute-1.step",
+      "tests": [{ "premises": { "p": "¬A ∨ B", "q": "A", "r": "¬B" }, "goal": "⊥" }],
+      "cases": [{ "A": "Rain", "B": "Wet" }, { "A": "Alarm", "B": "Up" }],
+      "briefNote": "@level.au-refute.tasks.au-refute-1.briefNote",
+      "hint": ["@level.au-refute.tasks.au-refute-1.hint.0"],
+      "solution": ["r1 = qed/res(q, p)", "r2 = qed/res(r1, r)", "goal <- r2"]
+    },
+    {
+      "id": "au-refute-2",
+      "kind": "logic/proof",
+      "step": "@level.au-refute.tasks.au-refute-2.step",
+      "tests": [{ "premises": { "p": "A ∨ B", "q": "¬A ∨ C", "r": "¬B ∨ C", "s": "¬C" }, "goal": "⊥" }],
+      "cases": [{ "A": "Bus", "B": "Bike", "C": "OnTime" }, { "A": "Coffee", "B": "Tea", "C": "Awake" }],
+      "brief": "@level.au-refute.tasks.au-refute-2.brief",
+      "hint": ["@level.au-refute.tasks.au-refute-2.hint.0"],
+      "solution": ["r1 = qed/res(p, q)", "r2 = qed/res(r1, r)", "r3 = qed/res(r2, s)", "goal <- r3"]
+    }
+  ],
+  "local": ["qed/res"]
+}

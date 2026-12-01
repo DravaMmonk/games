@@ -1,7 +1,1 @@
-{
-  "title": "@section.integers.title",
-  "values": [
-    "integer",
-    "embedding"
-  ]
-}
+{ "title": "@section.integers.title", "values": ["integer", "embedding"] }

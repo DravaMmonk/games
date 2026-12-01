@@ -1,0 +1,16 @@
+{
+  "adds": ["qed/gAnd"],
+  "title": "@level.g-and.title",
+  "tray": "qed/gates",
+  "intro": [{ "t": "@level.g-and.intro.0.t" }, { "t": "@level.g-and.intro.1.t" }],
+  "tasks": [
+    {
+      "id": "g-and",
+      "kind": "logic/gates",
+      "target": "Rain ∧ Wind",
+      "brief": "@level.g-and.tasks.g-and.brief",
+      "hint": ["@level.g-and.tasks.g-and.hint.0"],
+      "solution": ["a = qed/gAnd(Rain, Wind)", "out <- a"]
+    }
+  ]
+}

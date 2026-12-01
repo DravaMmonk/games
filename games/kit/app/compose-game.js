@@ -2,6 +2,7 @@ import { contentSchemas } from '../engine/content.js'
 // Module adapters retain their screens and work readers; this layer only joins their data projections.
 import { defineGame } from '../shell/index.js'
 import { runtimeWorks } from '../engine/runtime-model.js'
+import { volumeRanges } from '../course.js'
 
 /** Compose module games over one course, dispatching task services to their owning projection. */
 export function composeGame(content, modules) {
@@ -38,6 +39,7 @@ export function composeGame(content, modules) {
 /** Attach shared game metadata and services after composing the gameplay adapters. */
 export function configureGame(game, content, kernel) {
   game.topic = content.topic
+  game.volumes = volumeRanges(content.volumes, content.eras)
   game.pluginKernel = kernel
   game.contentVocabulary = contentSchemas.get(content)
   if (content.libraryLevels) game.libraryLevelTitles = new Map(content.libraryLevels.map(({ id, title }) => [id, title]))

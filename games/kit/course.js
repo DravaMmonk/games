@@ -9,6 +9,13 @@ export function levelLabels(eras) {
   }))
 }
 
+/** The course's parts as runs of chapter indexes [{ title, topic, start, end }]; one untitled part without them. */
+export function volumeRanges(volumes, eras = []) {
+  if (!volumes?.length) return [{ start: 0, end: Infinity }]
+  const starts = volumes.map((volume) => eras.findIndex((era) => era.id === volume.from))
+  return volumes.map(({ title, topic }, k) => ({ title, topic, start: starts[k], end: starts[k + 1] ?? Infinity }))
+}
+
 /** Put prerequisites before their consumers, keeping input order where possible. */
 export function dependencyOrder(ids, requires) {
   const local = new Set(ids)

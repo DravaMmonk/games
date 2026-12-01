@@ -1,7 +1,1 @@
-{
-  "title": "@entry.extensionality.title",
-  "at": "s-ext",
-  "body": [
-    "@entry.extensionality.body.0"
-  ]
-}
+{ "title": "@entry.extensionality.title", "at": "s-ext", "body": ["@entry.extensionality.body.0"] }

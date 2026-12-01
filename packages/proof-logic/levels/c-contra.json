@@ -1,0 +1,28 @@
+{
+  "title": "@level.c-contra.title",
+  "tray": "qed/proof",
+  "intro": [{ "t": "@level.c-contra.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "c-contra",
+      "kind": "logic/proof",
+      "tests": [{ "premises": { "p": "¬B → ¬A" }, "goal": "A → B" }],
+      "cases": [{ "A": "Rain", "B": "Wet" }, { "A": "Exam", "B": "Study" }],
+      "hint": ["@level.c-contra.tasks.c-contra.hint.0", "@level.c-contra.tasks.c-contra.hint.1"],
+      "solution": [
+        "f = qed/impI[A=A](body: r) {",
+        "  body {",
+        "    g = qed/impI[A=\"~B\"](body: m2) {",
+        "      body {",
+        "        m1 = qed/mp(p, g.body)",
+        "        m2 = qed/mp(m1, f.body)",
+        "      }",
+        "    }",
+        "    r = qed/raa(g)",
+        "  }",
+        "}",
+        "goal <- f"
+      ]
+    }
+  ]
+}

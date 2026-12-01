@@ -1,0 +1,19 @@
+{
+  "title": "@level.g-always.title",
+  "after": "@level.g-always.after",
+  "tray": "qed/gates",
+  "intro": [{ "t": "@level.g-always.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "g-always-1",
+      "step": "@level.g-always.tasks.g-always-1.step",
+      "kind": "logic/gates",
+      "target": "(Rain → Wet) ∨ (Wet → Rain)",
+      "hideTarget": true,
+      "brief": "@level.g-always.tasks.g-always-1.brief",
+      "hint": ["@level.g-always.tasks.g-always-1.hint.0"],
+      "solution": ["i1 = qed/gImp(Rain, Wet)", "i2 = qed/gImp(Wet, Rain)", "o = qed/gOr(i1, i2)", "out <- o"],
+      "publishes": [{ "part": "qed/gTrue", "variant": "base" }]
+    }
+  ]
+}

@@ -1,47 +1,28 @@
 {
   "title": "@level.q-class.title",
-  "intro": [
-    {
-      "t": "@level.q-class.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.q-class.intro.0.t" }],
   "tasks": [
     {
       "id": "q-class-def",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ep"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ep"],
       "say": "@level.q-class.tasks.q-class-def.say",
       "target": "∀x. Mem(x, cls(ep)) ↔ Rel(ep, x)",
-      "decoys": [
-        "∀x. Mem(x, cls(ep)) → Rel(ep, x)",
-        "∃x. Mem(x, cls(ep)) ↔ Rel(ep, x)"
-      ],
+      "decoys": ["∀x. Mem(x, cls(ep)) → Rel(ep, x)", "∃x. Mem(x, cls(ep)) ↔ Rel(ep, x)"],
       "brief": "@level.q-class.tasks.q-class-def.brief",
       "step": "@level.q-class.tasks.q-class-def.step"
     },
     {
       "id": "q-class-intro",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ep",
-        "eq"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ep", "eq"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)",
-            "h": "Rel(ep, eq)"
-          },
+          "premises": { "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)", "h": "Rel(ep, eq)" },
           "goal": "Mem(eq, cls(ep))"
         }
       ],
@@ -54,31 +35,18 @@
       ],
       "brief": "@level.q-class.tasks.q-class-intro.brief",
       "step": "@level.q-class.tasks.q-class-intro.step",
-      "publishes": [
-        {
-          "part": "clsI",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/clsI", "variant": "base" }]
     },
     {
       "id": "q-class-elim",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ep",
-        "eq"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ep", "eq"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)",
-            "h": "Mem(eq, cls(ep))"
-          },
+          "premises": { "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)", "h": "Mem(eq, cls(ep))" },
           "goal": "Rel(ep, eq)"
         }
       ],
@@ -91,12 +59,7 @@
       ],
       "brief": "@level.q-class.tasks.q-class-elim.brief",
       "step": "@level.q-class.tasks.q-class-elim.step",
-      "publishes": [
-        {
-          "part": "clsE",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/clsE", "variant": "base" }]
     }
   ],
   "after": "@level.q-class.after"

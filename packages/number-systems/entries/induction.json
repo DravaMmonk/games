@@ -1,7 +1,1 @@
-{
-  "title": "@entry.induction.title",
-  "at": "n-decl",
-  "body": [
-    "@entry.induction.body.0"
-  ]
-}
+{ "title": "@entry.induction.title", "at": "n-decl", "body": ["@entry.induction.body.0"] }

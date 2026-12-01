@@ -1,0 +1,12 @@
+{
+  "kind": "requires",
+  "edges": [
+    { "from": "decl-and", "to": "decl-check" },
+    { "from": "decl-check", "to": "decl-strength" },
+    { "from": "decl-bot", "to": "decl-true" },
+    { "required": true, "from": "decl-true", "to": "decl-iff" },
+    { "required": true, "from": "decl-iff", "to": "decl-three" },
+    { "required": true, "from": "decl-three", "to": "decl-order" },
+    { "required": true, "from": "decl-order", "to": "decl-two" }
+  ]
+}

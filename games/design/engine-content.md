@@ -21,7 +21,7 @@
 | 百科分组 `section` | `sections/<名>.json` | 标题、说明和词条或词条标签的 `values` |
 | 对象类型 `kind` | `kinds/<名>.json` | schema、目录、引用方、关系、覆盖、文案与左栏声明；全名 `<包>/<名>` |
 | 章 `chapter` | 游戏 `chapters/<名>.json` | `levels: list<level>`、`rows`、`chapter.title` 与 `chapter.desc`（标题下的简要说明）及显示配置 |
-| 游戏配置 `game` | 游戏 `game.json` | 选包、`chapters: list<chapter>`、入口文案 |
+| 游戏配置 `game` | 游戏 `game.json` | 选包、`chapters: list<chapter>`、可选的分部 `volumes`、入口文案 |
 | 包声明的对象 | `<声明目录>/<名>.json` | 自动参与引用、标签、关系、覆盖、来源、文案和操作集 |
 | 包声明的内容类型 | 声明指定的目录 | 例如 `qed/wordset`，以及图像内容包各自的 power、box |
 
@@ -30,6 +30,8 @@
 **集合字段按 schema 工作。** `set<T>` 无序且不重复，`list<T>` 有序且不重复，`edges<T>` 是无环有向边。`T` 用成员 schema 表示，例如 `{ "type": "str", "reference": "circuit/part" }`。标签的 `values` 是 `set`，托盘的 `values` 和 `menus[].values`、百科分组的 `values`、章的 `levels` 与游戏配置的 `chapters`、`encyclopedia` 是 `list`。`menus` 是以 `id` 为身份的对象列表。托盘先按 `menus` 顺序显示菜单，再按 `values` 顺序显示直接成员，菜单内部各自保留 `values` 顺序，`workshop` 省略表示可进工坊。
 
 关系文件写 `{ kind, edges: [{ from, to, required?, game? }] }`。`requires` 的 `edges` 是 `edges<level>`，`replaces` 是 `edges<circuit/part>`。先修关系的标签端点按集合边界连接。内核统一检查集合成员引用、重复、标签嵌套环和有向环。Studio 用 `orderedMembers(content, ids, kind)` 按先修和名字排列分组成员，标签名称按全名排列。
+
+**分部。** 长课程可在 `game.json` 用 `volumes: [{ title, topic?, from }]` 分成几部，每部从章 `from` 起到下一部之前，第一部从第一章起，依次往后。章号跨部连续。地图顶部的分部条一次显示一部的章节、进度和继续按钮，左右滑动或点选切换；关卡抽屉只列当前关所在的一部。每部的关卡通常放在自己的课程包，共用的元件、托盘、符号和词表放在一个库包，例如《证明完毕》的 `proof-logic`、`number-systems` 和 `qed`。
 
 **包元数据和依赖。** `package.json` 声明种类 `kind`、`version`、`kernel` 范围和直接 `uses` 范围表。`"type": "module"` 声明包内的 JS 采用 ES 模块，新建和复制包时自动写入。种类为功能包 `feature`、拓展包 `ext`、课程包 `course` 或库包 `lib`。功能包提供可独立使用的机制，拓展包依托已有功能提供特定场景的能力。包 id 独立于种类，Studio 的包工作区、游戏选包、文案工作区和依赖列表按种类分组和筛选。包只可引用自身和直接依赖的对象，依赖不传递授权、不成环。游戏 `game.json` 的 `packages` 必须列全依赖闭包，至少一个包。加载按依赖拓扑排序，平局按包名，游戏最后；`packages` 的第一项是主包，选择顺序与拓扑加载顺序分别保存。
 

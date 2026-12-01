@@ -1,22 +1,13 @@
 {
   "title": "@level.z-mul.title",
-  "intro": [
-    {
-      "t": "@level.z-mul.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.z-mul.intro.0.t" }],
   "tasks": [
     {
       "id": "z-mul-def",
       "kind": "logic/define",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "fn": "zmul",
-      "defs": [
-        "plus",
-        "mult"
-      ],
+      "defs": ["plus", "mult"],
       "step": "@level.z-mul.tasks.z-mul-def.step",
       "rows": [
         {
@@ -29,52 +20,30 @@
         }
       ],
       "tests": [
-        {
-          "term": "zmul(pair(zero, s(zero)), pair(zero, s(zero)))",
-          "value": "pair(s(zero), zero)"
-        },
+        { "term": "zmul(pair(zero, s(zero)), pair(zero, s(zero)))", "value": "pair(s(zero), zero)" },
         {
           "term": "zmul(pair(s(s(zero)), zero), pair(zero, s(s(s(zero)))))",
           "value": "pair(zero, s(s(s(s(s(s(zero)))))))"
         }
       ],
-      "solution": [
-        "pair(plus(mult(x, u), mult(y, v)), plus(mult(x, v), mult(y, u)))"
-      ],
-      "naive": [
-        "pair(mult(x, u), mult(y, v))"
-      ],
+      "solution": ["pair(plus(mult(x, u), mult(y, v)), plus(mult(x, v), mult(y, u)))"],
+      "naive": ["pair(mult(x, u), mult(y, v))"],
       "brief": "@level.z-mul.tasks.z-mul-def.brief"
     },
     {
       "id": "z-mul",
       "kind": "logic/machine",
-      "tray": "number-systems/prover",
+      "tray": "qed/math-prover",
       "want": "logic/proved",
       "backtrack": true,
-      "inputs": [
-        {
-          "name": "in",
-          "label": "@level.z-mul.tasks.z-mul.inputs.0.label"
-        }
-      ],
-      "words": [
-        "sets"
-      ],
-      "defs": [
-        "plus",
-        "mult",
-        "zmul"
-      ],
-      "types": [
-        "nat"
-      ],
+      "inputs": [{ "name": "in", "label": "@level.z-mul.tasks.z-mul.inputs.0.label" }],
+      "words": ["qed/sets"],
+      "defs": ["plus", "mult", "zmul"],
+      "types": ["nat"],
       "tests": [
         {
           "goal": "Zeq(zmul(pair(zero, s(zero)), pair(zero, s(zero))), pair(s(zero), zero))",
-          "hyps": [
-            "∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)"
-          ]
+          "hyps": ["∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)"]
         }
       ],
       "solution": [

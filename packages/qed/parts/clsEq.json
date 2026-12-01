@@ -1,0 +1,58 @@
+{
+  "name": "@part.clsEq.name",
+  "desc": "@part.clsEq.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["ep", "eq"],
+        "background": ["dcls", "sym", "trans"],
+        "solution": [
+          "f1 = allI(body: h1) {",
+          "  body {",
+          "    h1 = impI[A=\"Mem(a, cls(ep))\"](body: m1) {",
+          "      body {",
+          "        e1 = clsE(h1.body)",
+          "        e2 = eqvThird(p, e1)",
+          "        m1 = clsI(e2)",
+          "      }",
+          "    }",
+          "  }",
+          "}",
+          "s1 = subI(f1)",
+          "f2 = allI(body: h2) {",
+          "  body {",
+          "    h2 = impI[A=\"Mem(a, cls(eq))\"](body: m2) {",
+          "      body {",
+          "        e3 = clsE(h2.body)",
+          "        t0 = allE[t=ep](trans)",
+          "        t1 = allE[t=eq](t0)",
+          "        t2 = allE[t=a](t1)",
+          "        c = andI(p, e3)",
+          "        e4 = mp(t2, c)",
+          "        m2 = clsI(e4)",
+          "      }",
+          "    }",
+          "  }",
+          "}",
+          "s2 = subI(f2)",
+          "r = subAnti(s1, s2)",
+          "goal <- r"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)",
+              "sym": "∀x. ∀y. Rel(x, y) → Rel(y, x)",
+              "trans": "∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z)",
+              "p": "Rel(ep, eq)"
+            },
+            "goal": "cls(ep) = cls(eq)"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "kind": "requires",
+  "edges": [
+    { "from": "machine-meta-order", "to": "decl-and" },
+    { "from": "machine-meta-order", "to": "decl-or" },
+    { "from": "machine-meta-order", "to": "decl-bot" },
+    { "from": "machine-forward-link", "to": "decl-and" },
+    { "from": "machine-forward-link", "to": "decl-or" },
+    { "from": "machine-forward-link", "to": "decl-bot" },
+    { "from": "decl-and", "to": "and" },
+    { "from": "decl-or", "to": "or" },
+    { "from": "decl-bot", "to": "bot" },
+    { "from": "and", "to": "notI" },
+    { "from": "or", "to": "notI" },
+    { "from": "bot", "to": "notI" },
+    { "from": "contra", "to": "decl-equiv" },
+    { "from": "decl-equiv", "to": "iffUse" },
+    { "from": "iffUse", "to": "machine-backward-and" },
+    { "from": "notI", "to": "contra" },
+    { "from": "iffUse", "to": "curry" },
+    { "from": "iffUse", "to": "orSwap" }
+  ]
+}

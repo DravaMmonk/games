@@ -1,28 +1,17 @@
 {
   "title": "@level.f-left.title",
-  "intro": [
-    {
-      "t": "@level.f-left.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.f-left.intro.0.t" }],
   "tasks": [
     {
       "id": "f-left",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ff",
-        "fg"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ff", "fg"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "left": "∀x. app(fg, app(ff, x)) = x"
-          },
+          "premises": { "left": "∀x. app(fg, app(ff, x)) = x" },
           "goal": "∀x. ∀y. app(ff, x) = app(ff, y) → x = y"
         }
       ],
@@ -48,13 +37,8 @@
         "}",
         "goal <- g1"
       ],
-      "sentences": [
-        "app(ff, x) = app(ff, b)"
-      ],
-      "hint": [
-        "@level.f-left.tasks.f-left.hint.0",
-        "@level.f-left.tasks.f-left.hint.1"
-      ]
+      "sentences": ["app(ff, x) = app(ff, b)"],
+      "hint": ["@level.f-left.tasks.f-left.hint.0", "@level.f-left.tasks.f-left.hint.1"]
     }
   ]
 }

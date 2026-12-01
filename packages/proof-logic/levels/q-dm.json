@@ -1,0 +1,107 @@
+{
+  "title": "@level.q-dm.title",
+  "tray": "qed/proof",
+  "intro": [{ "t": "@level.q-dm.intro.0.t" }, { "t": "@level.q-dm.intro.1.t" }],
+  "tasks": [
+    {
+      "id": "q-dm-1",
+      "kind": "logic/proof",
+      "step": "@level.q-dm.tasks.q-dm-1.step",
+      "tests": [{ "premises": { "p": "¬∃x. P(x)" }, "goal": "∀x. ¬P(x)" }],
+      "cases": [{ "P": "Drinks" }, { "P": "Sings" }],
+      "hint": ["@level.q-dm.tasks.q-dm-1.hint.0", "@level.q-dm.tasks.q-dm-1.hint.1"],
+      "solution": [
+        "g = qed/allI(body: f) {",
+        "  body {",
+        "    f = qed/impI[A=\"P(a)\"](body: m) {",
+        "      body {",
+        "        i = qed/exI(f.body)",
+        "        m = qed/mp(p, i)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "publishes": [{ "part": "qed/dm", "variant": "notEx" }],
+      "awards": ["qed/dm-notEx"]
+    },
+    {
+      "id": "q-dm-2",
+      "kind": "logic/proof",
+      "step": "@level.q-dm.tasks.q-dm-2.step",
+      "tests": [{ "premises": { "p": "∀x. ¬P(x)" }, "goal": "¬∃x. P(x)" }],
+      "cases": [{ "P": "Drinks" }, { "P": "Sings" }],
+      "hint": ["@level.q-dm.tasks.q-dm-2.hint.0", "@level.q-dm.tasks.q-dm-2.hint.1"],
+      "solution": [
+        "f = qed/impI[A=\"exists x. P(x)\"](body: e) {",
+        "  body {",
+        "    e = qed/exE(f.body, body: m) {",
+        "      body {",
+        "        a = qed/allE[t=a](p)",
+        "        m = qed/mp(a, e.body)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- f"
+      ],
+      "publishes": [{ "part": "qed/dm", "variant": "allNot" }],
+      "awards": ["qed/dm-allNot"]
+    },
+    {
+      "id": "q-dm-3",
+      "kind": "logic/proof",
+      "step": "@level.q-dm.tasks.q-dm-3.step",
+      "tests": [{ "premises": { "p": "∃x. ¬P(x)" }, "goal": "¬∀x. P(x)" }],
+      "cases": [{ "P": "Drinks" }, { "P": "Sings" }],
+      "hint": ["@level.q-dm.tasks.q-dm-3.hint.0", "@level.q-dm.tasks.q-dm-3.hint.1"],
+      "solution": [
+        "f = qed/impI[A=\"forall x. P(x)\"](body: e) {",
+        "  body {",
+        "    e = qed/exE(p, body: m) {",
+        "      body {",
+        "        a = qed/allE[t=a](f.body)",
+        "        m = qed/mp(e.body, a)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- f"
+      ],
+      "publishes": [{ "part": "qed/dm", "variant": "exNot" }],
+      "awards": ["qed/dm-exNot"]
+    },
+    {
+      "id": "q-dm-4",
+      "kind": "logic/proof",
+      "step": "@level.q-dm.tasks.q-dm-4.step",
+      "sentences": ["¬∃x. ¬P(x)"],
+      "tests": [{ "premises": { "p": "¬∀x. P(x)" }, "goal": "∃x. ¬P(x)" }],
+      "cases": [{ "P": "Drinks" }, { "P": "Sings" }],
+      "hint": ["@level.q-dm.tasks.q-dm-4.hint.0", "@level.q-dm.tasks.q-dm-4.hint.1"],
+      "solution": [
+        "k = qed/impI[A=\"~exists x. ~P(x)\"](body: m2) {",
+        "  body {",
+        "    g = qed/allI(body: r1) {",
+        "      body {",
+        "        j = qed/impI[A=\"~P(a)\"](body: mj) {",
+        "          body {",
+        "            i = qed/exI(j.body)",
+        "            mj = qed/mp(k.body, i)",
+        "          }",
+        "        }",
+        "        r1 = qed/raa(j)",
+        "      }",
+        "    }",
+        "    m2 = qed/mp(p, g)",
+        "  }",
+        "}",
+        "r2 = qed/raa(k)",
+        "goal <- r2"
+      ],
+      "publishes": [{ "part": "qed/dm", "variant": "notAll" }],
+      "awards": ["qed/dm-notAll", "qed/dm-q-dm-desc"]
+    }
+  ]
+}

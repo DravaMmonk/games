@@ -1,0 +1,31 @@
+{
+  "title": "@level.mp.title",
+  "tray": "qed/proof",
+  "intro": [{ "t": "@level.mp.intro.0.t" }, { "t": "@level.mp.intro.1.t" }],
+  "after": "@level.mp.after",
+  "tasks": [
+    {
+      "id": "mp-1",
+      "kind": "logic/proof",
+      "step": "@level.mp.tasks.mp-1.step",
+      "tests": [{ "premises": { "p": "A → B", "q": "B → C", "r": "A" }, "goal": "C" }],
+      "cases": [{ "A": "Rain", "B": "Wet", "C": "Slip" }, { "A": "Alarm", "B": "Up", "C": "OnTime" }],
+      "adds": ["qed/mp"],
+      "hint": ["@level.mp.tasks.mp-1.hint.0", "@level.mp.tasks.mp-1.hint.1"],
+      "solution": ["m1 = qed/mp(p, r)", "m2 = qed/mp(q, m1)", "goal <- m2"]
+    },
+    {
+      "id": "mp-2",
+      "kind": "logic/proof",
+      "step": "@level.mp.tasks.mp-2.step",
+      "tests": [{ "premises": { "p": "A → B", "q": "C → B", "r": "C", "s": "B → D" }, "goal": "D" }],
+      "cases": [
+        { "A": "Bus", "B": "OnTime", "C": "Bike", "D": "Happy" },
+        { "A": "Coffee", "B": "Awake", "C": "Tea", "D": "Pass" }
+      ],
+      "hint": ["@level.mp.tasks.mp-2.hint.0"],
+      "intro": [{ "t": "@level.mp.tasks.mp-2.intro.0.t" }],
+      "solution": ["m1 = qed/mp(q, r)", "m2 = qed/mp(s, m1)", "goal <- m2"]
+    }
+  ]
+}

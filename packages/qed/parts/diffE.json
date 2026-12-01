@@ -1,0 +1,32 @@
+{
+  "name": "@part.diffE.name",
+  "desc": "@part.diffE.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["sa", "sb", "ep"],
+        "background": ["ddif"],
+        "solution": [
+          "d0 = allE[t=sa](ddif)",
+          "d1 = allE[t=sb](d0)",
+          "d2 = allE[t=ep](d1)",
+          "du = andE(d2)",
+          "r = mp(du.left, p)",
+          "goal <- r"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "ddif": "∀s. ∀t. ∀x. Mem(x, diff(s, t)) ↔ Mem(x, s) ∧ ¬Mem(x, t)",
+              "p": "Mem(ep, diff(sa, sb))"
+            },
+            "goal": "Mem(ep, sa) ∧ ¬Mem(ep, sb)"
+          }
+        ]
+      }
+    }
+  ]
+}

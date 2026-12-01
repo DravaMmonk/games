@@ -1,0 +1,29 @@
+{
+  "title": "@level.e-says.title",
+  "after": "@level.e-says.after",
+  "tray": "qed/gates",
+  "intro": [{ "t": "@level.e-says.intro.0.t" }, { "t": "@level.e-says.intro.1.t" }],
+  "tasks": [
+    {
+      "id": "e-says-translate",
+      "kind": "logic/translate",
+      "step": "@level.e-says.tasks.e-says-translate.step",
+      "brief": "@level.e-says.tasks.e-says-translate.brief",
+      "say": "@level.e-says.tasks.e-says-translate.say",
+      "target": "KA ↔ KB",
+      "hint": ["@level.e-says.tasks.e-says-translate.hint.0", "@level.e-says.tasks.e-says-translate.hint.1"]
+    },
+    {
+      "id": "e-says",
+      "step": "@level.e-says.tasks.e-says.step",
+      "kind": "logic/gates",
+      "target": "KA ↔ KB",
+      "translationFrom": "e-says-translate",
+      "blind": true,
+      "brief": "@level.e-says.tasks.e-says.brief",
+      "hint": ["@level.e-says.tasks.e-says.hint.0"],
+      "solution": ["e = qed/gIff(KA, KB)", "out <- e"],
+      "naive": ["i = qed/gImp(KA, KB)", "out <- i"]
+    }
+  ]
+}

@@ -5,20 +5,33 @@
     "desc": "@course.eras.tactics.chapter.desc"
   },
   "levels": [
-    "qed/s-append",
-    "qed/s-explore",
-    "qed/s-auto",
-    "qed/s-loop",
-    "qed/s-equal",
-    "qed/pl-grand",
-    "qed/pl-anc",
-    "qed/pl-order"
+    "proof-logic/s-append",
+    "proof-logic/s-explore",
+    "proof-logic/s-auto",
+    "proof-logic/s-loop",
+    "proof-logic/s-equal",
+    "proof-logic/pl-grand",
+    "proof-logic/pl-anc",
+    "proof-logic/pl-order"
   ],
   "rows": [
-    ["qed/s-append"],
-    ["qed/s-explore"],
-    ["qed/s-auto", "qed/pl-grand"],
-    ["qed/s-loop", "qed/pl-anc"],
-    ["qed/s-equal", "qed/pl-order"]
+    [
+      "proof-logic/s-append"
+    ],
+    [
+      "proof-logic/s-explore"
+    ],
+    [
+      "proof-logic/s-auto",
+      "proof-logic/pl-grand"
+    ],
+    [
+      "proof-logic/s-loop",
+      "proof-logic/pl-anc"
+    ],
+    [
+      "proof-logic/s-equal",
+      "proof-logic/pl-order"
+    ]
   ]
 }

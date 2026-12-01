@@ -1,47 +1,26 @@
 {
   "title": "@level.d-cut.title",
-  "intro": [
-    {
-      "t": "@level.d-cut.intro.0.t"
-    },
-    {
-      "t": "@level.d-cut.intro.1.t"
-    }
-  ],
+  "intro": [{ "t": "@level.d-cut.intro.0.t" }, { "t": "@level.d-cut.intro.1.t" }],
   "tasks": [
     {
       "id": "d-cut-down",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "cc"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["cc"],
       "say": "@level.d-cut.tasks.d-cut-down.say",
       "target": "(∀x. ∀y. Mem(x, cc) ∧ Lt(y, x) → Mem(y, cc))",
-      "decoys": [
-        "∀x. ∀y. Mem(x, cc) ∧ Lt(x, y) → Mem(y, cc)",
-        "∀x. ∀y. Mem(y, cc) ∧ Lt(y, x) → Mem(x, cc)"
-      ],
+      "decoys": ["∀x. ∀y. Mem(x, cc) ∧ Lt(x, y) → Mem(y, cc)", "∀x. ∀y. Mem(y, cc) ∧ Lt(y, x) → Mem(x, cc)"],
       "brief": "@level.d-cut.tasks.d-cut-down.brief",
       "step": "@level.d-cut.tasks.d-cut-down.step"
     },
     {
       "id": "d-cut-nomax",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "cc"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["cc"],
       "say": "@level.d-cut.tasks.d-cut-nomax.say",
       "target": "(∀x. Mem(x, cc) → (∃y. Mem(y, cc) ∧ Lt(x, y)))",
-      "decoys": [
-        "∃y. Mem(y, cc) ∧ (∀x. Mem(x, cc) → Lt(x, y))",
-        "∀x. Mem(x, cc) → (∃y. Lt(x, y))"
-      ],
+      "decoys": ["∃y. Mem(y, cc) ∧ (∀x. Mem(x, cc) → Lt(x, y))", "∀x. Mem(x, cc) → (∃y. Lt(x, y))"],
       "brief": "@level.d-cut.tasks.d-cut-nomax.brief",
       "step": "@level.d-cut.tasks.d-cut-nomax.step"
     }

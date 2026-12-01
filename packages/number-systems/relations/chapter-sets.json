@@ -2,72 +2,76 @@
   "kind": "requires",
   "edges": [
     {
-      "from": "number-systems/s-mem",
-      "to": "number-systems/s-sub"
+      "from": "proof-logic/au-machine",
+      "to": "s-mem"
     },
     {
-      "from": "number-systems/s-sub",
-      "to": "number-systems/s-subrules"
+      "from": "s-mem",
+      "to": "s-sub"
     },
     {
-      "from": "number-systems/s-subrules",
-      "to": "number-systems/s-trans"
+      "from": "s-sub",
+      "to": "s-subrules"
     },
     {
-      "from": "number-systems/s-trans",
-      "to": "number-systems/s-ext"
+      "from": "s-subrules",
+      "to": "s-trans"
     },
     {
-      "from": "number-systems/s-ext",
-      "to": "number-systems/s-russell"
+      "from": "s-trans",
+      "to": "s-ext"
     },
     {
-      "from": "number-systems/s-ext",
-      "to": "number-systems/s-inter"
+      "from": "s-ext",
+      "to": "s-russell"
     },
     {
-      "from": "number-systems/s-ext",
-      "to": "number-systems/s-union"
+      "from": "s-ext",
+      "to": "s-inter"
     },
     {
-      "from": "number-systems/s-inter",
-      "to": "number-systems/s-empty"
+      "from": "s-ext",
+      "to": "s-union"
     },
     {
-      "from": "number-systems/s-inter",
-      "to": "number-systems/s-icomm"
+      "from": "s-inter",
+      "to": "s-empty"
     },
     {
-      "from": "number-systems/s-icomm",
-      "to": "number-systems/s-counter"
+      "from": "s-inter",
+      "to": "s-icomm"
     },
     {
-      "from": "number-systems/s-union",
-      "to": "number-systems/s-counter"
+      "from": "s-icomm",
+      "to": "s-counter"
     },
     {
-      "from": "number-systems/s-icomm",
-      "to": "number-systems/s-diff"
+      "from": "s-union",
+      "to": "s-counter"
     },
     {
-      "from": "number-systems/s-empty",
-      "to": "number-systems/s-diff"
+      "from": "s-icomm",
+      "to": "s-diff"
     },
     {
-      "from": "number-systems/s-icomm",
-      "to": "number-systems/s-dist"
+      "from": "s-empty",
+      "to": "s-diff"
     },
     {
-      "from": "number-systems/s-union",
-      "to": "number-systems/s-dist"
+      "from": "s-icomm",
+      "to": "s-dist"
     },
     {
-      "from": "number-systems/s-diff",
-      "to": "number-systems/s-dm"
+      "from": "s-union",
+      "to": "s-dist"
     },
     {
-      "from": "number-systems/s-union",
-      "to": "number-systems/s-dm"
+      "from": "s-diff",
+      "to": "s-dm"
+    },
+    {
+      "from": "s-union",
+      "to": "s-dm"
     }
   ]
 }

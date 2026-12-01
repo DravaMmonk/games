@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, PanelLeftClose } from 'lucide-react'
 import { L, tr } from './i18n.js'
-import { LevelTree, NeededNote, useNeeded } from './LevelMap.jsx'
+import { LevelTree, NeededNote, useNeeded, volumeOf } from './LevelMap.jsx'
 import { useOverlay } from './useOverlay.js'
 
-// The level drawer, pulled out from the left over a level: every chapter as its level tree (the map's, compact), the
-// current chapter open and the current level marked. Picking a level switches to it directly, without the map.
+// The level drawer, pulled out from the left over a level: every chapter of the level's part as its level tree (the
+// map's, compact), the current chapter open and the current level marked. Picking a level switches to it directly,
+// without the map.
 export default function LevelDrawer({ game, current, solved, all, onOpen, onClose }) {
-  const levels = game.levels
-  const chapterOf = levels.find((level) => level.id === current)?.chapter
+  const at = volumeOf(game, game.byId[current])
+  const volume = game.volumes[at]
+  const levels = game.levels.filter((level) => volumeOf(game, level) === at)
+  const chapterOf = game.byId[current]?.chapter
   const [openChapters, setOpenChapters] = useState(() => new Set([chapterOf]))
   const list = useRef(null)
   const overlay = useOverlay(onClose)
@@ -34,12 +37,12 @@ export default function LevelDrawer({ game, current, solved, all, onOpen, onClos
   return (
     <nav ref={overlay} className="level-drawer" aria-label={tr('关卡')}>
       <header className="drawer-head">
-        <span>{tr('关卡')}</span>
+        <span>{volume.title ? L(volume.title) : tr('关卡')}</span>
         <small>{levels.filter((level) => solved.has(level.id)).length} / {levels.length}</small>
         <button className="drawer-close" onClick={onClose} aria-label={tr('收起关卡')} title={tr('收起关卡')}><PanelLeftClose size={16} /></button>
       </header>
       <div className="drawer-list" ref={list}>
-        {game.chapters.map((chapter) => {
+        {game.chapters.slice(volume.start, volume.end).map((chapter) => {
           const inChapter = levels.filter((level) => level.chapter === chapter.id)
           if (!inChapter.length) return null
           const finished = inChapter.filter((level) => solved.has(level.id)).length

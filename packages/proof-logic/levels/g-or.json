@@ -1,0 +1,33 @@
+{
+  "title": "@level.g-or.title",
+  "after": "@level.g-or.after",
+  "tray": "qed/gates",
+  "intro": [{ "t": "@level.g-or.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "g-or",
+      "step": "@level.g-or.tasks.g-or.step",
+      "kind": "logic/gates",
+      "target": "Rain ∨ Wet",
+      "brief": "@level.g-or.tasks.g-or.brief",
+      "hint": ["@level.g-or.tasks.g-or.hint.0"],
+      "solution": [
+        "n1 = qed/gNot(Rain)",
+        "n2 = qed/gNot(Wet)",
+        "a = qed/gAnd(n1, n2)",
+        "n3 = qed/gNot(a)",
+        "out <- n3"
+      ],
+      "publishes": [{ "part": "qed/gOr", "variant": "base" }]
+    },
+    {
+      "id": "g-or-2",
+      "kind": "logic/gates",
+      "step": "@level.g-or.tasks.g-or-2.step",
+      "target": "Rain ∨ Wind",
+      "budget": 1,
+      "brief": "@level.g-or.tasks.g-or-2.brief",
+      "solution": ["o = qed/gOr(Rain, Wind)", "out <- o"]
+    }
+  ]
+}

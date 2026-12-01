@@ -1,0 +1,22 @@
+{
+  "name": "@part.eqAdd.name",
+  "desc": "@part.eqAdd.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["em", "en", "ep", "eq"],
+        "background": [],
+        "solution": [
+          "r = refl[t=\"plus(em, ep)\"]()",
+          "w1 = rewrite[at=[1]](h1, r)",
+          "w2 = rewrite[at=[1]](h2, w1)",
+          "goal <- w2"
+        ],
+        "tests": [{ "premises": { "h1": "em = en", "h2": "ep = eq" }, "goal": "plus(em, ep) = plus(en, eq)" }]
+      }
+    }
+  ]
+}

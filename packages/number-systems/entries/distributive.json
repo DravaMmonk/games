@@ -1,7 +1,1 @@
-{
-  "title": "@entry.distributive.title",
-  "at": "o-dist",
-  "body": [
-    "@entry.distributive.body.0"
-  ]
-}
+{ "title": "@entry.distributive.title", "at": "o-dist", "body": ["@entry.distributive.body.0"] }

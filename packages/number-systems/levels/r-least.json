@@ -1,22 +1,12 @@
 {
   "title": "@level.r-least.title",
-  "intro": [
-    {
-      "t": "@level.r-least.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.r-least.intro.0.t" }],
   "tasks": [
     {
       "id": "r-least",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "em",
-        "en"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "em", "en"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -43,15 +33,8 @@
         "r = qed/mp(x1, c)",
         "goal <- r"
       ],
-      "hint": [
-        "@level.r-least.tasks.r-least.hint.0"
-      ],
-      "publishes": [
-        {
-          "part": "leastUnique",
-          "variant": "base"
-        }
-      ]
+      "hint": ["@level.r-least.tasks.r-least.hint.0"],
+      "publishes": [{ "part": "qed/leastUnique", "variant": "base" }]
     }
   ]
 }

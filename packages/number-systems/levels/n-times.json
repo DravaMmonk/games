@@ -1,67 +1,30 @@
 {
   "title": "@level.n-times.title",
-  "intro": [
-    {
-      "t": "@level.n-times.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.n-times.intro.0.t" }],
   "tasks": [
     {
       "id": "n-times",
       "kind": "logic/define",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "fn": "mult",
       "on": 0,
-      "defs": [
-        "plus"
-      ],
+      "defs": ["plus"],
       "rows": [
-        {
-          "lhs": "mult(zero, y)",
-          "choices": [
-            "zero",
-            "y",
-            "s(zero)"
-          ]
-        },
+        { "lhs": "mult(zero, y)", "choices": ["zero", "y", "s(zero)"] },
         {
           "lhs": "mult(s(x), y)",
-          "choices": [
-            "plus(y, mult(x, y))",
-            "s(mult(x, y))",
-            "plus(x, mult(x, y))",
-            "mult(x, plus(y, y))"
-          ]
+          "choices": ["plus(y, mult(x, y))", "s(mult(x, y))", "plus(x, mult(x, y))", "mult(x, plus(y, y))"]
         }
       ],
       "tests": [
-        {
-          "term": "mult(s(s(zero)), s(s(zero)))",
-          "value": "s(s(s(s(zero))))"
-        },
-        {
-          "term": "mult(s(zero), s(s(s(zero))))",
-          "value": "s(s(s(zero)))"
-        },
-        {
-          "term": "mult(zero, s(zero))",
-          "value": "zero"
-        }
+        { "term": "mult(s(s(zero)), s(s(zero)))", "value": "s(s(s(s(zero))))" },
+        { "term": "mult(s(zero), s(s(s(zero))))", "value": "s(s(s(zero)))" },
+        { "term": "mult(zero, s(zero))", "value": "zero" }
       ],
-      "solution": [
-        "zero",
-        "plus(y, mult(x, y))"
-      ],
-      "naive": [
-        "y",
-        "plus(y, mult(x, y))"
-      ],
+      "solution": ["zero", "plus(y, mult(x, y))"],
+      "naive": ["y", "plus(y, mult(x, y))"],
       "brief": "@level.n-times.tasks.n-times.brief",
-      "hint": [
-        "@level.n-times.tasks.n-times.hint.0"
-      ]
+      "hint": ["@level.n-times.tasks.n-times.hint.0"]
     }
   ]
 }

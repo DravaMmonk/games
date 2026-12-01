@@ -1,37 +1,15 @@
 {
   "title": "@level.z-trans.title",
-  "intro": [
-    {
-      "t": "@level.z-trans.intro.0.t"
-    },
-    {
-      "t": "@level.z-trans.intro.1.t"
-    }
-  ],
+  "intro": [{ "t": "@level.z-trans.intro.0.t" }, { "t": "@level.z-trans.intro.1.t" }],
   "tasks": [
     {
       "id": "z-trans-add",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "em",
-        "en",
-        "ep",
-        "eq"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["em", "en", "ep", "eq"],
       "tray": "qed/proof",
       "cases": [],
-      "tests": [
-        {
-          "premises": {
-            "h1": "em = en",
-            "h2": "ep = eq"
-          },
-          "goal": "plus(em, ep) = plus(en, eq)"
-        }
-      ],
+      "tests": [{ "premises": { "h1": "em = en", "h2": "ep = eq" }, "goal": "plus(em, ep) = plus(en, eq)" }],
       "solution": [
         "r = qed/refl[t=\"plus(em, ep)\"]()",
         "w1 = qed/rewrite[at=[1]](h1, r)",
@@ -40,27 +18,14 @@
       ],
       "step": "@level.z-trans.tasks.z-trans-add.step",
       "brief": "@level.z-trans.tasks.z-trans-add.brief",
-      "hint": [
-        "@level.z-trans.tasks.z-trans-add.hint.0"
-      ],
-      "publishes": [
-        {
-          "part": "eqAdd",
-          "variant": "base"
-        }
-      ]
+      "hint": ["@level.z-trans.tasks.z-trans-add.hint.0"],
+      "publishes": [{ "part": "qed/eqAdd", "variant": "base" }]
     },
     {
       "id": "z-trans-cancel",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "em",
-        "en",
-        "ep"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["em", "en", "ep"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -82,72 +47,36 @@
       ],
       "step": "@level.z-trans.tasks.z-trans-cancel.step",
       "brief": "@level.z-trans.tasks.z-trans-cancel.brief",
-      "publishes": [
-        {
-          "part": "cancelL",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/cancelL", "variant": "base" }]
     },
     {
       "id": "z-trans-sort",
       "kind": "logic/machine",
-      "tray": "number-systems/prover",
+      "tray": "qed/math-prover",
       "want": "logic/proved",
       "backtrack": true,
-      "inputs": [
-        {
-          "name": "in",
-          "label": "@level.z-trans.tasks.z-trans-sort.inputs.0.label"
-        }
-      ],
-      "words": [
-        "sets"
-      ],
-      "defs": [
-        "plus"
-      ],
-      "types": [
-        "nat"
-      ],
+      "inputs": [{ "name": "in", "label": "@level.z-trans.tasks.z-trans-sort.inputs.0.label" }],
+      "words": ["qed/sets"],
+      "defs": ["plus"],
+      "types": ["nat"],
       "tests": [
-        {
-          "goal": "plus(plus(em, eq), plus(ep, es)) = plus(plus(eq, ep), plus(em, es))"
-        },
-        {
-          "goal": "plus(plus(en, ep), plus(eq, er)) = plus(plus(eq, ep), plus(en, er))"
-        }
+        { "goal": "plus(plus(em, eq), plus(ep, es)) = plus(plus(eq, ep), plus(em, es))" },
+        { "goal": "plus(plus(en, ep), plus(eq, er)) = plus(plus(eq, ep), plus(en, er))" }
       ],
       "solution": [
-        "c1 = number-systems/sortSum(in)",
+        "c1 = qed/sortSum(in)",
         "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c1)",
         "out <- c9"
       ],
-      "consts": [
-        "em",
-        "en",
-        "ep",
-        "eq",
-        "er",
-        "es"
-      ],
+      "consts": ["em", "en", "ep", "eq", "er", "es"],
       "step": "@level.z-trans.tasks.z-trans-sort.step",
       "brief": "@level.z-trans.tasks.z-trans-sort.brief"
     },
     {
       "id": "z-trans",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "em",
-        "en",
-        "ep",
-        "eq",
-        "er",
-        "es"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["em", "en", "ep", "eq", "er", "es"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -163,21 +92,18 @@
         }
       ],
       "solution": [
-        "e1 = number-systems/zE(h1)",
-        "e2 = number-systems/zE(h2)",
-        "e3 = number-systems/eqAdd(e1, e2)",
+        "e1 = qed/zE(h1)",
+        "e2 = qed/zE(h2)",
+        "e3 = qed/eqAdd(e1, e2)",
         "w1 = qed/rewrite[at=[0]](id1, e3)",
         "w2 = qed/rewrite[at=[0]](id2, w1)",
-        "c = number-systems/cancelL(w2)",
-        "r = number-systems/zI(c)",
+        "c = qed/cancelL(w2)",
+        "r = qed/zI(c)",
         "goal <- r"
       ],
       "step": "@level.z-trans.tasks.z-trans.step",
       "brief": "@level.z-trans.tasks.z-trans.brief",
-      "hint": [
-        "@level.z-trans.tasks.z-trans.hint.0",
-        "@level.z-trans.tasks.z-trans.hint.1"
-      ]
+      "hint": ["@level.z-trans.tasks.z-trans.hint.0", "@level.z-trans.tasks.z-trans.hint.1"]
     }
   ],
   "after": "@level.z-trans.after"

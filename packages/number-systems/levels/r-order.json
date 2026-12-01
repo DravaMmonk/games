@@ -1,56 +1,30 @@
 {
   "title": "@level.r-order.title",
-  "intro": [
-    {
-      "t": "@level.r-order.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.r-order.intro.0.t" }],
   "after": "@level.r-order.after",
   "tasks": [
     {
       "id": "r-order-def",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "consts": [],
       "say": "@level.r-order.tasks.r-order-def.say",
       "target": "∀x. ∀y. Le(x, y) ∧ Le(y, x) → x = y",
-      "decoys": [
-        "∀x. ∀y. Le(x, y) ∨ Le(y, x) → x = y",
-        "∀x. ∀y. x = y → Le(x, y) ∧ Le(y, x)"
-      ],
+      "decoys": ["∀x. ∀y. Le(x, y) ∨ Le(y, x) → x = y", "∀x. ∀y. x = y → Le(x, y) ∧ Le(y, x)"],
       "brief": "@level.r-order.tasks.r-order-def.brief",
       "step": "@level.r-order.tasks.r-order-def.step"
     },
     {
       "id": "r-order-pre",
       "kind": "logic/model",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "consts": [],
       "say": "@level.r-order.tasks.r-order-pre.say",
-      "given": [
-        "∀x. Le(x, x)",
-        "∀x. ∀y. ∀z. Le(x, y) ∧ Le(y, z) → Le(x, z)"
-      ],
+      "given": ["∀x. Le(x, x)", "∀x. ∀y. ∀z. Le(x, y) ∧ Le(y, z) → Le(x, z)"],
       "goal": "∀x. ∀y. Le(x, y) ∧ Le(y, x) → x = y",
-      "answer": {
-        "size": 2,
-        "preds": {
-          "Le": [
-            "0,0",
-            "1,1",
-            "0,1",
-            "1,0"
-          ]
-        }
-      },
+      "answer": { "size": 2, "preds": { "Le": ["0,0", "1,1", "0,1", "1,0"] } },
       "brief": "@level.r-order.tasks.r-order-pre.brief",
-      "hint": [
-        "@level.r-order.tasks.r-order-pre.hint.0"
-      ],
+      "hint": ["@level.r-order.tasks.r-order-pre.hint.0"],
       "step": "@level.r-order.tasks.r-order-pre.step"
     }
   ]

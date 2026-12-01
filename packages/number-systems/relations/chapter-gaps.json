@@ -1,53 +1,17 @@
 {
   "kind": "requires",
   "edges": [
-    {
-      "from": "number-systems/f-embed",
-      "to": "number-systems/g-tools"
-    },
-    {
-      "from": "number-systems/q-parity",
-      "to": "number-systems/g-tools"
-    },
-    {
-      "from": "number-systems/g-tools",
-      "to": "number-systems/g-notboth"
-    },
-    {
-      "from": "number-systems/g-tools",
-      "to": "number-systems/g-eitheror"
-    },
-    {
-      "from": "number-systems/g-notboth",
-      "to": "number-systems/g-sqeven"
-    },
-    {
-      "from": "number-systems/g-eitheror",
-      "to": "number-systems/g-sqeven"
-    },
-    {
-      "from": "number-systems/g-sqeven",
-      "to": "number-systems/g-sqrt2"
-    },
-    {
-      "from": "number-systems/r-bound",
-      "to": "number-systems/g-sup"
-    },
-    {
-      "from": "number-systems/f-embed",
-      "to": "number-systems/g-sup"
-    },
-    {
-      "from": "number-systems/g-sup",
-      "to": "number-systems/g-gap"
-    },
-    {
-      "from": "number-systems/g-sqrt2",
-      "to": "number-systems/g-gap"
-    },
-    {
-      "from": "number-systems/g-gap",
-      "to": "number-systems/g-complete"
-    }
+    { "from": "f-embed", "to": "g-tools" },
+    { "from": "q-parity", "to": "g-tools" },
+    { "from": "g-tools", "to": "g-notboth" },
+    { "from": "g-tools", "to": "g-eitheror" },
+    { "from": "g-notboth", "to": "g-sqeven" },
+    { "from": "g-eitheror", "to": "g-sqeven" },
+    { "from": "g-sqeven", "to": "g-sqrt2" },
+    { "from": "r-bound", "to": "g-sup" },
+    { "from": "f-embed", "to": "g-sup" },
+    { "from": "g-sup", "to": "g-gap" },
+    { "from": "g-sqrt2", "to": "g-gap" },
+    { "from": "g-gap", "to": "g-complete" }
   ]
 }

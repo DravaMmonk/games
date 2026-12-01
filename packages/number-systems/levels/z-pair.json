@@ -1,26 +1,12 @@
 {
   "title": "@level.z-pair.title",
-  "intro": [
-    {
-      "t": "@level.z-pair.intro.0.t"
-    },
-    {
-      "t": "@level.z-pair.intro.1.t"
-    }
-  ],
+  "intro": [{ "t": "@level.z-pair.intro.0.t" }, { "t": "@level.z-pair.intro.1.t" }],
   "tasks": [
     {
       "id": "z-pair-def",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "em",
-        "en",
-        "ep",
-        "eq"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["em", "en", "ep", "eq"],
       "say": "@level.z-pair.tasks.z-pair-def.say",
       "target": "Zeq(pair(em, en), pair(ep, eq)) ↔ plus(em, eq) = plus(en, ep)",
       "decoys": [
@@ -33,15 +19,8 @@
     {
       "id": "z-pair-intro",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "em",
-        "en",
-        "ep",
-        "eq"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["em", "en", "ep", "eq"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -64,25 +43,13 @@
       ],
       "brief": "@level.z-pair.tasks.z-pair-intro.brief",
       "step": "@level.z-pair.tasks.z-pair-intro.step",
-      "publishes": [
-        {
-          "part": "zI",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/zI", "variant": "base" }]
     },
     {
       "id": "z-pair-elim",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "em",
-        "en",
-        "ep",
-        "eq"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["em", "en", "ep", "eq"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -105,46 +72,26 @@
       ],
       "brief": "@level.z-pair.tasks.z-pair-elim.brief",
       "step": "@level.z-pair.tasks.z-pair-elim.step",
-      "publishes": [
-        {
-          "part": "zE",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/zE", "variant": "base" }]
     },
     {
       "id": "z-pair-calc",
       "kind": "logic/machine",
-      "tray": "number-systems/prover",
+      "tray": "qed/math-prover",
       "want": "logic/proved",
       "backtrack": true,
-      "inputs": [
-        {
-          "name": "in",
-          "label": "@level.z-pair.tasks.z-pair-calc.inputs.0.label"
-        }
-      ],
-      "words": [
-        "sets"
-      ],
-      "defs": [
-        "plus"
-      ],
-      "types": [
-        "nat"
-      ],
+      "inputs": [{ "name": "in", "label": "@level.z-pair.tasks.z-pair-calc.inputs.0.label" }],
+      "words": ["qed/sets"],
+      "defs": ["plus"],
+      "types": ["nat"],
       "tests": [
         {
           "goal": "Zeq(pair(s(s(s(s(s(zero))))), s(s(s(zero)))), pair(s(s(zero)), zero))",
-          "hyps": [
-            "∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)"
-          ]
+          "hyps": ["∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)"]
         },
         {
           "goal": "Zeq(pair(s(zero), s(s(s(s(zero))))), pair(zero, s(s(s(zero)))))",
-          "hyps": [
-            "∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)"
-          ]
+          "hyps": ["∀x. ∀y. ∀u. ∀v. Zeq(pair(x, y), pair(u, v)) ↔ plus(x, v) = plus(y, u)"]
         }
       ],
       "solution": [
@@ -161,9 +108,7 @@
       ],
       "brief": "@level.z-pair.tasks.z-pair-calc.brief",
       "step": "@level.z-pair.tasks.z-pair-calc.step",
-      "hint": [
-        "@level.z-pair.tasks.z-pair-calc.hint.0"
-      ]
+      "hint": ["@level.z-pair.tasks.z-pair-calc.hint.0"]
     }
   ],
   "after": "@level.z-pair.after"

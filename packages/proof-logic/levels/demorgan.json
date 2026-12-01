@@ -1,0 +1,112 @@
+{
+  "title": "@level.demorgan.title",
+  "tray": "qed/proof",
+  "intro": [{ "t": "@level.demorgan.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "demorgan-1",
+      "kind": "logic/proof",
+      "step": "@level.demorgan.tasks.demorgan-1.step",
+      "tests": [{ "premises": { "p": "¬(A ∨ B)" }, "goal": "¬A ∧ ¬B" }],
+      "cases": [{ "A": "Sat", "B": "Sun" }, { "A": "Rain", "B": "Wind" }],
+      "hint": ["@level.demorgan.tasks.demorgan-1.hint.0", "@level.demorgan.tasks.demorgan-1.hint.1"],
+      "solution": [
+        "na = qed/impI[A=A](body: m) {",
+        "  body {",
+        "    i = qed/orI[other=B, side=right](na.body)",
+        "    m = qed/mp(p, i)",
+        "  }",
+        "}",
+        "nb = qed/impI[A=B](body: m2) {",
+        "  body {",
+        "    i2 = qed/orI[other=A, side=left](nb.body)",
+        "    m2 = qed/mp(p, i2)",
+        "  }",
+        "}",
+        "c = qed/andI(na, nb)",
+        "goal <- c"
+      ],
+      "publishes": [{ "part": "qed/dm", "variant": "notOr" }]
+    },
+    {
+      "id": "demorgan-2",
+      "kind": "logic/proof",
+      "step": "@level.demorgan.tasks.demorgan-2.step",
+      "tests": [{ "premises": { "p": "¬A ∧ ¬B" }, "goal": "¬(A ∨ B)" }],
+      "cases": [{ "A": "Sat", "B": "Sun" }, { "A": "Rain", "B": "Wind" }],
+      "hint": ["@level.demorgan.tasks.demorgan-2.hint.0", "@level.demorgan.tasks.demorgan-2.hint.1"],
+      "solution": [
+        "f = qed/impI[A=\"A | B\"](body: o) {",
+        "  body {",
+        "    o = qed/orE(f.body, left: m1, right: m2) {",
+        "      left {",
+        "        m1 = qed/mp(e.left, o.left)",
+        "      }",
+        "      right {",
+        "        m2 = qed/mp(e.right, o.right)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "e = qed/andE(p)",
+        "goal <- f"
+      ],
+      "publishes": [{ "part": "qed/dm", "variant": "andNot" }],
+      "awards": ["qed/dm-andNot"]
+    },
+    {
+      "id": "demorgan-3",
+      "kind": "logic/proof",
+      "step": "@level.demorgan.tasks.demorgan-3.step",
+      "tests": [{ "premises": { "p": "¬A ∨ ¬B" }, "goal": "¬(A ∧ B)" }],
+      "cases": [{ "A": "Sat", "B": "Sun" }, { "A": "Rain", "B": "Wind" }],
+      "hint": ["@level.demorgan.tasks.demorgan-3.hint.0", "@level.demorgan.tasks.demorgan-3.hint.1"],
+      "solution": [
+        "f = qed/impI[A=\"A & B\"](body: o) {",
+        "  body {",
+        "    e = qed/andE(f.body)",
+        "    o = qed/orE(p, left: m1, right: m2) {",
+        "      left {",
+        "        m1 = qed/mp(o.left, e.left)",
+        "      }",
+        "      right {",
+        "        m2 = qed/mp(o.right, e.right)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- f"
+      ],
+      "publishes": [{ "part": "qed/dm", "variant": "orNot" }],
+      "awards": ["qed/dm-orNot"]
+    },
+    {
+      "id": "demorgan-4",
+      "kind": "logic/proof",
+      "step": "@level.demorgan.tasks.demorgan-4.step",
+      "tests": [{ "premises": { "p": "¬(A ∧ B)" }, "goal": "¬A ∨ ¬B" }],
+      "cases": [{ "A": "Sat", "B": "Sun" }, { "A": "Rain", "B": "Wind" }],
+      "hint": ["@level.demorgan.tasks.demorgan-4.hint.0", "@level.demorgan.tasks.demorgan-4.hint.1"],
+      "solution": [
+        "l = qed/lem[A=A]()",
+        "e = qed/orE(l, left: i1, right: i2) {",
+        "  left {",
+        "    g = qed/impI[A=B](body: m) {",
+        "      body {",
+        "        c = qed/andI(e.left, g.body)",
+        "        m = qed/mp(p, c)",
+        "      }",
+        "    }",
+        "    i1 = qed/orI[other=\"~A\", side=left](g)",
+        "  }",
+        "  right {",
+        "    i2 = qed/orI[other=\"~B\", side=right](e.right)",
+        "  }",
+        "}",
+        "goal <- e"
+      ],
+      "publishes": [{ "part": "qed/dm", "variant": "notAnd" }],
+      "awards": ["qed/dm-notAnd"]
+    }
+  ]
+}

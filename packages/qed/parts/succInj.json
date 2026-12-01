@@ -1,0 +1,42 @@
+{
+  "name": "@part.succInj.name",
+  "desc": "S x = S y ↔ x = y",
+  "family": "logic/rule",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "solution": [
+          "gx = allI(body: gy) {",
+          "  body {",
+          "    gy = allI(body: c) {",
+          "      body {",
+          "        f = impI[A=\"s(a) = s(b)\"](body: w2) {",
+          "          body {",
+          "            e1 = allE[t=a](p)",
+          "            e2 = allE[t=b](p)",
+          "            w1 = rewrite[at=[0]](f.body, e1)",
+          "            w2 = rewrite[at=[0]](w1, e2)",
+          "          }",
+          "        }",
+          "        g = impI[A=\"a = b\"](body: w3) {",
+          "          body {",
+          "            r = refl[t=\"s(a)\"]()",
+          "            w3 = rewrite[at=[1]](g.body, r)",
+          "          }",
+          "        }",
+          "        c = andI(f, g)",
+          "      }",
+          "    }",
+          "  }",
+          "}",
+          "goal <- gx"
+        ],
+        "tests": [{ "premises": { "p": "∀x. pred(s(x)) = x" }, "goal": "∀x. ∀y. s(x) = s(y) ↔ x = y" }]
+      }
+    }
+  ],
+  "inputs": [{ "name": "before", "type": "logic/machine-value", "optional": true }],
+  "outputType": "logic/machine-value"
+}

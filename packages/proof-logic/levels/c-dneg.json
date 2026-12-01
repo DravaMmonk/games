@@ -1,0 +1,35 @@
+{
+  "title": "@level.c-dneg.title",
+  "tray": "qed/proof",
+  "intro": [{ "t": "@level.c-dneg.intro.0.t" }, { "t": "@level.c-dneg.intro.1.t" }],
+  "tasks": [
+    {
+      "id": "c-dneg-1",
+      "kind": "logic/proof",
+      "step": "@level.c-dneg.tasks.c-dneg-1.step",
+      "tests": [{ "premises": { "p": "¬¬A" }, "goal": "A" }],
+      "cases": [{ "A": "Rain" }, { "A": "Locked" }],
+      "hint": ["@level.c-dneg.tasks.c-dneg-1.hint.0"],
+      "solution": ["r = qed/raa(p)", "goal <- r"],
+      "publishes": [{ "part": "qed/dneg", "variant": "elim" }]
+    },
+    {
+      "id": "c-dneg-2",
+      "kind": "logic/proof",
+      "step": "@level.c-dneg.tasks.c-dneg-2.step",
+      "tests": [{ "premises": { "p": "A" }, "goal": "¬¬A" }],
+      "cases": [{ "A": "Rain" }, { "A": "Locked" }],
+      "hint": ["@level.c-dneg.tasks.c-dneg-2.hint.0"],
+      "solution": [
+        "f = qed/impI[A=\"~A\"](body: m) {",
+        "  body {",
+        "    m = qed/mp(f.body, p)",
+        "  }",
+        "}",
+        "goal <- f"
+      ],
+      "publishes": [{ "part": "qed/dneg", "variant": "intro" }],
+      "awards": ["qed/dneg-intro"]
+    }
+  ]
+}

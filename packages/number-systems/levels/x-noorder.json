@@ -1,23 +1,12 @@
 {
   "title": "@level.x-noorder.title",
-  "intro": [
-    {
-      "t": "@level.x-noorder.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.x-noorder.intro.0.t" }],
   "tasks": [
     {
       "id": "x-noorder",
       "kind": "logic/proof",
-      "words": [
-        "sets",
-        "numerals"
-      ],
-      "consts": [
-        "ei",
-        "one",
-        "zero"
-      ],
+      "words": ["qed/sets", "qed/numerals"],
+      "consts": ["ei", "one", "zero"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -54,9 +43,7 @@
         "goal <- r"
       ],
       "brief": "@level.x-noorder.tasks.x-noorder.brief",
-      "hint": [
-        "@level.x-noorder.tasks.x-noorder.hint.0"
-      ]
+      "hint": ["@level.x-noorder.tasks.x-noorder.hint.0"]
     }
   ],
   "after": "@level.x-noorder.after"

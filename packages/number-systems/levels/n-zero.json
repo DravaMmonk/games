@@ -1,37 +1,20 @@
 {
   "title": "@level.n-zero.title",
-  "intro": [
-    {
-      "t": "@level.n-zero.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.n-zero.intro.0.t" }],
   "after": "@level.n-zero.after",
   "tasks": [
     {
       "id": "n-zero-calc",
       "kind": "logic/machine",
-      "tray": "number-systems/prover",
+      "tray": "qed/math-prover",
       "want": "logic/proved",
       "backtrack": true,
-      "inputs": [
-        {
-          "name": "in",
-          "label": "@level.n-zero.tasks.n-zero-calc.inputs.0.label"
-        }
-      ],
-      "words": [
-        "sets"
-      ],
-      "defs": [
-        "plus"
-      ],
+      "inputs": [{ "name": "in", "label": "@level.n-zero.tasks.n-zero-calc.inputs.0.label" }],
+      "words": ["qed/sets"],
+      "defs": ["plus"],
       "tests": [
-        {
-          "goal": "plus(s(s(zero)), zero) = s(s(zero))"
-        },
-        {
-          "goal": "plus(s(s(s(zero))), zero) = s(s(s(zero)))"
-        }
+        { "goal": "plus(s(s(zero)), zero) = s(s(zero))" },
+        { "goal": "plus(s(s(s(zero))), zero) = s(s(s(zero)))" }
       ],
       "brief": "@level.n-zero.tasks.n-zero-calc.brief",
       "solution": [
@@ -50,26 +33,19 @@
     {
       "id": "n-zero-board",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "zero"
-      ],
-      "tray": "number-systems/nat-proof",
+      "words": ["qed/sets"],
+      "consts": ["zero"],
+      "tray": "qed/nat-proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "d0": "∀y. plus(zero, y) = y",
-            "d1": "∀x. ∀y. plus(s(x), y) = s(plus(x, y))"
-          },
+          "premises": { "d0": "∀y. plus(zero, y) = y", "d1": "∀x. ∀y. plus(s(x), y) = s(plus(x, y))" },
           "goal": "∀x. plus(x, zero) = x"
         }
       ],
       "brief": "@level.n-zero.tasks.n-zero-board.brief",
       "solution": [
-        "n = number-systems/natInd[P=\"forall x. plus(x, zero) = x\"](zero: z, step: w) {",
+        "n = qed/natInd[P=\"forall x. plus(x, zero) = x\"](zero: z, step: w) {",
         "  zero {",
         "    z = qed/allE[t=zero](d0)",
         "  }",
@@ -81,46 +57,22 @@
         "}",
         "goal <- n"
       ],
-      "hint": [
-        "@level.n-zero.tasks.n-zero-board.hint.0",
-        "@level.n-zero.tasks.n-zero-board.hint.1"
-      ],
+      "hint": ["@level.n-zero.tasks.n-zero-board.hint.0", "@level.n-zero.tasks.n-zero-board.hint.1"],
       "step": "@level.n-zero.tasks.n-zero-board.step",
-      "intro": [
-        {
-          "t": "@level.n-zero.tasks.n-zero-board.intro.0.t"
-        }
-      ],
-      "adds": [
-        "number-systems/natInd"
-      ],
-      "sentences": [
-        "plus(x, zero) = x"
-      ]
+      "intro": [{ "t": "@level.n-zero.tasks.n-zero-board.intro.0.t" }],
+      "adds": ["qed/natInd"],
+      "sentences": ["plus(x, zero) = x"]
     },
     {
       "id": "n-zero",
       "kind": "logic/machine",
-      "tray": "number-systems/prover",
+      "tray": "qed/math-prover",
       "want": "logic/proved",
       "backtrack": true,
-      "inputs": [
-        {
-          "name": "in",
-          "label": "@level.n-zero.tasks.n-zero.inputs.0.label"
-        }
-      ],
-      "words": [
-        "sets"
-      ],
-      "defs": [
-        "plus"
-      ],
-      "tests": [
-        {
-          "goal": "∀x. plus(x, zero) = x"
-        }
-      ],
+      "inputs": [{ "name": "in", "label": "@level.n-zero.tasks.n-zero.inputs.0.label" }],
+      "words": ["qed/sets"],
+      "defs": ["plus"],
+      "tests": [{ "goal": "∀x. plus(x, zero) = x" }],
       "brief": "@level.n-zero.tasks.n-zero.brief",
       "solution": [
         "c0 = logic/directBackward-math[use=[\"nat.induct\"]](in)",
@@ -139,24 +91,11 @@
         "}",
         "out <- c1"
       ],
-      "types": [
-        "nat"
-      ],
-      "hint": [
-        "@level.n-zero.tasks.n-zero.hint.0"
-      ],
+      "types": ["nat"],
+      "hint": ["@level.n-zero.tasks.n-zero.hint.0"],
       "step": "@level.n-zero.tasks.n-zero.step",
-      "intro": [
-        {
-          "t": "@level.n-zero.tasks.n-zero.intro.0.t"
-        }
-      ],
-      "publishes": [
-        {
-          "part": "addZero",
-          "variant": "base"
-        }
-      ],
+      "intro": [{ "t": "@level.n-zero.tasks.n-zero.intro.0.t" }],
+      "publishes": [{ "part": "qed/addZero", "variant": "base" }],
       "naive": [
         "c0 = qed/repeat(in, body: c0_body) {",
         "  body {",

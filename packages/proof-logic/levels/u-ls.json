@@ -1,0 +1,32 @@
+{
+  "title": "@level.u-ls.title",
+  "tray": "qed/proof",
+  "after": "@level.u-ls.after",
+  "tasks": [
+    {
+      "id": "u-ls",
+      "kind": "logic/proof",
+      "tests": [
+        { "premises": { "r": "∃x. ∀y. M(x, c(y)) ↔ L(c(y))", "ls": "∀y. L(c(y)) ↔ ¬M(y, c(y))" }, "goal": "⊥" }
+      ],
+      "cases": [{ "M": "Accepts", "L": "Ls" }],
+      "brief": "@level.u-ls.tasks.u-ls.brief",
+      "hint": ["@level.u-ls.tasks.u-ls.hint.0"],
+      "solution": [
+        "e = qed/exE(r, body: l) {",
+        "  body {",
+        "    a2 = qed/allE[t=a](ls)",
+        "    a1 = qed/allE[t=a](e.body)",
+        "    s2 = qed/andE(a2)",
+        "    s1 = qed/andE(a1)",
+        "    c1 = qed/chain(s1.left, s2.left)",
+        "    c2 = qed/chain(s2.right, s1.right)",
+        "    j = qed/andI(c1, c2)",
+        "    l = qed/liar(j)",
+        "  }",
+        "}",
+        "goal <- e"
+      ]
+    }
+  ]
+}

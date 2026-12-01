@@ -1,7 +1,1 @@
-{
-  "title": "@entry.cantor.title",
-  "at": "c-cantor",
-  "body": [
-    "@entry.cantor.body.0"
-  ]
-}
+{ "title": "@entry.cantor.title", "at": "c-cantor", "body": ["@entry.cantor.body.0"] }

@@ -1,7 +1,1 @@
-{
-  "title": "@entry.pair.title",
-  "at": "r-pair",
-  "body": [
-    "@entry.pair.body.0"
-  ]
-}
+{ "title": "@entry.pair.title", "at": "r-pair", "body": ["@entry.pair.body.0"] }

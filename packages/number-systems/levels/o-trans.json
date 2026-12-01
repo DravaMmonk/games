@@ -1,22 +1,12 @@
 {
   "title": "@level.o-trans.title",
-  "intro": [
-    {
-      "t": "@level.o-trans.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.o-trans.intro.0.t" }],
   "tasks": [
     {
       "id": "o-trans",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "em",
-        "en",
-        "ep"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["em", "en", "ep"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -30,10 +20,10 @@
         }
       ],
       "solution": [
-        "e1 = number-systems/leE(p)",
+        "e1 = qed/leE(p)",
         "m = qed/exE(e1, body: n) {",
         "  body {",
-        "    e2 = number-systems/leE(q)",
+        "    e2 = qed/leE(q)",
         "    n = qed/exE(e2, body: r) {",
         "      body {",
         "        a0 = qed/allE[t=em](assoc)",
@@ -41,7 +31,7 @@
         "        a2 = qed/allE[t=b](a1)",
         "        w1 = qed/rewrite[at=[0]](m.body, a2)",
         "        w2 = qed/rewrite[at=[0]](w1, n.body)",
-        "        r = number-systems/leI(w2)",
+        "        r = qed/leI(w2)",
         "      }",
         "    }",
         "  }",
@@ -49,16 +39,8 @@
         "goal <- m"
       ],
       "brief": "@level.o-trans.tasks.o-trans.brief",
-      "hint": [
-        "@level.o-trans.tasks.o-trans.hint.0",
-        "@level.o-trans.tasks.o-trans.hint.1"
-      ],
-      "publishes": [
-        {
-          "part": "leTrans",
-          "variant": "base"
-        }
-      ]
+      "hint": ["@level.o-trans.tasks.o-trans.hint.0", "@level.o-trans.tasks.o-trans.hint.1"],
+      "publishes": [{ "part": "qed/leTrans", "variant": "base" }]
     }
   ]
 }

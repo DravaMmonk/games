@@ -1,7 +1,1 @@
-{
-  "title": "@section.complexes.title",
-  "values": [
-    "complex",
-    "modulus"
-  ]
-}
+{ "title": "@section.complexes.title", "values": ["complex", "modulus"] }

@@ -1,0 +1,46 @@
+{
+  "title": "@level.curry.title",
+  "tray": "qed/proof",
+  "intro": [{ "t": "@level.curry.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "curry-2",
+      "kind": "logic/proof",
+      "step": "@level.curry.tasks.curry-2.step",
+      "tests": [{ "premises": { "p": "A → (B → C)" }, "goal": "A ∧ B → C" }],
+      "cases": [{ "A": "Sat", "B": "Rain", "C": "Rest" }, { "A": "Alarm", "B": "Coffee", "C": "Awake" }],
+      "hint": ["@level.curry.tasks.curry-2.hint.0"],
+      "solution": [
+        "f = qed/impI[A=\"A & B\"](body: m2) {",
+        "  body {",
+        "    e = qed/andE(f.body)",
+        "    m1 = qed/mp(p, e.left)",
+        "    m2 = qed/mp(m1, e.right)",
+        "  }",
+        "}",
+        "goal <- f"
+      ]
+    },
+    {
+      "id": "curry-1",
+      "kind": "logic/proof",
+      "step": "@level.curry.tasks.curry-1.step",
+      "tests": [{ "premises": { "p": "A ∧ B → C" }, "goal": "A → (B → C)" }],
+      "cases": [{ "A": "Rain", "B": "Wind", "C": "Wet" }, { "A": "Exam", "B": "Study", "C": "Pass" }],
+      "hint": ["@level.curry.tasks.curry-1.hint.0", "@level.curry.tasks.curry-1.hint.1"],
+      "solution": [
+        "f = qed/impI[A=A](body: g) {",
+        "  body {",
+        "    g = qed/impI[A=B](body: m) {",
+        "      body {",
+        "        c = qed/andI(f.body, g.body)",
+        "        m = qed/mp(p, c)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- f"
+      ]
+    }
+  ]
+}

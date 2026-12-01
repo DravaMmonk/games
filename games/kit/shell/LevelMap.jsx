@@ -285,10 +285,23 @@ export function NeededNote({ game, needed, onOpen }) {
   )
 }
 
+/** Where a level's chapter sits among the game's parts (game.volumes). */
+export const volumeOf = (game, level) => {
+  const k = game.chapters.findIndex((chapter) => chapter.id === level?.chapter)
+  return Math.max(0, game.volumes.findIndex((volume) => k >= volume.start && k < volume.end))
+}
+
+/** The next level to play among `levels`: the first open one on the main path, else any open one. */
+const nextOf = (game, levels, solved, all) => levels.find((level) => !level.optional && !solved.has(level.id) && game.isOpen(level, solved, all)) ?? levels.find((level) => !solved.has(level.id) && game.isOpen(level, solved, all))
+
 export default function LevelMap({ game, progress, solved, onAll, onOpen, focus, onReset, actions, progressText, theme, edit = null }) {
-  const levels = game.levels
+  // A course in parts shows one part at a time: the one of the level just left, else the one to play next.
+  const [volumeAt, setVolumeAt] = useState(() => volumeOf(game, game.byId[focus] ?? nextOf(game, game.levels, solved, progress.all)))
+  const volume = game.volumes[volumeAt]
+  const inVolume = (level) => volumeOf(game, level) === volumeAt
+  const levels = game.levels.filter(inVolume)
   const done = levels.filter((level) => solved.has(level.id)).length
-  const next = levels.find((level) => !level.optional && !solved.has(level.id) && game.isOpen(level, solved, progress.all)) ?? levels.find((level) => !solved.has(level.id) && game.isOpen(level, solved, progress.all))
+  const next = nextOf(game, levels, solved, progress.all)
   const [progressOpen, setProgressOpen] = useState(false)
   const stacked = useMedia('(max-width: 760px), (hover: none) and (pointer: coarse) and (max-height: 500px)')
   const compact = useMedia('(max-width: 1240px)')
@@ -296,7 +309,8 @@ export default function LevelMap({ game, progress, solved, onAll, onOpen, focus,
   const root = useRef(null)
   const chapterList = useRef(null)
   const chapterIds = new Set(levels.map((level) => level.chapter))
-  const chapters = game.chapters.filter((chapter) => chapterIds.has(chapter.id))
+  const volumeChapters = game.chapters.slice(volume.start, volume.end)
+  const chapters = volumeChapters.filter((chapter) => chapterIds.has(chapter.id))
   // Back from a level, the map opens on that level's node, and keeps it there while the page above settles (the hero's
   // illustration loads late) until the player scrolls. It jumps there, whatever a game's page CSS says about smooth scrolling.
   useLayoutEffect(() => {
@@ -316,14 +330,24 @@ export default function LevelMap({ game, progress, solved, onAll, onOpen, focus,
       events.forEach((type) => window.removeEventListener(type, stop))
     }
   }, [focus])
+  // Another part starts at its first chapter.
+  const pick = (k) => {
+    if (k === volumeAt) return
+    setVolumeAt(k)
+    needed.clear()
+    const map = root.current
+    const top = stacked ? map.scrollTop + chapterList.current.getBoundingClientRect().top - map.getBoundingClientRect().top - map.querySelector('.map-volumes').offsetHeight : 0
+    if (map.scrollTop > top) map.scrollTo({ top, behavior: 'instant' })
+  }
 
   return (
-    <main className={`level-map${stacked ? ' is-stacked' : ''}`} ref={root}>
+    <main className={`level-map${stacked ? ' is-stacked' : ''}${game.volumes.length > 1 ? ' has-volumes' : ''}`} ref={root}>
+      {game.volumes.length > 1 && <VolumeBar game={game} at={volumeAt} solved={solved} all={progress.all} onPick={pick} />}
       <header className="map-hero">
         <div className="map-hero-heading">
           {game.Hero && <div className="map-hero-art" aria-hidden="true">{createElement(game.Hero, { theme })}</div>}
           <div className="map-hero-title">
-            {game.topic && <p className="map-topic" {...fileMark(edit, 'game', ['topic'])}>{L(game.topic)}</p>}
+            {(volume.topic ?? game.topic) && <p className="map-topic" {...fileMark(edit, 'game', volume.topic ? ['volumes', volumeAt, 'topic'] : ['topic'])}>{L(volume.topic ?? game.topic)}</p>}
             <h1 {...fileMark(edit, 'game', ['title'])}>{L(game.title)}</h1>
             {game.author && <p className="map-author" {...fileMark(edit, 'game', ['author'])}>{tr("作者")} <span>{game.author}</span></p>}
           </div>
@@ -349,15 +373,56 @@ export default function LevelMap({ game, progress, solved, onAll, onOpen, focus,
         </div>
       </header>
 
-      {!stacked && <ChapterRail chapters={chapters} list={chapterList} viewport={root} />}
-      <div className="map-chapters" ref={chapterList}>
-        {game.chapters.map((chapter, k) => (
-          <MapChapter key={chapter.id} game={game} chapter={chapter} k={k} solved={solved} all={progress.all} best={(level) => game.completionLabel?.(progress, level.tasks)} next={next} compact={compact} onOpen={onOpen} needed={needed} edit={edit} />
+      {!stacked && <ChapterRail key={`rail-${volumeAt}`} chapters={chapters} list={chapterList} viewport={root} />}
+      <div className="map-chapters" key={`chapters-${volumeAt}`} ref={chapterList}>
+        {volumeChapters.map((chapter, k) => (
+          <MapChapter key={chapter.id} game={game} chapter={chapter} k={volume.start + k} solved={solved} all={progress.all} best={(level) => game.completionLabel?.(progress, level.tasks)} next={next} compact={compact} onOpen={onOpen} needed={needed} edit={edit} />
         ))}
       </div>
       <NeededNote game={game} needed={needed} onOpen={onOpen} />
       {progressOpen && <ProgressDialog progressText={progressText} progress={progress} onAll={onAll} onReset={onReset} onClose={() => setProgressOpen(false)} />}
     </main>
+  )
+}
+
+/**
+ * The parts of a long course, as the level's tasks are shown in a level: each its number (a check once passed, a lock
+ * while none of its levels is open) and title. A sideways swipe on the bar goes to the part beside.
+ */
+function VolumeBar({ game, at, solved, all, onPick }) {
+  const bar = useRef(null)
+  const swipe = useRef(null)
+  useEffect(() => {
+    bar.current.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
+  }, [at])
+  const end = (event) => {
+    const start = swipe.current
+    swipe.current = null
+    if (!start) return
+    const dx = event.clientX - start.x, dy = event.clientY - start.y
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+    start.swiped = true
+    swipe.current = start
+    onPick(Math.min(game.volumes.length - 1, Math.max(0, at + (dx < 0 ? 1 : -1))))
+  }
+  return (
+    <nav className="map-volumes" ref={bar} aria-label={tr('分部')} onPointerDown={(event) => { swipe.current = { x: event.clientX, y: event.clientY } }} onPointerUp={end} onPointerCancel={() => { swipe.current = null }}>
+      <ol className="task-steps">
+        {game.volumes.map((volume, k) => {
+          const levels = game.levels.filter((level) => volumeOf(game, level) === k)
+          const passed = levels.filter((level) => !level.optional).every((level) => solved.has(level.id))
+          const open = levels.some((level) => solved.has(level.id) || game.isOpen(level, solved, all))
+          return (
+            <li key={k}>
+              <button type="button" className={`${k === at ? 'is-on' : ''} ${passed ? 'is-done' : ''}`} aria-current={k === at ? 'page' : undefined} onClick={() => { if (!swipe.current?.swiped) onPick(k); swipe.current = null }}>
+                <i>{passed ? <Check size={12} strokeWidth={2.6} /> : open ? k + 1 : <Lock size={11} strokeWidth={2.2} />}</i>
+                <span>{L(volume.title)}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+    </nav>
   )
 }
 

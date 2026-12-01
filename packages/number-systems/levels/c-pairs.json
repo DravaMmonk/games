@@ -1,107 +1,44 @@
 {
   "title": "@level.c-pairs.title",
-  "intro": [
-    {
-      "t": "@level.c-pairs.intro.0.t"
-    },
-    {
-      "t": "@level.c-pairs.intro.1.t"
-    }
-  ],
+  "intro": [{ "t": "@level.c-pairs.intro.0.t" }, { "t": "@level.c-pairs.intro.1.t" }],
   "tasks": [
     {
       "id": "c-pairs-tri",
       "kind": "logic/define",
-      "words": [
-        "sets",
-        "numerals"
-      ],
+      "words": ["qed/sets", "qed/numerals"],
       "fn": "tri",
       "on": 0,
-      "defs": [
-        "plus"
-      ],
+      "defs": ["plus"],
       "step": "@level.c-pairs.tasks.c-pairs-tri.step",
       "rows": [
-        {
-          "lhs": "tri(zero)",
-          "choices": [
-            "zero",
-            "s(zero)"
-          ]
-        },
-        {
-          "lhs": "tri(s(x))",
-          "choices": [
-            "plus(s(x), tri(x))",
-            "plus(x, tri(x))",
-            "s(tri(x))"
-          ]
-        }
+        { "lhs": "tri(zero)", "choices": ["zero", "s(zero)"] },
+        { "lhs": "tri(s(x))", "choices": ["plus(s(x), tri(x))", "plus(x, tri(x))", "s(tri(x))"] }
       ],
       "tests": [
-        {
-          "term": "tri(s(s(s(zero))))",
-          "value": "s(s(s(s(s(s(zero))))))"
-        },
-        {
-          "term": "tri(s(zero))",
-          "value": "s(zero)"
-        }
+        { "term": "tri(s(s(s(zero))))", "value": "s(s(s(s(s(s(zero))))))" },
+        { "term": "tri(s(zero))", "value": "s(zero)" }
       ],
-      "solution": [
-        "zero",
-        "plus(s(x), tri(x))"
-      ],
-      "naive": [
-        "zero",
-        "s(tri(x))"
-      ],
+      "solution": ["zero", "plus(s(x), tri(x))"],
+      "naive": ["zero", "s(tri(x))"],
       "brief": "@level.c-pairs.tasks.c-pairs-tri.brief"
     },
     {
       "id": "c-pairs-code",
       "kind": "logic/define",
-      "words": [
-        "sets",
-        "numerals"
-      ],
+      "words": ["qed/sets", "qed/numerals"],
       "fn": "code",
-      "defs": [
-        "plus",
-        "tri"
-      ],
+      "defs": ["plus", "tri"],
       "step": "@level.c-pairs.tasks.c-pairs-code.step",
       "rows": [
-        {
-          "lhs": "code(x, y)",
-          "choices": [
-            "plus(tri(plus(x, y)), y)",
-            "plus(tri(x), y)",
-            "plus(x, y)"
-          ]
-        }
+        { "lhs": "code(x, y)", "choices": ["plus(tri(plus(x, y)), y)", "plus(tri(x), y)", "plus(x, y)"] }
       ],
       "tests": [
-        {
-          "term": "code(s(zero), s(zero))",
-          "value": "s(s(s(s(zero))))"
-        },
-        {
-          "term": "code(zero, s(s(zero)))",
-          "value": "s(s(s(s(s(zero)))))"
-        },
-        {
-          "term": "code(s(s(zero)), zero)",
-          "value": "s(s(s(zero)))"
-        }
+        { "term": "code(s(zero), s(zero))", "value": "s(s(s(s(zero))))" },
+        { "term": "code(zero, s(s(zero)))", "value": "s(s(s(s(s(zero)))))" },
+        { "term": "code(s(s(zero)), zero)", "value": "s(s(s(zero)))" }
       ],
-      "solution": [
-        "plus(tri(plus(x, y)), y)"
-      ],
-      "naive": [
-        "plus(x, y)"
-      ],
+      "solution": ["plus(tri(plus(x, y)), y)"],
+      "naive": ["plus(x, y)"],
       "brief": "@level.c-pairs.tasks.c-pairs-code.brief"
     }
   ],

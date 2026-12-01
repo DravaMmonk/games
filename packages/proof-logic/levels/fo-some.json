@@ -1,0 +1,44 @@
+{
+  "consts": ["h", "i", "j", "k", "l", "m", "n"],
+  "title": "@level.fo-some.title",
+  "intro": [{ "t": "@level.fo-some.intro.0.t" }, { "t": "@level.fo-some.intro.1.t" }],
+  "tasks": [
+    {
+      "id": "fo-some-things",
+      "kind": "logic/translate",
+      "step": "@level.fo-some.tasks.fo-some-things.step",
+      "brief": "@level.fo-some.tasks.fo-some-things.brief",
+      "say": "@level.fo-some.tasks.fo-some-things.say",
+      "target": "∃x. Flies(x)",
+      "decoys": ["∃x. Bird(x)"],
+      "hint": ["@level.fo-some.tasks.fo-some-things.hint.0"],
+      "consts": ["h", "i", "j", "k", "l", "m", "n"]
+    },
+    {
+      "id": "fo-some-1",
+      "kind": "logic/translate",
+      "step": "@level.fo-some.tasks.fo-some-1.step",
+      "brief": "@level.fo-some.tasks.fo-some-1.brief",
+      "say": "@level.fo-some.tasks.fo-some-1.say",
+      "target": "∃x. Bird(x) ∧ Flies(x)",
+      "hint": ["@level.fo-some.tasks.fo-some-1.hint.0", "@level.fo-some.tasks.fo-some-1.hint.1"],
+      "decoys": ["∃x. Bird(x) → Flies(x)"]
+    },
+    {
+      "id": "fo-some-2",
+      "kind": "logic/model",
+      "step": "@level.fo-some.tasks.fo-some-2.step",
+      "translationFrom": "fo-some-1",
+      "say": "@level.fo-some.tasks.fo-some-2.say",
+      "meant": "∃x. Bird(x) ∧ Flies(x)",
+      "brief": "@level.fo-some.tasks.fo-some-2.brief",
+      "wrong": "∃x. Bird(x) → Flies(x)",
+      "answer": { "size": 1, "preds": {} },
+      "hint": ["@level.fo-some.tasks.fo-some-2.hint.0"],
+      "intro": [
+        { "t": "@level.fo-some.tasks.fo-some-2.intro.0.t" },
+        { "t": "@level.fo-some.tasks.fo-some-2.intro.1.t" }
+      ]
+    }
+  ]
+}

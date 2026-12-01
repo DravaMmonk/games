@@ -1,36 +1,18 @@
 {
   "title": "@level.n-tzero.title",
-  "intro": [
-    {
-      "t": "@level.n-tzero.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.n-tzero.intro.0.t" }],
   "after": "@level.n-tzero.after",
   "tasks": [
     {
       "id": "n-tzero",
       "kind": "logic/machine",
-      "tray": "number-systems/prover",
+      "tray": "qed/math-prover",
       "want": "logic/proved",
       "backtrack": true,
-      "inputs": [
-        {
-          "name": "in",
-          "label": "@level.n-tzero.tasks.n-tzero.inputs.0.label"
-        }
-      ],
-      "words": [
-        "sets"
-      ],
-      "defs": [
-        "plus",
-        "mult"
-      ],
-      "tests": [
-        {
-          "goal": "∀x. mult(x, zero) = zero"
-        }
-      ],
+      "inputs": [{ "name": "in", "label": "@level.n-tzero.tasks.n-tzero.inputs.0.label" }],
+      "words": ["qed/sets"],
+      "defs": ["plus", "mult"],
+      "tests": [{ "goal": "∀x. mult(x, zero) = zero" }],
       "brief": "@level.n-tzero.tasks.n-tzero.brief",
       "solution": [
         "c0 = logic/directBackward-math[use=[\"nat.induct\"]](in)",
@@ -51,18 +33,9 @@
         "}",
         "out <- c1"
       ],
-      "types": [
-        "nat"
-      ],
-      "hint": [
-        "@level.n-tzero.tasks.n-tzero.hint.0"
-      ],
-      "publishes": [
-        {
-          "part": "multZero",
-          "variant": "base"
-        }
-      ]
+      "types": ["nat"],
+      "hint": ["@level.n-tzero.tasks.n-tzero.hint.0"],
+      "publishes": [{ "part": "qed/multZero", "variant": "base" }]
     }
   ]
 }

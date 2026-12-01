@@ -1,0 +1,36 @@
+{
+  "adds": ["qed/saturate", "qed/clausify"],
+  "tray": "qed/prover",
+  "title": "@level.au-sledge.title",
+  "after": "@level.au-sledge.after",
+  "tasks": [
+    {
+      "id": "au-sledge-1",
+      "kind": "logic/machine",
+      "want": "logic/decide",
+      "backtrack": true,
+      "step": "@level.au-sledge.tasks.au-sledge-1.step",
+      "tests": [
+        { "goal": "Wet", "hyps": ["Rain → Wet", "Rain"] },
+        { "goal": "Rain", "hyps": ["Rain → Wet", "Wet"] },
+        { "goal": "Mortal(h)", "hyps": ["∀x. Human(x) → Mortal(x)", "Human(h)"] },
+        { "goal": "OnTime", "hyps": ["Bus → OnTime", "Bike ∨ Bus"] }
+      ],
+      "brief": "@level.au-sledge.tasks.au-sledge-1.brief",
+      "hint": ["@level.au-sledge.tasks.au-sledge-1.hint.0"],
+      "solution": ["c0 = qed/clausify(in)", "c1 = qed/saturate(c0)", "out <- c1"],
+      "naive": ["c0 = qed/clausify(in)", "c1 = qed/resolve(c0)", "out <- c1"]
+    },
+    {
+      "id": "au-sledge-2",
+      "kind": "logic/truth",
+      "step": "@level.au-sledge.tasks.au-sledge-2.step",
+      "ask": "counter",
+      "formulas": ["(Bus → OnTime) ∧ (Bike ∨ Bus) → OnTime"],
+      "intro": [{ "t": "@level.au-sledge.tasks.au-sledge-2.intro.0.t" }],
+      "brief": "@level.au-sledge.tasks.au-sledge-2.brief",
+      "hint": ["@level.au-sledge.tasks.au-sledge-2.hint.0"]
+    }
+  ],
+  "local": ["qed/saturate", "qed/clausify"]
+}

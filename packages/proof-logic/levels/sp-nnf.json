@@ -1,0 +1,102 @@
+{
+  "title": "@level.sp-nnf.title",
+  "after": "@level.sp-nnf.after",
+  "withholds": ["qed/mp.use=impE", "qed/mp.use=cut", "qed/andE.use=conjE", "qed/allE.use=spec"],
+  "tray": "qed/prover",
+  "intro": [{ "t": "@level.sp-nnf.intro.0.t" }, { "t": "@level.sp-nnf.intro.1.t" }],
+  "opens": ["qed/dneg-sp-rw-desc", "qed/arrow-sp-rw-desc", "qed/dist-sp-rw-desc"],
+  "tasks": [
+    {
+      "id": "sp-nnf",
+      "kind": "logic/machine",
+      "want": "logic/becomes",
+      "step": "@level.sp-nnf.tasks.sp-nnf.step",
+      "brief": "@level.sp-nnf.tasks.sp-nnf.brief",
+      "hint": ["@level.sp-nnf.tasks.sp-nnf.hint.0", "@level.sp-nnf.tasks.sp-nnf.hint.1"],
+      "tests": [
+        { "goal": "¬(Rain → Wet)", "becomes": [["Rain ∧ ¬Wet"]] },
+        { "goal": "¬(Rain ∧ (Wind → Wet))", "becomes": [["¬Rain ∨ (Wind ∧ ¬Wet)"]] },
+        { "goal": "¬∀x. Human(x) → Mortal(x)", "becomes": [["∃x. Human(x) ∧ ¬Mortal(x)"]] },
+        { "goal": "¬∃x. Bird(x) ∧ ¬Flies(x)", "becomes": [["∀x. ¬Bird(x) ∨ Flies(x)"]] },
+        { "goal": "Sat ↔ Rest", "becomes": [["(¬Sat ∨ Rest) ∧ (¬Rest ∨ Sat)"]] }
+      ],
+      "solution": [
+        "c0 = qed/repeat(in, body: s7) {",
+        "  body {",
+        "    s1 = logic/directRewrite-qed_iff[use=[\"qed/iff.elim\"],at=goal-0](c0.body)",
+        "    s2 = logic/directRewrite-qed_arrow[use=[\"qed/arrow.elim\"],at=goal-0](s1)",
+        "    s3 = logic/directRewrite-qed_dneg[use=[\"qed/dneg.elim\"],at=goal-0](s2)",
+        "    s4 = logic/directRewrite-qed_dm[use=[\"qed/dm.notOr\"],at=goal-0](s3)",
+        "    s5 = logic/directRewrite-qed_dm[use=[\"qed/dm.notAnd\"],at=goal-0](s4)",
+        "    s6 = logic/directRewrite-qed_dm[use=[\"qed/dm.notEx\"],at=goal-0](s5)",
+        "    s7 = logic/directRewrite-qed_dm[use=[\"qed/dm.notAll\"],at=goal-0](s6)",
+        "  }",
+        "}",
+        "out <- c0"
+      ],
+      "naive": [
+        "t1 = logic/directRewrite-qed_iff[use=[\"qed/iff.elim\"],at=goal-0](in)",
+        "t2 = logic/directRewrite-qed_arrow[use=[\"qed/arrow.elim\"],at=goal-0](t1)",
+        "t3 = logic/directRewrite-qed_dneg[use=[\"qed/dneg.elim\"],at=goal-0](t2)",
+        "t4 = logic/directRewrite-qed_dm[use=[\"qed/dm.notOr\"],at=goal-0](t3)",
+        "t5 = logic/directRewrite-qed_dm[use=[\"qed/dm.notAnd\"],at=goal-0](t4)",
+        "t6 = logic/directRewrite-qed_dm[use=[\"qed/dm.notEx\"],at=goal-0](t5)",
+        "t7 = logic/directRewrite-qed_dm[use=[\"qed/dm.notAll\"],at=goal-0](t6)",
+        "out <- t7"
+      ]
+    },
+    {
+      "id": "sp-nnf-cnf",
+      "kind": "logic/machine",
+      "want": "logic/becomes",
+      "step": "@level.sp-nnf.tasks.sp-nnf-cnf.step",
+      "carries": true,
+      "brief": "@level.sp-nnf.tasks.sp-nnf-cnf.brief",
+      "hint": ["@level.sp-nnf.tasks.sp-nnf-cnf.hint.0", "@level.sp-nnf.tasks.sp-nnf-cnf.hint.1"],
+      "tests": [
+        { "goal": "Rain ∨ (Wind ∧ Wet)", "becomes": [["(Rain ∨ Wind) ∧ (Rain ∨ Wet)"]] },
+        {
+          "goal": "¬(Rain ∧ Wind) ∨ (Wet ∧ Slip)",
+          "becomes": [["(¬Rain ∨ ¬Wind ∨ Wet) ∧ (¬Rain ∨ ¬Wind ∨ Slip)"]]
+        },
+        {
+          "goal": "(Rain → Wet) ∧ (Wind ∨ (Rain ∧ Slip))",
+          "becomes": [["(¬Rain ∨ Wet) ∧ ((Wind ∨ Rain) ∧ (Wind ∨ Slip))"]]
+        },
+        { "goal": "¬(Rain ∨ (Wind ∧ Wet))", "becomes": [["¬Rain ∧ (¬Wind ∨ ¬Wet)"]] },
+        { "goal": "¬(Rain → (Wind ∧ Wet))", "becomes": [["Rain ∧ (¬Wind ∨ ¬Wet)"]] }
+      ],
+      "solution": [
+        "c0 = qed/repeat(in, body: s9) {",
+        "  body {",
+        "    s1 = logic/directRewrite-qed_iff[use=[\"qed/iff.elim\"],at=goal-0](c0.body)",
+        "    s2 = logic/directRewrite-qed_arrow[use=[\"qed/arrow.elim\"],at=goal-0](s1)",
+        "    s3 = logic/directRewrite-qed_dneg[use=[\"qed/dneg.elim\"],at=goal-0](s2)",
+        "    s4 = logic/directRewrite-qed_dm[use=[\"qed/dm.notOr\"],at=goal-0](s3)",
+        "    s5 = logic/directRewrite-qed_dm[use=[\"qed/dm.notAnd\"],at=goal-0](s4)",
+        "    s6 = logic/directRewrite-qed_dm[use=[\"qed/dm.notEx\"],at=goal-0](s5)",
+        "    s7 = logic/directRewrite-qed_dm[use=[\"qed/dm.notAll\"],at=goal-0](s6)",
+        "    s8 = logic/directRewrite-qed_dist[use=[\"qed/dist.orAndR\"],at=goal-0](s7)",
+        "    s9 = logic/directRewrite-qed_dist[use=[\"qed/dist.orAndL\"],at=goal-0](s8)",
+        "  }",
+        "}",
+        "out <- c0"
+      ],
+      "naive": [
+        "c0 = qed/repeat(in, body: s7) {",
+        "  body {",
+        "    s1 = logic/directRewrite-qed_iff[use=[\"qed/iff.elim\"],at=goal-0](c0.body)",
+        "    s2 = logic/directRewrite-qed_arrow[use=[\"qed/arrow.elim\"],at=goal-0](s1)",
+        "    s3 = logic/directRewrite-qed_dneg[use=[\"qed/dneg.elim\"],at=goal-0](s2)",
+        "    s4 = logic/directRewrite-qed_dm[use=[\"qed/dm.notOr\"],at=goal-0](s3)",
+        "    s5 = logic/directRewrite-qed_dm[use=[\"qed/dm.notAnd\"],at=goal-0](s4)",
+        "    s6 = logic/directRewrite-qed_dm[use=[\"qed/dm.notEx\"],at=goal-0](s5)",
+        "    s7 = logic/directRewrite-qed_dm[use=[\"qed/dm.notAll\"],at=goal-0](s6)",
+        "  }",
+        "}",
+        "out <- c0"
+      ],
+      "publishes": [{ "part": "qed/cnf", "variant": "base" }]
+    }
+  ]
+}

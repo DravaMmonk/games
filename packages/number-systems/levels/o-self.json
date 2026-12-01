@@ -1,37 +1,18 @@
 {
   "title": "@level.o-self.title",
-  "intro": [
-    {
-      "t": "@level.o-self.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.o-self.intro.0.t" }],
   "tasks": [
     {
       "id": "o-self",
       "kind": "logic/machine",
-      "tray": "number-systems/prover",
+      "tray": "qed/math-prover",
       "want": "logic/proved",
       "backtrack": true,
-      "inputs": [
-        {
-          "name": "in",
-          "label": "@level.o-self.tasks.o-self.inputs.0.label"
-        }
-      ],
-      "words": [
-        "sets"
-      ],
-      "defs": [
-        "plus"
-      ],
-      "types": [
-        "nat"
-      ],
-      "tests": [
-        {
-          "goal": "∀x. ∀y. plus(x, y) = x → y = zero"
-        }
-      ],
+      "inputs": [{ "name": "in", "label": "@level.o-self.tasks.o-self.inputs.0.label" }],
+      "words": ["qed/sets"],
+      "defs": ["plus"],
+      "types": ["nat"],
+      "tests": [{ "goal": "∀x. ∀y. plus(x, y) = x → y = zero" }],
       "solution": [
         "c0 = logic/directBackward-math[use=[\"nat.induct\"]](in)",
         "c1 = qed/each(c0, body: c9) {",
@@ -40,7 +21,7 @@
         "      body {",
         "        c2_r0 = logic/directRewrite-math[use=[\"def.0\"],at=goal-0](c2.body)",
         "        c2_r1 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c2.body)",
-        "        c2_r2 = logic/directRewrite-math[use=[\"number-systems/succInj\"],at=goal-0](c2.body)",
+        "        c2_r2 = logic/directRewrite-math[use=[qed/succInj],at=goal-0](c2.body)",
         "        c2_b = qed/append[ways=\"3\"](first: c2_r0, second: c2_r1, third: c2_r2)",
         "      }",
         "    }",
@@ -53,15 +34,8 @@
         "out <- c1"
       ],
       "brief": "@level.o-self.tasks.o-self.brief",
-      "hint": [
-        "@level.o-self.tasks.o-self.hint.0"
-      ],
-      "publishes": [
-        {
-          "part": "addSelf",
-          "variant": "base"
-        }
-      ]
+      "hint": ["@level.o-self.tasks.o-self.hint.0"],
+      "publishes": [{ "part": "qed/addSelf", "variant": "base" }]
     }
   ]
 }

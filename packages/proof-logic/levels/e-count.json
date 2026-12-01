@@ -1,0 +1,40 @@
+{
+  "title": "@level.e-count.title",
+  "tray": "qed/gates",
+  "intro": [{ "t": "@level.e-count.intro.0.t" }],
+  "after": "@level.e-count.after",
+  "tasks": [
+    {
+      "id": "e-count",
+      "kind": "logic/gates",
+      "target": "(KA ↔ (¬KA ∨ ¬KB ∨ ¬KC)) ∧ (KB ↔ ((KA ∨ KB) ∧ (KA ∨ KC) ∧ (KB ∨ KC))) ∧ (KC ↔ (¬KA ∨ KB ∨ KC))",
+      "blind": true,
+      "brief": "@level.e-count.tasks.e-count.brief",
+      "hint": [
+        "@level.e-count.tasks.e-count.hint.0",
+        "@level.e-count.tasks.e-count.hint.1",
+        "@level.e-count.tasks.e-count.hint.2"
+      ],
+      "solution": [
+        "na = qed/gNot(KA)",
+        "nb = qed/gNot(KB)",
+        "nc = qed/gNot(KC)",
+        "p1 = qed/gOr(KA, KB)",
+        "p2 = qed/gOr(KA, KC)",
+        "p3 = qed/gOr(KB, KC)",
+        "o1 = qed/gOr(na, nb)",
+        "q1 = qed/gAnd(p1, p2)",
+        "r1 = qed/gOr(na, KB)",
+        "o2 = qed/gOr(o1, nc)",
+        "q2 = qed/gAnd(q1, p3)",
+        "r2 = qed/gOr(r1, KC)",
+        "e1 = qed/gIff(KA, o2)",
+        "e2 = qed/gIff(KB, q2)",
+        "e3 = qed/gIff(KC, r2)",
+        "x1 = qed/gAnd(e1, e2)",
+        "x2 = qed/gAnd(x1, e3)",
+        "out <- x2"
+      ]
+    }
+  ]
+}

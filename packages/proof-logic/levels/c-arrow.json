@@ -1,0 +1,52 @@
+{
+  "title": "@level.c-arrow.title",
+  "tray": "qed/proof",
+  "intro": [{ "t": "@level.c-arrow.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "c-arrow-1",
+      "kind": "logic/proof",
+      "step": "@level.c-arrow.tasks.c-arrow-1.step",
+      "tests": [{ "premises": { "p": "A → B" }, "goal": "¬A ∨ B" }],
+      "cases": [{ "A": "Rain", "B": "Wet" }, { "A": "Alarm", "B": "Up" }],
+      "hint": ["@level.c-arrow.tasks.c-arrow-1.hint.0"],
+      "solution": [
+        "l = qed/lem[A=A]()",
+        "e = qed/orE(l, left: i1, right: i2) {",
+        "  left {",
+        "    m = qed/mp(p, e.left)",
+        "    i1 = qed/orI[other=\"~A\", side=left](m)",
+        "  }",
+        "  right {",
+        "    i2 = qed/orI[other=B, side=right](e.right)",
+        "  }",
+        "}",
+        "goal <- e"
+      ],
+      "publishes": [{ "part": "qed/arrow", "variant": "elim" }]
+    },
+    {
+      "id": "c-arrow-2",
+      "kind": "logic/proof",
+      "step": "@level.c-arrow.tasks.c-arrow-2.step",
+      "tests": [{ "premises": { "p": "¬A ∨ B" }, "goal": "A → B" }],
+      "cases": [{ "A": "Rain", "B": "Wet" }, { "A": "Alarm", "B": "Up" }],
+      "hint": ["@level.c-arrow.tasks.c-arrow-2.hint.0", "@level.c-arrow.tasks.c-arrow-2.hint.1"],
+      "solution": [
+        "f = qed/impI[A=A](body: e) {",
+        "  body {",
+        "    e = qed/orE(p, left: b, right: e.right) {",
+        "      left {",
+        "        m = qed/mp(e.left, f.body)",
+        "        b = qed/botE[C=B](m)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- f"
+      ],
+      "publishes": [{ "part": "qed/arrow", "variant": "intro" }],
+      "awards": ["qed/arrow-intro"]
+    }
+  ]
+}

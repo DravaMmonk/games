@@ -1,0 +1,24 @@
+{
+  "title": "@level.s-lem.title",
+  "withholds": ["qed/mp.use=impE", "qed/mp.use=cut", "qed/andE.use=conjE", "qed/allE.use=spec"],
+  "tray": "qed/prover",
+  "intro": [{ "t": "@level.s-lem.intro.0.t" }],
+  "tasks": [
+    {
+      "id": "s-lem",
+      "kind": "logic/machine",
+      "want": "logic/proved",
+      "backtrack": true,
+      "brief": "@level.s-lem.tasks.s-lem.brief",
+      "hint": ["@level.s-lem.tasks.s-lem.hint.0", "@level.s-lem.tasks.s-lem.hint.1"],
+      "tests": [{ "goal": "¬¬Rain → Rain" }, { "goal": "(¬Rain → Rain) → Rain" }],
+      "solution": [
+        "a = logic/directBackward-qed_impI(in)",
+        "b = logic/directBackward-qed_raa(a)",
+        "c = qed/auto(b)",
+        "out <- c"
+      ],
+      "naive": ["c = qed/auto(in)", "out <- c"]
+    }
+  ]
+}

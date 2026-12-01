@@ -1,0 +1,1 @@
+{ "kind": "requires", "edges": [{ "from": "sp-repeat", "to": "sp-simp" }] }

@@ -1,26 +1,13 @@
 {
   "title": "@level.s-subrules.title",
-  "intro": [
-    {
-      "t": "@level.s-subrules.intro.0.t"
-    },
-    {
-      "t": "@level.s-subrules.intro.1.t"
-    }
-  ],
+  "intro": [{ "t": "@level.s-subrules.intro.0.t" }, { "t": "@level.s-subrules.intro.1.t" }],
   "after": "@level.s-subrules.after",
   "tasks": [
     {
       "id": "s-subrules-intro",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb",
-        "sc"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb", "sc"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -45,17 +32,8 @@
         "@level.s-subrules.tasks.s-subrules-intro.hint.1"
       ],
       "step": "@level.s-subrules.tasks.s-subrules-intro.step",
-      "intro": [
-        {
-          "t": "@level.s-subrules.tasks.s-subrules-intro.intro.0.t"
-        }
-      ],
-      "publishes": [
-        {
-          "part": "subI",
-          "variant": "base"
-        }
-      ],
+      "intro": [{ "t": "@level.s-subrules.tasks.s-subrules-intro.intro.0.t" }],
+      "publishes": [{ "part": "qed/subI", "variant": "base" }],
       "adds": [
         "qed/impI",
         "qed/mp",
@@ -76,14 +54,8 @@
     {
       "id": "s-subrules-elim",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb",
-        "ep"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb", "ep"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
@@ -107,12 +79,7 @@
         "goal <- r"
       ],
       "step": "@level.s-subrules.tasks.s-subrules-elim.step",
-      "publishes": [
-        {
-          "part": "subE",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/subE", "variant": "base" }]
     }
   ]
 }

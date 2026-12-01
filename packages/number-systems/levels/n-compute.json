@@ -1,36 +1,19 @@
 {
   "title": "@level.n-compute.title",
-  "intro": [
-    {
-      "t": "@level.n-compute.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.n-compute.intro.0.t" }],
   "tasks": [
     {
       "id": "n-compute",
       "kind": "logic/machine",
-      "tray": "number-systems/prover",
+      "tray": "qed/math-prover",
       "want": "logic/proved",
       "backtrack": true,
-      "inputs": [
-        {
-          "name": "in",
-          "label": "@level.n-compute.tasks.n-compute.inputs.0.label"
-        }
-      ],
-      "words": [
-        "sets"
-      ],
-      "defs": [
-        "plus"
-      ],
+      "inputs": [{ "name": "in", "label": "@level.n-compute.tasks.n-compute.inputs.0.label" }],
+      "words": ["qed/sets"],
+      "defs": ["plus"],
       "tests": [
-        {
-          "goal": "plus(s(s(zero)), s(s(s(zero)))) = s(s(s(s(s(zero)))))"
-        },
-        {
-          "goal": "plus(s(zero), plus(s(zero), s(zero))) = s(s(s(zero)))"
-        }
+        { "goal": "plus(s(s(zero)), s(s(s(zero)))) = s(s(s(s(s(zero)))))" },
+        { "goal": "plus(s(zero), plus(s(zero), s(zero))) = s(s(s(zero)))" }
       ],
       "brief": "@level.n-compute.tasks.n-compute.brief",
       "solution": [
@@ -44,16 +27,8 @@
         "c1 = logic/directBackward-qed_refl[use=[\"refl\"]](c0)",
         "out <- c1"
       ],
-      "hint": [
-        "@level.n-compute.tasks.n-compute.hint.0"
-      ],
-      "adds": [
-        "logic/assumption",
-        "logic/hyp",
-        "qed/append",
-        "qed/repeat",
-        "qed/each"
-      ]
+      "hint": ["@level.n-compute.tasks.n-compute.hint.0"],
+      "adds": ["logic/assumption", "logic/hyp", "qed/append", "qed/repeat", "qed/each"]
     }
   ]
 }

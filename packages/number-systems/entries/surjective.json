@@ -1,7 +1,1 @@
-{
-  "title": "@entry.surjective.title",
-  "at": "f-surj",
-  "body": [
-    "@entry.surjective.body.0"
-  ]
-}
+{ "title": "@entry.surjective.title", "at": "f-surj", "body": ["@entry.surjective.body.0"] }

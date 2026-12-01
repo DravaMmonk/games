@@ -1,7 +1,1 @@
-{
-  "title": "@entry.recursion.title",
-  "at": "n-plus",
-  "body": [
-    "@entry.recursion.body.0"
-  ]
-}
+{ "title": "@entry.recursion.title", "at": "n-plus", "body": ["@entry.recursion.body.0"] }

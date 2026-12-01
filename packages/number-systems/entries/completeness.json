@@ -1,7 +1,1 @@
-{
-  "title": "@entry.completeness.title",
-  "at": "g-complete",
-  "body": [
-    "@entry.completeness.body.0"
-  ]
-}
+{ "title": "@entry.completeness.title", "at": "g-complete", "body": ["@entry.completeness.body.0"] }

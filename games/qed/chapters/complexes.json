@@ -1,0 +1,27 @@
+{
+  "machine": "prover",
+  "levels": [
+    "number-systems/x-pair",
+    "number-systems/x-i",
+    "number-systems/x-comm",
+    "number-systems/x-conj",
+    "number-systems/x-noorder"
+  ],
+  "rows": [
+    [
+      "number-systems/x-pair"
+    ],
+    [
+      "number-systems/x-i",
+      "number-systems/x-comm",
+      "number-systems/x-conj"
+    ],
+    [
+      "number-systems/x-noorder"
+    ]
+  ],
+  "chapter": {
+    "title": "@chapter.complexes.title",
+    "desc": "@chapter.complexes.desc"
+  }
+}

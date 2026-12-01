@@ -1,0 +1,4 @@
+{
+  "kind": "requires",
+  "edges": [{ "from": "au-negate", "to": "au-skolem" }, { "from": "au-skolem", "to": "au-clauses" }]
+}

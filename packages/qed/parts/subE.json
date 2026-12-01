@@ -1,0 +1,34 @@
+{
+  "name": "@part.subE.name",
+  "desc": "@part.subE.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["sa", "sb", "ep"],
+        "background": ["dsub"],
+        "solution": [
+          "d0 = allE[t=sa](dsub)",
+          "d1 = allE[t=sb](d0)",
+          "du = andE(d1)",
+          "m = mp(du.left, p)",
+          "i = allE[t=ep](m)",
+          "r = mp(i, q)",
+          "goal <- r"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "dsub": "∀s. ∀t. Sub(s, t) ↔ (∀x. Mem(x, s) → Mem(x, t))",
+              "p": "Sub(sa, sb)",
+              "q": "Mem(ep, sa)"
+            },
+            "goal": "Mem(ep, sb)"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "machine": "prover",
+  "chapter": {
+    "title": "@chapter.sets.title",
+    "desc": "@chapter.sets.desc"
+  },
+  "levels": [
+    "number-systems/s-mem",
+    "number-systems/s-sub",
+    "number-systems/s-subrules",
+    "number-systems/s-trans",
+    "number-systems/s-ext",
+    "number-systems/s-inter",
+    "number-systems/s-union",
+    "number-systems/s-russell",
+    "number-systems/s-icomm",
+    "number-systems/s-empty",
+    "number-systems/s-counter",
+    "number-systems/s-diff",
+    "number-systems/s-dist",
+    "number-systems/s-dm"
+  ],
+  "rows": [
+    [
+      "number-systems/s-mem"
+    ],
+    [
+      "number-systems/s-sub"
+    ],
+    [
+      "number-systems/s-subrules"
+    ],
+    [
+      "number-systems/s-trans"
+    ],
+    [
+      "number-systems/s-ext"
+    ],
+    [
+      "number-systems/s-inter",
+      "number-systems/s-union",
+      "number-systems/s-russell"
+    ],
+    [
+      "number-systems/s-icomm",
+      "number-systems/s-empty"
+    ],
+    [
+      "number-systems/s-counter",
+      "number-systems/s-diff"
+    ],
+    [
+      "number-systems/s-dist",
+      "number-systems/s-dm"
+    ]
+  ]
+}

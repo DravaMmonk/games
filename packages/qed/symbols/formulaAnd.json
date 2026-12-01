@@ -1,7 +1,1 @@
-{
-  "mark": "logic/formulaAnd",
-  "icon": "Rows3",
-  "name": "∧",
-  "desc": "@symbol.formulaAnd.desc",
-  "at": "g-and"
-}
+{ "mark": "logic/formulaAnd", "icon": "Rows3", "name": "∧", "desc": "@symbol.formulaAnd.desc" }

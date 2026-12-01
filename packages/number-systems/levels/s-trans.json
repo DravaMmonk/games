@@ -1,29 +1,16 @@
 {
   "title": "@level.s-trans.title",
-  "intro": [
-    {
-      "t": "@level.s-trans.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.s-trans.intro.0.t" }],
   "after": "@level.s-trans.after",
   "tasks": [
     {
       "id": "s-trans-refl",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa"],
       "tray": "qed/proof",
       "cases": [],
-      "tests": [
-        {
-          "premises": {},
-          "goal": "Sub(sa, sa)"
-        }
-      ],
+      "tests": [{ "premises": {}, "goal": "Sub(sa, sa)" }],
       "brief": "@level.s-trans.tasks.s-trans-refl.brief",
       "solution": [
         "f = qed/allI(body: h) {",
@@ -31,67 +18,40 @@
         "    h = qed/impI[A=\"Mem(a, sa)\"](body: h.body)",
         "  }",
         "}",
-        "r = number-systems/subI(f)",
+        "r = qed/subI(f)",
         "goal <- r"
       ],
-      "sentences": [
-        "Mem(x, sa)"
-      ],
-      "hint": [
-        "@level.s-trans.tasks.s-trans-refl.hint.0"
-      ],
+      "sentences": ["Mem(x, sa)"],
+      "hint": ["@level.s-trans.tasks.s-trans-refl.hint.0"],
       "step": "@level.s-trans.tasks.s-trans-refl.step"
     },
     {
       "id": "s-trans-chain",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "sa",
-        "sb",
-        "sc"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["sa", "sb", "sc"],
       "tray": "qed/proof",
       "cases": [],
-      "tests": [
-        {
-          "premises": {
-            "p": "Sub(sa, sb)",
-            "q": "Sub(sb, sc)"
-          },
-          "goal": "Sub(sa, sc)"
-        }
-      ],
+      "tests": [{ "premises": { "p": "Sub(sa, sb)", "q": "Sub(sb, sc)" }, "goal": "Sub(sa, sc)" }],
       "brief": "@level.s-trans.tasks.s-trans-chain.brief",
       "solution": [
         "f = qed/allI(body: h) {",
         "  body {",
         "    h = qed/impI[A=\"Mem(a, sa)\"](body: m2) {",
         "      body {",
-        "        m1 = number-systems/subE(p, h.body)",
-        "        m2 = number-systems/subE(q, m1)",
+        "        m1 = qed/subE(p, h.body)",
+        "        m2 = qed/subE(q, m1)",
         "      }",
         "    }",
         "  }",
         "}",
-        "r = number-systems/subI(f)",
+        "r = qed/subI(f)",
         "goal <- r"
       ],
-      "sentences": [
-        "Mem(x, sa)"
-      ],
-      "hint": [
-        "@level.s-trans.tasks.s-trans-chain.hint.0"
-      ],
+      "sentences": ["Mem(x, sa)"],
+      "hint": ["@level.s-trans.tasks.s-trans-chain.hint.0"],
       "step": "@level.s-trans.tasks.s-trans-chain.step",
-      "publishes": [
-        {
-          "part": "subTrans",
-          "variant": "base"
-        }
-      ]
+      "publishes": [{ "part": "qed/subTrans", "variant": "base" }]
     }
   ]
 }

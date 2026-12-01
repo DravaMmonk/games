@@ -1,0 +1,28 @@
+{
+  "name": "@part.clsI.name",
+  "desc": "@part.clsI.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["ep", "eq"],
+        "background": ["dcls"],
+        "solution": [
+          "d0 = allE[t=ep](dcls)",
+          "d1 = allE[t=eq](d0)",
+          "du = andE(d1)",
+          "r = mp(du.right, h)",
+          "goal <- r"
+        ],
+        "tests": [
+          {
+            "premises": { "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)", "h": "Rel(ep, eq)" },
+            "goal": "Mem(eq, cls(ep))"
+          }
+        ]
+      }
+    }
+  ]
+}

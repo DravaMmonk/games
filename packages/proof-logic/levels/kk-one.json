@@ -1,0 +1,36 @@
+{
+  "title": "@level.kk-one.title",
+  "intro": [{ "t": "@level.kk-one.intro.0.t" }, { "t": "@level.kk-one.intro.1.t" }],
+  "after": "@level.kk-one.after",
+  "tasks": [
+    {
+      "id": "kk-one-1",
+      "kind": "logic/gates",
+      "tray": "qed/gates",
+      "step": "@level.kk-one.tasks.kk-one-1.step",
+      "blind": true,
+      "target": "KA ↔ ¬KA",
+      "brief": "@level.kk-one.tasks.kk-one-1.brief",
+      "hint": ["@level.kk-one.tasks.kk-one-1.hint.0"],
+      "solution": ["n = qed/gNot(KA)", "e = qed/gIff(KA, n)", "out <- e"]
+    },
+    {
+      "id": "kk-one-2",
+      "kind": "logic/proof",
+      "tray": "qed/proof",
+      "step": "@level.kk-one.tasks.kk-one-2.step",
+      "tests": [{ "premises": { "p": "A ↔ ¬A" }, "goal": "⊥" }],
+      "cases": [{ "A": "KA" }, { "A": "KC" }],
+      "intro": [{ "t": "@level.kk-one.tasks.kk-one-2.intro.0.t" }],
+      "hint": ["@level.kk-one.tasks.kk-one-2.hint.0", "@level.kk-one.tasks.kk-one-2.hint.1"],
+      "solution": [
+        "e = qed/andE(p)",
+        "g = qed/merge(e.left)",
+        "m1 = qed/mp(e.right, g)",
+        "m2 = qed/mp(g, m1)",
+        "goal <- m2"
+      ],
+      "publishes": [{ "part": "qed/liar", "variant": "base" }]
+    }
+  ]
+}

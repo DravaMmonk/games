@@ -1,0 +1,21 @@
+{
+  "machine": "prover",
+  "levels": [
+    "number-systems/d-cut",
+    "number-systems/d-rat",
+    "number-systems/d-order"
+  ],
+  "rows": [
+    [
+      "number-systems/d-cut"
+    ],
+    [
+      "number-systems/d-rat",
+      "number-systems/d-order"
+    ]
+  ],
+  "chapter": {
+    "title": "@chapter.reals.title",
+    "desc": "@chapter.reals.desc"
+  }
+}

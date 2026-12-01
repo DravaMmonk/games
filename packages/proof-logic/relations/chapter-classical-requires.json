@@ -1,0 +1,29 @@
+{
+  "kind": "requires",
+  "edges": [
+    { "from": "c-wall", "to": "raa" },
+    { "from": "raa", "to": "byContra" },
+    { "from": "raa", "to": "lemCases" },
+    { "from": "raa", "to": "s-lem" },
+    { "from": "byContra", "to": "c-dneg" },
+    { "from": "lemCases", "to": "c-dneg" },
+    { "from": "s-lem", "to": "c-dneg" },
+    { "from": "c-dneg", "to": "c-arrow" },
+    { "from": "c-arrow", "to": "c-dist" },
+    { "from": "byContra", "to": "demorgan" },
+    { "from": "lemCases", "to": "demorgan" },
+    { "from": "s-lem", "to": "demorgan" },
+    { "from": "demorgan", "to": "q-dm" },
+    { "required": true, "from": "e-three", "to": "kk-one" },
+    { "from": "lemCases", "to": "kk-one" },
+    { "required": true, "from": "kk-one", "to": "kk-two" },
+    { "required": true, "from": "kk-two", "to": "kk-three" },
+    { "from": "au-iff", "to": "c-contra" },
+    { "required": true, "from": "c-contra", "to": "c-either" },
+    { "from": "c-dist", "to": "peirce" },
+    { "from": "q-dm", "to": "drinker" },
+    { "from": "c-dist", "to": "au-iff" },
+    { "from": "q-dm", "to": "au-iff" },
+    { "from": "s-equal", "to": "c-wall" }
+  ]
+}

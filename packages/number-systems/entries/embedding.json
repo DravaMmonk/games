@@ -1,7 +1,1 @@
-{
-  "title": "@entry.embedding.title",
-  "at": "z-embed",
-  "body": [
-    "@entry.embedding.body.0"
-  ]
-}
+{ "title": "@entry.embedding.title", "at": "z-embed", "body": ["@entry.embedding.body.0"] }

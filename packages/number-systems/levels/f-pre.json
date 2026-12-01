@@ -1,18 +1,12 @@
 {
   "title": "@level.f-pre.title",
-  "intro": [
-    {
-      "t": "@level.f-pre.intro.0.t"
-    }
-  ],
+  "intro": [{ "t": "@level.f-pre.intro.0.t" }],
   "after": "@level.f-pre.after",
   "tasks": [
     {
       "id": "f-pre-def",
       "kind": "logic/translate",
-      "words": [
-        "sets"
-      ],
+      "words": ["qed/sets"],
       "consts": [],
       "say": "@level.f-pre.tasks.f-pre-def.say",
       "target": "∀u. ∀t. ∀x. Mem(x, pre(u, t)) ↔ Mem(app(u, x), t)",
@@ -26,21 +20,13 @@
     {
       "id": "f-pre-inter",
       "kind": "logic/proof",
-      "words": [
-        "sets"
-      ],
-      "consts": [
-        "ff",
-        "sb",
-        "sc"
-      ],
+      "words": ["qed/sets"],
+      "consts": ["ff", "sb", "sc"],
       "tray": "qed/proof",
       "cases": [],
       "tests": [
         {
-          "premises": {
-            "dpre": "∀u. ∀t. ∀x. Mem(x, pre(u, t)) ↔ Mem(app(u, x), t)"
-          },
+          "premises": { "dpre": "∀u. ∀t. ∀x. Mem(x, pre(u, t)) ↔ Mem(app(u, x), t)" },
           "goal": "Sub(pre(ff, inter(sb, sc)), inter(pre(ff, sb), pre(ff, sc)))"
         }
       ],
@@ -55,8 +41,8 @@
         "        d2 = qed/allE[t=a](d1)",
         "        du = qed/andE(d2)",
         "        m = qed/mp(du.left, h.body)",
-        "        l = number-systems/interE[form=left](m)",
-        "        k = number-systems/interE[form=right](m)",
+        "        l = qed/interE[form=left](m)",
+        "        k = qed/interE[form=right](m)",
         "        e0 = qed/allE[t=sb](d0)",
         "        e1 = qed/allE[t=a](e0)",
         "        eu = qed/andE(e1)",
@@ -65,20 +51,16 @@
         "        f1 = qed/allE[t=a](f0)",
         "        fu = qed/andE(f1)",
         "        pr = qed/mp(fu.right, k)",
-        "        r = number-systems/interI(pl, pr)",
+        "        r = qed/interI(pl, pr)",
         "      }",
         "    }",
         "  }",
         "}",
-        "s = number-systems/subI(f)",
+        "s = qed/subI(f)",
         "goal <- s"
       ],
-      "sentences": [
-        "Mem(x, pre(ff, inter(sb, sc)))"
-      ],
-      "hint": [
-        "@level.f-pre.tasks.f-pre-inter.hint.0"
-      ],
+      "sentences": ["Mem(x, pre(ff, inter(sb, sc)))"],
+      "hint": ["@level.f-pre.tasks.f-pre-inter.hint.0"],
       "step": "@level.f-pre.tasks.f-pre-inter.step"
     }
   ]

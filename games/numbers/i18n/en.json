@@ -1,6 +1,8 @@
 {
   "chapter.cardinality.desc": "Comparing without counting: pairing one to one, Hilbert's hotel and Cantor's diagonal",
   "chapter.cardinality.title": "Cardinality",
+  "chapter.complete.desc": "The union of cuts is the supremum: the reals have no holes",
+  "chapter.complete.title": "Completeness",
   "chapter.functions.desc": "Assigning a thing to every thing: injections, surjections, composition and inverses",
   "chapter.functions.title": "Functions",
   "chapter.gaps.desc": "√2 is not rational, and a bounded set need not have a supremum",
@@ -15,6 +17,8 @@
   "chapter.quotients.title": "Equivalence and quotients",
   "chapter.rationals.desc": "A quotient of pairs of integers: division always works, and the rationals form a field",
   "chapter.rationals.title": "Rationals",
+  "chapter.reals.desc": "Filling the holes of ℚ with cuts of rationals",
+  "chapter.reals.title": "Reals",
   "chapter.relations.desc": "Pairing things: ordered pairs, products and the properties of relations",
   "chapter.relations.title": "Relations",
   "chapter.sets.desc": "From membership, define subset, intersection, union and difference, and derive their rules",

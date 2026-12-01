@@ -1,0 +1,142 @@
+{
+  "title": "@level.k-sup.title",
+  "intro": [
+    {
+      "t": "@level.k-sup.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "k-sup-ub",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "fam",
+        "uu"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dU": "∀x. Mem(x, uu) ↔ (∃c. Mem(c, fam) ∧ Mem(x, c))"
+          },
+          "goal": "(∀c. Mem(c, fam) → Sub(c, uu))"
+        }
+      ],
+      "solution": [
+        "g = qed/allI(body: f) {",
+        "  body {",
+        "    f = qed/impI[A=\"Mem(a, fam)\"](body: s) {",
+        "      body {",
+        "        h = qed/allI(body: k) {",
+        "          body {",
+        "            k = qed/impI[A=\"Mem(b, a)\"](body: w) {",
+        "              body {",
+        "                cw = qed/andI(f.body, k.body)",
+        "                ex = qed/exI[target=\"exists c. Mem(c, fam) & Mem(b, c)\"](cw)",
+        "                ub0 = qed/allE[t=b](dU)",
+        "                ubu = qed/andE(ub0)",
+        "                w = qed/mp(ubu.right, ex)",
+        "              }",
+        "            }",
+        "          }",
+        "        }",
+        "        s = number-systems/subI(h)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "step": "@level.k-sup.tasks.k-sup-ub.step",
+      "brief": "@level.k-sup.tasks.k-sup-ub.brief"
+    },
+    {
+      "id": "k-sup-least",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "fam",
+        "uu"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dU": "∀x. Mem(x, uu) ↔ (∃c. Mem(c, fam) ∧ Mem(x, c))"
+          },
+          "goal": "∀b. (∀c. Mem(c, fam) → Sub(c, b)) → Sub(uu, b)"
+        }
+      ],
+      "solution": [
+        "g = qed/allI(body: f) {",
+        "  body {",
+        "    f = qed/impI[A=\"(forall c. Mem(c, fam) -> Sub(c, a))\"](body: s) {",
+        "      body {",
+        "        h = qed/allI(body: k) {",
+        "          body {",
+        "            k = qed/impI[A=\"Mem(b, uu)\"](body: m) {",
+        "              body {",
+        "                ub0 = qed/allE[t=b](dU)",
+        "                ubu = qed/andE(ub0)",
+        "                e = qed/mp(ubu.left, k.body)",
+        "                m = qed/exE(e, body: w) {",
+        "                  body {",
+        "                    p = qed/andE(m.body)",
+        "                    s0 = qed/allE[t=d](f.body)",
+        "                    s1 = qed/mp(s0, p.left)",
+        "                    w = number-systems/subE(s1, p.right)",
+        "                  }",
+        "                }",
+        "              }",
+        "            }",
+        "          }",
+        "        }",
+        "        s = number-systems/subI(h)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "step": "@level.k-sup.tasks.k-sup-least.step",
+      "brief": "@level.k-sup.tasks.k-sup-least.brief"
+    },
+    {
+      "id": "k-sup",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "fam",
+        "uu"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "ub": "(∀c. Mem(c, fam) → Sub(c, uu))",
+            "least": "∀b. (∀c. Mem(c, fam) → Sub(c, b)) → Sub(uu, b)"
+          },
+          "goal": "∃s. (∀c. Mem(c, fam) → Sub(c, s)) ∧ (∀b. (∀c. Mem(c, fam) → Sub(c, b)) → Sub(s, b))"
+        }
+      ],
+      "solution": [
+        "c = qed/andI(ub, least)",
+        "x = qed/exI[target=\"exists s. (forall c. Mem(c, fam) -> Sub(c, s)) & (forall b. (forall c. Mem(c, fam) -> Sub(c, b)) -> Sub(s, b))\"](c)",
+        "goal <- x"
+      ],
+      "step": "@level.k-sup.tasks.k-sup.step",
+      "brief": "@level.k-sup.tasks.k-sup.brief"
+    }
+  ],
+  "after": "@level.k-sup.after"
+}

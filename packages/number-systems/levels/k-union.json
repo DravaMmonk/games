@@ -1,0 +1,113 @@
+{
+  "title": "@level.k-union.title",
+  "intro": [
+    {
+      "t": "@level.k-union.intro.0.t"
+    },
+    {
+      "t": "@level.k-union.intro.1.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "k-union-ne",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "fam",
+        "uu"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dU": "∀x. Mem(x, uu) ↔ (∃c. Mem(c, fam) ∧ Mem(x, c))",
+            "fn": "∀c. Mem(c, fam) → (∃x. Mem(x, c))",
+            "h0": "∃c. Mem(c, fam)"
+          },
+          "goal": "(∃x. Mem(x, uu))"
+        }
+      ],
+      "solution": [
+        "m = qed/exE(h0, body: k) {",
+        "  body {",
+        "    n0 = qed/allE[t=a](fn)",
+        "    n1 = qed/mp(n0, m.body)",
+        "    k = qed/exE(n1, body: y) {",
+        "      body {",
+        "        w = qed/andI(m.body, k.body)",
+        "        e = qed/exI[target=\"exists c. Mem(c, fam) & Mem(b, c)\"](w)",
+        "        ub0 = qed/allE[t=b](dU)",
+        "        ubu = qed/andE(ub0)",
+        "        ub = qed/mp(ubu.right, e)",
+        "        y = qed/exI[target=\"exists x. Mem(x, uu)\"](ub)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- m"
+      ],
+      "step": "@level.k-union.tasks.k-union-ne.step",
+      "brief": "@level.k-union.tasks.k-union-ne.brief",
+      "hint": [
+        "@level.k-union.tasks.k-union-ne.hint.0"
+      ]
+    },
+    {
+      "id": "k-union-out",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "fam",
+        "uu",
+        "bb"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dU": "∀x. Mem(x, uu) ↔ (∃c. Mem(c, fam) ∧ Mem(x, c))",
+            "hb": "∀c. Mem(c, fam) → Sub(c, bb)",
+            "ob": "(∃x. ¬Mem(x, bb))"
+          },
+          "goal": "(∃x. ¬Mem(x, uu))"
+        }
+      ],
+      "solution": [
+        "m0 = qed/exE(ob, body: x) {",
+        "  body {",
+        "    f = qed/impI[A=\"Mem(a, uu)\"](body: m) {",
+        "      body {",
+        "        ua0 = qed/allE[t=a](dU)",
+        "        uau = qed/andE(ua0)",
+        "        e = qed/mp(uau.left, f.body)",
+        "        m = qed/exE(e, body: bt) {",
+        "          body {",
+        "            p = qed/andE(m.body)",
+        "            s0 = qed/allE[t=b](hb)",
+        "            s1 = qed/mp(s0, p.left)",
+        "            ab = number-systems/subE(s1, p.right)",
+        "            bt = qed/mp(m0.body, ab)",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "    x = qed/exI[target=\"exists x. ~Mem(x, uu)\"](f)",
+        "  }",
+        "}",
+        "goal <- m0"
+      ],
+      "step": "@level.k-union.tasks.k-union-out.step",
+      "brief": "@level.k-union.tasks.k-union-out.brief",
+      "hint": [
+        "@level.k-union.tasks.k-union-out.hint.0"
+      ]
+    }
+  ]
+}

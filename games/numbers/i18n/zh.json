@@ -1,6 +1,8 @@
 {
   "chapter.cardinality.desc": "不数数也能比多少：一一配对、希尔伯特旅馆与康托尔对角线",
   "chapter.cardinality.title": "基数",
+  "chapter.complete.desc": "分割的并是上确界：实数没有洞",
+  "chapter.complete.title": "完备性",
   "chapter.functions.desc": "给每样东西指定一样东西：单射、满射、复合与逆",
   "chapter.functions.title": "函数",
   "chapter.gaps.desc": "√2 不是有理数，有上界的集合未必有上确界",
@@ -15,6 +17,8 @@
   "chapter.quotients.title": "等价与商",
   "chapter.rationals.desc": "整数对的商：除法总能做，有理数是一个域",
   "chapter.rationals.title": "有理数",
+  "chapter.reals.desc": "用有理数的分割补上 ℚ 的洞",
+  "chapter.reals.title": "实数",
   "chapter.relations.desc": "两两配对：有序对、积，以及关系的各种性质",
   "chapter.relations.title": "关系",
   "chapter.sets.desc": "从属于出发，定义子集、交、并、差，并推出它们的规则",

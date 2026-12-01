@@ -1,0 +1,188 @@
+{
+  "title": "@level.d-rat.title",
+  "intro": [
+    {
+      "t": "@level.d-rat.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "d-rat-ne",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "eq"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "drc": "∀x. Mem(x, rc(eq)) ↔ Lt(x, eq)",
+            "noleast": "∀x. ∃y. Lt(y, x)"
+          },
+          "goal": "(∃x. Mem(x, rc(eq)))"
+        }
+      ],
+      "solution": [
+        "n = qed/allE[t=eq](noleast)",
+        "m = qed/exE(n, body: x) {",
+        "  body {",
+        "    k0 = qed/allE[t=a](drc)",
+        "    ku = qed/andE(k0)",
+        "    w = qed/mp(ku.right, m.body)",
+        "    x = qed/exI[target=\"exists x. Mem(x, rc(eq))\"](w)",
+        "  }",
+        "}",
+        "goal <- m"
+      ],
+      "step": "@level.d-rat.tasks.d-rat-ne.step",
+      "brief": "@level.d-rat.tasks.d-rat-ne.brief"
+    },
+    {
+      "id": "d-rat-out",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "eq"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "drc": "∀x. Mem(x, rc(eq)) ↔ Lt(x, eq)",
+            "irr": "∀x. ¬Lt(x, x)"
+          },
+          "goal": "(∃x. ¬Mem(x, rc(eq)))"
+        }
+      ],
+      "solution": [
+        "f = qed/impI[A=\"Mem(eq, rc(eq))\"](body: b) {",
+        "  body {",
+        "    k0 = qed/allE[t=eq](drc)",
+        "    ku = qed/andE(k0)",
+        "    l = qed/mp(ku.left, f.body)",
+        "    i0 = qed/allE[t=eq](irr)",
+        "    b = qed/mp(i0, l)",
+        "  }",
+        "}",
+        "x = qed/exI[target=\"exists x. ~Mem(x, rc(eq))\"](f)",
+        "goal <- x"
+      ],
+      "step": "@level.d-rat.tasks.d-rat-out.step",
+      "brief": "@level.d-rat.tasks.d-rat-out.brief",
+      "hint": [
+        "@level.d-rat.tasks.d-rat-out.hint.0"
+      ]
+    },
+    {
+      "id": "d-rat-down",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "eq"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "drc": "∀x. Mem(x, rc(eq)) ↔ Lt(x, eq)",
+            "ltt": "∀x. ∀y. ∀z. Lt(x, y) ∧ Lt(y, z) → Lt(x, z)"
+          },
+          "goal": "(∀x. ∀y. Mem(x, rc(eq)) ∧ Lt(y, x) → Mem(y, rc(eq)))"
+        }
+      ],
+      "solution": [
+        "g = qed/allI(body: g2) {",
+        "  body {",
+        "    g2 = qed/allI(body: f) {",
+        "      body {",
+        "        f = qed/impI[A=\"Mem(a, rc(eq)) & Lt(b, a)\"](body: w) {",
+        "          body {",
+        "            h = qed/andE(f.body)",
+        "            k0 = qed/allE[t=a](drc)",
+        "            ku = qed/andE(k0)",
+        "            l1 = qed/mp(ku.left, h.left)",
+        "            t0 = qed/allE[t=b](ltt)",
+        "            t1 = qed/allE[t=a](t0)",
+        "            t2 = qed/allE[t=eq](t1)",
+        "            c = qed/andI(h.right, l1)",
+        "            l2 = qed/mp(t2, c)",
+        "            j0 = qed/allE[t=b](drc)",
+        "            ju = qed/andE(j0)",
+        "            w = qed/mp(ju.right, l2)",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "step": "@level.d-rat.tasks.d-rat-down.step",
+      "brief": "@level.d-rat.tasks.d-rat-down.brief"
+    },
+    {
+      "id": "d-rat-nomax",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "eq"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "drc": "∀x. Mem(x, rc(eq)) ↔ Lt(x, eq)",
+            "dense": "∀x. ∀y. Lt(x, y) → (∃z. Lt(x, z) ∧ Lt(z, y))"
+          },
+          "goal": "(∀x. Mem(x, rc(eq)) → (∃y. Mem(y, rc(eq)) ∧ Lt(x, y)))"
+        }
+      ],
+      "solution": [
+        "g = qed/allI(body: f) {",
+        "  body {",
+        "    f = qed/impI[A=\"Mem(a, rc(eq))\"](body: m) {",
+        "      body {",
+        "        k0 = qed/allE[t=a](drc)",
+        "        ku = qed/andE(k0)",
+        "        l1 = qed/mp(ku.left, f.body)",
+        "        d0 = qed/allE[t=a](dense)",
+        "        d1 = qed/allE[t=eq](d0)",
+        "        d2 = qed/mp(d1, l1)",
+        "        m = qed/exE(d2, body: x) {",
+        "          body {",
+        "            p = qed/andE(m.body)",
+        "            j0 = qed/allE[t=b](drc)",
+        "            ju = qed/andE(j0)",
+        "            w = qed/mp(ju.right, p.right)",
+        "            c = qed/andI(w, p.left)",
+        "            x = qed/exI[target=\"exists y. Mem(y, rc(eq)) & Lt(a, y)\"](c)",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "step": "@level.d-rat.tasks.d-rat-nomax.step",
+      "brief": "@level.d-rat.tasks.d-rat-nomax.brief",
+      "hint": [
+        "@level.d-rat.tasks.d-rat-nomax.hint.0"
+      ]
+    }
+  ],
+  "after": "@level.d-rat.after"
+}

@@ -1,0 +1,132 @@
+{
+  "title": "@level.k-down.title",
+  "intro": [
+    {
+      "t": "@level.k-down.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "k-down",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "fam",
+        "uu"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dU": "∀x. Mem(x, uu) ↔ (∃c. Mem(c, fam) ∧ Mem(x, c))",
+            "fd": "∀c. Mem(c, fam) → (∀x. ∀y. Mem(x, c) ∧ Lt(y, x) → Mem(y, c))"
+          },
+          "goal": "(∀x. ∀y. Mem(x, uu) ∧ Lt(y, x) → Mem(y, uu))"
+        }
+      ],
+      "solution": [
+        "g = qed/allI(body: g2) {",
+        "  body {",
+        "    g2 = qed/allI(body: f) {",
+        "      body {",
+        "        f = qed/impI[A=\"Mem(a, uu) & Lt(b, a)\"](body: m) {",
+        "          body {",
+        "            h = qed/andE(f.body)",
+        "            ua0 = qed/allE[t=a](dU)",
+        "            uau = qed/andE(ua0)",
+        "            e = qed/mp(uau.left, h.left)",
+        "            m = qed/exE(e, body: w) {",
+        "              body {",
+        "                p = qed/andE(m.body)",
+        "                d0 = qed/allE[t=c](fd)",
+        "                d1 = qed/mp(d0, p.left)",
+        "                d2 = qed/allE[t=a](d1)",
+        "                d3 = qed/allE[t=b](d2)",
+        "                dc = qed/andI(p.right, h.right)",
+        "                bc = qed/mp(d3, dc)",
+        "                cw = qed/andI(p.left, bc)",
+        "                ex = qed/exI[target=\"exists c. Mem(c, fam) & Mem(b, c)\"](cw)",
+        "                ub0 = qed/allE[t=b](dU)",
+        "                ubu = qed/andE(ub0)",
+        "                w = qed/mp(ubu.right, ex)",
+        "              }",
+        "            }",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "step": "@level.k-down.tasks.k-down.step",
+      "brief": "@level.k-down.tasks.k-down.brief"
+    },
+    {
+      "id": "k-nomax",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "fam",
+        "uu"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dU": "∀x. Mem(x, uu) ↔ (∃c. Mem(c, fam) ∧ Mem(x, c))",
+            "fm": "∀c. Mem(c, fam) → (∀x. Mem(x, c) → (∃y. Mem(y, c) ∧ Lt(x, y)))"
+          },
+          "goal": "(∀x. Mem(x, uu) → (∃y. Mem(y, uu) ∧ Lt(x, y)))"
+        }
+      ],
+      "solution": [
+        "g = qed/allI(body: f) {",
+        "  body {",
+        "    f = qed/impI[A=\"Mem(a, uu)\"](body: m) {",
+        "      body {",
+        "        ua0 = qed/allE[t=a](dU)",
+        "        uau = qed/andE(ua0)",
+        "        e = qed/mp(uau.left, f.body)",
+        "        m = qed/exE(e, body: k) {",
+        "          body {",
+        "            p = qed/andE(m.body)",
+        "            d0 = qed/allE[t=b](fm)",
+        "            d1 = qed/mp(d0, p.left)",
+        "            d2 = qed/allE[t=a](d1)",
+        "            d3 = qed/mp(d2, p.right)",
+        "            k = qed/exE(d3, body: y) {",
+        "              body {",
+        "                q = qed/andE(k.body)",
+        "                cw = qed/andI(p.left, q.left)",
+        "                ex = qed/exI[target=\"exists x. Mem(x, fam) & Mem(c, x)\"](cw)",
+        "                uc0 = qed/allE[t=c](dU)",
+        "                ucu = qed/andE(uc0)",
+        "                cu = qed/mp(ucu.right, ex)",
+        "                cy = qed/andI(cu, q.right)",
+        "                y = qed/exI[target=\"exists y. Mem(y, uu) & Lt(a, y)\"](cy)",
+        "              }",
+        "            }",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g"
+      ],
+      "sentences": [
+        "∃x. Mem(x, fam) ∧ Mem(y, x)"
+      ],
+      "step": "@level.k-down.tasks.k-nomax.step",
+      "brief": "@level.k-down.tasks.k-nomax.brief"
+    }
+  ],
+  "after": "@level.k-down.after"
+}

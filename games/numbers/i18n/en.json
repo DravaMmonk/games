@@ -3,6 +3,8 @@
   "chapter.functions.title": "Functions",
   "chapter.naturals.desc": "From 0 and successor, define addition and multiplication by recursion and prove their laws by induction",
   "chapter.naturals.title": "Natural numbers",
+  "chapter.order.desc": "Defining ≤ and making it a partial order, cancellation, and the laws of multiplication",
+  "chapter.order.title": "Order on the naturals",
   "chapter.relations.desc": "Pairing things: ordered pairs, products and the properties of relations",
   "chapter.relations.title": "Relations",
   "chapter.sets.desc": "From membership, define subset, intersection, union and difference, and derive their rules",

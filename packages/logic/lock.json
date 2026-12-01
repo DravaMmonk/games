@@ -3,31 +3,31 @@
   "dependencies": {
     "kernel": {
       "version": "0.0.0",
-      "hash": "a9c0682c34b8c2723307de8eee5ff85a628092d99b4dec4047578ff9db517b18"
-    },
-    "numlib": {
-      "version": "0.0.0",
-      "hash": "bee56843f8a478b7cea4df1dbc20485cc2c47acea154555153791f43822562a4"
-    },
-    "progress": {
-      "version": "0.0.0",
-      "hash": "119f51db4306b05585fa4b11e16ed959342d793be4897257f3924c703f9118ff"
-    },
-    "circuit": {
-      "version": "0.0.0",
-      "hash": "ee38dba51bbda141368949c40b5d9ada3e8683a31c1acbb026a00225c12dd7ca"
-    },
-    "sentence": {
-      "version": "0.0.0",
-      "hash": "6e1c0dc6089cad48424cd08d69b2e117acffab7514d3187ea1ad05aae35f8e0d"
-    },
-    "wiki": {
-      "version": "0.0.0",
-      "hash": "2e947cee3536d2d74540b0b628c0a6e4869460a461233461f5493bbbbd565fcc"
+      "hash": "b70dc9135f7b296210f5cfb45e133dcc2032010dfa53fe630711c10fcf662cd1"
     },
     "notation": {
       "version": "0.0.0",
-      "hash": "febbab0e2d828c840ae79150c9cef111c92aab58ecc5e5c0d0175f29e2a5e87e"
+      "hash": "bcab7bea6ee514c649d8f21243e6fc74d12f940387607136c533f1e4702dea99"
+    },
+    "numlib": {
+      "version": "0.0.0",
+      "hash": "89184c96b363bcc60809bd8f5ca62ae976133269092cbbba9ae1bb5534dab239"
+    },
+    "progress": {
+      "version": "0.0.0",
+      "hash": "7fab37de889fda6045e6a97b785a8fbe9f75cacd5bd930d9059c16c75913a418"
+    },
+    "circuit": {
+      "version": "0.0.0",
+      "hash": "221ba16d366d2a091e29c00e438105abc83d7670c439ad5fa55e405a058da4d8"
+    },
+    "sentence": {
+      "version": "0.0.0",
+      "hash": "9b8359681ff83b0a01a5359e97a9fcd55ae5a779520dcef81532cbdcff696bb5"
+    },
+    "wiki": {
+      "version": "0.0.0",
+      "hash": "5642d5e4427a84dbb8d3b3f30caf61adc3070dba2f6071968febd0802e62d05a"
     }
   }
 }

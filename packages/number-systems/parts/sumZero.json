@@ -1,0 +1,64 @@
+{
+  "name": "@part.sumZero.name",
+  "desc": "x + y = 0 → x = 0",
+  "family": "logic/rule",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/machine",
+        "solution": [
+          "c0 = logic/directBackward-math[use=[\"nat.induct\"]](in)",
+          "c1 = qed/each(c0, body: c9) {",
+          "  body {",
+          "    c2 = qed/repeat(c1.body, body: c2_b) {",
+          "      body {",
+          "        c2_r0 = logic/directRewrite-math[use=[\"def.0\"],at=goal-0](c2.body)",
+          "        c2_r1 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c2.body)",
+          "        c2_b = qed/append[ways=\"2\"](first: c2_r0, second: c2_r1)",
+          "      }",
+          "    }",
+          "    c3 = logic/directBackward-qed_allI[use=[\"allI\"]](c2)",
+          "    c4 = logic/directBackward-qed_impI[use=[\"impI\"]](c3)",
+          "    c5 = logic/directForward-math[use=[\"nat.distinct2\"]](c4)",
+          "    c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c5)",
+          "  }",
+          "}",
+          "out <- c1"
+        ],
+        "want": "logic/proved",
+        "defs": [
+          "plus"
+        ],
+        "types": [
+          "nat"
+        ],
+        "inputs": [
+          {
+            "name": "in",
+            "label": "in"
+          }
+        ],
+        "tests": [
+          {
+            "goal": "∀x. ∀y. plus(x, y) = zero → x = zero"
+          }
+        ],
+        "rule": {
+          "premises": [
+            "plus(?x, ?y) = zero"
+          ],
+          "conclusion": "?x = zero"
+        }
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "name": "before",
+      "type": "logic/machine-value",
+      "optional": true
+    }
+  ],
+  "outputType": "logic/machine-value"
+}

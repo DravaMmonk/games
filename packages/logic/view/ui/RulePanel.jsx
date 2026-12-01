@@ -7,7 +7,8 @@ import { L, usePlainProse } from 'kernel/view'
 import { tr } from 'kernel/words'
 import { mark } from 'notation'
 import { NotationLabel } from 'notation/view'
-import { directCardsOf } from '../../core/machine.js'
+import { directCardsOf, directRuleStatements } from '../../core/machine.js'
+import { machineTermOf, machineTextOf } from '../../core/circuit-readouts.js'
 import { RuleLine } from './BoundRule.jsx'
 
 // A source part's cards, backwards before rewrite, as one row; parts that are no bound rule gather in a run.
@@ -42,8 +43,10 @@ const Name = ({ item, label, fresh }) => (
   </span>
 )
 
-function Rows({ items, cards, place }) {
+function Rows({ task, items, cards, place }) {
   const plain = usePlainProse()
+  // The rules in the level's own words, as the cards on the board state them.
+  const statements = (entry) => directRuleStatements(entry, machineTextOf(task), machineTermOf(task))
   return rowsOf(items, cards).map((row) => row.cards ? (
     <div key={row.source} className="lg-panel-row" data-family={row.item.family}>
       <Name item={row.item} label={sourceName(row.item, row.cards[0].card)} fresh={row.cards.some(({ item }) => item.fresh)} />
@@ -52,7 +55,7 @@ function Rows({ items, cards, place }) {
           <button key={item.type} type="button" className="lg-panel-card" aria-label={plain(item.label)} onClick={() => place(item.type)}>
             <NotationLabel label={mark(card.direction)} />
             <span className="lg-rule-lines formula-row">
-              {card.entries.flatMap((entry) => entry.statements.map((statement, k) => <RuleLine key={`${entry.key}-${k}`} entry={entry} statement={statement} direction={card.direction} />))}
+              {card.entries.flatMap((entry) => statements(entry).map((statement, k) => <RuleLine key={`${entry.key}-${k}`} entry={entry} statement={statement} direction={card.direction} />))}
             </span>
           </button>
         ))}
@@ -77,11 +80,11 @@ export default function RulePanel({ task, shown, groups, place }) {
   const cards = directCardsOf(task)
   return (
     <div className="lg-panel">
-      {shown.length > 0 && <section className="lg-panel-group"><Rows items={shown} cards={cards} place={place} /></section>}
+      {shown.length > 0 && <section className="lg-panel-group"><Rows task={task} items={shown} cards={cards} place={place} /></section>}
       {groups.map((group) => (
         <section key={group.key} className="lg-panel-group">
           {group.label && <h3 className="lg-panel-head"><NotationLabel label={L(group.label)} /></h3>}
-          <Rows items={group.items} cards={cards} place={place} />
+          <Rows task={task} items={group.items} cards={cards} place={place} />
         </section>
       ))}
     </div>

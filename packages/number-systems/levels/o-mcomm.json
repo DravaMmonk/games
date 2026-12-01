@@ -1,0 +1,72 @@
+{
+  "title": "@level.o-mcomm.title",
+  "intro": [
+    {
+      "t": "@level.o-mcomm.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "o-mcomm",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.o-mcomm.tasks.o-mcomm.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets"
+      ],
+      "defs": [
+        "plus",
+        "mult"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "∀x. ∀y. mult(x, y) = mult(y, x)"
+        }
+      ],
+      "solution": [
+        "c0 = logic/directBackward-math[use=[\"nat.induct\"]](in)",
+        "c1 = qed/each(c0, body: c9) {",
+        "  body {",
+        "    c2 = qed/repeat(c1.body, body: c2_b) {",
+        "      body {",
+        "        c2_r0 = logic/directRewrite-math[use=[\"def.0\"],at=goal-0](c2.body)",
+        "        c2_r1 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c2.body)",
+        "        c2_r2 = logic/directRewrite-math[use=[\"def.2\"],at=goal-0](c2.body)",
+        "        c2_r3 = logic/directRewrite-math[use=[\"def.3\"],at=goal-0](c2.body)",
+        "        c2_r4 = logic/directRewrite-math[use=[\"number-systems/multZero\"],at=goal-0](c2.body)",
+        "        c2_r5 = logic/directRewrite-math[use=[\"number-systems/multSucc\"],at=goal-0](c2.body)",
+        "        c2_r6 = logic/directRewrite-logic_hyp[use=[\"hyp\"],at=goal-0](c2.body)",
+        "        c2_b_g = qed/append[ways=\"5\"](first: c2_r0, second: c2_r1, third: c2_r2, fourth: c2_r3, fifth: c2_r4)",
+        "        c2_b = qed/append[ways=\"3\"](first: c2_b_g, second: c2_r5, third: c2_r6)",
+        "      }",
+        "    }",
+        "    c3 = qed/repeat(c2, body: c4) {",
+        "      body {",
+        "        c4 = logic/directBackward-qed_allI[use=[\"allI\"]](c3.body)",
+        "      }",
+        "    }",
+        "    c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c3)",
+        "  }",
+        "}",
+        "out <- c1"
+      ],
+      "brief": "@level.o-mcomm.tasks.o-mcomm.brief",
+      "publishes": [
+        {
+          "part": "multComm",
+          "variant": "base"
+        }
+      ]
+    }
+  ]
+}

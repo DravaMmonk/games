@@ -1,0 +1,105 @@
+{
+  "title": "@level.o-refl.title",
+  "intro": [
+    {
+      "t": "@level.o-refl.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "o-refl-self",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "em",
+        "zero"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "z": "∀x. plus(x, zero) = x"
+          },
+          "goal": "Le(em, em)"
+        }
+      ],
+      "solution": [
+        "z0 = qed/allE[t=em](z)",
+        "r = number-systems/leI(z0)",
+        "goal <- r"
+      ],
+      "brief": "@level.o-refl.tasks.o-refl-self.brief",
+      "step": "@level.o-refl.tasks.o-refl-self.step",
+      "hint": [
+        "@level.o-refl.tasks.o-refl-self.hint.0"
+      ]
+    },
+    {
+      "id": "o-refl-zero",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "en",
+        "zero"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "d0": "∀y. plus(zero, y) = y"
+          },
+          "goal": "Le(zero, en)"
+        }
+      ],
+      "solution": [
+        "z0 = qed/allE[t=en](d0)",
+        "r = number-systems/leI(z0)",
+        "goal <- r"
+      ],
+      "brief": "@level.o-refl.tasks.o-refl-zero.brief",
+      "step": "@level.o-refl.tasks.o-refl-zero.step"
+    },
+    {
+      "id": "o-refl-succ",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "em",
+        "zero"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "z": "∀x. plus(x, zero) = x",
+            "as": "∀x. ∀y. plus(x, s(y)) = s(plus(x, y))"
+          },
+          "goal": "Le(em, s(em))"
+        }
+      ],
+      "solution": [
+        "a0 = qed/allE[t=em](as)",
+        "a1 = qed/allE[t=zero](a0)",
+        "z0 = qed/allE[t=em](z)",
+        "w = qed/rewrite[at=[0]](z0, a1)",
+        "r = number-systems/leI(w)",
+        "goal <- r"
+      ],
+      "brief": "@level.o-refl.tasks.o-refl-succ.brief",
+      "step": "@level.o-refl.tasks.o-refl-succ.step",
+      "hint": [
+        "@level.o-refl.tasks.o-refl-succ.hint.0"
+      ]
+    }
+  ],
+  "after": "@level.o-refl.after"
+}

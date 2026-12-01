@@ -1,0 +1,89 @@
+{
+  "kind": "requires",
+  "edges": [
+    {
+      "from": "number-systems/n-comm",
+      "to": "number-systems/o-le"
+    },
+    {
+      "from": "number-systems/r-order",
+      "to": "number-systems/o-le"
+    },
+    {
+      "from": "number-systems/n-assoc",
+      "to": "number-systems/o-le"
+    },
+    {
+      "from": "number-systems/n-comm",
+      "to": "number-systems/o-inject"
+    },
+    {
+      "from": "number-systems/n-comm",
+      "to": "number-systems/o-lcomm"
+    },
+    {
+      "from": "number-systems/n-assoc",
+      "to": "number-systems/o-lcomm"
+    },
+    {
+      "from": "number-systems/o-le",
+      "to": "number-systems/o-refl"
+    },
+    {
+      "from": "number-systems/o-le",
+      "to": "number-systems/o-trans"
+    },
+    {
+      "from": "number-systems/o-trans",
+      "to": "number-systems/o-addl"
+    },
+    {
+      "from": "number-systems/o-inject",
+      "to": "number-systems/o-cancel"
+    },
+    {
+      "from": "number-systems/o-cancel",
+      "to": "number-systems/o-self"
+    },
+    {
+      "from": "number-systems/o-self",
+      "to": "number-systems/o-sumzero"
+    },
+    {
+      "from": "number-systems/o-refl",
+      "to": "number-systems/o-anti"
+    },
+    {
+      "from": "number-systems/o-trans",
+      "to": "number-systems/o-anti"
+    },
+    {
+      "from": "number-systems/o-sumzero",
+      "to": "number-systems/o-anti"
+    },
+    {
+      "from": "number-systems/o-lcomm",
+      "to": "number-systems/o-sort"
+    },
+    {
+      "from": "number-systems/o-sort",
+      "to": "number-systems/o-msucc"
+    },
+    {
+      "from": "number-systems/n-tzero",
+      "to": "number-systems/o-msucc"
+    },
+    {
+      "from": "number-systems/o-msucc",
+      "to": "number-systems/o-mcomm"
+    },
+    {
+      "from": "number-systems/o-mcomm",
+      "to": "number-systems/o-dist"
+    },
+    {
+      "from": "number-systems/o-dist",
+      "to": "number-systems/o-massoc"
+    }
+  ]
+}

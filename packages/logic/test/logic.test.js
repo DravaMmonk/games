@@ -772,6 +772,18 @@ test('a rewrite changes the first place its left side fits, under quantifiers to
   assert.ok(simplify(startState(parseS('¬(Rain ∨ Wind)')), [book['dm.notOr'], book['dm.andNot']]).fail)
 })
 
+test('a rule that only permutes its things rewrites only towards the earlier term, so sums settle sorted', async () => {
+  const { rewrite, simplify } = await import('../core/rewrite.js')
+  const { startState } = await import('../core/tactics.js')
+  const { parseS } = await import('../core/schematic.js')
+  const law = (text, key) => { const eq = parseS(text.replace(/\b([xyz])\b/g, '?$1')); return { key, name: { zh: key, en: key }, lhs: eq.args[0], rhs: eq.args[1], conditions: [], group: 'fact' } }
+  const laws = [law('plus(plus(x, y), z) = plus(x, plus(y, z))', 'assoc'), law('plus(x, y) = plus(y, x)', 'comm'), law('plus(x, plus(y, z)) = plus(y, plus(x, z))', 'lcomm')]
+  const sorted = (goal) => show(simplify(startState(parseS(goal)), laws).results[0].goals[0].goal)
+  assert.equal(sorted('plus(c, plus(b, a)) = plus(plus(b, c), a)'), 'plus(a, plus(b, c)) = plus(a, plus(b, c))')
+  assert.equal(sorted('plus(mult(a, b), c) = d'), 'plus(c, mult(a, b)) = d')
+  assert.ok(rewrite(startState(parseS('plus(a, b) = c')), laws[1]).fail)
+})
+
 test('a single commutativity lemma serves as its own converse under schematic renaming', async () => {
   const { lemmaRewrites, rewrite } = await import('../core/rewrite.js')
   const { startState } = await import('../core/tactics.js')

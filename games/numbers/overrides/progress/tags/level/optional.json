@@ -5,7 +5,9 @@
       "number-systems/s-dm",
       "number-systems/s-counter",
       "number-systems/r-total",
-      "number-systems/f-pre"
+      "number-systems/f-pre",
+      "number-systems/o-addl",
+      "number-systems/o-massoc"
     ]
   }
 }

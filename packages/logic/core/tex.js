@@ -11,7 +11,7 @@ const SIGNS = {
   // A goal moved to the end: a down arrow to a bar (⤓), which KaTeX has no glyph for.
   '⤓': '\\underline{\\downarrow}', '✓': '\\checkmark', '⋀': '\\bigwedge', '⟦': '\\llbracket', '⟧': '\\rrbracket',
   '⊆': '\\subseteq', '∩': '\\cap', '∪': '\\cup', '∅': '\\varnothing', '∖': '\\setminus', '∉': '\\notin', '∼': '\\sim',
-  '≐': '\\doteq', '×': '\\times', '·': '\\cdot', '≠': '\\neq', '≤': '\\le', '≥': '\\ge', '∈': '\\in', '—': '\\text{—}',
+  '≐': '\\doteq', '∘': '\\circ', '×': '\\times', '·': '\\cdot', '≠': '\\neq', '≤': '\\le', '≥': '\\ge', '∈': '\\in', '—': '\\text{—}',
 }
 const SUBS = '₀₁₂₃₄₅₆₇₈₉'
 const ESCAPE = { '\\': '\\textbackslash{}', '{': '\\{', '}': '\\}', $: '\\$', '&': '\\&', '#': '\\#', '^': '\\^{}', _: '\\_', '%': '\\%', '~': '\\~{}' }
@@ -55,6 +55,7 @@ export function texOf(line) {
     }
     flush()
     if (c === ' ') { spaced = true; continue }
+    if (c === '⁻' && chars[i + 1] === '¹') { i++; put('^{-1}', true); continue }
     if (SUBS.includes(c)) {
       let n = ''
       while (i < chars.length && SUBS.includes(chars[i])) n += SUBS.indexOf(chars[i++])

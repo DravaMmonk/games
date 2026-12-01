@@ -1,0 +1,65 @@
+{
+  "name": "@part.multSucc.name",
+  "desc": "x · S y = x + x · y",
+  "family": "logic/rule",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/machine",
+        "solution": [
+          "c0 = logic/directBackward-math[use=[\"nat.induct\"]](in)",
+          "c1 = qed/each(c0, body: c9) {",
+          "  body {",
+          "    c2 = qed/repeat(c1.body, body: c2_b) {",
+          "      body {",
+          "        c2_r0 = logic/directRewrite-math[use=[\"def.0\"],at=goal-0](c2.body)",
+          "        c2_r1 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c2.body)",
+          "        c2_r2 = logic/directRewrite-math[use=[\"def.2\"],at=goal-0](c2.body)",
+          "        c2_r3 = logic/directRewrite-math[use=[\"def.3\"],at=goal-0](c2.body)",
+          "        c2_r4 = logic/directRewrite-math[use=[\"number-systems/addLComm\"],at=goal-0](c2.body)",
+          "        c2_r5 = logic/directRewrite-logic_hyp[use=[\"hyp\"],at=goal-0](c2.body)",
+          "        c2_b = qed/append[ways=\"6\"](first: c2_r0, second: c2_r1, third: c2_r2, fourth: c2_r3, fifth: c2_r4, sixth: c2_r5)",
+          "      }",
+          "    }",
+          "    c3 = qed/repeat(c2, body: c4) {",
+          "      body {",
+          "        c4 = logic/directBackward-qed_allI[use=[\"allI\"]](c3.body)",
+          "      }",
+          "    }",
+          "    c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c3)",
+          "  }",
+          "}",
+          "out <- c1"
+        ],
+        "want": "logic/proved",
+        "defs": [
+          "plus",
+          "mult"
+        ],
+        "types": [
+          "nat"
+        ],
+        "inputs": [
+          {
+            "name": "in",
+            "label": "in"
+          }
+        ],
+        "tests": [
+          {
+            "goal": "∀x. ∀y. mult(x, s(y)) = plus(x, mult(x, y))"
+          }
+        ]
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "name": "before",
+      "type": "logic/machine-value",
+      "optional": true
+    }
+  ],
+  "outputType": "logic/machine-value"
+}

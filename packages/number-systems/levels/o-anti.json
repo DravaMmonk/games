@@ -1,0 +1,73 @@
+{
+  "title": "@level.o-anti.title",
+  "intro": [
+    {
+      "t": "@level.o-anti.intro.0.t"
+    },
+    {
+      "t": "@level.o-anti.intro.1.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "o-anti",
+      "kind": "logic/proof",
+      "words": [
+        "sets"
+      ],
+      "consts": [
+        "em",
+        "en",
+        "zero"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "z": "∀x. plus(x, zero) = x",
+            "assoc": "∀x. ∀y. ∀z. plus(plus(x, y), z) = plus(x, plus(y, z))",
+            "self": "∀x. ∀y. plus(x, y) = x → y = zero",
+            "sum": "∀x. ∀y. plus(x, y) = zero → x = zero",
+            "p": "Le(em, en)",
+            "q": "Le(en, em)"
+          },
+          "goal": "em = en"
+        }
+      ],
+      "solution": [
+        "e1 = number-systems/leE(p)",
+        "m = qed/exE(e1, body: n) {",
+        "  body {",
+        "    e2 = number-systems/leE(q)",
+        "    n = qed/exE(e2, body: r) {",
+        "      body {",
+        "        a0 = qed/allE[t=em](assoc)",
+        "        a1 = qed/allE[t=a](a0)",
+        "        a2 = qed/allE[t=b](a1)",
+        "        w1 = qed/rewrite[at=[0]](m.body, a2)",
+        "        w2 = qed/rewrite[at=[0]](w1, n.body)",
+        "        s0 = qed/allE[t=em](self)",
+        "        s1 = qed/allE[t=\"plus(a, b)\"](s0)",
+        "        s2 = qed/mp(s1, w2)",
+        "        t0 = qed/allE[t=a](sum)",
+        "        t1 = qed/allE[t=b](t0)",
+        "        t2 = qed/mp(t1, s2)",
+        "        w3 = qed/rewrite[at=[0]](t2, m.body)",
+        "        z0 = qed/allE[t=em](z)",
+        "        r = qed/rewrite[at=[0]](z0, w3)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- m"
+      ],
+      "brief": "@level.o-anti.tasks.o-anti.brief",
+      "hint": [
+        "@level.o-anti.tasks.o-anti.hint.0",
+        "@level.o-anti.tasks.o-anti.hint.1"
+      ]
+    }
+  ],
+  "after": "@level.o-anti.after"
+}

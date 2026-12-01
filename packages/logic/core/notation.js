@@ -32,9 +32,11 @@ function renderTerm(t, notation, lang, mark) {
 }
 // A template's places filled in. An argument that is itself an operation keeps brackets, (a·b)⁻¹; after a name
 // written in front (S {0}, Vec {0}), any argument applied to something does: S (S 0), Vec (x + y).
-function fill(word, args, notation, lang, mark) {
+// A predicate's places hold things, which bind tighter than any relation between them: x + y = z needs no brackets;
+// a function's places may (S (x + y), (x + y) · z).
+function fill(word, args, notation, lang, mark, relation = false) {
   const prefix = /^[^{\s]+ \{/.test(word)
-  const arg = (a) => (a.t === 'fn' && a.args.length > (prefix ? 0 : 1) ? `(${termWords(a, notation, lang, mark)})` : termWords(a, notation, lang, mark))
+  const arg = (a) => (!relation && a.t === 'fn' && a.args.length > (prefix ? 0 : 1) ? `(${termWords(a, notation, lang, mark)})` : termWords(a, notation, lang, mark))
   // A place the template already brackets (f({1}), ({0}, {1})) or sets apart with commas needs no brackets of its own.
   const enclosed = (at, end) => /[([,]\s*$/.test(word.slice(0, at)) && /^\s*[)\],]/.test(word.slice(end))
   return word.replace(/\{(\d)\}/g, (whole, k, at) => (enclosed(at, at + whole.length) ? termWords(args[Number(k)], notation, lang, mark) : arg(args[Number(k)])))
@@ -62,7 +64,7 @@ function renderNode(f, notation, lang, outer, mark) {
   switch (f.op) {
     case 'atom': {
       const word = sideOf(notation.words?.[f.pred], lang)
-      if (word && f.args.length) return fill(word, f.args, notation, lang, mark)
+      if (word && f.args.length) return fill(word, f.args, notation, lang, mark, true)
       if (f.pred === '=') return `${termWords(f.args[0], notation, lang, mark)} = ${termWords(f.args[1], notation, lang, mark)}`
       // A predicate named on its own (a test case's P := Human) reads with its places left open.
       if (word && !f.args.length) return word.replace(/\{\d\}/g, '…')

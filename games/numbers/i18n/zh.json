@@ -3,6 +3,8 @@
   "chapter.functions.title": "函数",
   "chapter.naturals.desc": "从 0 和后继出发，递归定义加法与乘法，用归纳法证明运算律",
   "chapter.naturals.title": "自然数",
+  "chapter.order.desc": "≤ 的定义与偏序，消去律，乘法的运算律",
+  "chapter.order.title": "自然数的序",
   "chapter.relations.desc": "两两配对：有序对、积，以及关系的各种性质",
   "chapter.relations.title": "关系",
   "chapter.sets.desc": "从属于出发，定义子集、交、并、差，并推出它们的规则",

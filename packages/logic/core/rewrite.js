@@ -95,10 +95,35 @@ function renamed(f, names) {
   return go(f, {})
 }
 
+/* ---------- ordered rewriting ---------- */
+
+// A law that only moves its things about (x + y = y + x, x + (y + z) = y + (x + z)) would rewrite back and forth for
+// ever. Such a permutative rule rewrites only where the result comes earlier in a fixed order of terms: smaller first,
+// then variables before applications, then by name, then argument by argument. Sums then settle sorted.
+const sizeOf = (t) => (t.t === 'var' ? 1 : 1 + t.args.reduce((n, a) => n + sizeOf(a), 0))
+export function termOrder(a, b) {
+  const d = sizeOf(a) - sizeOf(b)
+  if (d) return d
+  if (a.t === 'var' || b.t === 'var') return a.t === b.t ? (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) : a.t === 'var' ? -1 : 1
+  if (a.f !== b.f) return a.f < b.f ? -1 : 1
+  for (const [k, x] of a.args.entries()) { const c = termOrder(x, b.args[k]); if (c) return c }
+  return 0
+}
+// Its sides the same up to which ?-letter stands where.
+const permutations = new WeakMap()
+const permutative = (rule) => {
+  if (!permutations.has(rule)) {
+    const shape = (side) => { const names = new Map(); return showTerm(side).replace(/\?[A-Za-z]\w*/g, (n) => { if (!names.has(n)) names.set(n, names.size); return `?${names.get(n)}` }) }
+    permutations.set(rule, Boolean(rule.lhs && rule.rhs && isTerm(rule.lhs) && !rule.exact && shape(rule.lhs) === shape(rule.rhs) && showTerm(rule.lhs) !== showTerm(rule.rhs)))
+  }
+  return permutations.get(rule)
+}
+
 // The same traversal supplies the editor and the tactic. Paths identify repeated nodes even when they share an object.
 function* rewriteMatches(formula, rule) {
   const exact = rule.exact
   const term = isTerm(rule.lhs)
+  const ordered = permutative(rule)
   const freeTerms = exact && term ? freeIn(rule.rhs, freeIn(rule.lhs)) : null
   const blocks = freeTerms ? node => node.body && !node.prop && freeTerms.has(node.v)
     : exact ? occurrenceScope(rule.lhs, rule.rhs) : () => false
@@ -108,8 +133,8 @@ function* rewriteMatches(formula, rule) {
     const matches = isTerm(node) === term && (exact ? sameSide(node, rule.lhs) : term
       ? matchTerm(rule.lhs, node, σ, new Map())
       : matchForm(rule.lhs, node, σ, new Map(), new Set(), names))
-    if (matches) {
-      const replacement = exact ? rule.rhs : instantiate(term ? rule.rhs : renamed(rule.rhs, names), σ)
+    const replacement = matches && (exact ? rule.rhs : instantiate(term ? rule.rhs : renamed(rule.rhs, names), σ))
+    if (matches && !(ordered && termOrder(replacement, node) >= 0)) {
       yield { path, depth, replacement, σ }
       if (exact) return
       depth++

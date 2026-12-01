@@ -23,7 +23,7 @@
     },
     "circuit": {
       "version": "0.0.0",
-      "hash": "27611fbeeb47d797544b61e8061c895001f11bdc27146130b160a3e39dd9c25a"
+      "hash": "221ba16d366d2a091e29c00e438105abc83d7670c439ad5fa55e405a058da4d8"
     },
     "sentence": {
       "version": "0.0.0",
@@ -35,7 +35,7 @@
     },
     "logic": {
       "version": "0.0.0",
-      "hash": "b7430e4a06e5ecfa737a94eaf3ac8b1a92eb7f81a72717de22104a258171b468"
+      "hash": "c9b375dcbcd31bc85c48cc9dcc022a1270fc52c127c31eca152cf4517c7ac1de"
     },
     "workshop": {
       "version": "0.0.0",
@@ -47,7 +47,7 @@
     },
     "number-systems": {
       "version": "0.0.0",
-      "hash": "2e29a9ca0c094e55a6165dad1f9909e30a311906b5528c63d4526d5904493f68"
+      "hash": "0c86d2629f1d30e4ee42b618b4a7a66bec2eadcc173bc289129324407e59764a"
     }
   }
 }

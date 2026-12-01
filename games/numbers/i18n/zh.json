@@ -3,6 +3,8 @@
   "chapter.cardinality.title": "基数",
   "chapter.complete.desc": "分割的并是上确界：实数没有洞",
   "chapter.complete.title": "完备性",
+  "chapter.complexes.desc": "一对实数：i · i = −1，代价是不能比大小",
+  "chapter.complexes.title": "复数",
   "chapter.functions.desc": "给每样东西指定一样东西：单射、满射、复合与逆",
   "chapter.functions.title": "函数",
   "chapter.gaps.desc": "√2 不是有理数，有上界的集合未必有上确界",

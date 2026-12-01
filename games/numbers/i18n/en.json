@@ -3,6 +3,8 @@
   "chapter.cardinality.title": "Cardinality",
   "chapter.complete.desc": "The union of cuts is the supremum: the reals have no holes",
   "chapter.complete.title": "Completeness",
+  "chapter.complexes.desc": "A pair of reals: i · i = −1, at the price of comparing sizes",
+  "chapter.complexes.title": "Complex numbers",
   "chapter.functions.desc": "Assigning a thing to every thing: injections, surjections, composition and inverses",
   "chapter.functions.title": "Functions",
   "chapter.gaps.desc": "√2 is not rational, and a bounded set need not have a supremum",

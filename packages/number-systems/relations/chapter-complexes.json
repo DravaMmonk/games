@@ -1,0 +1,25 @@
+{
+  "kind": "requires",
+  "edges": [
+    {
+      "from": "number-systems/k-sup",
+      "to": "number-systems/x-pair"
+    },
+    {
+      "from": "number-systems/x-pair",
+      "to": "number-systems/x-i"
+    },
+    {
+      "from": "number-systems/x-pair",
+      "to": "number-systems/x-comm"
+    },
+    {
+      "from": "number-systems/x-pair",
+      "to": "number-systems/x-conj"
+    },
+    {
+      "from": "number-systems/x-i",
+      "to": "number-systems/x-noorder"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "title": "@level.x-comm.title",
+  "intro": [
+    {
+      "t": "@level.x-comm.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "x-comm",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.x-comm.tasks.x-comm.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "defs": [
+        "plus",
+        "mult",
+        "cmul"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "∀x. ∀y. ∀u. ∀v. cmul(pair(x, y), pair(u, v)) = cmul(pair(u, v), pair(x, y))"
+        }
+      ],
+      "solution": [
+        "c3 = qed/repeat(in, body: c3_b) {",
+        "  body {",
+        "    c3_b = logic/directBackward-qed_allI[use=[\"allI\"]](c3.body)",
+        "  }",
+        "}",
+        "c2 = qed/repeat(c3, body: c2_b) {",
+        "  body {",
+        "    c2_b = logic/directRewrite-math[use=[\"def.4\"],at=goal-0](c2.body)",
+        "  }",
+        "}",
+        "c5 = number-systems/ringNorm(c2)",
+        "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c5)",
+        "out <- c9"
+      ],
+      "brief": "@level.x-comm.tasks.x-comm.brief"
+    }
+  ]
+}

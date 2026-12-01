@@ -1,0 +1,94 @@
+{
+  "title": "@level.x-pair.title",
+  "intro": [
+    {
+      "t": "@level.x-pair.intro.0.t"
+    },
+    {
+      "t": "@level.x-pair.intro.1.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "x-pair-add",
+      "kind": "logic/define",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "fn": "cadd",
+      "defs": [
+        "plus"
+      ],
+      "step": "@level.x-pair.tasks.x-pair-add.step",
+      "rows": [
+        {
+          "lhs": "cadd(pair(x, y), pair(u, v))",
+          "choices": [
+            "pair(plus(x, u), plus(y, v))",
+            "pair(plus(x, v), plus(y, u))",
+            "pair(plus(x, y), plus(u, v))"
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "term": "cadd(pair(s(zero), s(s(zero))), pair(s(s(s(zero))), zero))",
+          "value": "pair(s(s(s(s(zero)))), s(s(zero)))"
+        }
+      ],
+      "solution": [
+        "pair(plus(x, u), plus(y, v))"
+      ],
+      "naive": [
+        "pair(plus(x, y), plus(u, v))"
+      ],
+      "brief": "@level.x-pair.tasks.x-pair-add.brief"
+    },
+    {
+      "id": "x-pair-mul",
+      "kind": "logic/define",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "fn": "cmul",
+      "defs": [
+        "plus",
+        "mult"
+      ],
+      "step": "@level.x-pair.tasks.x-pair-mul.step",
+      "rows": [
+        {
+          "lhs": "cmul(pair(x, y), pair(u, v))",
+          "choices": [
+            "pair(plus(mult(x, u), neg(mult(y, v))), plus(mult(x, v), mult(y, u)))",
+            "pair(mult(x, u), mult(y, v))",
+            "pair(plus(mult(x, u), mult(y, v)), plus(mult(x, v), mult(y, u)))"
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "term": "cmul(pair(zero, s(zero)), pair(zero, s(zero)))",
+          "value": "pair(neg(s(zero)), zero)"
+        },
+        {
+          "term": "cmul(pair(zero, s(s(zero))), pair(zero, s(zero)))",
+          "value": "pair(neg(s(s(zero))), zero)"
+        }
+      ],
+      "solution": [
+        "pair(plus(mult(x, u), neg(mult(y, v))), plus(mult(x, v), mult(y, u)))"
+      ],
+      "naive": [
+        "pair(plus(mult(x, u), mult(y, v)), plus(mult(x, v), mult(y, u)))"
+      ],
+      "brief": "@level.x-pair.tasks.x-pair-mul.brief",
+      "hint": [
+        "@level.x-pair.tasks.x-pair-mul.hint.0"
+      ]
+    }
+  ],
+  "after": "@level.x-pair.after"
+}

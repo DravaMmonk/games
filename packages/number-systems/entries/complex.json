@@ -1,0 +1,7 @@
+{
+  "title": "@entry.complex.title",
+  "at": "x-pair",
+  "body": [
+    "@entry.complex.body.0"
+  ]
+}

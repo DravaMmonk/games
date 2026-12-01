@@ -1,0 +1,63 @@
+{
+  "title": "@level.x-noorder.title",
+  "intro": [
+    {
+      "t": "@level.x-noorder.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "x-noorder",
+      "kind": "logic/proof",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "consts": [
+        "ei",
+        "one",
+        "zero"
+      ],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "sqpos": "∀x. Le(zero, mult(x, x))",
+            "ii": "mult(ei, ei) = neg(one)",
+            "oo": "mult(one, one) = one",
+            "mono": "∀x. ∀y. ∀z. Le(x, y) → Le(plus(x, z), plus(y, z))",
+            "z1": "plus(zero, one) = one",
+            "n1": "plus(neg(one), one) = zero",
+            "anti": "∀x. ∀y. Le(x, y) ∧ Le(y, x) → x = y",
+            "ne": "¬(one = zero)"
+          },
+          "goal": "⊥"
+        }
+      ],
+      "solution": [
+        "a = qed/allE[t=ei](sqpos)",
+        "w = qed/rewrite[at=[0]](ii, a)",
+        "m0 = qed/allE[t=zero](mono)",
+        "m1 = qed/allE[t=\"neg(one)\"](m0)",
+        "m2 = qed/allE[t=one](m1)",
+        "m3 = qed/mp(m2, w)",
+        "w1 = qed/rewrite[at=[0]](z1, m3)",
+        "w2 = qed/rewrite[at=[0]](n1, w1)",
+        "b = qed/allE[t=one](sqpos)",
+        "w3 = qed/rewrite[at=[0]](oo, b)",
+        "c = qed/andI(w2, w3)",
+        "an0 = qed/allE[t=one](anti)",
+        "an1 = qed/allE[t=zero](an0)",
+        "e = qed/mp(an1, c)",
+        "r = qed/mp(ne, e)",
+        "goal <- r"
+      ],
+      "brief": "@level.x-noorder.tasks.x-noorder.brief",
+      "hint": [
+        "@level.x-noorder.tasks.x-noorder.hint.0"
+      ]
+    }
+  ],
+  "after": "@level.x-noorder.after"
+}

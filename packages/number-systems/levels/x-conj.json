@@ -1,0 +1,108 @@
+{
+  "title": "@level.x-conj.title",
+  "intro": [
+    {
+      "t": "@level.x-conj.intro.0.t"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "x-conj-def",
+      "kind": "logic/define",
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "fn": "conj",
+      "step": "@level.x-conj.tasks.x-conj-def.step",
+      "rows": [
+        {
+          "lhs": "conj(pair(x, y))",
+          "choices": [
+            "pair(x, neg(y))",
+            "pair(neg(x), y)",
+            "pair(y, x)"
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "term": "conj(pair(s(zero), s(s(zero))))",
+          "value": "pair(s(zero), neg(s(s(zero))))"
+        }
+      ],
+      "solution": [
+        "pair(x, neg(y))"
+      ],
+      "naive": [
+        "pair(y, x)"
+      ],
+      "brief": "@level.x-conj.tasks.x-conj-def.brief"
+    },
+    {
+      "id": "x-conj",
+      "kind": "logic/machine",
+      "tray": "number-systems/prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [
+        {
+          "name": "in",
+          "label": "@level.x-conj.tasks.x-conj.inputs.0.label"
+        }
+      ],
+      "words": [
+        "sets",
+        "numerals"
+      ],
+      "defs": [
+        "plus",
+        "mult",
+        "cmul",
+        "conj"
+      ],
+      "types": [
+        "nat"
+      ],
+      "tests": [
+        {
+          "goal": "∀x. ∀y. cmul(pair(x, y), conj(pair(x, y))) = pair(plus(mult(x, x), mult(y, y)), zero)",
+          "hyps": [
+            "∀x. ∀y. mult(x, neg(y)) = neg(mult(x, y))",
+            "∀x. neg(neg(x)) = x",
+            "∀x. plus(x, neg(x)) = zero"
+          ]
+        }
+      ],
+      "solution": [
+        "c3 = qed/repeat(in, body: c3_b) {",
+        "  body {",
+        "    c3_b = logic/directBackward-qed_allI[use=[\"allI\"]](c3.body)",
+        "  }",
+        "}",
+        "c2 = qed/repeat(c3, body: c2_b) {",
+        "  body {",
+        "    c2_r0 = logic/directRewrite-math[use=[\"def.4\"],at=goal-0](c2.body)",
+        "    c2_r1 = logic/directRewrite-math[use=[\"def.5\"],at=goal-0](c2.body)",
+        "    c2_r2 = logic/directRewrite-logic_hyp[use=[\"hyp\"],at=goal-0](c2.body)",
+        "    c2_b = qed/append[ways=\"3\"](first: c2_r0, second: c2_r1, third: c2_r2)",
+        "  }",
+        "}",
+        "c5 = number-systems/ringNorm(c2)",
+        "c6 = qed/repeat(c5, body: c6_b) {",
+        "  body {",
+        "    c6_b = logic/directRewrite-logic_hyp[use=[\"hyp\"],at=goal-0](c6.body)",
+        "  }",
+        "}",
+        "c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c6)",
+        "out <- c9"
+      ],
+      "step": "@level.x-conj.tasks.x-conj.step",
+      "brief": "@level.x-conj.tasks.x-conj.brief",
+      "hint": [
+        "@level.x-conj.tasks.x-conj.hint.0"
+      ]
+    }
+  ],
+  "after": "@level.x-conj.after"
+}

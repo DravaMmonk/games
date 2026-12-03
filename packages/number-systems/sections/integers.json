@@ -1,1 +1,4 @@
-{ "title": "@section.integers.title", "values": ["integer", "embedding"] }
+{
+  "title": "@section.integers.title",
+  "values": ["integer", "pair", "symmetric", "equivalence", "well-defined", "embedding"]
+}

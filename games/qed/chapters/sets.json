@@ -50,8 +50,8 @@
       "number-systems/s-diff"
     ],
     [
-      "number-systems/s-dist",
-      "number-systems/s-dm"
-    ]
+      "number-systems/s-dist"
+    ],
+    ["number-systems/s-dm"]
   ]
 }

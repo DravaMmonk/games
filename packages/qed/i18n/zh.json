@@ -202,6 +202,8 @@
   "part.clsResp.name": "代表无关",
   "part.clsSelf.desc": "p ∈ [p]。",
   "part.clsSelf.name": "在自己的类里",
+  "part.clsSub.desc": "从 p ∼ q 得出 [q] ⊆ [p]。",
+  "part.clsSub.name": "等价则包含",
   "part.cnf.desc": "把句子化成合取范式。",
   "part.cnf.name": "合取范式",
   "part.cnf.settings.at.label": "改哪里",

@@ -8,6 +8,7 @@
       "kind": "logic/proof",
       "words": ["qed/sets"],
       "consts": ["zero"],
+      "intro": [{ "t": "@level.n-calc.tasks.n-calc.intro.0.t" }],
       "adds": [
         "qed/impI",
         "qed/mp",

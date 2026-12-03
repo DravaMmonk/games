@@ -1,19 +1,16 @@
 {
   "kind": "requires",
   "edges": [
-    { "from": "q-wd", "to": "z-pair" },
-    { "from": "o-sort", "to": "z-pair" },
-    { "from": "z-pair", "to": "z-eqv" },
-    { "from": "z-eqv", "to": "z-trans" },
+    { "from": "f-norm", "to": "r-pair" },
+    { "from": "r-pair", "to": "z-pair" },
     { "from": "z-pair", "to": "z-add" },
-    { "from": "z-add", "to": "z-addwd" },
-    { "from": "z-trans", "to": "z-addwd" },
     { "from": "z-add", "to": "z-neg" },
-    { "from": "z-neg", "to": "z-laws" },
-    { "from": "z-add", "to": "z-embed" },
-    { "from": "z-pair", "to": "z-mul" },
-    { "from": "n-times", "to": "z-mul" },
-    { "from": "z-mul", "to": "z-negneg" },
-    { "from": "z-neg", "to": "z-negneg" }
+    { "from": "z-neg", "to": "z-eqv" },
+    { "from": "z-eqv", "to": "z-trans" },
+    { "from": "z-trans", "to": "z-addwd" },
+    { "from": "z-addwd", "to": "z-mul" },
+    { "from": "z-mul", "to": "z-laws" },
+    { "from": "z-laws", "to": "z-negneg" },
+    { "from": "z-laws", "to": "z-embed" }
   ]
 }

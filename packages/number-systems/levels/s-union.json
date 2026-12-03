@@ -52,7 +52,10 @@
       "cases": [],
       "tests": [
         {
-          "premises": { "duni": "∀s. ∀t. ∀x. Mem(x, union(s, t)) ↔ Mem(x, s) ∨ Mem(x, t)", "p": "Mem(ep, sb)" },
+          "premises": {
+            "duni": "∀s. ∀t. ∀x. Mem(x, union(s, t)) ↔ Mem(x, s) ∨ Mem(x, t)",
+            "p": "Mem(ep, sb)"
+          },
           "goal": "Mem(ep, union(sa, sb))"
         }
       ],

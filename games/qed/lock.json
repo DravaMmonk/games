@@ -43,7 +43,7 @@
     },
     "qed": {
       "version": "0.0.0",
-      "hash": "37eca3a01e3d0ecda11a27acb0a771431d7020edbf8358b148902e5811551e8a"
+      "hash": "fe44ef2fbf0ced533057dc49afa658f7b96b5a977db8e4c3da905c200fef7eb8"
     },
     "proof-logic": {
       "version": "0.0.0",
@@ -51,7 +51,7 @@
     },
     "number-systems": {
       "version": "0.0.0",
-      "hash": "7e596bbe5078aff14f2d74bdbdc711d805624d8f7ff1f0a0cd1f9b8162e1db71"
+      "hash": "c55a5554caac1a7caae20059fc1b07b406289ecbfd79e9d443ea0906e1c32ebe"
     }
   }
 }

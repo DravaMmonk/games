@@ -1,1 +1,1 @@
-{ "title": "@entry.symmetric.title", "at": "r-rel", "body": ["@entry.symmetric.body.0"] }
+{ "title": "@entry.symmetric.title", "at": "z-eqv", "body": ["@entry.symmetric.body.0"] }

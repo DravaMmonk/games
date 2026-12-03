@@ -1,34 +1,44 @@
 {
   "machine": "prover",
   "levels": [
+    "number-systems/r-rel",
+    "number-systems/r-trans",
+    "number-systems/r-eqv",
     "number-systems/q-class",
-    "number-systems/q-kernel",
+    "number-systems/r-fake",
     "number-systems/q-self",
     "number-systems/q-respect",
-    "number-systems/q-eq",
     "number-systems/q-back",
-    "number-systems/q-parity",
+    "number-systems/q-eq",
     "number-systems/q-meet",
-    "number-systems/q-wd"
+    "number-systems/q-wd",
+    "number-systems/q-parity",
+    "number-systems/q-kernel"
   ],
   "rows": [
     [
+      "number-systems/r-rel"
+    ],
+    [
+      "number-systems/r-trans"
+    ],
+    [
+      "number-systems/r-eqv"
+    ],
+    [
       "number-systems/q-class",
-      "number-systems/q-kernel"
+      "number-systems/r-fake"
     ],
     [
       "number-systems/q-self",
       "number-systems/q-respect"
     ],
-    [
-      "number-systems/q-eq",
-      "number-systems/q-back",
-      "number-systems/q-parity"
-    ],
-    [
-      "number-systems/q-meet",
-      "number-systems/q-wd"
-    ]
+    ["number-systems/q-back"],
+    ["number-systems/q-eq"],
+    ["number-systems/q-meet"],
+    ["number-systems/q-wd"],
+    ["number-systems/q-parity"],
+    ["number-systems/q-kernel"]
   ],
   "chapter": {
     "title": "@chapter.quotients.title",

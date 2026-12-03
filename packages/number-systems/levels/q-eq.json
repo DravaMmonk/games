@@ -3,7 +3,49 @@
   "intro": [{ "t": "@level.q-eq.intro.0.t" }],
   "tasks": [
     {
+      "id": "q-eq-sub",
+      "kind": "logic/proof",
+      "words": ["qed/sets"],
+      "consts": ["ep", "eq"],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)",
+            "trans": "∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z)",
+            "p": "Rel(ep, eq)"
+          },
+          "goal": "Sub(cls(eq), cls(ep))"
+        }
+      ],
+      "brief": "@level.q-eq.tasks.q-eq-sub.brief",
+      "hint": ["@level.q-eq.tasks.q-eq-sub.hint.0"],
+      "step": "@level.q-eq.tasks.q-eq-sub.step",
+      "publishes": [{ "part": "qed/clsSub", "variant": "base" }],
+      "solution": [
+        "f2 = qed/allI(body: h2) {",
+        "  body {",
+        "    h2 = qed/impI[A=\"Mem(a, cls(eq))\"](body: m2) {",
+        "      body {",
+        "        e3 = qed/clsE(h2.body)",
+        "        t0 = qed/allE[t=ep](trans)",
+        "        t1 = qed/allE[t=eq](t0)",
+        "        t2 = qed/allE[t=a](t1)",
+        "        c = qed/andI(p, e3)",
+        "        e4 = qed/mp(t2, c)",
+        "        m2 = qed/clsI(e4)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "s2 = qed/subI(f2)",
+        "goal <- s2"
+      ]
+    },
+    {
       "id": "q-eq",
+      "step": "@level.q-eq.tasks.q-eq.step",
       "kind": "logic/proof",
       "words": ["qed/sets"],
       "consts": ["ep", "eq"],
@@ -21,39 +63,16 @@
         }
       ],
       "solution": [
-        "f1 = qed/allI(body: h1) {",
-        "  body {",
-        "    h1 = qed/impI[A=\"Mem(a, cls(ep))\"](body: m1) {",
-        "      body {",
-        "        e1 = qed/clsE(h1.body)",
-        "        e2 = qed/eqvThird(p, e1)",
-        "        m1 = qed/clsI(e2)",
-        "      }",
-        "    }",
-        "  }",
-        "}",
-        "s1 = qed/subI(f1)",
-        "f2 = qed/allI(body: h2) {",
-        "  body {",
-        "    h2 = qed/impI[A=\"Mem(a, cls(eq))\"](body: m2) {",
-        "      body {",
-        "        e3 = qed/clsE(h2.body)",
-        "        t0 = qed/allE[t=ep](trans)",
-        "        t1 = qed/allE[t=eq](t0)",
-        "        t2 = qed/allE[t=a](t1)",
-        "        c = qed/andI(p, e3)",
-        "        e4 = qed/mp(t2, c)",
-        "        m2 = qed/clsI(e4)",
-        "      }",
-        "    }",
-        "  }",
-        "}",
-        "s2 = qed/subI(f2)",
+        "s2 = qed/clsSub(p)",
+        "y0 = qed/allE[t=ep](sym)",
+        "y1 = qed/allE[t=eq](y0)",
+        "qp = qed/mp(y1, p)",
+        "s1 = qed/clsSub(qp)",
         "r = qed/subAnti(s1, s2)",
         "goal <- r"
       ],
       "brief": "@level.q-eq.tasks.q-eq.brief",
-      "hint": ["@level.q-eq.tasks.q-eq.hint.0", "@level.q-eq.tasks.q-eq.hint.1"],
+      "hint": ["@level.q-eq.tasks.q-eq.hint.0"],
       "publishes": [{ "part": "qed/clsEq", "variant": "base" }]
     }
   ]

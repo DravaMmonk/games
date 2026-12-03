@@ -1,36 +1,37 @@
 {
   "machine": "prover",
   "levels": [
+    "number-systems/r-pair",
     "number-systems/z-pair",
-    "number-systems/z-eqv",
     "number-systems/z-add",
-    "number-systems/z-mul",
-    "number-systems/z-trans",
     "number-systems/z-neg",
-    "number-systems/z-embed",
+    "number-systems/z-eqv",
+    "number-systems/z-trans",
     "number-systems/z-addwd",
+    "number-systems/z-mul",
     "number-systems/z-laws",
-    "number-systems/z-negneg"
+    "number-systems/z-negneg",
+    "number-systems/z-embed"
   ],
   "rows": [
+    [
+      "number-systems/r-pair"
+    ],
     [
       "number-systems/z-pair"
     ],
     [
-      "number-systems/z-eqv",
-      "number-systems/z-add",
-      "number-systems/z-mul"
+      "number-systems/z-add"
     ],
     [
-      "number-systems/z-trans",
-      "number-systems/z-neg",
-      "number-systems/z-embed"
+      "number-systems/z-neg"
     ],
-    [
-      "number-systems/z-addwd",
-      "number-systems/z-laws",
-      "number-systems/z-negneg"
-    ]
+    ["number-systems/z-eqv"],
+    ["number-systems/z-trans"],
+    ["number-systems/z-addwd"],
+    ["number-systems/z-mul"],
+    ["number-systems/z-laws"],
+    ["number-systems/z-negneg", "number-systems/z-embed"]
   ],
   "chapter": {
     "title": "@chapter.integers.title",

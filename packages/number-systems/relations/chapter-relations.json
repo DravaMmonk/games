@@ -1,12 +1,7 @@
 {
   "kind": "requires",
   "edges": [
-    { "from": "s-ext", "to": "r-rel" },
-    { "from": "r-rel", "to": "r-trans" },
-    { "from": "r-rel", "to": "r-pair" },
-    { "from": "r-trans", "to": "r-fake" },
     { "from": "r-pair", "to": "r-prod" },
-    { "from": "r-fake", "to": "r-eqv" },
     { "from": "r-trans", "to": "r-bound" },
     { "from": "r-trans", "to": "r-total" },
     { "from": "r-bound", "to": "r-least" }

@@ -1,17 +1,12 @@
 {
   "kind": "requires",
   "edges": [
-    { "from": "f-norm", "to": "f-zlaws" },
-    { "from": "z-negneg", "to": "f-zlaws" },
-    { "from": "f-zlaws", "to": "f-frac" },
-    { "from": "z-trans", "to": "f-frac" },
-    { "from": "f-frac", "to": "f-eqv" },
-    { "from": "f-eqv", "to": "f-trans" },
+    { "from": "z-negneg", "to": "f-frac" },
     { "from": "f-frac", "to": "f-ops" },
-    { "from": "f-ops", "to": "f-mulwd" },
-    { "from": "z-addwd", "to": "f-mulwd" },
-    { "from": "f-ops", "to": "f-inv" },
-    { "from": "f-ops", "to": "f-embed" },
+    { "from": "f-ops", "to": "f-trans" },
+    { "from": "f-trans", "to": "f-mulwd" },
+    { "from": "f-mulwd", "to": "f-inv" },
+    { "from": "f-mulwd", "to": "f-embed" },
     { "from": "z-embed", "to": "f-embed" }
   ]
 }

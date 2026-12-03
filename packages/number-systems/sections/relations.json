@@ -1,10 +1,6 @@
 {
   "title": "@section.relations.title",
   "values": [
-    "relation",
-    "symmetric",
-    "equivalence",
-    "pair",
     "product",
     "upper-bound",
     "least",

@@ -2,7 +2,7 @@
   "kind": "requires",
   "edges": [
     {
-      "from": "f-norm",
+      "from": "f-inv",
       "to": "s-mem"
     },
     {
@@ -58,19 +58,15 @@
       "to": "s-diff"
     },
     {
-      "from": "s-icomm",
-      "to": "s-dist"
-    },
-    {
-      "from": "s-union",
+      "from": "s-counter",
       "to": "s-dist"
     },
     {
       "from": "s-diff",
-      "to": "s-dm"
+      "to": "s-dist"
     },
     {
-      "from": "s-union",
+      "from": "s-dist",
       "to": "s-dm"
     }
   ]

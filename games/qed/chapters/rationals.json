@@ -1,9 +1,7 @@
 {
   "machine": "prover",
   "levels": [
-    "number-systems/f-zlaws",
     "number-systems/f-frac",
-    "number-systems/f-eqv",
     "number-systems/f-ops",
     "number-systems/f-trans",
     "number-systems/f-mulwd",
@@ -12,23 +10,18 @@
   ],
   "rows": [
     [
-      "number-systems/f-zlaws"
-    ],
-    [
       "number-systems/f-frac"
     ],
     [
-      "number-systems/f-eqv",
       "number-systems/f-ops"
     ],
     [
-      "number-systems/f-trans",
-      "number-systems/f-mulwd",
-      "number-systems/f-inv"
+      "number-systems/f-trans"
     ],
     [
-      "number-systems/f-embed"
-    ]
+      "number-systems/f-mulwd"
+    ],
+    ["number-systems/f-inv", "number-systems/f-embed"]
   ],
   "chapter": {
     "title": "@chapter.rationals.title",

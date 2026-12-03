@@ -202,6 +202,8 @@
   "part.clsResp.name": "Any representative",
   "part.clsSelf.desc": "p ∈ [p].",
   "part.clsSelf.name": "In its own class",
+  "part.clsSub.desc": "From p ∼ q, get [q] ⊆ [p].",
+  "part.clsSub.name": "Equivalent, contained",
   "part.cnf.desc": "Brings sentences into conjunctive normal form.",
   "part.cnf.name": "CNF",
   "part.cnf.settings.at.label": "Where",

@@ -1,4 +1,4 @@
 {
   "title": "@section.quotients.title",
-  "values": ["equivalence-class", "partition", "kernel", "well-defined", "quotient"]
+  "values": ["relation", "equivalence-class", "partition", "kernel", "quotient"]
 }

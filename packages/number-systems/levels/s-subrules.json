@@ -1,6 +1,6 @@
 {
   "title": "@level.s-subrules.title",
-  "intro": [{ "t": "@level.s-subrules.intro.0.t" }, { "t": "@level.s-subrules.intro.1.t" }],
+  "intro": [{ "t": "@level.s-subrules.intro.0.t" }],
   "after": "@level.s-subrules.after",
   "tasks": [
     {
@@ -32,7 +32,6 @@
         "@level.s-subrules.tasks.s-subrules-intro.hint.1"
       ],
       "step": "@level.s-subrules.tasks.s-subrules-intro.step",
-      "intro": [{ "t": "@level.s-subrules.tasks.s-subrules-intro.intro.0.t" }],
       "publishes": [{ "part": "qed/subI", "variant": "base" }]
     },
     {

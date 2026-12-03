@@ -1,0 +1,44 @@
+{
+  "name": "@part.clsSub.name",
+  "desc": "@part.clsSub.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["ep", "eq"],
+        "background": ["dcls", "trans"],
+        "solution": [
+          "f2 = allI(body: h2) {",
+          "  body {",
+          "    h2 = impI[A=\"Mem(a, cls(eq))\"](body: m2) {",
+          "      body {",
+          "        e3 = clsE(h2.body)",
+          "        t0 = allE[t=ep](trans)",
+          "        t1 = allE[t=eq](t0)",
+          "        t2 = allE[t=a](t1)",
+          "        c = andI(p, e3)",
+          "        e4 = mp(t2, c)",
+          "        m2 = clsI(e4)",
+          "      }",
+          "    }",
+          "  }",
+          "}",
+          "s2 = subI(f2)",
+          "goal <- s2"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "dcls": "∀y. ∀x. Mem(x, cls(y)) ↔ Rel(y, x)",
+              "trans": "∀x. ∀y. ∀z. Rel(x, y) ∧ Rel(y, z) → Rel(x, z)",
+              "p": "Rel(ep, eq)"
+            },
+            "goal": "Sub(cls(eq), cls(ep))"
+          }
+        ]
+      }
+    }
+  ]
+}

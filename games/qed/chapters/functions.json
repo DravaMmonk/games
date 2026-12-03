@@ -8,28 +8,23 @@
     "number-systems/f-map",
     "number-systems/f-inj",
     "number-systems/f-surj",
-    "number-systems/f-pre",
     "number-systems/f-comp",
     "number-systems/f-left",
-    "number-systems/f-right",
-    "number-systems/f-compsurj"
+    "number-systems/f-pre",
+    "number-systems/f-right"
   ],
   "rows": [
     [
       "number-systems/f-map"
     ],
     [
-      "number-systems/f-inj",
-      "number-systems/f-surj",
-      "number-systems/f-pre"
+      "number-systems/f-inj"
     ],
     [
-      "number-systems/f-comp",
-      "number-systems/f-left",
-      "number-systems/f-right"
+      "number-systems/f-surj"
     ],
-    [
-      "number-systems/f-compsurj"
-    ]
+    ["number-systems/f-comp"],
+    ["number-systems/f-left", "number-systems/f-pre"],
+    ["number-systems/f-right"]
   ]
 }

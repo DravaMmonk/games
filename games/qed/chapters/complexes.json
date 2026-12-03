@@ -13,7 +13,9 @@
     ],
     [
       "number-systems/x-i",
-      "number-systems/x-comm",
+      "number-systems/x-comm"
+    ],
+    [
       "number-systems/x-conj"
     ],
     [

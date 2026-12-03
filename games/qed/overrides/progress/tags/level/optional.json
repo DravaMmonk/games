@@ -42,16 +42,16 @@
       "proof-logic/au-horn",
       "proof-logic/curry",
       "proof-logic/orSwap",
-      "number-systems/s-russell",
       "number-systems/s-dm",
-      "number-systems/r-total",
       "number-systems/f-pre",
       "number-systems/o-addl",
       "number-systems/c-pairs",
       "number-systems/z-embed",
       "number-systems/f-embed",
       "number-systems/r-fake",
-      "number-systems/q-kernel"
+      "number-systems/q-kernel",
+      "number-systems/r-prod",
+      "number-systems/x-comm"
     ]
   }
 }

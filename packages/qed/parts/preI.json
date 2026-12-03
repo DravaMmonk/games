@@ -1,0 +1,32 @@
+{
+  "name": "@part.preI.name",
+  "desc": "@part.preI.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["ff", "sb", "ep"],
+        "background": ["dpre"],
+        "solution": [
+          "d0 = allE[t=ff](dpre)",
+          "d1 = allE[t=sb](d0)",
+          "d2 = allE[t=ep](d1)",
+          "du = andE(d2)",
+          "m = mp(du.right, p)",
+          "goal <- m"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "dpre": "∀u. ∀t. ∀x. Mem(x, pre(u, t)) ↔ Mem(app(u, x), t)",
+              "p": "Mem(app(ff, ep), sb)"
+            },
+            "goal": "Mem(ep, pre(ff, sb))"
+          }
+        ]
+      }
+    }
+  ]
+}

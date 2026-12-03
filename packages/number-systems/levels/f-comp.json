@@ -1,6 +1,7 @@
 {
   "title": "@level.f-comp.title",
   "intro": [{ "t": "@level.f-comp.intro.0.t" }],
+  "after": "@level.f-comp.after",
   "tasks": [
     {
       "id": "f-comp-def",
@@ -61,6 +62,53 @@
       "hint": ["@level.f-comp.tasks.f-comp-inj.hint.0", "@level.f-comp.tasks.f-comp-inj.hint.1"],
       "step": "@level.f-comp.tasks.f-comp-inj.step",
       "publishes": [{ "part": "qed/compInj", "variant": "base" }]
+    },
+    {
+      "id": "f-compsurj",
+      "step": "@level.f-comp.tasks.f-compsurj.step",
+      "kind": "logic/proof",
+      "words": ["qed/sets"],
+      "consts": ["ff", "fg"],
+      "intro": [{ "t": "@level.f-comp.tasks.f-compsurj.intro.0.t" }],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dcomp": "∀u. ∀v. ∀x. app(comp(u, v), x) = app(u, app(v, x))",
+            "suf": "∀y. ∃x. app(ff, x) = y",
+            "sug": "∀y. ∃x. app(fg, x) = y"
+          },
+          "goal": "∀y. ∃x. app(comp(fg, ff), x) = y"
+        }
+      ],
+      "brief": "@level.f-compsurj.tasks.f-compsurj.brief",
+      "solution": [
+        "g1 = qed/allI(body: m) {",
+        "  body {",
+        "    s1 = qed/allE[t=a](sug)",
+        "    m = qed/exE(s1, body: n) {",
+        "      body {",
+        "        s2 = qed/allE[t=b](suf)",
+        "        n = qed/exE(s2, body: x) {",
+        "          body {",
+        "            c0 = qed/allE[t=fg](dcomp)",
+        "            c1 = qed/allE[t=ff](c0)",
+        "            cc = qed/allE[t=c](c1)",
+        "            w1 = qed/rewrite[at=[0]](n.body, cc)",
+        "            w2 = qed/rewrite[at=[0]](m.body, w1)",
+        "            x = qed/exI[target=\"exists x. app(comp(fg, ff), x) = a\"](w2)",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g1"
+      ],
+      "sentences": ["exists x. app(comp(fg, ff), x) = x"],
+      "hint": ["@level.f-compsurj.tasks.f-compsurj.hint.0", "@level.f-compsurj.tasks.f-compsurj.hint.1"],
+      "publishes": [{ "part": "qed/compSurj", "variant": "base" }]
     }
   ]
 }

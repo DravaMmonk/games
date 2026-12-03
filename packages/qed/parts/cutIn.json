@@ -1,0 +1,41 @@
+{
+  "name": "@part.cutIn.name",
+  "desc": "@part.cutIn.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["cd", "ep", "eq"],
+        "background": ["downd"],
+        "solution": [
+          "o = orE(h, left: x1, right: x2) {",
+          "  left {",
+          "    d0 = allE[t=ep](downd)",
+          "    d1 = allE[t=eq](d0)",
+          "    dc = andI(hp, o.left)",
+          "    x1 = mp(d1, dc)",
+          "  }",
+          "  right {",
+          "    rb = refl[t=eq]()",
+          "    fl = rewrite[at=[0]](o.right, rb)",
+          "    x2 = rewrite[at=[0]](fl, hp)",
+          "  }",
+          "}",
+          "goal <- o"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "downd": "(∀x. ∀y. Mem(x, cd) ∧ Lt(y, x) → Mem(y, cd))",
+              "hp": "Mem(ep, cd)",
+              "h": "Lt(eq, ep) ∨ eq = ep"
+            },
+            "goal": "Mem(eq, cd)"
+          }
+        ]
+      }
+    }
+  ]
+}

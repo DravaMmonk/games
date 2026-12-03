@@ -3,6 +3,57 @@
   "intro": [{ "t": "@level.q-kernel.intro.0.t" }],
   "tasks": [
     {
+      "id": "q-kernel-elim",
+      "kind": "logic/proof",
+      "words": ["qed/sets"],
+      "consts": ["ff", "ep", "eq"],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": { "dker": "∀x. ∀y. Rel(x, y) ↔ app(ff, x) = app(ff, y)", "p": "Rel(ep, eq)" },
+          "goal": "app(ff, ep) = app(ff, eq)"
+        }
+      ],
+      "brief": "@level.q-kernel.tasks.q-kernel-elim.brief",
+      "step": "@level.q-kernel.tasks.q-kernel-elim.step",
+      "publishes": [{ "part": "qed/kerE", "variant": "base" }],
+      "solution": [
+        "k0 = qed/allE[t=ep](dker)",
+        "k1 = qed/allE[t=eq](k0)",
+        "ku = qed/andE(k1)",
+        "e = qed/mp(ku.left, p)",
+        "goal <- e"
+      ]
+    },
+    {
+      "id": "q-kernel-intro",
+      "kind": "logic/proof",
+      "words": ["qed/sets"],
+      "consts": ["ff", "ep", "eq"],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dker": "∀x. ∀y. Rel(x, y) ↔ app(ff, x) = app(ff, y)",
+            "p": "app(ff, ep) = app(ff, eq)"
+          },
+          "goal": "Rel(ep, eq)"
+        }
+      ],
+      "brief": "@level.q-kernel.tasks.q-kernel-intro.brief",
+      "step": "@level.q-kernel.tasks.q-kernel-intro.step",
+      "publishes": [{ "part": "qed/kerI", "variant": "base" }],
+      "solution": [
+        "k0 = qed/allE[t=ep](dker)",
+        "k1 = qed/allE[t=eq](k0)",
+        "ku = qed/andE(k1)",
+        "e = qed/mp(ku.right, p)",
+        "goal <- e"
+      ]
+    },
+    {
       "id": "q-kernel-refl",
       "kind": "logic/proof",
       "words": ["qed/sets"],
@@ -15,11 +66,8 @@
       "solution": [
         "g = qed/allI(body: r) {",
         "  body {",
-        "    k0 = qed/allE[t=a](dker)",
-        "    k1 = qed/allE[t=a](k0)",
-        "    ku = qed/andE(k1)",
         "    e = qed/refl[t=\"app(ff, a)\"]()",
-        "    r = qed/mp(ku.right, e)",
+        "    r = qed/kerI(e)",
         "  }",
         "}",
         "goal <- g"
@@ -47,16 +95,10 @@
         "      body {",
         "        f = qed/impI[A=\"Rel(a, b)\"](body: r) {",
         "          body {",
-        "            k0 = qed/allE[t=a](dker)",
-        "            k1 = qed/allE[t=b](k0)",
-        "            ku = qed/andE(k1)",
-        "            e = qed/mp(ku.left, f.body)",
+        "            e = qed/kerE(f.body)",
         "            rr = qed/refl[t=\"app(ff, a)\"]()",
         "            w = qed/rewrite[at=[0]](e, rr)",
-        "            j0 = qed/allE[t=b](dker)",
-        "            j1 = qed/allE[t=a](j0)",
-        "            ju = qed/andE(j1)",
-        "            r = qed/mp(ju.right, w)",
+        "            r = qed/kerI(w)",
         "          }",
         "        }",
         "      }",
@@ -92,19 +134,10 @@
         "            f = qed/impI[A=\"Rel(a, b) & Rel(b, c)\"](body: r) {",
         "              body {",
         "                h = qed/andE(f.body)",
-        "                k0 = qed/allE[t=a](dker)",
-        "                k1 = qed/allE[t=b](k0)",
-        "                ku = qed/andE(k1)",
-        "                e1 = qed/mp(ku.left, h.left)",
-        "                j0 = qed/allE[t=b](dker)",
-        "                j1 = qed/allE[t=c](j0)",
-        "                ju = qed/andE(j1)",
-        "                e2 = qed/mp(ju.left, h.right)",
+        "                e1 = qed/kerE(h.left)",
+        "                e2 = qed/kerE(h.right)",
         "                w = qed/rewrite[at=[0]](e2, e1)",
-        "                i0 = qed/allE[t=a](dker)",
-        "                i1 = qed/allE[t=c](i0)",
-        "                iu = qed/andE(i1)",
-        "                r = qed/mp(iu.right, w)",
+        "                r = qed/kerI(w)",
         "              }",
         "            }",
         "          }",

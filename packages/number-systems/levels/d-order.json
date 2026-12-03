@@ -3,6 +3,78 @@
   "intro": [{ "t": "@level.d-order.intro.0.t" }],
   "tasks": [
     {
+      "id": "d-order-in",
+      "kind": "logic/proof",
+      "words": ["qed/sets"],
+      "consts": ["cd", "ep", "eq"],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "downd": "(∀x. ∀y. Mem(x, cd) ∧ Lt(y, x) → Mem(y, cd))",
+            "hp": "Mem(ep, cd)",
+            "h": "Lt(eq, ep) ∨ eq = ep"
+          },
+          "goal": "Mem(eq, cd)"
+        }
+      ],
+      "brief": "@level.d-order.tasks.d-order-in.brief",
+      "hint": ["@level.d-order.tasks.d-order-in.hint.0"],
+      "step": "@level.d-order.tasks.d-order-in.step",
+      "publishes": [{ "part": "qed/cutIn", "variant": "base" }],
+      "solution": [
+        "o = qed/orE(h, left: x1, right: x2) {",
+        "  left {",
+        "    d0 = qed/allE[t=ep](downd)",
+        "    d1 = qed/allE[t=eq](d0)",
+        "    dc = qed/andI(hp, o.left)",
+        "    x1 = qed/mp(d1, dc)",
+        "  }",
+        "  right {",
+        "    rb = qed/refl[t=eq]()",
+        "    fl = qed/rewrite[at=[0]](o.right, rb)",
+        "    x2 = qed/rewrite[at=[0]](fl, hp)",
+        "  }",
+        "}",
+        "goal <- o"
+      ]
+    },
+    {
+      "id": "d-order-out",
+      "kind": "logic/proof",
+      "words": ["qed/sets"],
+      "consts": ["cc", "ep", "eq"],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "downc": "(∀x. ∀y. Mem(x, cc) ∧ Lt(y, x) → Mem(y, cc))",
+            "hn": "¬Mem(ep, cc)",
+            "h": "Mem(eq, cc)"
+          },
+          "goal": "¬Lt(ep, eq)"
+        }
+      ],
+      "brief": "@level.d-order.tasks.d-order-out.brief",
+      "hint": ["@level.d-order.tasks.d-order-out.hint.0"],
+      "step": "@level.d-order.tasks.d-order-out.step",
+      "publishes": [{ "part": "qed/cutOut", "variant": "base" }],
+      "solution": [
+        "f = qed/impI[A=\"Lt(ep, eq)\"](body: bt) {",
+        "  body {",
+        "    c0 = qed/allE[t=eq](downc)",
+        "    c1 = qed/allE[t=ep](c0)",
+        "    cb = qed/andI(h, f.body)",
+        "    ac = qed/mp(c1, cb)",
+        "    bt = qed/mp(hn, ac)",
+        "  }",
+        "}",
+        "goal <- f"
+      ]
+    },
+    {
       "id": "d-order-below",
       "kind": "logic/proof",
       "words": ["qed/sets"],
@@ -30,24 +102,18 @@
         "        t1 = qed/allE[t=ep](t0)",
         "        o2 = qed/orE(t1, left: x1, right: o3) {",
         "          left {",
-        "            d0 = qed/allE[t=ep](downd)",
-        "            d1 = qed/allE[t=a](d0)",
-        "            dc = qed/andI(hp, o2.left)",
-        "            x1 = qed/mp(d1, dc)",
+        "            l1 = qed/orI[other=\"a = ep\", side=right](o2.left)",
+        "            x1 = qed/cutIn(hp, l1)",
         "          }",
         "          right {",
         "            o3 = qed/orE(o2.right, left: x2, right: x3) {",
         "              left {",
-        "                rb = qed/refl[t=a]()",
-        "                fl = qed/rewrite[at=[0]](o3.left, rb)",
-        "                x2 = qed/rewrite[at=[0]](fl, hp)",
+        "                l2 = qed/orI[other=\"Lt(a, ep)\", side=left](o3.left)",
+        "                x2 = qed/cutIn(hp, l2)",
         "              }",
         "              right {",
-        "                c0 = qed/allE[t=a](downc)",
-        "                c1 = qed/allE[t=ep](c0)",
-        "                cb = qed/andI(g2.body, o3.right)",
-        "                ac = qed/mp(c1, cb)",
-        "                bt = qed/mp(hn, ac)",
+        "                n = qed/cutOut(hn, g2.body)",
+        "                bt = qed/mp(n, o3.right)",
         "                x3 = qed/botE[C=\"Mem(a, cd)\"](bt)",
         "              }",
         "            }",
@@ -62,7 +128,7 @@
       ],
       "step": "@level.d-order.tasks.d-order-below.step",
       "brief": "@level.d-order.tasks.d-order-below.brief",
-      "hint": ["@level.d-order.tasks.d-order-below.hint.0"],
+      "hint": ["@level.d-order.tasks.d-order-below.hint.0", "@level.d-order.tasks.d-order-below.hint.1"],
       "publishes": [{ "part": "qed/cutBelow", "variant": "base" }]
     },
     {

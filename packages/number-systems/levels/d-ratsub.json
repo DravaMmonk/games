@@ -1,0 +1,51 @@
+{
+  "title": "@level.d-ratsub.title",
+  "intro": [{ "t": "@level.d-ratsub.intro.0.t" }],
+  "after": "@level.d-ratsub.after",
+  "tasks": [
+    {
+      "id": "d-ratsub",
+      "kind": "logic/proof",
+      "words": ["qed/sets"],
+      "consts": ["eq", "er"],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dq": "∀x. Mem(x, rc(eq)) ↔ Lt(x, eq)",
+            "dr": "∀x. Mem(x, rc(er)) ↔ Lt(x, er)",
+            "ltt": "∀x. ∀y. ∀z. Lt(x, y) ∧ Lt(y, z) → Lt(x, z)",
+            "h": "Lt(eq, er)"
+          },
+          "goal": "Sub(rc(eq), rc(er))"
+        }
+      ],
+      "brief": "@level.d-ratsub.tasks.d-ratsub.brief",
+      "hint": ["@level.d-ratsub.tasks.d-ratsub.hint.0", "@level.d-ratsub.tasks.d-ratsub.hint.1"],
+      "solution": [
+        "f = qed/allI(body: g) {",
+        "  body {",
+        "    g = qed/impI[A=\"Mem(a, rc(eq))\"](body: w) {",
+        "      body {",
+        "        k0 = qed/allE[t=a](dq)",
+        "        ku = qed/andE(k0)",
+        "        l1 = qed/mp(ku.left, g.body)",
+        "        t0 = qed/allE[t=a](ltt)",
+        "        t1 = qed/allE[t=eq](t0)",
+        "        t2 = qed/allE[t=er](t1)",
+        "        c = qed/andI(l1, h)",
+        "        l2 = qed/mp(t2, c)",
+        "        j0 = qed/allE[t=a](dr)",
+        "        ju = qed/andE(j0)",
+        "        w = qed/mp(ju.right, l2)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "s = qed/subI(f)",
+        "goal <- s"
+      ]
+    }
+  ]
+}

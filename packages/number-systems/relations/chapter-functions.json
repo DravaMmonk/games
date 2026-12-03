@@ -1,15 +1,12 @@
 {
   "kind": "requires",
   "edges": [
-    { "from": "r-prod", "to": "f-map" },
+    { "from": "s-dist", "to": "f-map" },
     { "from": "f-map", "to": "f-inj" },
-    { "from": "f-map", "to": "f-surj" },
-    { "from": "f-inj", "to": "f-comp" },
-    { "from": "f-surj", "to": "f-compsurj" },
-    { "from": "f-comp", "to": "f-compsurj" },
-    { "from": "f-inj", "to": "f-left" },
-    { "from": "f-surj", "to": "f-right" },
-    { "from": "f-map", "to": "f-pre" },
-    { "from": "s-icomm", "to": "f-pre" }
+    { "from": "f-inj", "to": "f-surj" },
+    { "from": "f-surj", "to": "f-comp" },
+    { "from": "f-comp", "to": "f-pre" },
+    { "from": "f-comp", "to": "f-left" },
+    { "from": "f-left", "to": "f-right" }
   ]
 }

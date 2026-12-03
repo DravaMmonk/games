@@ -3,16 +3,28 @@
   "levels": [
     "number-systems/d-cut",
     "number-systems/d-rat",
-    "number-systems/d-order"
+    "number-systems/d-ratsub",
+    "number-systems/r-total",
+    "number-systems/d-order",
+    "number-systems/k-two",
+    "number-systems/k-union",
+    "number-systems/k-down",
+    "number-systems/k-sup"
   ],
   "rows": [
     [
       "number-systems/d-cut"
     ],
     [
-      "number-systems/d-rat",
-      "number-systems/d-order"
-    ]
+      "number-systems/d-rat"
+    ],
+    ["number-systems/d-ratsub"],
+    ["number-systems/r-total"],
+    ["number-systems/d-order"],
+    ["number-systems/k-two"],
+    ["number-systems/k-union"],
+    ["number-systems/k-down"],
+    ["number-systems/k-sup"]
   ],
   "chapter": {
     "title": "@chapter.reals.title",

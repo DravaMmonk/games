@@ -1,0 +1,37 @@
+{
+  "name": "@part.cutOut.name",
+  "desc": "@part.cutOut.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["cc", "ep", "eq"],
+        "background": ["downc"],
+        "solution": [
+          "f = impI[A=\"Lt(ep, eq)\"](body: bt) {",
+          "  body {",
+          "    c0 = allE[t=eq](downc)",
+          "    c1 = allE[t=ep](c0)",
+          "    cb = andI(h, f.body)",
+          "    ac = mp(c1, cb)",
+          "    bt = mp(hn, ac)",
+          "  }",
+          "}",
+          "goal <- f"
+        ],
+        "tests": [
+          {
+            "premises": {
+              "downc": "(∀x. ∀y. Mem(x, cc) ∧ Lt(y, x) → Mem(y, cc))",
+              "hn": "¬Mem(ep, cc)",
+              "h": "Mem(eq, cc)"
+            },
+            "goal": "¬Lt(ep, eq)"
+          }
+        ]
+      }
+    }
+  ]
+}

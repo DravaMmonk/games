@@ -1,1 +1,1 @@
-{ "title": "@section.gaps.title", "values": ["gap", "supremum", "completeness"] }
+{ "title": "@section.gaps.title", "values": ["gap", "upper-bound", "least", "supremum", "completeness"] }

@@ -4,9 +4,10 @@
     "number-systems/g-tools",
     "number-systems/g-notboth",
     "number-systems/g-eitheror",
-    "number-systems/g-sup",
     "number-systems/g-sqeven",
     "number-systems/g-sqrt2",
+    "number-systems/r-bound",
+    "number-systems/g-sup",
     "number-systems/g-gap",
     "number-systems/g-complete"
   ],
@@ -16,14 +17,19 @@
     ],
     [
       "number-systems/g-notboth",
-      "number-systems/g-eitheror",
-      "number-systems/g-sup"
+      "number-systems/g-eitheror"
     ],
     [
       "number-systems/g-sqeven"
     ],
     [
       "number-systems/g-sqrt2"
+    ],
+    [
+      "number-systems/r-bound"
+    ],
+    [
+      "number-systems/g-sup"
     ],
     [
       "number-systems/g-gap"

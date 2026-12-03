@@ -3,8 +3,8 @@
   "edges": [
     { "from": "k-sup", "to": "x-pair" },
     { "from": "x-pair", "to": "x-i" },
+    { "from": "x-i", "to": "x-conj" },
     { "from": "x-pair", "to": "x-comm" },
-    { "from": "x-pair", "to": "x-conj" },
-    { "from": "x-i", "to": "x-noorder" }
+    { "from": "x-conj", "to": "x-noorder" }
   ]
 }

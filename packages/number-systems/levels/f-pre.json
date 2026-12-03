@@ -18,6 +18,62 @@
       "step": "@level.f-pre.tasks.f-pre-def.step"
     },
     {
+      "id": "f-pre-elim",
+      "kind": "logic/proof",
+      "words": ["qed/sets"],
+      "consts": ["ff", "sb", "ep"],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dpre": "∀u. ∀t. ∀x. Mem(x, pre(u, t)) ↔ Mem(app(u, x), t)",
+            "p": "Mem(ep, pre(ff, sb))"
+          },
+          "goal": "Mem(app(ff, ep), sb)"
+        }
+      ],
+      "brief": "@level.f-pre.tasks.f-pre-elim.brief",
+      "step": "@level.f-pre.tasks.f-pre-elim.step",
+      "publishes": [{ "part": "qed/preE", "variant": "base" }],
+      "solution": [
+        "d0 = qed/allE[t=ff](dpre)",
+        "d1 = qed/allE[t=sb](d0)",
+        "d2 = qed/allE[t=ep](d1)",
+        "du = qed/andE(d2)",
+        "m = qed/mp(du.left, p)",
+        "goal <- m"
+      ]
+    },
+    {
+      "id": "f-pre-intro",
+      "kind": "logic/proof",
+      "words": ["qed/sets"],
+      "consts": ["ff", "sb", "ep"],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "dpre": "∀u. ∀t. ∀x. Mem(x, pre(u, t)) ↔ Mem(app(u, x), t)",
+            "p": "Mem(app(ff, ep), sb)"
+          },
+          "goal": "Mem(ep, pre(ff, sb))"
+        }
+      ],
+      "brief": "@level.f-pre.tasks.f-pre-intro.brief",
+      "step": "@level.f-pre.tasks.f-pre-intro.step",
+      "publishes": [{ "part": "qed/preI", "variant": "base" }],
+      "solution": [
+        "d0 = qed/allE[t=ff](dpre)",
+        "d1 = qed/allE[t=sb](d0)",
+        "d2 = qed/allE[t=ep](d1)",
+        "du = qed/andE(d2)",
+        "m = qed/mp(du.right, p)",
+        "goal <- m"
+      ]
+    },
+    {
       "id": "f-pre-inter",
       "kind": "logic/proof",
       "words": ["qed/sets"],
@@ -36,21 +92,11 @@
         "  body {",
         "    h = qed/impI[A=\"Mem(a, pre(ff, inter(sb, sc)))\"](body: r) {",
         "      body {",
-        "        d0 = qed/allE[t=ff](dpre)",
-        "        d1 = qed/allE[t=\"inter(sb, sc)\"](d0)",
-        "        d2 = qed/allE[t=a](d1)",
-        "        du = qed/andE(d2)",
-        "        m = qed/mp(du.left, h.body)",
+        "        m = qed/preE(h.body)",
         "        l = qed/interE[form=left](m)",
         "        k = qed/interE[form=right](m)",
-        "        e0 = qed/allE[t=sb](d0)",
-        "        e1 = qed/allE[t=a](e0)",
-        "        eu = qed/andE(e1)",
-        "        pl = qed/mp(eu.right, l)",
-        "        f0 = qed/allE[t=sc](d0)",
-        "        f1 = qed/allE[t=a](f0)",
-        "        fu = qed/andE(f1)",
-        "        pr = qed/mp(fu.right, k)",
+        "        pl = qed/preI(l)",
+        "        pr = qed/preI(k)",
         "        r = qed/interI(pl, pr)",
         "      }",
         "    }",

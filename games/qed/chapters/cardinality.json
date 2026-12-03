@@ -4,23 +4,25 @@
     "number-systems/c-bij",
     "number-systems/c-comp",
     "number-systems/c-hotel",
+    "number-systems/s-russell",
+    "number-systems/r-prod",
     "number-systems/c-diag",
-    "number-systems/c-cantor",
-    "number-systems/c-pairs"
+    "number-systems/c-pairs",
+    "number-systems/c-cantor"
   ],
   "rows": [
     [
       "number-systems/c-bij"
     ],
     [
-      "number-systems/c-comp",
-      "number-systems/c-hotel",
-      "number-systems/c-diag"
+      "number-systems/c-comp"
     ],
     [
-      "number-systems/c-cantor",
-      "number-systems/c-pairs"
-    ]
+      "number-systems/c-hotel"
+    ],
+    ["number-systems/s-russell", "number-systems/r-prod"],
+    ["number-systems/c-diag", "number-systems/c-pairs"],
+    ["number-systems/c-cantor"]
   ],
   "chapter": {
     "title": "@chapter.cardinality.title",

@@ -1,17 +1,15 @@
 {
   "kind": "requires",
   "edges": [
-    { "from": "f-embed", "to": "g-tools" },
     { "from": "q-parity", "to": "g-tools" },
     { "from": "g-tools", "to": "g-notboth" },
     { "from": "g-tools", "to": "g-eitheror" },
     { "from": "g-notboth", "to": "g-sqeven" },
     { "from": "g-eitheror", "to": "g-sqeven" },
     { "from": "g-sqeven", "to": "g-sqrt2" },
+    { "from": "g-sqrt2", "to": "r-bound" },
     { "from": "r-bound", "to": "g-sup" },
-    { "from": "f-embed", "to": "g-sup" },
     { "from": "g-sup", "to": "g-gap" },
-    { "from": "g-sqrt2", "to": "g-gap" },
     { "from": "g-gap", "to": "g-complete" }
   ]
 }

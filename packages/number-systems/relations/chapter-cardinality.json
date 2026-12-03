@@ -1,11 +1,13 @@
 {
   "kind": "requires",
   "edges": [
-    { "from": "f-embed", "to": "c-bij" },
+    { "from": "f-right", "to": "c-bij" },
     { "from": "c-bij", "to": "c-comp" },
-    { "from": "c-bij", "to": "c-hotel" },
-    { "from": "c-bij", "to": "c-diag" },
+    { "from": "c-comp", "to": "c-hotel" },
+    { "from": "c-hotel", "to": "s-russell" },
+    { "from": "s-russell", "to": "c-diag" },
     { "from": "c-diag", "to": "c-cantor" },
-    { "from": "c-bij", "to": "c-pairs" }
+    { "from": "c-hotel", "to": "r-prod" },
+    { "from": "r-prod", "to": "c-pairs" }
   ]
 }

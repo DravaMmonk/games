@@ -12,7 +12,6 @@
     "number-systems/s-ext",
     "number-systems/s-inter",
     "number-systems/s-union",
-    "number-systems/s-russell",
     "number-systems/s-icomm",
     "number-systems/s-empty",
     "number-systems/s-counter",
@@ -38,8 +37,7 @@
     ],
     [
       "number-systems/s-inter",
-      "number-systems/s-union",
-      "number-systems/s-russell"
+      "number-systems/s-union"
     ],
     [
       "number-systems/s-icomm",

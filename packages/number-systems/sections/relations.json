@@ -1,9 +1,0 @@
-{
-  "title": "@section.relations.title",
-  "values": [
-    "product",
-    "upper-bound",
-    "least",
-    "total"
-  ]
-}

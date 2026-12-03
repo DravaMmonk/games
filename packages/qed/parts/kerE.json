@@ -1,0 +1,28 @@
+{
+  "name": "@part.kerE.name",
+  "desc": "@part.kerE.desc",
+  "family": "logic/lemma",
+  "inside": [
+    {
+      "id": "base",
+      "reference": {
+        "kind": "logic/proof",
+        "consts": ["ff", "ep", "eq"],
+        "background": ["dker"],
+        "solution": [
+          "k0 = allE[t=ep](dker)",
+          "k1 = allE[t=eq](k0)",
+          "ku = andE(k1)",
+          "e = mp(ku.left, p)",
+          "goal <- e"
+        ],
+        "tests": [
+          {
+            "premises": { "dker": "∀x. ∀y. Rel(x, y) ↔ app(ff, x) = app(ff, y)", "p": "Rel(ep, eq)" },
+            "goal": "app(ff, ep) = app(ff, eq)"
+          }
+        ]
+      }
+    }
+  ]
+}

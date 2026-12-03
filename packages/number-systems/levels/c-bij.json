@@ -26,7 +26,7 @@
       "tests": [
         {
           "premises": { "did": "∀x. app(fi, x) = x" },
-          "goal": "(∀x. ∀y. app(fi, x) = app(fi, y) → x = y) ∧ (∀y. ∃x. app(fi, x) = y)"
+          "goal": "∀x. ∀y. app(fi, x) = app(fi, y) → x = y"
         }
       ],
       "solution": [
@@ -46,18 +46,33 @@
         "    }",
         "  }",
         "}",
+        "goal <- i"
+      ],
+      "step": "@level.c-bij.tasks.c-bij-id.step",
+      "brief": "@level.c-bij.tasks.c-bij-id.brief",
+      "hint": ["@level.c-bij.tasks.c-bij-id.hint.0"]
+    },
+    {
+      "id": "c-bij-surj",
+      "kind": "logic/proof",
+      "words": ["qed/sets"],
+      "consts": ["fi"],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [{ "premises": { "did": "∀x. app(fi, x) = x" }, "goal": "∀y. ∃x. app(fi, x) = y" }],
+      "sentences": ["exists x. app(fi, x) = a"],
+      "brief": "@level.c-bij.tasks.c-bij-surj.brief",
+      "hint": ["@level.c-bij.tasks.c-bij-surj.hint.0"],
+      "step": "@level.c-bij.tasks.c-bij-surj.step",
+      "solution": [
         "s = qed/allI(body: x) {",
         "  body {",
         "    d3 = qed/allE[t=a](did)",
         "    x = qed/exI[target=\"exists x. app(fi, x) = a\"](d3)",
         "  }",
         "}",
-        "r = qed/andI(i, s)",
-        "goal <- r"
-      ],
-      "step": "@level.c-bij.tasks.c-bij-id.step",
-      "brief": "@level.c-bij.tasks.c-bij-id.brief",
-      "hint": ["@level.c-bij.tasks.c-bij-id.hint.0"]
+        "goal <- s"
+      ]
     }
   ],
   "after": "@level.c-bij.after"

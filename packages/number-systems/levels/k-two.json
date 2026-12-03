@@ -1,0 +1,59 @@
+{
+  "title": "@level.k-two.title",
+  "intro": [{ "t": "@level.k-two.intro.0.t" }],
+  "after": "@level.k-two.after",
+  "tasks": [
+    {
+      "id": "k-two",
+      "kind": "logic/proof",
+      "words": ["qed/sets"],
+      "consts": ["cc", "cd"],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "downc": "(∀x. ∀y. Mem(x, cc) ∧ Lt(y, x) → Mem(y, cc))",
+            "downd": "(∀x. ∀y. Mem(x, cd) ∧ Lt(y, x) → Mem(y, cd))"
+          },
+          "goal": "(∀x. ∀y. Mem(x, union(cc, cd)) ∧ Lt(y, x) → Mem(y, union(cc, cd)))"
+        }
+      ],
+      "brief": "@level.k-two.tasks.k-two.brief",
+      "hint": ["@level.k-two.tasks.k-two.hint.0"],
+      "solution": [
+        "g = qed/allI(body: g2) {",
+        "  body {",
+        "    g2 = qed/allI(body: f) {",
+        "      body {",
+        "        f = qed/impI[A=\"Mem(a, union(cc, cd)) & Lt(b, a)\"](body: o) {",
+        "          body {",
+        "            h = qed/andE(f.body)",
+        "            u = qed/unionE(h.left)",
+        "            o = qed/orE(u, left: x1, right: x2) {",
+        "              left {",
+        "                c0 = qed/allE[t=a](downc)",
+        "                c1 = qed/allE[t=b](c0)",
+        "                cc1 = qed/andI(o.left, h.right)",
+        "                bc = qed/mp(c1, cc1)",
+        "                x1 = qed/unionL[sb=cd](bc)",
+        "              }",
+        "              right {",
+        "                d0 = qed/allE[t=a](downd)",
+        "                d1 = qed/allE[t=b](d0)",
+        "                dd1 = qed/andI(o.right, h.right)",
+        "                bd = qed/mp(d1, dd1)",
+        "                x2 = qed/unionR[sa=cc](bd)",
+        "              }",
+        "            }",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- g"
+      ]
+    }
+  ]
+}

@@ -8,7 +8,6 @@
     "intersection",
     "union",
     "empty-set",
-    "difference",
-    "russell"
+    "difference"
   ]
 }

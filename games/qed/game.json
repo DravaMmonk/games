@@ -35,13 +35,11 @@
     "@qed/rationals",
     "@qed/sets",
     "@qed/quotients",
-    "@qed/relations",
-    "@qed/functions",
-    "@qed/cardinality",
     "@qed/gaps",
     "@qed/reals",
-    "@qed/complete",
-    "@qed/complexes"
+    "@qed/complexes",
+    "@qed/functions",
+    "@qed/cardinality"
   ],
   "volumes": [
     {
@@ -72,12 +70,11 @@
     "number-systems/rationals",
     "number-systems/sets",
     "number-systems/quotients",
-    "number-systems/relations",
-    "number-systems/functions",
-    "number-systems/cardinality",
     "number-systems/gaps",
     "number-systems/reals",
-    "number-systems/complexes"
+    "number-systems/complexes",
+    "number-systems/functions",
+    "number-systems/cardinality"
   ],
   "hero": "qed/hero",
   "words": "qed/everyday",

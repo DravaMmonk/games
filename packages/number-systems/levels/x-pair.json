@@ -3,6 +3,37 @@
   "intro": [{ "t": "@level.x-pair.intro.0.t" }, { "t": "@level.x-pair.intro.1.t" }],
   "tasks": [
     {
+      "id": "x-pair-none",
+      "kind": "logic/proof",
+      "words": ["qed/sets", "qed/numerals"],
+      "consts": ["one", "zero"],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": { "sqpos": "∀x. Le(zero, mult(x, x))", "neg": "¬Le(zero, neg(one))" },
+          "goal": "∀x. ¬(mult(x, x) = neg(one))"
+        }
+      ],
+      "brief": "@level.x-pair.tasks.x-pair-none.brief",
+      "hint": ["@level.x-pair.tasks.x-pair-none.hint.0"],
+      "step": "@level.x-pair.tasks.x-pair-none.step",
+      "solution": [
+        "f = qed/allI(body: g) {",
+        "  body {",
+        "    g = qed/impI[A=\"mult(a, a) = neg(one)\"](body: r) {",
+        "      body {",
+        "        s0 = qed/allE[t=a](sqpos)",
+        "        w = qed/rewrite[at=[0]](g.body, s0)",
+        "        r = qed/mp(neg, w)",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "goal <- f"
+      ]
+    },
+    {
       "id": "x-pair-add",
       "kind": "logic/define",
       "words": ["qed/sets", "qed/numerals"],

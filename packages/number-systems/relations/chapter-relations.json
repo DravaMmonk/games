@@ -1,9 +1,0 @@
-{
-  "kind": "requires",
-  "edges": [
-    { "from": "r-pair", "to": "r-prod" },
-    { "from": "r-trans", "to": "r-bound" },
-    { "from": "r-trans", "to": "r-total" },
-    { "from": "r-bound", "to": "r-least" }
-  ]
-}

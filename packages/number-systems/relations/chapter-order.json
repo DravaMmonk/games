@@ -2,25 +2,17 @@
   "kind": "requires",
   "edges": [
     { "from": "n-comm", "to": "o-le" },
-    { "from": "r-order", "to": "o-le" },
-    { "from": "n-assoc", "to": "o-le" },
-    { "from": "n-comm", "to": "o-inject" },
-    { "from": "n-comm", "to": "o-lcomm" },
-    { "from": "n-assoc", "to": "o-lcomm" },
     { "from": "o-le", "to": "o-refl" },
     { "from": "o-le", "to": "o-trans" },
     { "from": "o-trans", "to": "o-addl" },
-    { "from": "o-inject", "to": "o-cancel" },
-    { "from": "o-cancel", "to": "o-self" },
-    { "from": "o-self", "to": "o-sumzero" },
-    { "from": "o-refl", "to": "o-anti" },
-    { "from": "o-trans", "to": "o-anti" },
+    { "from": "o-refl", "to": "o-loop" },
+    { "from": "o-trans", "to": "o-loop" },
+    { "from": "o-loop", "to": "o-inject" },
+    { "from": "o-loop", "to": "o-sumzero" },
+    { "from": "o-inject", "to": "o-self" },
+    { "from": "o-self", "to": "o-anti" },
     { "from": "o-sumzero", "to": "o-anti" },
-    { "from": "o-lcomm", "to": "o-sort" },
-    { "from": "o-sort", "to": "o-msucc" },
-    { "from": "n-tzero", "to": "o-msucc" },
-    { "from": "o-msucc", "to": "o-mcomm" },
-    { "from": "o-mcomm", "to": "o-dist" },
-    { "from": "o-dist", "to": "o-massoc" }
+    { "from": "o-anti", "to": "o-cancel" },
+    { "from": "o-cancel", "to": "o-nosub" }
   ]
 }

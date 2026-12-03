@@ -9,7 +9,6 @@
     "number-systems/r-trans",
     "number-systems/r-pair",
     "number-systems/r-fake",
-    "number-systems/r-order",
     "number-systems/r-prod",
     "number-systems/r-eqv",
     "number-systems/r-bound",
@@ -26,7 +25,6 @@
     ],
     [
       "number-systems/r-fake",
-      "number-systems/r-order",
       "number-systems/r-prod"
     ],
     [

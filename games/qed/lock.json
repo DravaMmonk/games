@@ -3,7 +3,7 @@
   "dependencies": {
     "kernel": {
       "version": "0.0.0",
-      "hash": "4beda5d38a7b2400f9fddb3d396a229571e133a9040bcb8708f9927cbdc7c3d3"
+      "hash": "a166d20733be391fd02be3dbea868489a3463f1c75d317e43770689f3a6e5ea3"
     },
     "notation": {
       "version": "0.0.0",
@@ -35,7 +35,7 @@
     },
     "logic": {
       "version": "0.0.0",
-      "hash": "d1016ae2c54e280496a60b61f0e2702692d5f2422600f8f3a5866adc23a9faca"
+      "hash": "891c2d95d51795caa25166045f3d0e62912aa6963ae42daa1556c3f7b5d385a8"
     },
     "workshop": {
       "version": "0.0.0",
@@ -51,7 +51,7 @@
     },
     "number-systems": {
       "version": "0.0.0",
-      "hash": "11169073473d9ee3343344286a724ed7835d538e9933ff6cf80567ceddaf917d"
+      "hash": "7e596bbe5078aff14f2d74bdbdc711d805624d8f7ff1f0a0cd1f9b8162e1db71"
     }
   }
 }

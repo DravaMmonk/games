@@ -8,6 +8,22 @@
       "kind": "logic/proof",
       "words": ["qed/sets"],
       "consts": ["zero"],
+      "adds": [
+        "qed/impI",
+        "qed/mp",
+        "qed/andI",
+        "qed/andE",
+        "qed/orI",
+        "qed/orE",
+        "qed/botE",
+        "qed/raa",
+        "qed/allI",
+        "qed/allE",
+        "qed/exI",
+        "qed/exE",
+        "qed/refl",
+        "qed/rewrite"
+      ],
       "tray": "qed/proof",
       "cases": [],
       "tests": [

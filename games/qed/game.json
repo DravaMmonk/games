@@ -28,11 +28,12 @@
     "@qed/tactics",
     "@qed/classical",
     "@qed/automation",
+    "@qed/naturals",
+    "@qed/order",
+    "@qed/multiplication",
     "@qed/sets",
     "@qed/relations",
     "@qed/functions",
-    "@qed/naturals",
-    "@qed/order",
     "@qed/quotients",
     "@qed/integers",
     "@qed/rationals",
@@ -51,7 +52,7 @@
     {
       "title": "@volume.numbers.title",
       "topic": "@volume.numbers.topic",
-      "from": "@qed/sets"
+      "from": "@qed/naturals"
     }
   ],
   "partRulesAt": "proof-logic/try-rules",
@@ -64,11 +65,12 @@
     "proof-logic/types",
     "proof-logic/limits",
     "proof-logic/assist",
+    "number-systems/naturals",
+    "number-systems/order",
+    "number-systems/multiplication",
     "number-systems/sets",
     "number-systems/relations",
     "number-systems/functions",
-    "number-systems/naturals",
-    "number-systems/order",
     "number-systems/quotients",
     "number-systems/integers",
     "number-systems/rationals",

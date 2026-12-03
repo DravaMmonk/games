@@ -9,11 +9,8 @@
     "number-systems/n-plus",
     "number-systems/n-calc",
     "number-systems/n-compute",
-    "number-systems/n-times",
     "number-systems/n-zero",
-    "number-systems/n-succ",
     "number-systems/n-assoc",
-    "number-systems/n-tzero",
     "number-systems/n-comm"
   ],
   "rows": [
@@ -25,16 +22,13 @@
     ],
     [
       "number-systems/n-calc",
-      "number-systems/n-compute",
-      "number-systems/n-times"
+      "number-systems/n-compute"
     ],
     [
       "number-systems/n-zero"
     ],
     [
-      "number-systems/n-succ",
-      "number-systems/n-assoc",
-      "number-systems/n-tzero"
+      "number-systems/n-assoc"
     ],
     [
       "number-systems/n-comm"

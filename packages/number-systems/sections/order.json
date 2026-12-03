@@ -1,4 +1,4 @@
 {
   "title": "@section.order.title",
-  "values": ["nat-order", "cancellation", "ordered-rewriting", "distributive"]
+  "values": ["nat-order", "reflexive", "transitive", "antisymmetric", "partial-order", "cancellation"]
 }

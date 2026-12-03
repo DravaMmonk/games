@@ -1,10 +1,8 @@
 {
   "kind": "requires",
   "edges": [
-    { "from": "z-negneg", "to": "f-tools" },
-    { "from": "o-massoc", "to": "f-tools" },
-    { "from": "f-tools", "to": "f-norm" },
     { "from": "f-norm", "to": "f-zlaws" },
+    { "from": "z-negneg", "to": "f-zlaws" },
     { "from": "f-zlaws", "to": "f-frac" },
     { "from": "z-trans", "to": "f-frac" },
     { "from": "f-frac", "to": "f-eqv" },

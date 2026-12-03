@@ -2,7 +2,7 @@
   "kind": "requires",
   "edges": [
     {
-      "from": "proof-logic/au-machine",
+      "from": "f-norm",
       "to": "s-mem"
     },
     {

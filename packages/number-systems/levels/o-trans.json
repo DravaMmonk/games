@@ -1,6 +1,7 @@
 {
   "title": "@level.o-trans.title",
   "intro": [{ "t": "@level.o-trans.intro.0.t" }],
+  "after": "@level.o-trans.after",
   "tasks": [
     {
       "id": "o-trans",

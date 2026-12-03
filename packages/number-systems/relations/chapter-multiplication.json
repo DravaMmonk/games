@@ -1,0 +1,14 @@
+{
+  "kind": "requires",
+  "edges": [
+    { "from": "o-nosub", "to": "n-times" },
+    { "from": "n-times", "to": "n-tzero" },
+    { "from": "n-tzero", "to": "o-lcomm" },
+    { "from": "o-lcomm", "to": "o-sort" },
+    { "from": "o-sort", "to": "o-msucc" },
+    { "from": "o-msucc", "to": "o-mcomm" },
+    { "from": "o-mcomm", "to": "o-dist" },
+    { "from": "o-dist", "to": "f-tools" },
+    { "from": "f-tools", "to": "f-norm" }
+  ]
+}

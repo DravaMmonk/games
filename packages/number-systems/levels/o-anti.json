@@ -1,9 +1,48 @@
 {
   "title": "@level.o-anti.title",
-  "intro": [{ "t": "@level.o-anti.intro.0.t" }, { "t": "@level.o-anti.intro.1.t" }],
+  "intro": [{ "t": "@level.o-anti.intro.0.t" }],
   "tasks": [
     {
+      "id": "o-anti-zero",
+      "kind": "logic/proof",
+      "words": ["qed/sets"],
+      "consts": ["em", "en", "eu", "ev", "zero"],
+      "sentences": ["plus(em, plus(eu, ev)) = em"],
+      "tray": "qed/proof",
+      "cases": [],
+      "tests": [
+        {
+          "premises": {
+            "assoc": "∀x. ∀y. ∀z. plus(plus(x, y), z) = plus(x, plus(y, z))",
+            "self": "∀x. ∀y. plus(x, y) = x → y = zero",
+            "sum": "∀x. ∀y. plus(x, y) = zero → x = zero",
+            "h1": "plus(em, eu) = en",
+            "h2": "plus(en, ev) = em"
+          },
+          "goal": "eu = zero"
+        }
+      ],
+      "brief": "@level.o-anti.tasks.o-anti-zero.brief",
+      "hint": ["@level.o-anti.tasks.o-anti-zero.hint.0", "@level.o-anti.tasks.o-anti-zero.hint.1"],
+      "step": "@level.o-anti.tasks.o-anti-zero.step",
+      "solution": [
+        "a0 = qed/allE[t=em](assoc)",
+        "a1 = qed/allE[t=eu](a0)",
+        "a2 = qed/allE[t=ev](a1)",
+        "w1 = qed/rewrite[at=[0]](h1, a2)",
+        "w2 = qed/rewrite[at=[0]](w1, h2)",
+        "s0 = qed/allE[t=em](self)",
+        "s1 = qed/allE[t=\"plus(eu, ev)\"](s0)",
+        "s2 = qed/mp(s1, w2)",
+        "t0 = qed/allE[t=eu](sum)",
+        "t1 = qed/allE[t=ev](t0)",
+        "t2 = qed/mp(t1, s2)",
+        "goal <- t2"
+      ]
+    },
+    {
       "id": "o-anti",
+      "step": "@level.o-anti.tasks.o-anti.step",
       "kind": "logic/proof",
       "words": ["qed/sets"],
       "consts": ["em", "en", "zero"],
@@ -13,9 +52,7 @@
         {
           "premises": {
             "z": "∀x. plus(x, zero) = x",
-            "assoc": "∀x. ∀y. ∀z. plus(plus(x, y), z) = plus(x, plus(y, z))",
-            "self": "∀x. ∀y. plus(x, y) = x → y = zero",
-            "sum": "∀x. ∀y. plus(x, y) = zero → x = zero",
+            "back": "∀x. ∀y. ∀k. ∀j. plus(x, k) = y → plus(y, j) = x → k = zero",
             "p": "Le(em, en)",
             "q": "Le(en, em)"
           },
@@ -29,18 +66,13 @@
         "    e2 = qed/leE(q)",
         "    n = qed/exE(e2, body: r) {",
         "      body {",
-        "        a0 = qed/allE[t=em](assoc)",
-        "        a1 = qed/allE[t=a](a0)",
-        "        a2 = qed/allE[t=b](a1)",
-        "        w1 = qed/rewrite[at=[0]](m.body, a2)",
-        "        w2 = qed/rewrite[at=[0]](w1, n.body)",
-        "        s0 = qed/allE[t=em](self)",
-        "        s1 = qed/allE[t=\"plus(a, b)\"](s0)",
-        "        s2 = qed/mp(s1, w2)",
-        "        t0 = qed/allE[t=a](sum)",
-        "        t1 = qed/allE[t=b](t0)",
-        "        t2 = qed/mp(t1, s2)",
-        "        w3 = qed/rewrite[at=[0]](t2, m.body)",
+        "        b0 = qed/allE[t=em](back)",
+        "        b1 = qed/allE[t=en](b0)",
+        "        b2 = qed/allE[t=a](b1)",
+        "        b3 = qed/allE[t=b](b2)",
+        "        b4 = qed/mp(b3, m.body)",
+        "        b5 = qed/mp(b4, n.body)",
+        "        w3 = qed/rewrite[at=[0]](b5, m.body)",
         "        z0 = qed/allE[t=em](z)",
         "        r = qed/rewrite[at=[0]](z0, w3)",
         "      }",

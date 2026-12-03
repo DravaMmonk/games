@@ -392,7 +392,7 @@
   "part.subI.name": "⊆ 引入",
   "part.subTrans.desc": "由 A ⊆ B 和 B ⊆ C 得到 A ⊆ C。",
   "part.subTrans.name": "包含的传递",
-  "part.succInj.name": "后继单射",
+  "part.succInj.name": "后继退回",
   "part.succOdd.desc": "从 m = S (n + n) 得出 S m = S n + S n。",
   "part.succOdd.name": "奇数的后继",
   "part.sumZero.name": "和为 0",

@@ -2,49 +2,39 @@
   "machine": "prover",
   "levels": [
     "number-systems/o-le",
-    "number-systems/o-inject",
-    "number-systems/o-lcomm",
     "number-systems/o-refl",
-    "number-systems/o-cancel",
-    "number-systems/o-sort",
     "number-systems/o-trans",
-    "number-systems/o-self",
-    "number-systems/o-msucc",
+    "number-systems/o-loop",
     "number-systems/o-addl",
+    "number-systems/o-inject",
     "number-systems/o-sumzero",
-    "number-systems/o-mcomm",
+    "number-systems/o-self",
     "number-systems/o-anti",
-    "number-systems/o-dist",
-    "number-systems/o-massoc"
+    "number-systems/o-cancel",
+    "number-systems/o-nosub"
   ],
   "rows": [
     [
-      "number-systems/o-le",
-      "number-systems/o-inject",
-      "number-systems/o-lcomm"
+      "number-systems/o-le"
     ],
     [
       "number-systems/o-refl",
-      "number-systems/o-cancel",
-      "number-systems/o-sort"
+      "number-systems/o-trans"
     ],
     [
-      "number-systems/o-trans",
-      "number-systems/o-self",
-      "number-systems/o-msucc"
+      "number-systems/o-loop",
+      "number-systems/o-addl"
     ],
     [
-      "number-systems/o-addl",
-      "number-systems/o-sumzero",
-      "number-systems/o-mcomm"
+      "number-systems/o-inject",
+      "number-systems/o-sumzero"
     ],
     [
-      "number-systems/o-anti",
-      "number-systems/o-dist"
+      "number-systems/o-self"
     ],
-    [
-      "number-systems/o-massoc"
-    ]
+    ["number-systems/o-anti"],
+    ["number-systems/o-cancel"],
+    ["number-systems/o-nosub"]
   ],
   "chapter": {
     "title": "@chapter.order.title",

@@ -392,7 +392,7 @@
   "part.subI.name": "⊆ intro",
   "part.subTrans.desc": "From A ⊆ B and B ⊆ C, A ⊆ C.",
   "part.subTrans.name": "Inclusion chain",
-  "part.succInj.name": "Successor is injective",
+  "part.succInj.name": "Successor steps back",
   "part.succOdd.desc": "From m = S (n + n), get S m = S n + S n.",
   "part.succOdd.name": "After an odd number",
   "part.sumZero.name": "A sum of 0",

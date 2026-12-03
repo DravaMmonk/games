@@ -33,23 +33,7 @@
       ],
       "step": "@level.s-subrules.tasks.s-subrules-intro.step",
       "intro": [{ "t": "@level.s-subrules.tasks.s-subrules-intro.intro.0.t" }],
-      "publishes": [{ "part": "qed/subI", "variant": "base" }],
-      "adds": [
-        "qed/impI",
-        "qed/mp",
-        "qed/andI",
-        "qed/andE",
-        "qed/orI",
-        "qed/orE",
-        "qed/botE",
-        "qed/raa",
-        "qed/allI",
-        "qed/allE",
-        "qed/exI",
-        "qed/exE",
-        "qed/refl",
-        "qed/rewrite"
-      ]
+      "publishes": [{ "part": "qed/subI", "variant": "base" }]
     },
     {
       "id": "s-subrules-elim",

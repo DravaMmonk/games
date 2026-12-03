@@ -13,10 +13,12 @@
   "chapter.gaps.title": "Gaps in ℚ",
   "chapter.integers.desc": "A quotient of pairs of naturals: subtraction always works, and minus times minus is plus",
   "chapter.integers.title": "Integers",
-  "chapter.naturals.desc": "From 0 and successor, define addition and multiplication by recursion and prove their laws by induction",
+  "chapter.multiplication.chapter.desc": "The laws of multiplication, and building “Sort sums” and “Sort polynomials”",
+  "chapter.multiplication.chapter.title": "Multiplication and sorting",
+  "chapter.naturals.desc": "From 0 and successor, define addition by recursion and prove its laws by induction",
   "chapter.naturals.title": "Natural numbers",
-  "chapter.order.desc": "Defining ≤ and making it a partial order, cancellation, and the laws of multiplication",
-  "chapter.order.title": "Order on the naturals",
+  "chapter.order.desc": "Defining ≤, making it reflexive, transitive and antisymmetric, and subtraction that gets stuck",
+  "chapter.order.title": "Comparing",
   "chapter.quotients.desc": "Equivalence classes, partitions and well-definedness; a first quotient, odd and even",
   "chapter.quotients.title": "Equivalence and quotients",
   "chapter.rationals.desc": "A quotient of pairs of integers: division always works, and the rationals form a field",
@@ -60,5 +62,5 @@
   "volume.logic.title": "Logic",
   "volume.logic.topic": "Formal Proof",
   "volume.numbers.title": "Number Systems",
-  "volume.numbers.topic": "From sets to complex numbers"
+  "volume.numbers.topic": "From natural numbers to complex numbers"
 }

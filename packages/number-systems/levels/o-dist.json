@@ -4,6 +4,7 @@
   "tasks": [
     {
       "id": "o-dist",
+      "step": "@level.o-dist.tasks.o-dist.step",
       "kind": "logic/machine",
       "tray": "qed/math-prover",
       "want": "logic/proved",
@@ -40,6 +41,46 @@
       ],
       "brief": "@level.o-dist.tasks.o-dist.brief",
       "publishes": [{ "part": "qed/multDist", "variant": "base" }]
+    },
+    {
+      "id": "o-massoc",
+      "step": "@level.o-dist.tasks.o-massoc.step",
+      "kind": "logic/machine",
+      "tray": "qed/math-prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [{ "name": "in", "label": "@level.o-massoc.tasks.o-massoc.inputs.0.label" }],
+      "words": ["qed/sets"],
+      "defs": ["plus", "mult"],
+      "types": ["nat"],
+      "tests": [{ "goal": "∀x. ∀y. ∀z. mult(mult(x, y), z) = mult(x, mult(y, z))" }],
+      "solution": [
+        "c0 = logic/directBackward-math[use=[\"nat.induct\"]](in)",
+        "c1 = qed/each(c0, body: c9) {",
+        "  body {",
+        "    c2 = qed/repeat(c1.body, body: c2_b) {",
+        "      body {",
+        "        c2_r0 = logic/directRewrite-math[use=[\"def.0\"],at=goal-0](c2.body)",
+        "        c2_r1 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c2.body)",
+        "        c2_r2 = logic/directRewrite-math[use=[\"def.2\"],at=goal-0](c2.body)",
+        "        c2_r3 = logic/directRewrite-math[use=[\"def.3\"],at=goal-0](c2.body)",
+        "        c2_r4 = logic/directRewrite-math[use=[qed/multDist],at=goal-0](c2.body)",
+        "        c2_r5 = logic/directRewrite-logic_hyp[use=[\"hyp\"],at=goal-0](c2.body)",
+        "        c2_b = qed/append[ways=\"6\"](first: c2_r0, second: c2_r1, third: c2_r2, fourth: c2_r3, fifth: c2_r4, sixth: c2_r5)",
+        "      }",
+        "    }",
+        "    c3 = qed/repeat(c2, body: c4) {",
+        "      body {",
+        "        c4 = logic/directBackward-qed_allI[use=[\"allI\"]](c3.body)",
+        "      }",
+        "    }",
+        "    c9 = logic/directBackward-qed_refl[use=[\"refl\"]](c3)",
+        "  }",
+        "}",
+        "out <- c1"
+      ],
+      "brief": "@level.o-massoc.tasks.o-massoc.brief",
+      "publishes": [{ "part": "qed/multAssoc", "variant": "base" }]
     }
   ],
   "after": "@level.o-dist.after"

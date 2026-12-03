@@ -1,0 +1,29 @@
+{
+  "machine": "prover",
+  "levels": [
+    "number-systems/n-times",
+    "number-systems/n-tzero",
+    "number-systems/o-lcomm",
+    "number-systems/o-sort",
+    "number-systems/o-msucc",
+    "number-systems/o-mcomm",
+    "number-systems/o-dist",
+    "number-systems/f-tools",
+    "number-systems/f-norm"
+  ],
+  "rows": [
+    ["number-systems/n-times"],
+    ["number-systems/n-tzero"],
+    ["number-systems/o-lcomm"],
+    ["number-systems/o-sort"],
+    ["number-systems/o-msucc"],
+    ["number-systems/o-mcomm"],
+    ["number-systems/o-dist"],
+    ["number-systems/f-tools"],
+    ["number-systems/f-norm"]
+  ],
+  "chapter": {
+    "title": "@chapter.multiplication.chapter.title",
+    "desc": "@chapter.multiplication.chapter.desc"
+  }
+}

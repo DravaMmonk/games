@@ -1,0 +1,34 @@
+{
+  "title": "@level.o-nosub.title",
+  "intro": [{ "t": "@level.o-nosub.intro.0.t" }],
+  "after": "@level.o-nosub.after",
+  "tasks": [
+    {
+      "id": "o-nosub",
+      "kind": "logic/machine",
+      "tray": "qed/math-prover",
+      "want": "logic/proved",
+      "backtrack": true,
+      "inputs": [{ "name": "in", "label": "@level.o-nosub.tasks.o-nosub.inputs.0.label" }],
+      "words": ["qed/sets"],
+      "defs": ["plus"],
+      "types": ["nat"],
+      "tests": [{ "goal": "∀x. ¬(plus(s(s(zero)), x) = s(zero))" }],
+      "brief": "@level.o-nosub.tasks.o-nosub.brief",
+      "hint": ["@level.o-nosub.tasks.o-nosub.hint.0", "@level.o-nosub.tasks.o-nosub.hint.1"],
+      "solution": [
+        "c0 = logic/directBackward-qed_allI[use=[\"allI\"]](in)",
+        "c2 = qed/repeat(c0, body: c2_b) {",
+        "  body {",
+        "    c2_r0 = logic/directRewrite-math[use=[\"def.1\"],at=goal-0](c2.body)",
+        "    c2_r1 = logic/directRewrite-math[use=[qed/succInj],at=goal-0](c2.body)",
+        "    c2_b = qed/append[ways=\"2\"](first: c2_r0, second: c2_r1)",
+        "  }",
+        "}",
+        "c4 = logic/directBackward-qed_impI[use=[\"impI\"]](c2)",
+        "c5 = logic/directForward-math[use=[\"nat.distinct2\"]](c4)",
+        "out <- c5"
+      ]
+    }
+  ]
+}

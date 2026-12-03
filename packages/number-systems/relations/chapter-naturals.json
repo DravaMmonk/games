@@ -1,17 +1,13 @@
 {
   "kind": "requires",
   "edges": [
-    { "from": "f-compsurj", "to": "n-decl" },
+    { "from": "proof-logic/au-machine", "to": "n-decl" },
     { "from": "n-decl", "to": "n-plus" },
     { "from": "n-plus", "to": "n-calc" },
     { "from": "n-plus", "to": "n-compute" },
-    { "from": "n-compute", "to": "n-zero" },
     { "from": "n-calc", "to": "n-zero" },
-    { "from": "n-zero", "to": "n-succ" },
-    { "from": "n-succ", "to": "n-comm" },
+    { "from": "n-compute", "to": "n-zero" },
     { "from": "n-zero", "to": "n-assoc" },
-    { "from": "n-plus", "to": "n-times" },
-    { "from": "n-zero", "to": "n-tzero" },
-    { "from": "n-times", "to": "n-tzero" }
+    { "from": "n-assoc", "to": "n-comm" }
   ]
 }

@@ -5,11 +5,10 @@
     { "from": "r-rel", "to": "r-trans" },
     { "from": "r-rel", "to": "r-pair" },
     { "from": "r-trans", "to": "r-fake" },
-    { "from": "r-trans", "to": "r-order" },
     { "from": "r-pair", "to": "r-prod" },
     { "from": "r-fake", "to": "r-eqv" },
-    { "from": "r-order", "to": "r-bound" },
-    { "from": "r-order", "to": "r-total" },
+    { "from": "r-trans", "to": "r-bound" },
+    { "from": "r-trans", "to": "r-total" },
     { "from": "r-bound", "to": "r-least" }
   ]
 }

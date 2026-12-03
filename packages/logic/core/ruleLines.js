@@ -1,7 +1,7 @@
 import { checkIso, readPremise } from './iso.js'
 import { freeVars, show } from './formula.js'
 import { chipsFrom, complete, missingChips, straysOf } from './formulaTree.js'
-import { say } from './notation.js'
+import { say, sayTerm } from './notation.js'
 import { T } from 'kernel/words'
 import { inOrder } from 'kernel'
 
@@ -42,7 +42,7 @@ function problemText({ row, slot, why, missing }) {
 export function checkDeclaration(level) {
   const chips = premiseChips(level)
   const words = (sentence) => say(readPremise(level, sentence), level.notation)
-  const judge = checkIso(level, words)
+  const judge = checkIso(level, words, (t) => sayTerm(t, level.notation))
   const form = (rules) => {
     const problem = problemsOf(level, rules, chips)[0]
     if (!problem) return null

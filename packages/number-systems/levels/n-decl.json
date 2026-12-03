@@ -11,11 +11,12 @@
       "target": "Nat",
       "sentences": ["Nat"],
       "datatype": { "type": "nat", "ctors": ["zero", "s"], "args": { "Nat": "nat" } },
-      "tests": [{ "given": [], "make": true }, { "given": ["Nat"], "make": true, "uses": ["Nat"] }],
+      "tests": [],
       "brief": "@level.n-decl.tasks.n-decl.brief",
       "hint": ["@level.n-decl.tasks.n-decl.hint.0"],
       "solution": [{ "binds": [], "needs": [] }, { "binds": [], "needs": ["Nat"] }],
-      "naive": [{ "binds": [], "needs": [] }]
+      "naive": [{ "binds": [], "needs": [] }],
+      "ways": [[], ["Nat"]]
     }
   ]
 }

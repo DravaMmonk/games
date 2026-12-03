@@ -5,7 +5,8 @@ import { parseS, parseSide, statedRule } from './schematic.js'
 import { say, sayTerm } from './notation.js'
 import { complete, straysOf, termChips } from './formulaTree.js'
 import { checkDefine } from './define.js'
-import { declaredRules, sentenceOf } from './iso.js'
+import { declaredRules, sentenceOf, typeOf } from './iso.js'
+import { datatypeRules, typeText } from './datatype.js'
 import { blankRule, checkDeclaration, linesOf, premiseChips, problemsOf } from './ruleLines.js'
 import { sentenceLanguage } from './sentenceLanguage.js'
 
@@ -30,22 +31,26 @@ export function declarationValues(level, rules, change, scope) {
   const auto = Array.isArray(level.params)
   const taken = (rule) => auto ? { ...rule, binds: [...new Set(rule.needs.filter(whole).flatMap((need) => [...freeVars(need)]))].filter((v) => !level.params.includes(v)) } : rule
   const withRule = (k, fn) => change(changeAt(rules, k, (rule) => taken(fn(rule))))
+  // A type's declaration (`datatype`): each row is a constructor; what they make is the type the lines under the rows give.
+  const made = Boolean(level.datatype)
   return {
     className: 'lg-rule-table',
-    head: level.target ? { name: singleRule ? T("结论") : T("待验证结论"), goal: words(sentenceOf(level, level.target)), end: T('为真。') } : null,
-    empty: T('无可推导情形'),
+    head: made ? { name: T('声明'), goal: words(sentenceOf(level, level.target)), end: T('由这些构造子造出。') }
+      : level.target ? { name: singleRule ? T("结论") : T("待验证结论"), goal: words(sentenceOf(level, level.target)), end: T('为真。') } : null,
+    empty: made ? T('没有构造子') : T('无可推导情形'),
     rows: rules.map((rule, k) => ({
-      name: inference ? T('前提') : T("可推导情形"), mark: numbered ? k + 1 : undefined,
+      name: made ? T('构造子') : inference ? T('前提') : T("可推导情形"), mark: numbered ? k + 1 : undefined,
       toggle: !auto && level.thing && { on: rule.binds.length > 0, label: T("任取 {binder}", {binder}), run: () => withRule(k, (r) => ({ ...r, binds: r.binds.length ? [] : [binder] })) },
       slots: rule.needs.map((need, j) => ({ text: whole(need) ? words(need) : null, fixed: j < (level.fixedPremises ?? 0), bad: problems.some((p) => p.row === k && p.slot === j) })),
-      end: !inference && (rule.needs.length > 1 ? T('均为真。') : T('为真。')),
-      empty: T('无需前提'),
-      add: { label: numbered ? T("给可推导情形 {k} 添加前提", {k: k + 1}) : T("添加前提"), text: rule.needs.length ? null : T('添加前提'), run: () => withRule(k, (r) => ({ ...r, needs: [...r.needs, null] })) },
-      drop: editableDeclaration && { label: numbered ? T("删除可推导情形 {k}", {k: k + 1}) : T("删除可推导情形"), run: () => change(without(rules, k)) },
+      end: !made && !inference && (rule.needs.length > 1 ? T('均为真。') : T('为真。')),
+      empty: made ? T('什么都不要') : T('无需前提'),
+      add: made ? { label: T("给构造子 {k} 添加参数", {k: k + 1}), text: rule.needs.length ? null : T('添加参数'), run: () => withRule(k, (r) => ({ ...r, needs: [...r.needs, null] })) }
+        : { label: numbered ? T("给可推导情形 {k} 添加前提", {k: k + 1}) : T("添加前提"), text: rule.needs.length ? null : T('添加前提'), run: () => withRule(k, (r) => ({ ...r, needs: [...r.needs, null] })) },
+      drop: editableDeclaration && { label: made ? T("删除构造子 {k}", {k: k + 1}) : numbered ? T("删除可推导情形 {k}", {k: k + 1}) : T("删除可推导情形"), run: () => change(without(rules, k)) },
     })),
     editor: change && {
       slot: (k, j) => ({
-        title: numbered ? T("可推导情形 {k} 的前提", {k: k + 1}) : T("前提"),
+        title: made ? T("构造子 {k} 的参数", {k: k + 1}) : numbered ? T("可推导情形 {k} 的前提", {k: k + 1}) : T("前提"),
         tree: rules[k].needs[j], chips, language: auto ? sentenceLanguage(level.notation, 'formula') : sentenceLanguage(level.notation, 'formula', rules[k].binds), scope: `${scope}:${k}.${j}`,
         onChange: (tree) => withRule(k, (r) => ({ ...r, needs: changeAt(r.needs, j, () => tree) })),
       }),
@@ -53,15 +58,26 @@ export function declarationValues(level, rules, change, scope) {
         if (rules[k]?.needs[j] === null) withRule(k, (r) => ({ ...r, needs: without(r.needs, j) }))
       },
     },
-    more: editableDeclaration && { text: T("添加可推导情形"), run: () => change([...rules, blankRule()]) },
+    more: editableDeclaration && { text: made ? T('添加构造子') : T("添加可推导情形"), run: () => change([...rules, blankRule()]) },
     blank,
   }
 }
 
-/** The introduction rules as entered, and the generated elimination rule. */
+/**
+ * The rules a declaration gives, from the rows as written: a connective's introduction rules and the elimination rule
+ * made from them; a type's constructors and the rules they give (datatype.js), the same lines passing shows.
+ */
 export function ruleLines(level, ways, read) {
-  // With no derivable situation there is no intro rule, and the elim rule takes the sentence to anything (⊥).
   const text = (f) => read(say(f, level.notation))
+  if (level.datatype) {
+    const { type } = level.datatype
+    const declared = typeOf(level, ways)
+    return [
+      { name: read(T('类型')), text: typeText(type, declared, (t) => read(sayTerm(t, level.notation))) },
+      ...datatypeRules(type, declared).map((r) => ({ name: read(r.name), text: statedRule(r, text) })),
+    ]
+  }
+  // With no derivable situation there is no intro rule, and the elim rule takes the sentence to anything (⊥).
   const { make, take } = declaredRules(level, ways, (f) => f)
   return [
     ...make.map((rule, k) => ({ name: read(T("引入规则")), mark: k + 1, text: statedRule(rule, text) })),

@@ -5,7 +5,7 @@ import { lastMatching } from 'kernel'
 // A test gives some premises and asks whether its goal follows. An introduction rule may make the goal from these
 // premises. Otherwise Apply, Take one, Example and the declaration's elimination rule decide what follows.
 // A specification is tested on cases, not proved. Audit tasks (audit-cases.js) test given declarations instead.
-import { asImp, bin, fn, matchThings, meta, parse, same, showTerm, subst, substMany, unfoldConnective } from './formula.js'
+import { asImp, bin, fn, matchThings, meta, parse, same, showTerm, subst, substMany, tvar, unfoldConnective } from './formula.js'
 import { ruleOf } from './schematic.js'
 import { T } from 'kernel/words'
 import { cases, failureReason, hidden, inOrder, sameAs } from 'kernel'
@@ -96,15 +96,51 @@ export function follows(level, rules, test) {
 }
 
 /**
- * A type a declaration on the rule board declares (chapter 12, `datatype: { type, ctors, args }`): the k-th way is the constructor
- * ctors[k], its bound things elements and each assumption the type args[sentence] names: 'zero | s(nat)'.
+ * A type a declaration on the rule board declares (chapter 12, `datatype: { type, ctors, args }`): each way is a
+ * constructor, its bound things elements and each assumption the type `args` names for that sentence. A way is named
+ * by the shape it takes: the constructor `ways` wants of that shape (`ctors` in the order of `ways`), any other way a
+ * fresh name after them (c1, c2 …). The type lists them in the order `ways` wants, whatever order they are written in,
+ * so the rules it gives (datatype.js) are the same ones later levels cite. `ways` defaults to the level's reference.
  */
-export function typeOf(level) {
-  const { ctors, args } = level.datatype
-  return level.solution.map((way, k) => {
-    const of = [...way.binds.map(() => 'elem'), ...way.needs.map((s) => args[s])]
-    return of.length ? `${ctors[k]}(${of.join(', ')})` : ctors[k]
-  }).join(' | ')
+const takes = (level, sentences) => sentences.map((s) => (s.startsWith('⋀') ? 'elem' : level.datatype.args[s] ?? s))
+const wantedWays = (level) => level.ways ?? level.solution.map((way) => [...way.binds.map((b) => `⋀${b}`), ...way.needs])
+
+export function declaredConstructors(level, ways = level.solution) {
+  const { ctors } = level.datatype
+  const wanted = wantedWays(level).map((w) => takes(level, w).join(','))
+  const open = wanted.map((_, i) => i)
+  const made = ways.map((way, row) => {
+    const of = takes(level, [...way.binds.map((b) => `⋀${b}`), ...way.needs])
+    const at = open.find((i) => wanted[i] === of.join(','))
+    if (at === undefined) return { row, at: Infinity, f: `c${row + 1}`, of }
+    open.splice(open.indexOf(at), 1)
+    return { row, at, f: ctors[at], of }
+  })
+  return { made: [...made].sort((a, b) => a.at - b.at), missing: open.map((i) => ({ f: ctors[i], of: takes(level, wantedWays(level)[i]) })) }
+}
+
+const ctorText = ({ f, of }) => (of.length ? `${f}(${of.join(', ')})` : f)
+export const typeOf = (level, ways = level.solution) => declaredConstructors(level, ways).made.map(ctorText).join(' | ')
+
+/**
+ * A type's declaration judged as constructors: the first constructor `ways` wants that no way writes (what it would
+ * make, in the level's words), else the first way no wanted constructor matches.
+ */
+function checkConstructors(level, words, term) {
+  const sentenceOf = (type) => Object.keys(level.datatype.args).find((s) => level.datatype.args[s] === type)
+  return (rules) => {
+    const { made, missing } = declaredConstructors(level, rules)
+    if (missing.length) {
+      const [{ f, of }] = missing
+      const t = term(fn(f, of.map(tvar)))
+      if (!of.length) return { why: T('还缺一个构造子：什么都不要，造出 {t}。', { t }) }
+      // Each thing it takes: anything (an element), or one the type's sentence says (一个自然数 / a number).
+      const from = of.map((type) => (type === 'elem' ? { zh: '任取的一样东西', en: 'anything' } : ((w) => ({ zh: `一个${w.zh}`, en: w.en }))(words(sentenceOf(type) ?? type))))
+      return { why: T('还缺一个构造子：从{from}造出 {t}。', { t, from: { zh: from.map((w) => w.zh).join('、'), en: from.map((w) => w.en).join(', ') } }) }
+    }
+    const extra = made.find((c) => c.at === Infinity)
+    return extra ? { at: { row: extra.row }, why: T('构造子 {k} 多余：「按情况分」会多出一种情况，归纳也会多要一个前提。', { k: extra.row + 1 }) } : null
+  }
 }
 
 /** A declaration with `params` is inductive: its sentence is about those things, and a premise may be the sentence itself. */
@@ -171,8 +207,11 @@ export const givenText = (test, words) => {
     : T('没有前提')
 }
 
-/** The first declaration check that fails, with its premises and goal described by the domain. */
-export function checkIso(level, words) {
+/**
+ * The first declaration check that fails, with its premises and goal described by the domain. A type's declaration
+ * (`datatype`) is judged by the constructors it writes (`term` says a term in the level's words).
+ */
+export function checkIso(level, words, term = (t) => ({ zh: showTerm(t), en: showTerm(t) })) {
   const name = level.declare
   const examples = hidden(cases(level.tests, (rules, test) => {
     const got = derives(level, rules, test)
@@ -200,6 +239,7 @@ export function checkIso(level, words) {
       why: T("推导出了「{zh}」，但用到的引入规则没有用上前提{value}。", {zh: { zh: String(goal.zh), en: String(goal.en) }, value: { zh: String(unused.map((u) => `「${u.zh}」`).join('、')), en: String(unused.map((u) => `“${u.en}”`).join(', ')) }}),
     } : null
   }))
+  if (level.datatype) return inOrder(examples, checkConstructors(level, words, term))
   if (!level.ways) return examples
   // A way as written in `ways`: what it takes in order, a thing as '⋀x'.
   const key = (ways) => ways.map((w) => w.map((s) => (s.startsWith('⋀') ? '⋀' : s)).join('|')).sort().join('/')

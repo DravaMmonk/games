@@ -1848,3 +1848,30 @@ test('words can ask for numerals and for ≠: S S 0 reads 2 and ¬(a = b) reads 
   assert.equal(render(f, { words, symbols: ['¬'] }, 'en'), '¬S (S 0) + a = 0')
   assert.equal(render(f, { words: { ...words, '#numerals': 'on', '#neq': 'on' }, symbols: ['¬'] }, 'en'), '2 + a ≠ 0')
 })
+
+test('a type is declared by its constructors, and the rows give the rules passing gives', async () => {
+  const { typeOf } = await import('../core/iso.js')
+  const { ruleLines } = await import('../core/rowValues.js')
+  const { datatypeRules } = await import('../core/datatype.js')
+  const words = (s) => ({ zh: s, en: s })
+  const level = {
+    target: 'Tree', sentences: ['Tree'], tests: [], declare: { zh: 'tree', en: 'tree' },
+    datatype: { type: 'tree', ctors: ['leaf', 'node'], args: { Tree: 'tree' } }, ways: [[], ['Tree', 'Tree']],
+    solution: [{ binds: [], needs: [] }, { binds: [], needs: ['Tree', 'Tree'] }],
+  }
+  const judge = checkIso(level, words)
+  const leaf = { binds: [], needs: [] }
+  const node = { binds: [], needs: ['Tree', 'Tree'] }
+  assert.equal(judge([leaf, node]), null)
+  // Written in either order, the type and its rules come out the same.
+  assert.equal(typeOf(level, [node, leaf]), 'leaf | node(tree, tree)')
+  assert.equal(judge([node, leaf]), null)
+  // A constructor short: the one it would take is named, as what it makes.
+  assert.equal(judge([leaf]).why.zh, '还缺一个构造子：从一个Tree、一个Tree造出 node(tree, tree)。')
+  // Taking anything where a tree is wanted is a missing constructor too.
+  assert.ok(judge([leaf, { binds: ['x'], needs: ['Tree'] }]))
+  // One too many: that row is the problem.
+  assert.deepEqual(judge([leaf, node, { binds: [], needs: ['Tree'] }]).at, { row: 2 })
+  const lines = ruleLines(level, [node, leaf], (w) => w.en)
+  assert.deepEqual(lines.slice(1).map((l) => l.name), datatypeRules('tree', 'leaf | node(tree, tree)').map((r) => r.name.en))
+})

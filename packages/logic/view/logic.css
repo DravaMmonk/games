@@ -114,6 +114,22 @@
 /* The definition board (ui/DefineScreen.jsx): a row a case, its right side picked; the tests under them. */
 .lg-define { max-width: 720px; margin: 0 auto; padding: var(--sp-7) var(--sp-7) var(--sp-8); display: grid; gap: var(--sp-6); }
 
+/* A definition at work (plays/Unwind.jsx): the argument as a tower of blocks, the bottom block first, its top block lit;
+   what each layer gives beside it. */
+.lg-unwind { margin: 0; padding: var(--sp-4) var(--sp-5); list-style: none; display: grid; grid-auto-flow: column; grid-template-rows: auto auto auto; justify-content: start; column-gap: var(--sp-5); row-gap: var(--sp-2); overflow-x: auto; border-radius: var(--r-md); background: color-mix(in srgb, var(--paper) 55%, transparent); box-shadow: inset 0 0 0 1px var(--hairline); }
+.lg-unwind li { grid-row: span 3; display: grid; grid-template-rows: subgrid; justify-items: center; }
+.lg-unwind-arrow { color: var(--faint); line-height: 1; }
+.lg-tower { display: inline-flex; flex-direction: column; gap: 3px; align-self: end; }
+.lg-unwind-out .lg-tower { align-self: start; }
+.lg-block { width: 26px; height: 22px; display: grid; place-items: center; border-radius: 5px; font: 600 12px var(--mono); color: var(--muted); background: color-mix(in srgb, var(--ink) 7%, transparent); box-shadow: inset 0 0 0 1px var(--hairline); }
+.lg-block.is-base { color: var(--ink); background: color-mix(in srgb, var(--ink) 13%, transparent); }
+.lg-block.is-top { color: var(--accent-ink, var(--ink)); background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.lg-unwind-out { align-self: start; min-width: 0; max-width: 9em; display: grid; justify-items: center; gap: 2px; text-align: center; font-size: 13.5px; overflow-wrap: anywhere; }
+.lg-unwind-out.is-open { color: var(--faint); }
+.lg-unwind-out.is-fit { color: var(--status); }
+.lg-unwind-out.is-miss { color: var(--fail); }
+.lg-unwind-out small { color: var(--muted); font-size: 12px; }
+
 
 
 /* The rules a declaration gives, as they stand: each named at the left, written out beside it. */

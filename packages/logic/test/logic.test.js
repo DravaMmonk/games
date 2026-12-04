@@ -1875,3 +1875,25 @@ test('a type is declared by its constructors, and the rows give the rules passin
   const lines = ruleLines(level, [node, leaf], (w) => w.en)
   assert.deepEqual(lines.slice(1).map((l) => l.name), datatypeRules('tree', 'leaf | node(tree, tree)').map((r) => r.name.en))
 })
+
+test('a definition takes a tower apart layer by layer, and a motive fits when each layer gets what it wants', async () => {
+  const { unwind, motiveTrace, towerOf, checkDefine } = await import('../core/define.js')
+  const { parseSide } = await import('../core/schematic.js')
+  const { showTerm } = await import('../core/formula.js')
+  assert.deepEqual(towerOf(parseSide('s(s(zero))')).map(showTerm), ['zero', 's(zero)', 's(s(zero))'])
+  assert.equal(towerOf(parseSide('plus(zero, zero)')), null)
+  const twice = { fn: 'twice', on: 0, rows: [{ lhs: 'twice(zero)', choices: [] }, { lhs: 'twice(s(x))', choices: [] }], tests: [] }
+  const layers = unwind(twice, ['zero', 's(s(twice(x)))'], { term: 'twice(s(s(zero)))' })
+  assert.deepEqual(layers.map((l) => [l.row, showTerm(l.value)]), [[0, 'zero'], [1, 's(s(zero))'], [1, 's(s(s(s(zero))))']])
+  // An unwritten row leaves its layers open; a layer above one works out as far as it can, waiting on the call below.
+  assert.deepEqual(unwind(twice, ['', 's(s(twice(x)))'], { term: 'twice(s(zero))' }).map((l) => l.value && showTerm(l.value)), [null, 's(s(twice(zero)))'])
+  const motive = { fn: 'P', rows: [{ lhs: 'P(x)', choices: [] }], tests: [], motive: {
+    base: 'plus(zero, zero) = zero', step: '∀x. plus(x, zero) = x → plus(s(x), zero) = s(x)', choices: [] } }
+  const judge = checkDefine(motive)
+  assert.equal(judge(['plus(x, zero) = x']), null)
+  // The 0 slot fits 0 + x = x too; the S slot does not.
+  assert.match(judge(['plus(zero, x) = x']).why.zh, /S 槽/)
+  assert.match(judge(['plus(s(x), zero) = s(x)']).why.zh, /0 槽/)
+  assert.deepEqual(motiveTrace(motive, 'plus(x, zero) = x', { term: 's(s(zero))' }).map((l) => l.fits), [true, true, true])
+  assert.deepEqual(motiveTrace(motive, 'plus(zero, x) = x', { term: 's(zero)' }).map((l) => l.fits), [true, false])
+})

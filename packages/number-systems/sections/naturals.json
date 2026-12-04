@@ -1,1 +1,1 @@
-{ "title": "@section.naturals.title", "values": ["constructor", "induction", "recursion"] }
+{ "title": "@section.naturals.title", "values": ["recursion", "induction", "constructor"] }

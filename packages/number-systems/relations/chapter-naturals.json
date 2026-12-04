@@ -1,10 +1,12 @@
 {
   "kind": "requires",
   "edges": [
-    { "from": "proof-logic/au-machine", "to": "n-decl" },
-    { "from": "n-decl", "to": "n-plus" },
-    { "from": "n-plus", "to": "n-calc" },
-    { "from": "n-plus", "to": "n-compute" },
+    { "from": "proof-logic/au-machine", "to": "n-pred" },
+    { "from": "n-pred", "to": "n-plus" },
+    { "from": "n-plus", "to": "n-motive" },
+    { "from": "n-motive", "to": "n-decl" },
+    { "from": "n-decl", "to": "n-calc" },
+    { "from": "n-decl", "to": "n-compute" },
     { "from": "n-calc", "to": "n-zero" },
     { "from": "n-compute", "to": "n-zero" },
     { "from": "n-zero", "to": "n-assoc" },

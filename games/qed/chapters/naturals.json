@@ -5,8 +5,10 @@
     "desc": "@chapter.naturals.desc"
   },
   "levels": [
-    "number-systems/n-decl",
+    "number-systems/n-pred",
     "number-systems/n-plus",
+    "number-systems/n-motive",
+    "number-systems/n-decl",
     "number-systems/n-calc",
     "number-systems/n-compute",
     "number-systems/n-zero",
@@ -15,10 +17,16 @@
   ],
   "rows": [
     [
-      "number-systems/n-decl"
+      "number-systems/n-pred"
     ],
     [
       "number-systems/n-plus"
+    ],
+    [
+      "number-systems/n-motive"
+    ],
+    [
+      "number-systems/n-decl"
     ],
     [
       "number-systems/n-calc",

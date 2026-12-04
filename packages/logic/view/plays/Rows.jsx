@@ -14,7 +14,7 @@ export default function Rows({ screen, resource, play }) {
   const results = verdict && <Verdict pass={verdict.pass} failure={verdict.failure}>{L(resource.passed)}</Verdict>
   const dock = <RunDock go={checkAction(check, Boolean(verdict?.pass))} />
   const stage = (
-    <BoardStage className={play.stage} say={resource.prompt} rows={resource.rows(work, change, `${entry.id}:${entry.source.task}`, at)} lines={resource.lines && resource.lines(work, L, at)} />
+    <BoardStage className={play.stage} say={resource.prompt} rows={resource.rows(work, change, `${entry.id}:${entry.source.task}`, at)} lines={resource.lines && resource.lines(work, L, at)} trace={resource.trace && resource.trace(work, at)} />
   )
   const tests = resource.tabs?.length > 1 && <TestTabs tests={resource.tabs} first={first} index={at} onSelect={select} phone={phone} />
   return <PlayLayout screen={screen} play={play} tests={tests || null} stage={stage} results={results} dock={dock} />

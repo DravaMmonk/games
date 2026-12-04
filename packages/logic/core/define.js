@@ -10,8 +10,8 @@
 // as everywhere (u … z, xs, ys, zs variables; schematic.js). The equations (`equations`) are what later levels get by
 // the function's name (course.js).
 import { cases, failureReason, hidden, inOrder, property, sameAs, sideOf } from 'kernel'
-import { sameTerm } from './formula.js'
-import { sayTerm } from './notation.js'
+import { all, imp, same, sameTerm, showTerm, subst } from './formula.js'
+import { say as sayFormula, sayTerm } from './notation.js'
 import { parseS, parseSide } from './schematic.js'
 import { T } from 'kernel/words'
 
@@ -85,7 +85,84 @@ function nondecreasingRow(level, picks) {
   })
 }
 
+/**
+ * The tower a term is: one-argument constructors stacked on a base (s(s(zero)) is two blocks on zero), the base and the
+ * terms from it up, or null for any other term.
+ */
+export function towerOf(t) {
+  const layers = [t]
+  while (!isVar(layers[0]) && layers[0].args.length === 1) layers.unshift(layers[0].args[0])
+  return isVar(layers[0]) || layers[0].args.length ? null : layers
+}
+
+/**
+ * A test worked out layer by layer, from the bottom block up: the call on each tower under the argument the function
+ * takes apart, the row of the definition it takes and what it works out to. Null when that argument is no tower.
+ */
+export function unwind(level, picks, test) {
+  const call = parseSide(test.term)
+  const tower = level.on == null ? null : towerOf(call.args[level.on])
+  if (!tower) return null
+  const written = picks.map(Boolean)
+  const eqs = [...(level.defs ?? []), ...equations(level, picks).filter((_, k) => written[k])]
+  return tower.map((layer) => {
+    const here = { ...call, args: call.args.map((a, k) => (k === level.on ? layer : a)) }
+    const row = level.rows.findIndex((r) => match(parseSide(r.lhs), here, {}))
+    const got = written[row] ? evaluate(showTerm(here), eqs) : null
+    return { layer, call: here, row, value: got?.value ?? null, loops: Boolean(got?.loops) }
+  })
+}
+
+/*
+ * The output that depends on the input (a level's `motive`: { base, step, choices }): the machine's 0 slot gives a proof
+ * of `base`, its S slot turns a proof for x into one for S x (`step`, ∀x. A → B). The player writes P(x), what the output
+ * says about the input x; the machine fits when the 0 slot gives P(0) and the S slot takes P(x) to P(S x): then it gives
+ * a proof of P(n) for every tower n, which is what induction says.
+ */
+const X = 'x'
+const motiveOf = (pick) => (pick ? parseS(pick) : null)
+const stepOf = (level) => parseS(level.motive.step)
+const suc = (t) => ({ t: 'fn', f: 's', args: [t] })
+
+/** Each layer of a tower with the motive P: what it should give (P of the layer), what the slot gives, and whether they agree. */
+export function motiveTrace(level, pick, test) {
+  const P = motiveOf(pick)
+  const tower = towerOf(parseSide(test.term))
+  if (!tower) return null
+  const step = stepOf(level)
+  const base = parseS(level.motive.base)
+  return tower.map((layer, k) => {
+    const wants = P && subst(P, X, layer)
+    if (k === 0) return { layer, row: 0, wants, gives: base, takes: null, fits: Boolean(P) && same(wants, base) }
+    const below = tower[k - 1]
+    const takes = subst(step.body.a, step.v, below)
+    const gives = subst(step.body.b, step.v, below)
+    return { layer, row: 1, wants, gives, takes, fits: Boolean(P) && same(gives, wants) && same(takes, subst(P, X, below)) }
+  })
+}
+
+function checkMotive(level) {
+  const say = (f) => sayFormula(f, level.notation)
+  return inOrder(
+    property(([pick]) => Boolean(pick), () => ({ why: T("先写出 P(x)") })),
+    ([pick]) => {
+      const P = motiveOf(pick)
+      const base = parseS(level.motive.base)
+      if (!same(subst(P, X, { t: 'fn', f: 'zero', args: [] }), base)) {
+        return { at: { row: 0, slot: 0 }, why: T('0 槽交出的是 {got}，可 P(0) 是 {want}。', { got: say(base), want: say(subst(P, X, { t: 'fn', f: 'zero', args: [] })) }) }
+      }
+      const wanted = all(X, imp(P, subst(P, X, suc({ t: 'var', name: X }))))
+      if (!same(stepOf(level), wanted)) {
+        const step = stepOf(level)
+        return { at: { row: 0, slot: 0 }, why: T('S 槽从 {takes} 造出 {gives}，可要的是从 P(x) 造出 P(S x)：{want}。', { takes: say(step.body.a), gives: say(step.body.b), want: say(wanted) }) }
+      }
+      return null
+    },
+  )
+}
+
 export function checkDefine(level) {
+  if (level.motive) return checkMotive(level)
   const complete = property(
     (picks) => picks.every(Boolean) && picks.length === level.rows.length,
     () => ({ why: T("每一行的右边都须写完") }),

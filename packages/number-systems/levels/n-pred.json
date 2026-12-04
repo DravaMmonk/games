@@ -1,0 +1,26 @@
+{
+  "title": "@level.n-pred.title",
+  "intro": [{ "t": "@level.n-pred.intro.0.t" }, { "t": "@level.n-pred.intro.1.t" }],
+  "after": "@level.n-pred.after",
+  "tasks": [
+    {
+      "id": "o-inject-pred",
+      "kind": "logic/define",
+      "words": ["qed/sets"],
+      "fn": "pred",
+      "on": 0,
+      "rows": [
+        { "lhs": "pred(zero)", "choices": ["zero", "s(zero)"] },
+        { "lhs": "pred(s(x))", "choices": ["x", "s(x)", "pred(x)"] }
+      ],
+      "tests": [
+        { "term": "pred(s(s(zero)))", "value": "s(zero)" },
+        { "term": "pred(s(zero))", "value": "zero" },
+        { "term": "pred(zero)", "value": "zero" }
+      ],
+      "solution": ["zero", "x"],
+      "naive": ["zero", "pred(x)"],
+      "brief": "@level.o-inject.tasks.o-inject-pred.brief"
+    }
+  ]
+}

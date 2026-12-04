@@ -70,5 +70,6 @@
   "conj": "conj {0}",
   "ei": "i",
   "one": "1",
-  "#neq": "on"
+  "#neq": "on",
+  "twice": "double {0}"
 }

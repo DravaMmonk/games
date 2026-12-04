@@ -1764,11 +1764,33 @@
                     },
                     "value": {
                       "type": "syntax",
-                      "lang": "logic/side"
+                      "lang": "logic/side",
+                      "optional": true
                     }
                   }
                 },
                 "section": "tests"
+              },
+              "motive": {
+                "type": "obj",
+                "optional": true,
+                "fields": {
+                  "base": {
+                    "type": "syntax",
+                    "lang": "logic/formula"
+                  },
+                  "step": {
+                    "type": "syntax",
+                    "lang": "logic/formula"
+                  },
+                  "choices": {
+                    "type": "list",
+                    "of": {
+                      "type": "syntax",
+                      "lang": "logic/formula"
+                    }
+                  }
+                }
               },
               "solution": {
                 "type": "list",

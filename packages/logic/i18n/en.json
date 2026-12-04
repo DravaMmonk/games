@@ -381,7 +381,12 @@
     "添加参数": "Add an argument",
     "删除构造子 {k}": "Delete constructor {k}",
     "构造子 {k} 的参数": "Argument of constructor {k}",
-    "添加构造子": "Add a constructor"
+    "添加构造子": "Add a constructor",
+    "先写出 P(x)": "Write P(x) first",
+    "0 槽交出的是 {got}，可 P(0) 是 {want}。": "The 0 slot hands over {got}, but P(0) is {want}.",
+    "S 槽从 {takes} 造出 {gives}，可要的是从 P(x) 造出 P(S x)：{want}。": "The S slot makes {gives} from {takes}, but it must make P(S x) from P(x): {want}.",
+    "0 槽交出 P(0)，S 槽把 P(x) 变成 P(S x)：每一座塔都得到一个 P 的证明。": "The 0 slot hands over P(0), and the S slot turns P(x) into P(S x): every tower gets a proof of its P.",
+    "P 要 {want}": "P wants {want}"
   },
   "capability.board.items.proof.about": "An inference circuit with scoped assumption frames",
   "capability.board.items.machine.about": "A circuit over proof assistant values",

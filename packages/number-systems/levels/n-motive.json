@@ -1,0 +1,24 @@
+{
+  "title": "@level.n-motive.title",
+  "intro": [{ "t": "@level.n-motive.intro.0.t" }, { "t": "@level.n-motive.intro.1.t" }],
+  "after": "@level.n-motive.after",
+  "tasks": [
+    {
+      "id": "n-motive",
+      "kind": "logic/define",
+      "words": ["qed/sets"],
+      "fn": "P",
+      "rows": [{ "lhs": "P(x)", "choices": [] }],
+      "motive": {
+        "base": "plus(zero, zero) = zero",
+        "step": "∀x. plus(x, zero) = x → plus(s(x), zero) = s(x)",
+        "choices": ["plus(x, zero) = x", "plus(zero, x) = x", "plus(s(x), zero) = s(x)"]
+      },
+      "tests": [{ "term": "s(s(zero))" }, { "term": "s(s(s(zero)))" }],
+      "solution": ["plus(x, zero) = x"],
+      "naive": ["plus(zero, x) = x"],
+      "brief": "@level.n-motive.tasks.n-motive.brief",
+      "hint": ["@level.n-motive.tasks.n-motive.hint.0"]
+    }
+  ]
+}

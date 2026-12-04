@@ -1382,7 +1382,7 @@ test('rule and equation displays keep complete term wording', async () => {
   assert.equal(ruleText(ruleOf('chain', null, ['A → B', 'B → C'], 'A → C')), '⟦A → B; B → C⟧ ⟹ A → C')
   assert.equal(ruleText(ruleOf('top', null, [], 'A → A')), '⟦⟧ ⟹ A → A')
   assert.equal(ruleText(ASSUMPTION_RULE), 'Γ, A ⊢ A')
-  assert.equal(typeText('nat', 'zero | s(nat)', wording), 'nat = zero = 0 | s(nat)')
+  assert.equal(typeText('nat', 'zero | s(nat)', wording), 'nat = zero = 0 ∣ s(nat)')
 })
 
 test('a declaration gives its rules, and induction read off a goal proves an equation for every number', async () => {

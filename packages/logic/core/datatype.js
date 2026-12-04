@@ -25,23 +25,27 @@ export function constructorsOf(text) {
 /** A type's constructor signature, using the same term notation as the rules that use it. */
 export const typeText = (type, declaration, term = showTerm) => {
   const list = constructorsOf(declaration).map(({ f, args }) => term(fn(f, args.map(tvar))))
-  return `${type} = ${list.join(' | ')}`
+  return `${type} = ${list.join(' ∣ ')}`
 }
 
 // A constructor applied to variables named from `from` on (or to ?-letters): s(x), cons(x, y).
 const applied = (c, names) => (c.args.length ? `${c.f}(${names.join(', ')})` : c.f)
 const namesFor = (c, from = 0, meta = false) => c.args.map((_, k) => `${meta ? '?' : ''}${VARS[from + k]}`)
 
-/** The rules a type's declaration gives, keyed `type.distinct1`, `type.exhaust`, `type.induct`. */
-export function datatypeRules(type, text) {
+/**
+ * The rules a type's declaration gives, keyed `type.distinct1`, `type.exhaust`, `type.induct`; a distinct rule is named
+ * by the two constructors as `term` writes them (0, S nat), the way the type's own line writes them.
+ */
+export function datatypeRules(type, text, term = showTerm) {
   const cs = constructorsOf(text)
+  const said = (c) => term(fn(c.f, c.args.map(tvar)))
   const rules = []
   let n = 0
   for (const a of cs) for (const b of cs) {
     if (a === b) continue
     const left = applied(a, namesFor(a, 0, true))
     const right = applied(b, namesFor(b, a.args.length, true))
-    rules.push(ruleOf(`${type}.distinct${++n}`, T("{type}：{f} 不等于 {f2}", {type, f: a.f, f2: b.f}), [`${left} = ${right}`], '?C'))
+    rules.push(ruleOf(`${type}.distinct${++n}`, T("{type}：{f} 不等于 {f2}", {type, f: said(a), f2: said(b)}), [`${left} = ${right}`], '?C'))
   }
   rules.push(ruleOf(`${type}.exhaust`, T("{type} 按情况分", {type}), cs.map((c) => withBinders(namesFor(c), `⟦?t = ${applied(c, namesFor(c))}⟧ ⟹ ?C`)), '?C'))
   const step = (c) => {
@@ -54,4 +58,4 @@ export function datatypeRules(type, text) {
 }
 
 /** Every rule a level's declarations give. */
-export const datatypesRules = (decls = {}) => Object.entries(decls).flatMap(([type, text]) => datatypeRules(type, text))
+export const datatypesRules = (decls = {}, term) => Object.entries(decls).flatMap(([type, text]) => datatypeRules(type, text, term))

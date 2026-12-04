@@ -72,9 +72,10 @@ export function ruleLines(level, ways, read) {
   if (level.datatype) {
     const { type } = level.datatype
     const declared = typeOf(level, ways)
+    const term = (t) => read(sayTerm(t, level.notation))
     return [
-      { name: read(T('类型')), text: typeText(type, declared, (t) => read(sayTerm(t, level.notation))) },
-      ...datatypeRules(type, declared).map((r) => ({ name: read(r.name), text: statedRule(r, text) })),
+      { name: read(T('类型')), text: typeText(type, declared, term) },
+      ...datatypeRules(type, declared, term).map((r) => ({ name: read(r.name), text: statedRule(r, text) })),
     ]
   }
   // With no derivable situation there is no intro rule, and the elim rule takes the sentence to anything (⊥).

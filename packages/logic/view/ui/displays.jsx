@@ -1,5 +1,6 @@
 import '../logic.css'
 import { FormulaText, L } from 'kernel/view'
+import { punctuation } from 'kernel'
 import { T, tr } from 'kernel/words'
 import { NotationLabel } from 'notation/view'
 import { proofScreen } from './proof.jsx'
@@ -21,7 +22,7 @@ function passedDeclaration(level) {
       label,
       lines: [
         <FormulaText text={typeText(name, type, machineTermOf(level))} />,
-        ...datatypeRules(name, type).map(r => rule(r, `${L(r.name)}：`)),
+        ...datatypeRules(name, type, machineTermOf(level)).map(r => rule(r, `${L(r.name)}${punctuation('：')}`)),
       ],
     }
   }

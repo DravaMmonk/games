@@ -44,7 +44,7 @@ import { datatypesRules } from './datatype.js'
 import { clausesOfState, oracleRound, parseClause, refuted, replay, resolveRound, saturate } from './resolution.js'
 import { T } from 'kernel/words'
 import { circuitBoard } from 'circuit'
-import { say } from './notation.js'
+import { say, sayTerm } from './notation.js'
 
 const fail = (zh, en) => new OperationError({ zh, en })
 export const clausesValue = (set, extra = {}) => ({ kind: 'clauses', set, ...extra })
@@ -64,7 +64,7 @@ export function ruleBookOf(level) {
       .flatMap(([type, lemma]) => lemmaRules(type, lemma, level.forms?.[type]))
     const facts = factsOf(level).map(([type, f]) => ({ ...ruleOf(type, f.name, f.rule?.premises ?? [], f.rule?.conclusion ?? f.statement), fact: true }))
     const contextRules = has(ASSUMPTION_RULE.part) && level.kind !== 'logic/script' ? [ASSUMPTION_RULE] : []
-    books.set(level, Object.fromEntries([...contextRules, ...Object.values(KERNEL).map((r) => ({ ...r, part: level.ruleParts?.[`logic/${r.part}`] ?? r.part })).filter((r) => has(r.part)), ...datatypesRules(level.datatypes), ...lemmas, ...facts, ...own].map((r) => [r.key, r])))
+    books.set(level, Object.fromEntries([...contextRules, ...Object.values(KERNEL).map((r) => ({ ...r, part: level.ruleParts?.[`logic/${r.part}`] ?? r.part })).filter((r) => has(r.part)), ...datatypesRules(level.datatypes, (t) => sayTerm(t, level.notation)), ...lemmas, ...facts, ...own].map((r) => [r.key, r])))
   }
   return books.get(level)
 }
@@ -597,7 +597,7 @@ function rulesForSource(level, source, taskRewrites) {
   const own = level.rules?.[source]
   const local = own ? [{ ...ruleOf(source, own.name, own.premises ?? [], own.conclusion), own: true }] : []
   const math = source === MATH
-    ? [...datatypesRules(level.datatypes), ...factsOf(level).map(([type, fact]) => ({ ...ruleOf(type, fact.name, fact.rule?.premises ?? [], fact.rule?.conclusion ?? fact.statement), fact: true }))]
+    ? [...datatypesRules(level.datatypes, (t) => sayTerm(t, level.notation)), ...factsOf(level).map(([type, fact]) => ({ ...ruleOf(type, fact.name, fact.rule?.premises ?? [], fact.rule?.conclusion ?? fact.statement), fact: true }))]
     : []
   const substitution = holds && (operations.includes('logic/iffSubst') ? 'iff' : operations.includes('logic/rewrite') ? 'eq' : null)
   const contextual = substitution ? substitutionRewrites(substitution, source, level.partDefs[source].name) : []

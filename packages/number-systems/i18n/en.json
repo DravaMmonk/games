@@ -578,7 +578,7 @@
   "level.o-inject.after": "Successor never merges two numbers into one. The equivalence joins the prover’s rule book: a rewrite card can turn S x = S y into x = y.",
   "level.o-inject.intro.0.t": "Getting a + b = 0 from m + (a + b) = m means proving that x + y = x gives y = 0. By induction on x, the successor step meets S (x + y) = S x and has to step back to x + y = x: first we need to know that successor never sends two different numbers to the same one.",
   "level.o-inject.intro.1.t": "The declaration only says that 0 and successors differ and that every number is built from them, not this. “below” from <level-ref to=\"n-pred\"></level-ref> helps: it turns S x back into x.",
-  "level.o-inject.tasks.o-inject-pred.brief": "Build the tower “below” hands back for each slot: pick a base, tap S to add a block, tap the top to take one off. Every column must match the dashed tower.",
+  "level.o-inject.tasks.o-inject-pred.brief": "“below” takes off the top block and hands back the tower under it; 0 has nothing under it, so it stays 0. Build the tower each slot hands back: pick a base, tap S to add a block, tap the top to take one off.",
   "level.o-inject.tasks.o-inject.brief": "Prove that S x = S y exactly when x = y.",
   "level.o-inject.tasks.o-inject.hint.0": "From S a = S b: below (S a) = a; replace its S a by S b.",
   "level.o-inject.tasks.o-inject.hint.1": "The other way, start from S a = S a by reflexivity and replace one a by b.",

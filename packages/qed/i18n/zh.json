@@ -426,7 +426,7 @@
   "part.zI.name": "∼ 引入",
   "part.zTrans.desc": "从 (m, n) ∼ (p, q) 和 (p, q) ∼ (r, s) 得出 (m, n) ∼ (r, s)。",
   "part.zTrans.name": "∼ 的传递",
-  "qed/wordset.sets.pred": "去顶 {0}",
+  "qed/wordset.sets.pred": "前一个 {0}",
   "qed/wordset.sets.twice": "翻倍 {0}",
   "symbol.formulaAnd.desc": "合取",
   "symbol.formulaExists.desc": "存在量词",

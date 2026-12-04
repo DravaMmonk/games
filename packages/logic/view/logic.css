@@ -129,6 +129,10 @@
 .lg-unwind-out.is-fit { color: var(--status); }
 .lg-unwind-out.is-miss { color: var(--fail); }
 .lg-unwind-out small { color: var(--muted); font-size: 12px; }
+.lg-unwind-pair { display: flex; align-items: flex-start; gap: 6px; }
+.lg-tower.is-ghost .lg-block { color: var(--faint); background: transparent; box-shadow: none; outline: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent); outline-offset: -1px; }
+.lg-unwind-out.is-fit > .lg-tower .lg-block { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status) 70%, transparent); }
+.lg-unwind-out.is-miss > .lg-tower:not(.is-ghost) .lg-block { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fail) 70%, transparent); }
 
 /* Building numbers from blocks (BlockKit.jsx): the shelf, then each number standing on the ground with its build. */
 .lg-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
@@ -155,6 +159,29 @@
 .lg-build { display: inline-flex; flex-direction: column; gap: 3px; }
 .lg-build > .lg-block { width: auto; min-width: 26px; padding: 0 4px; }
 .lg-build-under { display: flex; align-items: flex-end; gap: 3px; }
+
+/* A board played with pieces (Pieces.jsx): each row's tower in and tower out, then its shelf; or a row of cards. */
+.lg-pieces { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-4); }
+.lg-piece-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head head" "io shelf"; align-items: end; gap: var(--sp-2) var(--sp-5); padding: var(--sp-4) var(--sp-5); border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--hairline); }
+.lg-piece-row:has(.lg-piece-cards) { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "head cards"; align-items: center; }
+.lg-piece-head { grid-area: head; color: var(--muted); font-size: 14px; }
+.lg-piece-io { grid-area: io; display: flex; align-items: flex-end; gap: var(--sp-3); min-height: 48px; }
+.lg-piece-arrow { color: var(--faint); padding-bottom: 2px; }
+.lg-piece-shelf { grid-area: shelf; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
+.lg-piece-shelf .lg-shelf-item { min-width: 44px; min-height: 44px; padding: var(--sp-2); }
+.lg-shelf-item:disabled { opacity: 0.4; cursor: default; }
+.lg-block.is-tall { width: auto; min-width: 26px; height: 46px; padding: 0 6px; align-items: end; padding-bottom: 4px; color: var(--ink); background: repeating-linear-gradient(0deg, transparent 0 9px, color-mix(in srgb, var(--ink) 9%, transparent) 9px 10px), color-mix(in srgb, var(--ink) 5%, transparent); }
+.lg-block .fx-formula, .lg-block .katex { font-size: 12px; }
+.lg-stack { gap: 3px; }
+.lg-stack-top { display: block; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 5px; }
+.lg-stack-top:hover .lg-block { box-shadow: inset 0 0 0 1.5px var(--fail); }
+.lg-stack-top:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lg-piece-cards { grid-area: cards; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.lg-piece-row:not(:has(.lg-piece-head)) .lg-piece-cards { grid-column: 1 / -1; justify-content: center; }
+.lg-card { min-height: 44px; padding: var(--sp-2) var(--sp-4); border: 0; border-radius: var(--r-md); color: var(--ink); background: transparent; box-shadow: inset 0 0 0 1px var(--hairline); cursor: pointer; font-size: 15px; transition: background-color 160ms ease-out, box-shadow 160ms ease-out; }
+.lg-card:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.lg-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lg-card[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 0 0 0 1.5px var(--accent); }
 
 
 
@@ -491,3 +518,8 @@ button.wg-chip:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule
   .cl-sheet .lg-side-pick:not(:disabled)::after { content: ""; position: absolute; inset: -14px calc(-1 * var(--sp-2)); min-inline-size: 44px; }
 }
 .lg-pending { font: 500 var(--fs-ui)/1.4 var(--sans); color: var(--accent-ink); }
+@media (max-width: 560px) {
+  .lg-piece-row { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "io" "shelf"; padding: var(--sp-3) var(--sp-4); }
+  .lg-piece-shelf { justify-content: flex-start; }
+  .lg-piece-row:has(.lg-piece-cards) { grid-template-columns: auto minmax(0, 1fr); }
+}

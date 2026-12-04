@@ -12,6 +12,7 @@ const SIGNS = {
   '⤓': '\\underline{\\downarrow}', '✓': '\\checkmark', '⋀': '\\bigwedge', '⟦': '\\llbracket', '⟧': '\\rrbracket',
   '⊆': '\\subseteq', '∩': '\\cap', '∪': '\\cup', '∅': '\\varnothing', '∖': '\\setminus', '∉': '\\notin', '∼': '\\sim',
   '≐': '\\doteq', '∘': '\\circ', '−': '-', '²': '^{2}', '×': '\\times', '·': '\\cdot', '≠': '\\neq', '∣': '\\mid', '≤': '\\le', '≥': '\\ge', '∈': '\\in', '—': '\\text{—}',
+  '□': '\\square',
 }
 const SUBS = '₀₁₂₃₄₅₆₇₈₉'
 const ESCAPE = { '\\': '\\textbackslash{}', '{': '\\{', '}': '\\}', $: '\\$', '&': '\\&', '#': '\\#', '^': '\\^{}', _: '\\_', '%': '\\%', '~': '\\~{}' }

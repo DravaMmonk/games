@@ -14,6 +14,7 @@ import { worldCheck } from './worldValues.js'
 import { scriptJudge } from './script.js'
 import { checkDefine } from './define.js'
 import { checkBlocks } from './blocks.js'
+import { checkSignature } from './signature.js'
 import { lemmaPortProblems } from './validate.js'
 import { checkDeclaration, readRuleRows, blankRule } from './ruleLines.js'
 import { readPremise, sentenceOf } from './iso.js'
@@ -62,6 +63,8 @@ export function register(kernel) {
         if (name === 'logic/audit') return restoreAuditCases(task)
         if (name === 'logic/define') return task.rows.map(() => null)
         if (name === 'logic/blocks') return []
+        if (name === 'logic/build') return task.rows.map(() => null)
+        if (name === 'logic/sign') return task.datatype.ctors.map(() => null)
         if (name === 'logic/truth') return { fill: [], marks: [], tried: {} }
         if (name === 'logic/script') return task.given ?? []
         if (name === 'logic/model') return worldCheck(task).initial
@@ -89,6 +92,8 @@ export function register(kernel) {
           case 'logic/script': return judged(scriptJudge(task), work)
           case 'logic/define': return judged(checkDefine(task), work)
           case 'logic/blocks': return judged(checkBlocks(task), work)
+          case 'logic/build': return judged(checkDefine(task), work.map((pick) => pick ?? ''))
+          case 'logic/sign': return judged(checkSignature(task), work)
           case 'logic/rule': {
             const rule = ruleStatement(task)
             const board = typeof work.conclusion === 'string' ? {

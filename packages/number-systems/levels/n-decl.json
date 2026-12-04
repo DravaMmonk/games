@@ -10,6 +10,7 @@
       "declare": "@level.n-decl.tasks.n-decl.declare",
       "target": "Nat",
       "sentences": ["Nat"],
+      "play": "logic/sign",
       "datatype": { "type": "nat", "ctors": ["zero", "s"], "args": { "Nat": "nat" } },
       "tests": [],
       "brief": "@level.n-decl.tasks.n-decl.brief",

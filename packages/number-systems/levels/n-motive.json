@@ -6,6 +6,7 @@
     {
       "id": "n-motive",
       "kind": "logic/define",
+      "play": "logic/build",
       "words": ["qed/sets"],
       "fn": "P",
       "rows": [{ "lhs": "P(x)", "choices": [] }],
@@ -18,7 +19,7 @@
       "solution": ["plus(x, zero) = x"],
       "naive": ["plus(zero, x) = x"],
       "brief": "@level.n-motive.tasks.n-motive.brief",
-      "hint": ["@level.n-motive.tasks.n-motive.hint.0"]
+      "hint": ["@level.n-motive.tasks.n-motive.hint.0", "@level.n-motive.tasks.n-motive.hint.1"]
     }
   ]
 }

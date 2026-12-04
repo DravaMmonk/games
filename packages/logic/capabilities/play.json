@@ -215,6 +215,37 @@
           "hints"
         ]
       }
+    },
+    "build": {
+      "configuration": {
+        "editor": "pieces",
+        "judge": "once",
+        "checks": "hidden",
+        "resources": "buildDefinition",
+        "stage": "lg-define",
+        "layout": "lg-define-level",
+        "gives": "reference",
+        "taskBoard": [
+          "title",
+          "brief",
+          "hints"
+        ]
+      }
+    },
+    "sign": {
+      "configuration": {
+        "editor": "pieces",
+        "judge": "once",
+        "checks": "hidden",
+        "resources": "signature",
+        "stage": "fo-stage",
+        "layout": "fo-level lg-level",
+        "taskBoard": [
+          "title",
+          "brief",
+          "hints"
+        ]
+      }
     }
   }
 }

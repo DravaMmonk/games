@@ -25,6 +25,7 @@ import { checkIso, readPremise } from './iso.js'
 import { auditCaseProblems, runAudit } from './audit-cases.js'
 import { checkDefine } from './define.js'
 import { checkBlocks } from './blocks.js'
+import { stackOf } from './build.js'
 import { say } from './notation.js'
 import { ruleStatement } from './ruleStatement.js'
 import { presetIds } from './work.js'
@@ -125,7 +126,10 @@ export function validate({ levels: given, course, logic, memo = (_id, _name, f) 
       const { reference: { fail }, naive } = judgeWorks(judgeFor(playFor(plays, level), checkDefine(level)), { reference: level.solution, naive: level.naive })
       out.push({ level: level.id, fail: Boolean(fail), text: `${level.id} ${keyOf(level.title)}: definition of ${level.fn} ${fail ? `FAIL on row ${(fail.check ?? level.tests.length) + 1}` : 'PASS'}` })
       if (naive?.ok === false) out.push({ level: level.id, fail: true, text: `  naive definition of ${level.fn} PASSES (bad)` })
-      level.rows.forEach((row, k) => { if (!(level.motive?.choices ?? row.choices).includes(level.solution[k])) out.push({ level: level.id, fail: true, text: `${level.id}: row ${k + 1}'s answer is not among its choices` }) })
+      if (level.motive && level.play !== 'logic/build') out.push({ level: level.id, fail: true, text: `${level.id}: a motive is played with pieces (play logic/build)` })
+      // On the block board (build.js) a row's choices are the bases its answer stands on.
+      const among = (row, k) => (level.motive ? level.motive.choices.includes(level.solution[k]) : level.play === 'logic/build' ? Boolean(stackOf(level.solution[k], row.choices)) : row.choices.includes(level.solution[k]))
+      level.rows.forEach((row, k) => { if (!among(row, k)) out.push({ level: level.id, fail: true, text: `${level.id}: row ${k + 1}'s answer is not among its choices` }) })
       return out
     }))
   }

@@ -6,12 +6,13 @@
     {
       "id": "o-inject-pred",
       "kind": "logic/define",
+      "play": "logic/build",
       "words": ["qed/sets"],
       "fn": "pred",
       "on": 0,
       "rows": [
-        { "lhs": "pred(zero)", "choices": ["zero", "s(zero)"] },
-        { "lhs": "pred(s(x))", "choices": ["x", "s(x)", "pred(x)"] }
+        { "lhs": "pred(zero)", "choices": ["zero"] },
+        { "lhs": "pred(s(x))", "choices": ["x", "pred(x)"] }
       ],
       "tests": [
         { "term": "pred(s(s(zero)))", "value": "s(zero)" },

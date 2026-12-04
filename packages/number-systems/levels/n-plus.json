@@ -6,12 +6,13 @@
     {
       "id": "n-twice",
       "kind": "logic/define",
+      "play": "logic/build",
       "words": ["qed/sets"],
       "fn": "twice",
       "on": 0,
       "rows": [
-        { "lhs": "twice(zero)", "choices": ["zero", "s(zero)"] },
-        { "lhs": "twice(s(x))", "choices": ["s(s(twice(x)))", "s(twice(x))", "twice(x)", "s(s(x))"] }
+        { "lhs": "twice(zero)", "choices": ["zero"] },
+        { "lhs": "twice(s(x))", "choices": ["x", "twice(x)", "twice(s(x))"] }
       ],
       "tests": [
         { "term": "twice(s(s(zero)))", "value": "s(s(s(s(zero))))" },
@@ -22,19 +23,24 @@
       "naive": ["zero", "s(twice(x))"],
       "step": "@level.n-plus.tasks.n-twice.step",
       "brief": "@level.n-plus.tasks.n-twice.brief",
-      "hint": ["@level.n-plus.tasks.n-twice.hint.0"]
+      "hint": [
+        "@level.n-plus.tasks.n-twice.hint.0",
+        "@level.n-plus.tasks.n-twice.hint.1",
+        "@level.n-plus.tasks.n-twice.hint.2"
+      ]
     },
     {
       "id": "n-plus",
       "step": "@level.n-plus.tasks.n-plus.step",
       "kind": "logic/define",
+      "play": "logic/build",
       "words": ["qed/sets"],
       "intro": [{ "t": "@level.n-plus.tasks.n-plus.intro.0.t" }],
       "fn": "plus",
       "on": 0,
       "rows": [
-        { "lhs": "plus(zero, y)", "choices": ["y", "zero", "s(y)"] },
-        { "lhs": "plus(s(x), y)", "choices": ["s(plus(x, y))", "plus(x, y)", "s(plus(s(x), y))", "s(y)"] }
+        { "lhs": "plus(zero, y)", "choices": ["zero", "y"] },
+        { "lhs": "plus(s(x), y)", "choices": ["x", "y", "plus(x, y)", "plus(s(x), y)"] }
       ],
       "tests": [
         { "term": "plus(s(zero), s(zero))", "value": "s(s(zero))" },

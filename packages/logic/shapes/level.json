@@ -1353,7 +1353,8 @@
                 "type": "oneOf",
                 "values": [
                   "logic/audit",
-                  "logic/rule"
+                  "logic/rule",
+                  "logic/sign"
                 ],
                 "about": "@shape.level.fields.tasks.of.cases.logic-iso.fields.play.about",
                 "optional": true
@@ -1594,6 +1595,14 @@
               "kind": {
                 "type": "ref",
                 "kind": "kind"
+              },
+              "play": {
+                "type": "oneOf",
+                "values": [
+                  "logic/build"
+                ],
+                "about": "@shape.level.fields.tasks.of.cases.logic-define.fields.play.about",
+                "optional": true
               },
               "brief": {
                 "type": "text",

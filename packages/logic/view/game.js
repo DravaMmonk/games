@@ -28,6 +28,8 @@ import { plays } from '../core/plays.js'
 import { declaration, definition } from '../core/rowValues.js'
 import { audit } from '../core/auditWork.js'
 import { blockKit } from '../core/blocks.js'
+import { buildDefinition } from '../core/build.js'
+import { signature } from '../core/signature.js'
 import { ruleStatement } from '../core/ruleStatement.js'
 import { truth } from '../core/truthValues.js'
 
@@ -37,6 +39,7 @@ import BoardChecks from './plays/BoardChecks.jsx'
 import ScenarioCheck from './plays/ScenarioCheck.jsx'
 import LookupCheck from './plays/LookupCheck.jsx'
 import BlockKit from './plays/BlockKit.jsx'
+import Pieces from './plays/Pieces.jsx'
 
 export const playPresentation = {
   'logic/proof': { icon: Workflow, label: catalogText("证明") },
@@ -46,6 +49,8 @@ export const playPresentation = {
   'logic/iso': { icon: FileSignature, label: catalogText("规则板") },
   'logic/define': { icon: SquareFunction, label: catalogText("定义", {}, "game") },
   'logic/blocks': { icon: Blocks, label: catalogText("搭积木") },
+  'logic/build': { icon: Blocks, label: catalogText("拆解机") },
+  'logic/sign': { icon: FileSignature, label: catalogText("签名") },
   'logic/translate': { icon: Languages, label: catalogText("翻译") },
   'logic/query': { icon: Search, label: catalogText("查询") },
   'logic/lookup': { icon: ClipboardCheck, label: catalogText("检验查询") },
@@ -63,6 +68,7 @@ const bindings = {
   lookup: (play, prepare) => resourceScreen(LookupCheck, play, prepare),
   checks: (play, prepare) => resourceScreen(BoardChecks, play, prepare),
   shelf: (play, prepare) => resourceScreen(BlockKit, play, prepare),
+  pieces: (play, prepare) => resourceScreen(Pieces, play, prepare),
 }
 
 // A level's declaration task, if it has one: a declaration on the rule board (iso.js).
@@ -156,7 +162,7 @@ export default function logicGame(content, logic = logicWorks(content), { kernel
     settings: [generalFormSetting, autoFirstSetting],
     intro: (level) => level.source.intro,
     kinds: playKinds(plays, {
-      declaration, definition, blockKit, audit, ruleStatement, truth, translation, query, queryCheck, script, worldCheck,
+      declaration, definition, blockKit, buildDefinition, signature, audit, ruleStatement, truth, translation, query, queryCheck, script, worldCheck,
       proof: { ...ui['logic/proof-screen'], cards }, machine: { ...ui['logic/machine-screen'], cards }, gates: { ...ui['logic/gates-screen'], cards },
     }, playPresentation, bindings),
     // What passing a level gives: the parts it builds, and the proof-board parts a declaration or a generator gives (its

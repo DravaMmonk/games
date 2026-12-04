@@ -1,9 +1,9 @@
 import { completionResult } from 'kernel'
 import { T } from 'kernel/words'
-import { freeVars, show, showTerm } from './formula.js'
+import { freeVars, sameTerm, showTerm } from './formula.js'
 import { parseS, parseSide, statedRule } from './schematic.js'
 import { say, sayTerm } from './notation.js'
-import { chipsFrom, complete, straysOf, termChips } from './formulaTree.js'
+import { complete, straysOf, termChips } from './formulaTree.js'
 import { checkDefine, motiveTrace, towerOf, unwind } from './define.js'
 import { declaredRules, sentenceOf, typeOf } from './iso.js'
 import { datatypeRules, typeText } from './datatype.js'
@@ -113,16 +113,10 @@ export function declaration(level) {
 export function definition(level) {
   const term = (text) => sayTerm(parseSide(text), level.notation)
   const condition = (text) => say(parseS(text), level.notation)
-  const motive = level.motive
-  // A definition's rows are terms built from its choices; a motive's one row is a sentence about x (define.js).
-  const chips = motive
-    ? [chipsFrom(motive.choices.map(parseS), { notation: level.notation })]
-    : level.rows.map((row) => termChips(row.choices.map(parseSide), level.notation))
-  const language = sentenceLanguage(level.notation, motive ? 'formula' : 'term')
-  const written = (side) => (complete(side) ? (motive ? show(side) : showTerm(side)) : '')
-  const shown = (side) => (motive ? say(side, level.notation) : sayTerm(side, level.notation))
-  // A motive's row is named by its predicate, P(x); a function's by a call, plus(s(x), y).
-  const lhs = (row) => (motive ? condition(row.lhs) : term(row.lhs))
+  // A definition's rows are terms built from their choices (a motive is played with pieces: build.js).
+  const chips = level.rows.map((row) => termChips(row.choices.map(parseSide), level.notation))
+  const language = sentenceLanguage(level.notation, 'term')
+  const written = (side) => (complete(side) ? showTerm(side) : '')
   const judge = checkDefine(level)
   return {
     initial: (saved) => Array.isArray(saved) && saved.length === level.rows.length ? saved : level.rows.map(() => null),
@@ -134,27 +128,28 @@ export function definition(level) {
     rows: (sides, change, scope) => ({
       wide: true,
       rows: level.rows.map((row, k) => ({
-        name: lhs(row), equation: !motive, when: row.when ? condition(row.when) : null,
-        slots: [{ text: complete(sides[k]) ? shown(sides[k]) : null }],
+        name: term(row.lhs), equation: true, when: row.when ? condition(row.when) : null,
+        slots: [{ text: complete(sides[k]) ? sayTerm(sides[k], level.notation) : null }],
       })),
       editor: {
         slot: (k) => ({
-          title: lhs(level.rows[k]), equation: !motive,
+          title: term(level.rows[k].lhs), equation: true,
           tree: sides[k], onChange: (tree) => change(changeAt(sides, k, () => tree)), chips: chips[k], language, scope: `${scope}:${k}`,
         }),
       },
       blank,
     }),
-    passed: motive ? T('0 槽交出 P(0)，S 槽把 P(x) 变成 P(S x)：每一座塔都得到一个 P 的证明。') : T('每个值都正确，每次递归调用的参数都更小，因此这条定义必定终止。'),
+    passed: T('每个值都正确，每次递归调用的参数都更小，因此这条定义必定终止。'),
   }
 }
 
 /**
  * A test as the machine works it, from the bottom block up (define.js): each layer's tower (its blocks), the row it
- * takes, and what it gives — a value (a tower again, where it is one) or, for a motive, the sentence the layer wants,
- * what the slot gives and whether they agree. Null when the test's argument is no tower.
+ * takes, and what it gives — a value (a tower again, where it is one) with the one the reference gives where they
+ * differ, or, for a motive, the sentence the layer wants, what the slot gives and whether they agree. Null when the
+ * test's argument is no tower.
  */
-function traceOf(level, picks, test) {
+export function traceOf(level, picks, test) {
   if (!test) return null
   // A block: the base as it reads (0), a constructor on it as it reads with nothing under it (S).
   const blocks = (t) => towerOf(t)?.map((layer, k) => {
@@ -170,11 +165,17 @@ function traceOf(level, picks, test) {
     }
   }
   const layers = unwind(level, picks, test)
+  const reference = unwind(level, level.solution, test)
   return layers && {
     kind: 'value',
-    layers: layers.map((l) => ({
-      blocks: blocks(l.layer), row: l.row, call: words(l.call), loops: l.loops,
-      value: l.value && words(l.value), valueBlocks: l.value && blocks(l.value),
-    })),
+    layers: layers.map((l, k) => {
+      const want = reference[k].value
+      const fits = Boolean(l.value) && sameTerm(l.value, want)
+      return {
+        blocks: blocks(l.layer), row: l.row, call: words(l.call), loops: l.loops, fits,
+        value: l.value && words(l.value), valueBlocks: l.value && blocks(l.value),
+        ...(fits ? {} : { want: words(want), wantBlocks: blocks(want) }),
+      }
+    }),
   }
 }

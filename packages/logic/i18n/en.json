@@ -391,7 +391,13 @@
     "{n} 有不止一种搭法。": "{n} can be built in more than one way.",
     "每个数都只有一种搭法。": "Every number has exactly one build.",
     "积木": "Blocks",
-    "搭积木": "Building blocks"
+    "搭积木": "Building blocks",
+    "拿掉顶上一块": "Take off the top block",
+    "加一块 S": "Add an S block",
+    "拆解机": "Take-apart machine",
+    "签名": "Signatures",
+    "{block} 还没有签名。": "{block} has no signature yet.",
+    "{block} 底下有 {sockets} 个插口，这张签名却要 {needs} 个数。": "{block} has {sockets} sockets underneath, but this signature needs {needs} numbers."
   },
   "capability.board.items.proof.about": "An inference circuit with scoped assumption frames",
   "capability.board.items.machine.about": "A circuit over proof assistant values",
@@ -585,7 +591,7 @@
   "shape.level.fields.tasks.of.cases.logic-iso.fields.naive.of.1.of.fields.given.of.about": "a sentence as formula.js reads it: Rain → Wet, ∀x. Human(x), ?A ∧ ?B",
   "shape.level.fields.tasks.of.cases.logic-iso.fields.naive.of.1.of.fields.goal.about": "a sentence as formula.js reads it: Rain → Wet, ∀x. Human(x), ?A ∧ ?B",
   "shape.level.fields.tasks.of.cases.logic-iso.fields.naive.of.1.of.fields.uses.of.about": "a sentence as formula.js reads it: Rain → Wet, ∀x. Human(x), ?A ∧ ?B",
-  "shape.level.fields.tasks.of.cases.logic-iso.fields.play.about": "checking someone’s declarations by test cases",
+  "shape.level.fields.tasks.of.cases.logic-iso.fields.play.about": "another way to play it: logic/audit tests someone else’s declaration with cases, logic/rule writes one rule, logic/sign gives blocks their signatures",
   "shape.level.fields.tasks.of.cases.logic-query.fields.play.about": "checking a query someone wrote, family by family",
   "shape.level.fields.tasks.of.cases.logic-iso.fields.boards.of.fields.rules.of.fields.needs.of.about": "a sentence as formula.js reads it: Rain → Wet, ∀x. Human(x), ?A ∧ ?B",
   "shape.level.fields.tasks.of.cases.logic-iso.fields.boards.of.fields.rules.about": "a declaration: one introduction rule a row, the things it takes and its premises (as the rule table writes it)",
@@ -691,5 +697,6 @@
   "shape.level.fields.tasks.of.cases.logic-script.fields.given.of.fields.stmt.about": "a sentence as formula.js reads it: Rain → Wet, ∀x. Human(x), ?A ∧ ?B",
   "shape.level.fields.tasks.of.cases.logic-script.fields.sentences.of.about": "a sentence as formula.js reads it: Rain → Wet, ∀x. Human(x), ?A ∧ ?B",
   "shape.level.fields.tasks.about": "the tasks done in turn; passing the last passes the level",
-  "capability.kind.items.blocks.about": "blocks: a few kinds of block that build every number in exactly one way"
+  "capability.kind.items.blocks.about": "blocks: a few kinds of block that build every number in exactly one way",
+  "shape.level.fields.tasks.of.cases.logic-define.fields.play.about": "play the definition with pieces: logic/build builds each right side from a base and S blocks, and picks a motive’s row from cards"
 }

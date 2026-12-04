@@ -201,7 +201,7 @@
   "shape.level.fields.tasks.of.cases.logic-iso.fields.naive.of.1.of.fields.given.of.about": "一句话，按 formula.js 的写法：Rain → Wet、∀x. Human(x)、?A ∧ ?B",
   "shape.level.fields.tasks.of.cases.logic-iso.fields.naive.of.1.of.fields.goal.about": "一句话，按 formula.js 的写法：Rain → Wet、∀x. Human(x)、?A ∧ ?B",
   "shape.level.fields.tasks.of.cases.logic-iso.fields.naive.of.1.of.fields.uses.of.about": "一句话，按 formula.js 的写法：Rain → Wet、∀x. Human(x)、?A ∧ ?B",
-  "shape.level.fields.tasks.of.cases.logic-iso.fields.play.about": "用条例检验别人的声明",
+  "shape.level.fields.tasks.of.cases.logic-iso.fields.play.about": "换一种玩法：logic/audit 用条例检验别人的声明，logic/rule 写一条规则，logic/sign 给积木配签名",
   "shape.level.fields.tasks.of.cases.logic-query.fields.play.about": "逐家检验别人写好的查询",
   "shape.level.fields.tasks.of.cases.logic-iso.fields.boards.of.fields.rules.of.fields.needs.of.about": "一句话，按 formula.js 的写法：Rain → Wet、∀x. Human(x)、?A ∧ ?B",
   "shape.level.fields.tasks.of.cases.logic-iso.fields.boards.of.fields.rules.about": "一份声明：每条引入规则一行，取的东西和前提（规则表的写法）",
@@ -307,5 +307,6 @@
   "shape.level.fields.tasks.of.cases.logic-script.fields.given.of.fields.stmt.about": "一句话，按 formula.js 的写法：Rain → Wet、∀x. Human(x)、?A ∧ ?B",
   "shape.level.fields.tasks.of.cases.logic-script.fields.sentences.of.about": "一句话，按 formula.js 的写法：Rain → Wet、∀x. Human(x)、?A ∧ ?B",
   "shape.level.fields.tasks.about": "依次做的任务，最后一个通过就通过这一关",
-  "capability.kind.items.blocks.about": "积木：挑几种积木，让每个数都恰好有一种搭法"
+  "capability.kind.items.blocks.about": "积木：挑几种积木，让每个数都恰好有一种搭法",
+  "shape.level.fields.tasks.of.cases.logic-define.fields.play.about": "用积木玩这条定义：logic/build 让每行的右边由底座和 S 积木搭成、motive 的一行从句子卡里选"
 }

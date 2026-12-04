@@ -1,0 +1,28 @@
+{
+  "title": "@level.n-blocks.title",
+  "intro": [{ "t": "@level.n-blocks.intro.0.t" }, { "t": "@level.n-blocks.intro.1.t" }],
+  "after": "@level.n-blocks.after",
+  "tasks": [
+    {
+      "id": "n-blocks",
+      "kind": "logic/blocks",
+      "blocks": [
+        { "name": "0", "worth": 0, "sockets": 0 },
+        { "name": "1", "worth": 1, "sockets": 0 },
+        { "name": "2", "worth": 2, "sockets": 0 },
+        { "name": "+1", "worth": 1, "sockets": 1 },
+        { "name": "+2", "worth": 2, "sockets": 1 },
+        { "name": "+", "worth": 0, "sockets": 2 }
+      ],
+      "upto": 6,
+      "solution": ["0", "+1"],
+      "naive": ["0", "1", "+1"],
+      "brief": "@level.n-blocks.tasks.n-blocks.brief",
+      "hint": [
+        "@level.n-blocks.tasks.n-blocks.hint.0",
+        "@level.n-blocks.tasks.n-blocks.hint.1",
+        "@level.n-blocks.tasks.n-blocks.hint.2"
+      ]
+    }
+  ]
+}

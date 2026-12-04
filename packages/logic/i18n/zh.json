@@ -306,5 +306,6 @@
   "shape.level.fields.tasks.of.cases.logic-script.fields.naive.of.fields.stmt.about": "一句话，按 formula.js 的写法：Rain → Wet、∀x. Human(x)、?A ∧ ?B",
   "shape.level.fields.tasks.of.cases.logic-script.fields.given.of.fields.stmt.about": "一句话，按 formula.js 的写法：Rain → Wet、∀x. Human(x)、?A ∧ ?B",
   "shape.level.fields.tasks.of.cases.logic-script.fields.sentences.of.about": "一句话，按 formula.js 的写法：Rain → Wet、∀x. Human(x)、?A ∧ ?B",
-  "shape.level.fields.tasks.about": "依次做的任务，最后一个通过就通过这一关"
+  "shape.level.fields.tasks.about": "依次做的任务，最后一个通过就通过这一关",
+  "capability.kind.items.blocks.about": "积木：挑几种积木，让每个数都恰好有一种搭法"
 }

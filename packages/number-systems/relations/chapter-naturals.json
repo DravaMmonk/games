@@ -1,7 +1,8 @@
 {
   "kind": "requires",
   "edges": [
-    { "from": "proof-logic/au-machine", "to": "n-pred" },
+    { "from": "proof-logic/au-machine", "to": "n-blocks" },
+    { "from": "n-blocks", "to": "n-pred" },
     { "from": "n-pred", "to": "n-plus" },
     { "from": "n-plus", "to": "n-motive" },
     { "from": "n-motive", "to": "n-decl" },

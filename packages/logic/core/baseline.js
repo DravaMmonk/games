@@ -4,6 +4,7 @@ import { runMachine } from './machine.js'
 import { runGates, gateTests } from './gates.js'
 import { truth } from './truthValues.js'
 import { checkDefine } from './define.js'
+import { checkBlocks } from './blocks.js'
 import { checkDeclaration, readRuleRows } from './ruleLines.js'
 import { checkIso, readPremise } from './iso.js'
 import { runAudit } from './audit-cases.js'
@@ -31,6 +32,7 @@ function logicReport(task) {
       return examples(task, work => runGates(all, work, null, { traced: true }))
     }
     case 'logic/define': return examples(task, work => judged(checkDefine(task)(work)))
+    case 'logic/blocks': return examples(task, work => judged(checkBlocks(task)(work)))
     case 'logic/script': return examples(task, work => observed(inspectScript(task, work)), task.answer)
     case 'logic/model': {
       const { report } = worldCheck(task)

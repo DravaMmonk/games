@@ -130,6 +130,32 @@
 .lg-unwind-out.is-miss { color: var(--fail); }
 .lg-unwind-out small { color: var(--muted); font-size: 12px; }
 
+/* Building numbers from blocks (BlockKit.jsx): the shelf, then each number standing on the ground with its build. */
+.lg-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
+.lg-shelf-item { min-width: 56px; min-height: 52px; padding: var(--sp-2) var(--sp-3) var(--sp-3); display: grid; place-items: center; border: 0; border-radius: var(--r-md); background: transparent; box-shadow: inset 0 0 0 1px var(--hairline); cursor: pointer; transition: background-color 160ms ease-out, box-shadow 160ms ease-out; }
+.lg-shelf-item:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.lg-shelf-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lg-shelf-item[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.lg-shelf-item[aria-pressed="true"] .lg-block { color: var(--ink); background: color-mix(in srgb, var(--accent) 24%, transparent); }
+.lg-shelf-block { position: relative; width: auto; min-width: 34px; height: 26px; padding: 0 6px; font-size: 13px; }
+.lg-sockets { position: absolute; inset: auto 4px -6px; display: flex; justify-content: space-evenly; }
+.lg-sockets i { width: 9px; height: 5px; border-radius: 0 0 3px 3px; background: var(--hairline); }
+.lg-shelf-item[aria-pressed="true"] .lg-sockets i { background: var(--accent); }
+.lg-plots { margin: 0; padding: 0 var(--sp-2) var(--sp-1); list-style: none; display: flex; align-items: stretch; justify-content: safe center; gap: var(--sp-5); overflow-x: auto; }
+.lg-plot { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--sp-2); }
+.lg-plot-builds { display: flex; align-items: flex-end; gap: var(--sp-2); }
+.lg-plot b { align-self: stretch; padding-top: var(--sp-1); border-top: 2px solid var(--hairline); text-align: center; font: 600 14px var(--mono); color: var(--muted); }
+.lg-plot.is-one b { color: var(--ink); }
+.lg-plot.is-many b { color: var(--fail); border-top-color: color-mix(in srgb, var(--fail) 55%, transparent); }
+.lg-plot.is-many .lg-block { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fail) 60%, transparent); }
+.lg-plot.is-many .lg-plot-builds { gap: var(--sp-3); }
+.lg-plot.is-many .lg-build + .lg-build { padding-left: var(--sp-3); border-left: 1px dashed color-mix(in srgb, var(--fail) 50%, transparent); }
+.lg-plot.is-none b { color: var(--faint); }
+.lg-plot-empty { width: 26px; height: 22px; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--hairline); opacity: 0.6; background: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, var(--ink) 6%, transparent) 4px 5px); }
+.lg-build { display: inline-flex; flex-direction: column; gap: 3px; }
+.lg-build > .lg-block { width: auto; min-width: 26px; padding: 0 4px; }
+.lg-build-under { display: flex; align-items: flex-end; gap: 3px; }
+
 
 
 /* The rules a declaration gives, as they stand: each named at the left, written out beside it. */

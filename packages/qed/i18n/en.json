@@ -426,6 +426,8 @@
   "part.zI.name": "∼ in",
   "part.zTrans.desc": "From (m, n) ∼ (p, q) and (p, q) ∼ (r, s), get (m, n) ∼ (r, s).",
   "part.zTrans.name": "∼ is transitive",
+  "qed/wordset.sets.pred": "below {0}",
+  "qed/wordset.sets.twice": "double {0}",
   "symbol.formulaAnd.desc": "Conjunction",
   "symbol.formulaExists.desc": "Existential quantifier",
   "symbol.formulaFalse.desc": "Contradiction",

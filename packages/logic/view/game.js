@@ -10,7 +10,7 @@ import { autoFirstSetting } from './auto-first.js'
 // A logic game on the shared shell (../../shell), from its content (games/design/README.md 6.3): the course (course.js)
 // becomes the shell's game description, with the logic domain's screens (a proof on the circuit editor, a truth table,
 // a machine board …), its parts box of proved lemmas and built parts, and its map art.
-import { CircuitBoard, ClipboardCheck, ClipboardPen, Cog, Cpu, FileSignature, Grid2x2Check, Languages, ScrollText, Search, SquareFunction, Workflow } from 'lucide-react'
+import { Blocks, CircuitBoard, ClipboardCheck, ClipboardPen, Cog, Cpu, FileSignature, Grid2x2Check, Languages, ScrollText, Search, SquareFunction, Workflow } from 'lucide-react'
 import { defineGame } from 'circuit/view'
 import { fresh, isCore } from 'circuit'
 import { logicPartCatalog } from '../core/part-catalog.js'
@@ -27,6 +27,7 @@ import { OPS } from '../core/ops.js'
 import { plays } from '../core/plays.js'
 import { declaration, definition } from '../core/rowValues.js'
 import { audit } from '../core/auditWork.js'
+import { blockKit } from '../core/blocks.js'
 import { ruleStatement } from '../core/ruleStatement.js'
 import { truth } from '../core/truthValues.js'
 
@@ -35,6 +36,7 @@ import SentenceBoard from './plays/SentenceBoard.jsx'
 import BoardChecks from './plays/BoardChecks.jsx'
 import ScenarioCheck from './plays/ScenarioCheck.jsx'
 import LookupCheck from './plays/LookupCheck.jsx'
+import BlockKit from './plays/BlockKit.jsx'
 
 export const playPresentation = {
   'logic/proof': { icon: Workflow, label: catalogText("证明") },
@@ -43,6 +45,7 @@ export const playPresentation = {
   'logic/gates': { icon: Cpu, label: catalogText("真值电路") },
   'logic/iso': { icon: FileSignature, label: catalogText("规则板") },
   'logic/define': { icon: SquareFunction, label: catalogText("定义", {}, "game") },
+  'logic/blocks': { icon: Blocks, label: catalogText("搭积木") },
   'logic/translate': { icon: Languages, label: catalogText("翻译") },
   'logic/query': { icon: Search, label: catalogText("查询") },
   'logic/lookup': { icon: ClipboardCheck, label: catalogText("检验查询") },
@@ -59,6 +62,7 @@ const bindings = {
   scenario: (play, prepare) => resourceScreen(ScenarioCheck, play, prepare),
   lookup: (play, prepare) => resourceScreen(LookupCheck, play, prepare),
   checks: (play, prepare) => resourceScreen(BoardChecks, play, prepare),
+  shelf: (play, prepare) => resourceScreen(BlockKit, play, prepare),
 }
 
 // A level's declaration task, if it has one: a declaration on the rule board (iso.js).
@@ -152,7 +156,7 @@ export default function logicGame(content, logic = logicWorks(content), { kernel
     settings: [generalFormSetting, autoFirstSetting],
     intro: (level) => level.source.intro,
     kinds: playKinds(plays, {
-      declaration, definition, audit, ruleStatement, truth, translation, query, queryCheck, script, worldCheck,
+      declaration, definition, blockKit, audit, ruleStatement, truth, translation, query, queryCheck, script, worldCheck,
       proof: { ...ui['logic/proof-screen'], cards }, machine: { ...ui['logic/machine-screen'], cards }, gates: { ...ui['logic/gates-screen'], cards },
     }, playPresentation, bindings),
     // What passing a level gives: the parts it builds, and the proof-board parts a declaration or a generator gives (its

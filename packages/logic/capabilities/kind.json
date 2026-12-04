@@ -36,6 +36,9 @@
     },
     "script": {
       "about": "@capability.kind.items.script.about"
+    },
+    "blocks": {
+      "about": "@capability.kind.items.blocks.about"
     }
   }
 }

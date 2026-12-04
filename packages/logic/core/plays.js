@@ -15,6 +15,7 @@ const schemas = {
   scenario: resourcePlaySchema('scenario', ['steps']),
   lookup: resourcePlaySchema('lookup', ['steps']),
   checks: resourcePlaySchema('checks', ['boards']),
+  shelf: resourcePlaySchema('shelf', ['once']),
 }
 
 export const plays = definePlays(Object.fromEntries(Object.entries(declaration.items).map(([id, { configuration }]) => [`logic/${id}`, configuration])), schemas)

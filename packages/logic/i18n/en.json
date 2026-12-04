@@ -386,7 +386,12 @@
     "0 槽交出的是 {got}，可 P(0) 是 {want}。": "The 0 slot hands over {got}, but P(0) is {want}.",
     "S 槽从 {takes} 造出 {gives}，可要的是从 P(x) 造出 P(S x)：{want}。": "The S slot makes {gives} from {takes}, but it must make P(S x) from P(x): {want}.",
     "0 槽交出 P(0)，S 槽把 P(x) 变成 P(S x)：每一座塔都得到一个 P 的证明。": "The 0 slot hands over P(0), and the S slot turns P(x) into P(S x): every tower gets a proof of its P.",
-    "P 要 {want}": "P wants {want}"
+    "P 要 {want}": "P wants {want}",
+    "{n} 搭不出来。": "{n} cannot be built.",
+    "{n} 有不止一种搭法。": "{n} can be built in more than one way.",
+    "每个数都只有一种搭法。": "Every number has exactly one build.",
+    "积木": "Blocks",
+    "搭积木": "Building blocks"
   },
   "capability.board.items.proof.about": "An inference circuit with scoped assumption frames",
   "capability.board.items.machine.about": "A circuit over proof assistant values",
@@ -685,5 +690,6 @@
   "shape.level.fields.tasks.of.cases.logic-script.fields.naive.of.fields.stmt.about": "a sentence as formula.js reads it: Rain → Wet, ∀x. Human(x), ?A ∧ ?B",
   "shape.level.fields.tasks.of.cases.logic-script.fields.given.of.fields.stmt.about": "a sentence as formula.js reads it: Rain → Wet, ∀x. Human(x), ?A ∧ ?B",
   "shape.level.fields.tasks.of.cases.logic-script.fields.sentences.of.about": "a sentence as formula.js reads it: Rain → Wet, ∀x. Human(x), ?A ∧ ?B",
-  "shape.level.fields.tasks.about": "the tasks done in turn; passing the last passes the level"
+  "shape.level.fields.tasks.about": "the tasks done in turn; passing the last passes the level",
+  "capability.kind.items.blocks.about": "blocks: a few kinds of block that build every number in exactly one way"
 }

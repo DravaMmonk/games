@@ -3022,6 +3022,103 @@
                 "optional": true
               }
             }
+          },
+          "logic/blocks": {
+            "type": "obj",
+            "fields": {
+              "id": {
+                "type": "str",
+                "pattern": "^(?:@?[a-z][a-z0-9-]*/)?[A-Za-z0-9][A-Za-z0-9-]*$"
+              },
+              "step": {
+                "type": "text",
+                "optional": true
+              },
+              "kind": {
+                "type": "ref",
+                "kind": "kind"
+              },
+              "brief": {
+                "type": "text",
+                "optional": true
+              },
+              "hint": {
+                "type": "list",
+                "of": {
+                  "type": "text"
+                },
+                "optional": true
+              },
+              "intro": {
+                "type": "list",
+                "of": {
+                  "type": "obj",
+                  "fields": {
+                    "t": {
+                      "type": "text"
+                    }
+                  }
+                },
+                "optional": true
+              },
+              "after": {
+                "type": "text",
+                "optional": true
+              },
+              "adds": {
+                "type": "list",
+                "of": {
+                  "type": "str",
+                  "reference": "circuit/part"
+                },
+                "section": "course",
+                "optional": true
+              },
+              "without": {
+                "type": "list",
+                "of": {
+                  "type": "ref",
+                  "kind": "primitive",
+                  "reference": "circuit/part"
+                },
+                "section": "course",
+                "optional": true
+              },
+              "blocks": {
+                "type": "list",
+                "of": {
+                  "type": "obj",
+                  "fields": {
+                    "name": {
+                      "type": "str"
+                    },
+                    "worth": {
+                      "type": "int"
+                    },
+                    "sockets": {
+                      "type": "int"
+                    }
+                  }
+                }
+              },
+              "upto": {
+                "type": "int"
+              },
+              "solution": {
+                "type": "list",
+                "section": "answers",
+                "of": {
+                  "type": "str"
+                }
+              },
+              "naive": {
+                "type": "list",
+                "optional": true,
+                "of": {
+                  "type": "str"
+                }
+              }
+            }
           }
         }
       },

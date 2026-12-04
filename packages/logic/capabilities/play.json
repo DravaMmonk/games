@@ -200,6 +200,21 @@
           "hints"
         ]
       }
+    },
+    "blocks": {
+      "configuration": {
+        "editor": "shelf",
+        "judge": "once",
+        "checks": "hidden",
+        "resources": "blockKit",
+        "stage": "lg-define lg-kit",
+        "layout": "lg-define-level",
+        "taskBoard": [
+          "title",
+          "brief",
+          "hints"
+        ]
+      }
     }
   }
 }

@@ -35,7 +35,7 @@
   "s": "S {0}",
   "plus": "{0} + {1}",
   "mult": "{0} · {1}",
-  "pred": "pred {0}",
+  "pred": "@qed/wordset.sets.pred",
   "ek": "k",
   "cls": "[{0}]",
   "Tall": "@wordset.sets.Tall",
@@ -71,5 +71,5 @@
   "ei": "i",
   "one": "1",
   "#neq": "on",
-  "twice": "double {0}"
+  "twice": "@qed/wordset.sets.twice"
 }

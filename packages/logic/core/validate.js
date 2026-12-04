@@ -24,6 +24,7 @@ import { checkGates, rowsFor, startGates } from './gates.js'
 import { checkIso, readPremise } from './iso.js'
 import { auditCaseProblems, runAudit } from './audit-cases.js'
 import { checkDefine } from './define.js'
+import { checkBlocks } from './blocks.js'
 import { say } from './notation.js'
 import { ruleStatement } from './ruleStatement.js'
 import { presetIds } from './work.js'
@@ -61,7 +62,7 @@ export function validate({ levels: given, course, logic, memo = (_id, _name, f) 
   }
   // A level in everyday words has a sentence for every letter it uses.
   for (const level of levels.filter((l) => l.notation?.words && !l.vocab)) {
-    const texts = level.kind === 'logic/define' ? [] : level.kind === 'logic/truth' ? level.formulas : level.kind === 'logic/gates' ? [level.target] : level.kind === 'logic/iso' ? [...level.sentences, ...(level.tests ?? []).flatMap((t) => [...t.given, ...(t.goal ? [t.goal] : [])])] : level.kind === 'logic/script' ? [...Object.values(level.premises ?? {}), level.goal, ...(level.sentences ?? [])] : level.kind === 'logic/machine' ? level.tests.flatMap((t) => (t.eqs || t.term || t.ways ? [] : t.goal ? [t.goal, ...(t.hyps ?? [])] : t.clauses)) : level.tests.flatMap((t) => [...Object.values(t.premises ?? {}), t.goal])
+    const texts = ['logic/define', 'logic/blocks'].includes(level.kind) ? [] : level.kind === 'logic/truth' ? level.formulas : level.kind === 'logic/gates' ? [level.target] : level.kind === 'logic/iso' ? [...level.sentences, ...(level.tests ?? []).flatMap((t) => [...t.given, ...(t.goal ? [t.goal] : [])])] : level.kind === 'logic/script' ? [...Object.values(level.premises ?? {}), level.goal, ...(level.sentences ?? [])] : level.kind === 'logic/machine' ? level.tests.flatMap((t) => (t.eqs || t.term || t.ways ? [] : t.goal ? [t.goal, ...(t.hyps ?? [])] : t.clauses)) : level.tests.flatMap((t) => [...Object.values(t.premises ?? {}), t.goal])
     // The pattern's own letters stand bare in its last test; a machine's tests may end on bare letters too.
     const bare = new Set(level.kind === 'logic/machine' ? 'ABCDEFGHPQRS'.split('') : Object.keys(level.cases?.[0] ?? {}))
     const missing = lettersOf(texts.map((t) => level.kind === 'logic/iso' ? readPremise(level, t) : parse(t))).filter((l) => !level.notation.words[l] && !bare.has(l))
@@ -125,6 +126,17 @@ export function validate({ levels: given, course, logic, memo = (_id, _name, f) 
       out.push({ level: level.id, fail: Boolean(fail), text: `${level.id} ${keyOf(level.title)}: definition of ${level.fn} ${fail ? `FAIL on row ${(fail.check ?? level.tests.length) + 1}` : 'PASS'}` })
       if (naive?.ok === false) out.push({ level: level.id, fail: true, text: `  naive definition of ${level.fn} PASSES (bad)` })
       level.rows.forEach((row, k) => { if (!(level.motive?.choices ?? row.choices).includes(level.solution[k])) out.push({ level: level.id, fail: true, text: `${level.id}: row ${k + 1}'s answer is not among its choices` }) })
+      return out
+    }))
+  }
+  for (const level of levels.filter((l) => l.kind === 'logic/blocks')) {
+    out.push(...memo(level.id, `blocks ${level.task ?? 0}`, () => {
+      const out = []
+      const { reference: { fail }, naive } = judgeWorks(judgeFor(playFor(plays, level), checkBlocks(level)), { reference: level.solution, naive: level.naive })
+      out.push({ level: level.id, fail: Boolean(fail), text: `${level.id} ${keyOf(level.title)}: kit ${level.solution.join(' ')} ${fail ? 'FAIL' : 'PASS'}` })
+      if (naive?.ok === false) out.push({ level: level.id, fail: true, text: `  naive kit ${level.naive.join(' ')} PASSES (bad)` })
+      const names = level.blocks.map((block) => block.name)
+      for (const name of [...level.solution, ...(level.naive ?? [])]) if (!names.includes(name)) out.push({ level: level.id, fail: true, text: `${level.id}: ${name} is not on the shelf` })
       return out
     }))
   }

@@ -5,6 +5,7 @@
     "desc": "@chapter.naturals.desc"
   },
   "levels": [
+    "number-systems/n-blocks",
     "number-systems/n-pred",
     "number-systems/n-plus",
     "number-systems/n-motive",
@@ -16,6 +17,9 @@
     "number-systems/n-comm"
   ],
   "rows": [
+    [
+      "number-systems/n-blocks"
+    ],
     [
       "number-systems/n-pred"
     ],

@@ -1,3 +1,4 @@
+import { containPart, freePoint, moveBoxes } from './drop.js'
 import { ROW_GAP, TILE_HEIGHT } from './slot-metrics.js'
 
 // Store a horizontal centre fraction and a top offset in CSS pixels.
@@ -8,45 +9,6 @@ export const validPhonePoint = p => Number.isFinite(p?.x) && p.x >= 0 && p.x <= 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi))
 export function phonePoint(p, width, h = p.h) {
   return { x: clamp(p.x / (width || 1), 0, 1), y: clamp(p.y - h / 2, 0, 1000000) }
-}
-
-export function containPart(point, { w, h }, width, height = Infinity) {
-  return {
-    x: clamp(point.x, w / 2, width - w / 2),
-    y: clamp(point.y, h / 2, height - h / 2),
-  }
-}
-
-// No snapping on an open patch. On overlap look for the closest clear edge,
-// leaving room between opposed sockets for the two touch targets.
-export function freePoint(point, size, width, occupied, height = Infinity) {
-  const { w, h } = size
-  const at = containPart(point, size, width, height)
-  const boxes = occupied.map(b => {
-    const dx = (b.w + w) / 2 + 8, dy = (b.h + h) / 2 + ROW_GAP
-    return { left:b.x-dx, right:b.x+dx, top:b.y-dy, bottom:b.y+dy }
-  })
-  const fits = (x, y) => boxes.every(b => x <= b.left + .01 || x >= b.right - .01 || y <= b.top + .01 || y >= b.bottom - .01)
-  if (fits(at.x, at.y)) return at
-  const xs = new Set([at.x, w / 2, width - w / 2])
-  const ys = new Set([at.y, h / 2])
-  for (const b of boxes) {
-    xs.add(b.left).add(b.right)
-    ys.add(b.top).add(b.bottom)
-  }
-  let best, distance = Infinity
-  for (const y of ys) {
-    if (y < h / 2 || y > height - h / 2 || Math.abs(y-at.y) >= distance) continue
-    for (const x of xs) {
-      if (x < w / 2 || x > width - w / 2) continue
-      const d = Math.hypot(x-at.x, y-at.y)
-      if (d < distance && fits(x, y)) {
-        best = { x, y }
-        distance = d
-      }
-    }
-  }
-  return best
 }
 
 export function fieldHeight(boxes, spare = TILE_HEIGHT) {
@@ -86,6 +48,7 @@ export const chipSize = width => ({ w: Math.min(138, width * .355), h: 56 })
 // Old saves, authored presets and parts added from the desktop have only
 // logical slots. Use those for initial placement, never as drag targets.
 export function phoneLayout(items, width, columns, spare = TILE_HEIGHT) {
+  const bounds = { width, gapX: 8, gapY: ROW_GAP }
   const rows = new Map()
   for (const item of items) {
     const row = Math.floor(item.slot / columns)
@@ -106,8 +69,8 @@ export function phoneLayout(items, width, columns, spare = TILE_HEIGHT) {
       x: (slot % columns + span / 2) * width / columns,
       y: tops.get(Math.floor(slot / columns)) + h / 2,
     }
-    const point = freePoint(desired, item, width, [...boxes.values()])
-    boxes.set(id, { ...point, w, h })
+    const point = freePoint(desired, item, [...boxes.values()], bounds)
+    boxes.set(id, { ...point, w, h, fixed: item.header })
   }
   const height = fieldHeight(boxes.values(), spare)
 
@@ -115,7 +78,7 @@ export function phoneLayout(items, width, columns, spare = TILE_HEIGHT) {
   // and the final drop for both measured cards and fixed-size gates.
   function preview(id, point, limit = height) {
     const box = boxes.get(id)
-    const pos = containPart(point, box, width, limit)
+    const pos = containPart(point, box, { width, height: limit })
     const depth = Math.max(height, pos.y + box.h / 2 + spare)
     return { point: pos, depth }
   }
@@ -123,9 +86,12 @@ export function phoneLayout(items, width, columns, spare = TILE_HEIGHT) {
     const occupied = []
     for (const [key, box] of boxes) if (key !== id) occupied.push(box)
     const target = point
-      ? freePoint(point, size, width, occupied)
+      ? freePoint(point, size, occupied, bounds)
       : vacancy(occupied, size, width, columns)
     return target && phonePoint(target, width, size.h)
   }
-  return { boxes, width, spare, height, preview, place }
+  function move(size, point, id, limit) {
+    return moveBoxes(boxes, id, size, point, { ...bounds, height: limit })
+  }
+  return { boxes, width, spare, height, preview, place, move }
 }

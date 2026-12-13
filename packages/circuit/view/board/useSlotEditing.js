@@ -22,7 +22,7 @@ import { useBoardNumber } from './BoardLabel.jsx'
 const buzz = (pattern = 8) => navigator.vibrate?.(pattern)
 
 /**
- * Drag by holding a part, or pick it and tap an open patch. Only the body of
+ * Drag by holding a part, or choose Move and tap a destination. Only the body of
  * the field accepts parts. Each proof frame has its own coordinate system.
  * Logical slots are still used for ordering, block membership and old saves.
  *
@@ -49,7 +49,7 @@ export function useSlotEditing({ graph, onChange, parts, create, label, openNode
     move: ({ id, slot }) => movePart(id, slot.region, slot.point),
     catalog: ({slot}) => openSlot?.(slot.region, slot.point),
   })
-  const { port: picking, part: moving, clear: unpick, link: wire, wireToCard } = assembly
+  const { port: picking, part: selectedId, clear: unpick, link: wire, wireToCard } = assembly
   const [toast, setToast] = useState(null) // a { zh, en } pair, read in the current language when shown
   const { sources, steps, sinks } = layout(graph, parts)
   const protectedIds = lockedCards(graph)
@@ -111,11 +111,11 @@ export function useSlotEditing({ graph, onChange, parts, create, label, openNode
       if (next === graph) return refuse(DOES_NOT_FIT)
       if (next.blocks) next = transferBlockMembers(next, parts, [{ id, block: null }])
     }
+    const placed = positionPart(root.current, next, id, region, point)
+    if (!placed) return refuse(DOES_NOT_FIT)
     buzz()
-    edit(positionPart(root.current, next, id, region, point))
-  }
-  const startMove = id => {
-    if (canMove(id) && isPart(parts, byId(graph, id))) assembly.selectPart(id)
+    setToast(null)
+    onChange(placed, { keep: next.wires.length === graph.wires.length })
   }
   const onNode = (id, { inspect = false } = {}) => {
     if (locked) return
@@ -227,8 +227,7 @@ export function useSlotEditing({ graph, onChange, parts, create, label, openNode
     return enableDrag(el, () => latest.current.locked ? null : handlers)
   }, [])
 
-  // While a dot is picked, or a part is moving, the banner says what to tap next.
-  const selected = moving && byId(graph, moving)
+  const selected = selectedId && byId(graph, selectedId)
   const pickNote = picking && (() => {
     const p = parsePort(picking)
     const node = byId(graph, srcNode(p.id))
@@ -239,12 +238,21 @@ export function useSlotEditing({ graph, onChange, parts, create, label, openNode
   })()
 
   return {
-    picking, moving, startMove, unpick, canLand,
-    nudge: movePart,
+    picking, unpick, canLand,
     selection: selected ? {
+      id: selectedId,
       name: nameOf(selected),
-      inspect: () => openNode(moving),
-      remove: canRemove(selected) ? () => remove(moving) : null,
+      moving: assembly.moving,
+      toggleMove: assembly.toggleMove,
+      nudge: (dx, dy) => {
+        const card = root.current.querySelector(`[data-part="${CSS.escape(selectedId)}"]`)
+        if (!card) return unpick()
+        const field = card.closest('[data-phone-field]').getBoundingClientRect()
+        const r = card.getBoundingClientRect()
+        onSlot(selected.in ?? null, { x: r.left + r.width / 2 - field.left + dx, y: r.top + r.height / 2 - field.top + dy })
+      },
+      inspect: () => openNode(selectedId),
+      remove: canRemove(selected) ? () => remove(selectedId) : null,
       clear: unpick,
     } : null, onPort, onNode, onSlot, nameOf,
     place, resizeFrame, remove, canRemove, edit, toast, say: setToast, pickNote,

@@ -11,6 +11,7 @@ import { usePointerSession } from 'kernel/view'
 
 import useBlockDrag from "./useBlockDrag.js"
 import useCanvasCamera from './useCanvasCamera.js'
+import { moveBoxes } from '../../core/board/drop.js'
 import { containerUnderPointer } from "../../core/board/dropTarget.js"
 import { assignBlock, rectangleMembers } from "../../core/board/blocks.js"
 import { WORDS } from '../words.js'
@@ -570,17 +571,12 @@ export default function CanvasEditor({ packing, blocks = null, graph, activity, 
   const fieldAt = g => containerUnderPointer(layer.current,g,'.frame-region')?.querySelector(':scope > .frame-field') ?? null
   const blockAt = g => isPart(parts, byId.get(g.id))&&!fieldAt(g)
     ? containerUnderPointer(layer.current,g,'.circuit-block')?.dataset.block??null : null
-  // A card dropped lands where it was let go: in the region under the pointer, or on the board. The board has no edge,
-  // so a card goes as far up or left as it is taken; a region's cards stay inside its field, which starts at 0.
+  // Work in the visible canvas (or one frame) so a displaced card stays
+  // reachable even after panning or zooming. The graph stores top-lefts.
   const place = (g) => {
     const root = layer.current
     const node = byId.get(g.id)
     const field = fieldAt(g)
-    const box = g.el.getBoundingClientRect()
-    const [x0, y0] = pointIn(root, box.left, box.top)
-    const [ox, oy] = field ? pointIn(root, field.getBoundingClientRect().left, field.getBoundingClientRect().top) : [0, 0]
-    const floor = (v) => (field ? Math.max(0, v) : v)
-    const [x, y] = [floor(Math.round(x0 + g.dx - ox)), floor(Math.round(y0 + g.dy - oy))]
     const region = field?.dataset.region ?? null
     // A locked part moves only within the region it sits in: let go elsewhere, it goes back.
     if (leavesLockedRegion(protectedIds, node, region)) {
@@ -588,14 +584,38 @@ export default function CanvasEditor({ packing, blocks = null, graph, activity, 
       setTarget(node.in ?? null)
       return
     }
-    const positioned = region === (node.in ?? null)
-      ? { ...graph, nodes: graph.nodes.map(n=>n.id===g.id?{...n,x,y}:n) }
-      : moveInto(graph,parts,g.id,region,x,y)
-    if (positioned === graph) {
-      setTarget(node.in ?? null)
-      return
+    const rect = (field ?? surface.current).getBoundingClientRect()
+    const [left, topEdge] = field ? [0, 0] : pointIn(root, rect.left, rect.top)
+    const zoom = view.current.zoom
+    const size = dimensions(g.id)
+    const start = g.el.getBoundingClientRect()
+    const point = {
+      x: (start.left - rect.left) / zoom + g.dx + size.w / 2,
+      y: (start.top - rect.top) / zoom + g.dy + size.h / 2,
     }
-    const next=assignBlock(positioned,parts,g.id,region===null?blockAt(g):null)
+    const siblings = field ? graph.nodes.filter(n => n.in === region) : top
+    const boxes = new Map(siblings.map(n => {
+      const [w, h] = sizeOf(n)
+      return [n.id, { x: n.x - left + w / 2, y: n.y - topEdge + h / 2, w, h, fixed: !!n.hiddenBlock }]
+    }))
+    const changes = moveBoxes(boxes, g.id, size, point, {
+      width: Math.max(size.w, rect.width / zoom), height: Math.max(size.h, rect.height / zoom),
+      gapX: 16, gapY: 24,
+    })
+    if (!changes) return
+    const positions = new Map()
+    for (const [id, { x, y }] of changes) {
+      const { w, h } = dimensions(id)
+      positions.set(id, { x: left + x - w / 2, y: topEdge + y - h / 2 })
+    }
+    const { x, y } = positions.get(g.id)
+    let moved = graph
+    if (region !== (node.in ?? null)) {
+      moved = moveInto(graph, parts, g.id, region, x, y)
+      if (moved === graph) return
+    }
+    const positioned = { ...moved, nodes: moved.nodes.map(n => atPosition(n, positions)) }
+    const next = assignBlock(positioned, parts, g.id, field ? null : blockAt(g))
     onChange(next, { keep: next.wires.length === graph.wires.length })
     setTarget(region)
   }
@@ -837,6 +857,29 @@ export default function CanvasEditor({ packing, blocks = null, graph, activity, 
   }
   const selectedNode = selected?.node ? byId.get(selected.node) : null
   const canDelete = !selectionRefusal && removable(selectedNode)
+  const carrying = selectedNode && selected.moving && !readOnly && !partitioning && !picking
+  const moveSelected = (destination, dx = 0, dy = 0) => {
+    const id = selectedNode.id
+    const el = ownIn(layer.current, `[data-node="${CSS.escape(id)}"]`)[0]
+    setSelected(null)
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    const zoom = view.current.zoom
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2
+    const x = destination?.clientX ?? cx + dx * zoom
+    const y = destination?.clientY ?? cy + dy * zoom
+    place({ id, el, x, y, dx: (x - cx) / zoom, dy: (y - cy) / zoom })
+  }
+  const moveTarget = event => !event.target.closest('.assembly-selection, .board-corner, .board-zoom')
+  const movePress = event => {
+    if (moveTarget(event)) event.stopPropagation()
+  }
+  const moveClick = event => {
+    if (!event.detail || !moveTarget(event)) return
+    event.stopPropagation()
+    event.preventDefault()
+    moveSelected(event)
+  }
 
   const draftPort = dragFrom ?? picking
   // An authored first step may already have wires or machinery. Offer a
@@ -854,7 +897,9 @@ export default function CanvasEditor({ packing, blocks = null, graph, activity, 
   }
 
   return (
-    <div data-canvas={onTrayDrop ? "" : undefined} className={`kit-board ${picking ? 'is-picking' : ''} ${readOnly ? 'is-readonly' : ''}`} ref={surface} onPointerDownCapture={partitioning ? beginPartition : undefined} {...packing?.events}
+    <div data-canvas={onTrayDrop ? "" : undefined} className={`kit-board ${picking ? 'is-picking' : ''} ${readOnly ? 'is-readonly' : ''}`} ref={surface} data-carry={carrying || undefined}
+      onClickCapture={carrying ? moveClick : undefined}
+      onPointerDownCapture={partitioning ? beginPartition : carrying ? movePress : undefined} {...packing?.events}
       onPointerDown={beginPan} onPointerMove={movePointer} onPointerUp={endPan} onPointerCancel={endPan} onLostPointerCapture={endPan}>
       <div className="board-grid" ref={grid} />
       <div className="board-layer" ref={layer}>
@@ -898,6 +943,8 @@ export default function CanvasEditor({ packing, blocks = null, graph, activity, 
 
       {packing?.ids ? <PartSelection packing={packing} /> : !readOnly && !draftPort && !partitioning && selectedNode && isPart(parts, selectedNode) && (
         <PartSelection packing={packing} id={selectedNode.id} name={plain(parts.label(selectedNode))} inspect={inspect?.(selectedNode)}
+          moving={!!carrying} toggleMove={onTrayDrop && (() => setSelected({ ...selected, moving: !carrying }))}
+          nudge={(dx, dy) => moveSelected(null, dx, dy)}
           remove={canDelete ? removeSelected : null} clear={() => setSelected(null)} />
       )}
       {refused && <p className="board-refusal" role="status">{L(refused)}</p>}
@@ -916,7 +963,7 @@ export default function CanvasEditor({ packing, blocks = null, graph, activity, 
             <i className="board-zoom-rule" aria-hidden="true" />
           </>
         )}
-        {!readOnly&&!packing?.ids&&blocks&&<button type="button" aria-label={L(WORDS.partition)} aria-pressed={partitioning} onClick={()=>{if(partitioning)cancelSelection();setPartitioning(!partitioning);setSelectionRect(null)}}><Group size={14} /></button>}
+        {!readOnly&&!packing?.ids&&blocks&&<button type="button" aria-label={L(WORDS.partition)} aria-pressed={partitioning} onClick={()=>{setSelected(null);if(partitioning)cancelSelection();setPartitioning(!partitioning);setSelectionRect(null)}}><Group size={14} /></button>}
         <button onClick={() => zoomAt(0.85, ...centre())} aria-label={tr('缩小')}><Minus size={14} /></button>
         <output ref={readout}>100%</output>
         <button onClick={() => zoomAt(1 / 0.85, ...centre())} aria-label={tr('放大')}><Plus size={14} /></button>

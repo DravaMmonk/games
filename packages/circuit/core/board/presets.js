@@ -42,7 +42,10 @@ function overlay(graph, cards, wires) {
   const restored = new Map(cards.map((node) => {
     const at = had.get(node.id)
     const params = keepFixedSettings(node, at && at.type === node.type ? at.params ?? node.params : node.params)
-    return [node.id, { ...node, ...cardPosition(at), ...(params && { params }) }]
+    const card = { ...node, ...cardPosition(at), ...(params && { params }) }
+    // Undoing the first phone move restores a slot-only position.
+    if (at && !at.phone) delete card.phone
+    return [node.id, card]
   }))
   const nodes = graph.nodes.map((node) => restored.get(node.id) ?? node)
   for (const [id, node] of restored) if (!had.has(id)) nodes.push(node)

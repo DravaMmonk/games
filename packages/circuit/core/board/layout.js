@@ -8,7 +8,7 @@ import { dependencyOrder, indexEdges } from 'kernel'
 import { spaceNodes } from "./spacing.js"
 
 /** The fields that position or fold a card without changing what it computes. */
-export const cardPosition = (node) => Object.fromEntries(['x', 'y', 'slot', 'span', 'fold'].filter((key) => node?.[key] !== undefined).map((key) => [key, node[key]]))
+export const cardPosition = (node) => Object.fromEntries(['x', 'y', 'slot', 'span', 'fold', 'phone'].filter((key) => node?.[key] !== undefined).map((key) => [key, node[key]]))
 
 // The same depth calculation is used for imported cards and headless drawings. A feedback edge contributes a
 // finite depth from the first revisit, so an import or preview can still place every card.

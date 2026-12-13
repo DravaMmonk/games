@@ -19,7 +19,8 @@ export function useAssembly(adapter) {
     tapPart: (id) => send('part', id),
     tapSlot: (slot) => send('slot', slot),
     link: (from, to) => send('lead', to, from),
-    selectPart: (key) => setSelection(key == null ? null : { kind: 'part', key }),
+    moving: !!focus?.moving,
+    toggleMove: () => send('toggleMove'),
     clear: () => setSelection(null),
   }
 }

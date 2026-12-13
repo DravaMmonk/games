@@ -506,7 +506,7 @@ function PhoneLevel({ locked, packing, monitorControl, blocks, configuration, sc
     editing.unpick()
   }
   const feedback = <>
-    {(packing?.ids || editing.selection) && <PartSelection packing={packing} id={editing.moving} {...editing.selection} />}
+    {(packing?.ids || editing.selection) && <PartSelection packing={packing} {...editing.selection} />}
     {packing?.prompt}
     <Notice editing={editing} prompt={partitionHint} />
   </>
@@ -536,12 +536,12 @@ function PhoneLevel({ locked, packing, monitorControl, blocks, configuration, sc
         cancel={editing.unpick}
         order={editing.order}
         picking={editing.picking}
-        moving={editing.moving}
+        selectedId={editing.selection?.id}
+        moving={editing.selection?.moving}
         canLand={editing.canLand}
         onPort={editing.onPort}
         onNode={editing.onNode}
         onSlot={editing.onSlot}
-        onNudge={editing.nudge}
         history={editing.history}
         onClear={onClear}
         onChange={change}
@@ -549,7 +549,7 @@ function PhoneLevel({ locked, packing, monitorControl, blocks, configuration, sc
       />
       {below}
       {node && (desc || body || terminal || packedHere || removable || resize) && (
-        <PartDetailSheet parts={parts} node={node} title={(role !== 'part' && terminalTitle?.(node)) || editing.nameOf(node)} onClose={close} footer={(packedHere || role === 'part' || removable) && <PartActions resize={resize} onEdit={edit ? () => { close(); edit() } : null} onMove={role === 'part' ? () => { editing.startMove(node.id); close() } : null} onRemove={removable ? () => { editing.remove(node.id); close() } : null} />}>
+        <PartDetailSheet parts={parts} node={node} title={(role !== 'part' && terminalTitle?.(node)) || editing.nameOf(node)} onClose={close} footer={(edit || resize || removable) && <PartActions resize={resize} onEdit={edit ? () => { close(); edit() } : null} onRemove={removable ? () => { editing.remove(node.id); close() } : null} />}>
           <div className="cl-sheet">
             {desc}
             {body}

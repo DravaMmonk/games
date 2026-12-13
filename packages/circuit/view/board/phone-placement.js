@@ -64,10 +64,13 @@ export function positionPart(root, graph, id, region, point, frame = false) {
   // New parts have no DOM yet. Reconcile the measured footprint on mount.
   const size = box ? { ...box, w: Math.min(box.w, layout.width) } :
     { w: frame ? layout.width : chipSize(layout.width).w, h: layout.spare }
-  const phone = layout.place(size, point, id)
+  const moved = box && layout.move(size, point, id, field.getBoundingClientRect().height)
+  if (box && !moved) return
+  const phone = box ? phonePoint(moved.get(id), layout.width, size.h) : layout.place(size, point, id)
   return { ...graph, nodes: graph.nodes.map(node => {
     if (node.id === id) return { ...node, phone }
     const current = boxes.get(node.id)
+    if (moved?.has(node.id)) return { ...node, phone: phonePoint(moved.get(node.id), layout.width, current.h) }
     return current && !node.phone ? { ...node, phone: phonePoint(current, current.width) } : node
   }) }
 }
@@ -86,7 +89,7 @@ export function startPhoneDrag(g) {
 
 export function constrainPhoneDrag(g, preview) {
   const field = g.field
-  if (!field || (!preview && g.point)) return
+  if (!field) return
   const r = field.getBoundingClientRect(), b = g.box
   const p = { x: g.x - r.left - g.grab.x, y: g.y - r.top - g.grab.y }
   const { point:pos, depth } = layouts.get(field).preview(g.id, p, r.height)

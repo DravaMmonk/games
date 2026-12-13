@@ -62,17 +62,27 @@ test('rejected edits allow retry, locked boards ignore all gestures', () => {
   send('lead', 'i2', 'o1')
   assert.deepEqual(effects, [])
 })
-test('tap a card to move it or to finish an in-flight connection, otherwise open the requested slot', () => {
+test('only an explicit move takes the next destination and releases the selection', () => {
   const { send, effects } = board()
   send('part', 'a')
   send('slot', 0)
+  send('part', 'a')
+  send('toggleMove')
+  send('toggleMove')
+  send('slot', 0)
+  send('part', 'a')
+  send('toggleMove')
+  assert.equal(send('slot', 1), null)
+  assert.deepEqual(effects, [['a', 1]])
+})
+test('tap a card to finish an in-flight connection, otherwise open the requested slot', () => {
+  const { send, effects } = board()
   send('port', 'o1')
   send('part', 'b')
   send('part', 'a')
   send('part', 'a')
   send('slot', 1)
   assert.deepEqual(effects, [
-    ['a', 0],
     ['o1', 'b'],
     ['open', 1],
   ])

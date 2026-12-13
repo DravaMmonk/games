@@ -10,8 +10,9 @@ export function assemblyAction(focus, event, ports) {
     if (port != null) return command('wireCard', { from: port, id: value })
     return pick('part', part === value ? null : value)
   }
+  if (type === 'toggleMove' && part != null) return { focus: { ...focus, moving: !focus.moving } }
   if (type === 'slot') {
-    if (part != null) return command('move', { id: part, slot: value })
+    if (part != null) return focus.moving ? command('move', { id: part, slot: value }) : { focus: null }
     return command('catalog', { slot: value })
   }
   if (type === 'port' || type === 'lead') {

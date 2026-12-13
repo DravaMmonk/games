@@ -96,6 +96,14 @@
     background: color-mix(in srgb, currentColor 16%, transparent);
   }
 }
+.game [data-carry], .game [data-carry] :is([data-part], [data-drag], [data-p]) {
+  cursor: crosshair;
+}
+.assembly-selection .selection-tools button[data-action='move'][aria-pressed='true'] {
+  background: var(--play-mint);
+  color: var(--play-ink);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
 @keyframes selection-enter {
   from { opacity: 0; transform: translateY(6px); }
 }

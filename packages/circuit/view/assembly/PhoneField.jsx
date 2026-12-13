@@ -2,13 +2,13 @@ import './phone-field.css'
 
 // The tray owns the catalog. A frame is a separate destination, so tapping
 // inside an empty frame still chooses a part for that particular scope.
-export function PhoneField({ children, selected, onPlace, label, disabled, ...props }) {
-  const active = !disabled && (selected || props['data-region'])
-  return <div {...props} data-phone-field="" data-carry={selected || undefined}
+export function PhoneField({ children, moving, onPlace, label, disabled, ...props }) {
+  const active = !disabled && (moving || props['data-region'])
+  return <div {...props} data-phone-field="" data-carry={moving || undefined}
     tabIndex={active ? 0 : undefined} aria-label={active ? label : undefined}
     role={active ? 'group' : undefined}
     onClick={event => {
-      if (!active || event.target !== event.currentTarget) return
+      if (!active || moving || event.target !== event.currentTarget) return
       event.stopPropagation()
       const rect = event.currentTarget.getBoundingClientRect()
       onPlace({ x: event.clientX - rect.left, y: event.clientY - rect.top })

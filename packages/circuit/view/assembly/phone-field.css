@@ -21,7 +21,6 @@
   position: relative;
   pointer-events: auto;
 }
-.game [data-phone-field][data-carry] { cursor: crosshair; }
 .game [data-phone-field]:focus-visible {
   outline: 2px dashed var(--play-ink);
   outline-offset: 3px;

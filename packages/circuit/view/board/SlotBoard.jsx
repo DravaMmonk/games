@@ -117,7 +117,7 @@ const readMode = () => {
  * @param nameOf(node)                     a block's name (with its number, for parts)
  * @param thumb(node, size)                what a block shows; sinkBody(node) what a sink shows; tileExtra(node) a line
  *                                         under a part's name (a setting); sinkClass(node) a sink's state
- * @param picking, moving, canLand(p), onPort(p), onNode(id), onSlot(at)    from useSlotEditing
+ * @param picking, selectedId, moving, canLand(p), onPort(p), onNode(id), onSlot(at)    from useSlotEditing
  * @param fixed                            a circuit that is only looked at and tried (a bench in the parts box): just its
  *                                         own blocks, no empty slots to fill
  * @param nodeClass(node)                  extra classes for a block (the selected one, the one a bench is about)
@@ -151,7 +151,7 @@ function ToolButton({ name, children, onClick }) {
   return <button type="button" title={name} aria-label={name} onClick={onClick}>{children}</button>
 }
 
-export default function SlotBoard({ packing, order, activity, cancel, locked, direct = false, blocks = null, onPartitionHint, canMove = () => true, graph, parts: givenParts, boardRef, nameOf, thumb, tileExtra, sinkBody, sinkClass, picking, moving, canLand, onPort, onNode, onSlot, onNudge, fixed = false, nodeClass, outNote, history, onClear, onChange, types, regionNote, resultNote, regionLabel, needsSetting, configuration }) {
+export default function SlotBoard({ packing, order, activity, cancel, locked, direct = false, blocks = null, onPartitionHint, canMove = () => true, graph, parts: givenParts, boardRef, nameOf, thumb, tileExtra, sinkBody, sinkClass, picking, selectedId, moving, canLand, onPort, onNode, onSlot, fixed = false, nodeClass, outNote, history, onClear, onChange, types, regionNote, resultNote, regionLabel, needsSetting, configuration }) {
   const plain = usePlainProse()
   const partSymbol = usePartSymbol()
   const portMask = useId()
@@ -319,16 +319,6 @@ export default function SlotBoard({ packing, order, activity, cancel, locked, di
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       onNode(node.id)
-    } else if (!fixed && !locked && !partitioning && canMove(node.id) && parts.role(node) === 'part') {
-      const delta = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[event.key]
-      if (!delta) return
-      event.preventDefault()
-      const r = event.currentTarget.getBoundingClientRect()
-      const field = event.currentTarget.closest('[data-phone-field]').getBoundingClientRect()
-      onNudge?.(node.id, node.in ?? null, {
-        x: r.left + r.width / 2 - field.left + delta[0],
-        y: r.top + r.height / 2 - field.top + delta[1],
-      })
     }
   }
   const cardInteraction = (node) => ({
@@ -337,7 +327,7 @@ export default function SlotBoard({ packing, order, activity, cancel, locked, di
     role: 'button',
     tabIndex: 0,
     'aria-label': plain(nameOf(node)),
-    'aria-pressed': packing?.ids ? packing.choice(node.id) : !fixed ? moving === node.id : undefined,
+    'aria-pressed': packing?.ids ? packing.choice(node.id) : !fixed ? selectedId === node.id : undefined,
     'data-pack-choice': packing?.choice?.(node.id),
     title: plain(nameOf(node)),
     onKeyDown: (event) => activateCard(event, node),
@@ -359,7 +349,7 @@ export default function SlotBoard({ packing, order, activity, cancel, locked, di
     symbols.get(key).add(node.type)
   }
   const face = node => {
-    const art = <i className="pb-glyph"><Glyph part={node.type} size={28} state={activity?.(node.id, moving === node.id)} /></i>
+    const art = <i className="pb-glyph"><Glyph part={node.type} size={28} state={activity?.(node.id, selectedId === node.id)} /></i>
     const index = order?.indexOf(node.id) ?? -1
     if (fixed || index < 0) return <>{art}<BoardLabel label={nameOf(node)} /></>
     // Keep a text cue on chips and visually ambiguous instances.
@@ -420,7 +410,7 @@ export default function SlotBoard({ packing, order, activity, cancel, locked, di
       const compact = !isFolded && !extra && !view.tileHeight && !view.sentence &&
         span.get(id)?.[0] === 1 && Math.max(ports.inputs.length, ports.outputs.length) <= 2
       out.push(<div key={id} className={`pb-cell ${isFolded?'is-body-folded':''} ${selected(row)?'is-block-selected':''}`} data-slot={slot} data-pick-row={row} data-region={region??''} style={at(slot, span.get(id))}>
-        <div className={`pb-tile ${isFolded?'is-body-folded':''} ${parts.packed?.(node)?'is-packed':''} ${nodeClass?.(node)??''} ${moving===id?'is-moving':''}`} data-assembly-part={!isFolded ? 'gate' : undefined} data-compact={compact || undefined} data-picture={!isFolded && view.tileHeight ? '' : undefined} data-family={parts.family(node)} style={{ ...parts.cardStyle?.(node), minHeight: tileHeight }} {...cardInteraction(node)}>
+        <div className={`pb-tile ${isFolded?'is-body-folded':''} ${parts.packed?.(node)?'is-packed':''} ${nodeClass?.(node)??''} ${selectedId===id?'is-moving':''}`} data-assembly-part={!isFolded ? 'gate' : undefined} data-compact={compact || undefined} data-picture={!isFolded && view.tileHeight ? '' : undefined} data-family={parts.family(node)} style={{ ...parts.cardStyle?.(node), minHeight: tileHeight }} {...cardInteraction(node)}>
           <span className={`pb-ins ${ports.inputs.length>1?'is-many':''}`}>{inputDots(node, ports)}</span>
           {/* Give the face its own tap target. Mobile browsers can otherwise
               redirect a tap on the icon to a nearby socket button. */}
@@ -437,7 +427,7 @@ export default function SlotBoard({ packing, order, activity, cancel, locked, di
       const eventRow = event => event.target.closest('[data-pick-row]')?.dataset.pickRow
       return <PhoneField className={className} data-region={region ?? ''} data-cols={cols} data-size={size}
         data-spare={spare} style={{ ...style, '--pb-columns': cols }}
-        selected={moving} disabled={partitioning || locked || !!picking}
+        moving={moving} disabled={partitioning || locked || !!picking}
         label={moving ? tr('移动') : L({ zh: '放置元件', en: 'Place part' })}
         onPlace={point => onSlot(region, point)}
         onClickCapture={region === null && partitioning ? event => {
@@ -532,7 +522,7 @@ export default function SlotBoard({ packing, order, activity, cancel, locked, di
     }
     return (
       <div key={node.id} className="pb-cell is-frame" data-slot={slot} data-pick-row={row} data-region={region ?? ''} style={style}>
-        <div data-assembly-part={!isFolded ? 'frame' : undefined} className={`pb-frame ${parts.packed?.(node) ? 'is-packed' : ''} ${nodeClass?.(node) ?? ''} ${moving === node.id ? 'is-moving' : ''}`} data-family={parts.family(node)} style={parts.cardStyle?.(node)} {...cardInteraction(node)}>
+        <div data-assembly-part={!isFolded ? 'frame' : undefined} className={`pb-frame ${parts.packed?.(node) ? 'is-packed' : ''} ${nodeClass?.(node) ?? ''} ${selectedId === node.id ? 'is-moving' : ''}`} data-family={parts.family(node)} style={parts.cardStyle?.(node)} {...cardInteraction(node)}>
           {ports.length > 0 && <span className={`pb-ins ${ports.length > 1 ? 'is-many' : ''}`}>{ports}</span>}
           {regions}
           {outDots(node, outputs, isFolded)}
@@ -563,15 +553,24 @@ export default function SlotBoard({ packing, order, activity, cancel, locked, di
     }
     return choices
   }
-  const tapPort = (event) => {
+  const tapBoard = (event) => {
     if (!event.detail || partitioning) return
+    // A move owns the whole destination, including other cards and their ports.
+    if (moving && !event.target.closest('.pb-tools, [data-phone-bank]')) {
+      const field = event.target.closest('[data-phone-field]') ?? event.currentTarget.querySelector('[data-phone-field]')
+      if (!field) return
+      event.stopPropagation()
+      event.preventDefault()
+      const rect = field.getBoundingClientRect()
+      return onSlot(field.dataset.region || null, { x: event.clientX - rect.left, y: event.clientY - rect.top })
+    }
     const target = slotPortAt(event.target, event.clientX, event.clientY)
     if (!target || target === event.target.closest('[data-p]')) return
     event.stopPropagation()
     target.click()
   }
   return (
-    <div className="pb-board" inert={locked} ref={board} style={{ ...slotMetrics, '--pb-slot-height': parts.traySize && `${parts.traySize.height}px` }} onClickCapture={tapPort} {...packing?.events} data-picked={picking ?? undefined} data-moving={moving ?? undefined} data-wires={wires} data-labelled={JSON.stringify(labels.map(wireKey))}>
+    <div className="pb-board" inert={locked} ref={board} style={{ ...slotMetrics, '--pb-slot-height': parts.traySize && `${parts.traySize.height}px` }} onClickCapture={tapBoard} {...packing?.events} data-picked={picking ?? undefined} data-moving={moving ? selectedId : undefined} data-wires={wires} data-labelled={JSON.stringify(labels.map(wireKey))}>
       <BoardTools className="pb-tools">
         {picking && cancel && <span className="pb-steps assembly-actions">
           <PortPicker label={L({zh:'按名称接线',en:'Connect by name'})}
@@ -581,7 +580,7 @@ export default function SlotBoard({ packing, order, activity, cancel, locked, di
         {!fixed && !picking && <SaveSlots phone board={{ graph, parts, types: onChange && types }} />}
         {/* Always there on an editable board; greyed out while there is nothing to clear (no onClear). */}
         {!fixed && !picking && <span className="pb-steps pb-clear"><ClearButton title={tr('清空整块板？')} lines={[tr('板上的元件和连线将全部移除，清空后仍可撤销。')]} onClear={onClear} size={16} /></span>}
-        {!packing?.ids&&!picking&&!fixed&&manualBlocks&&blocks&&<button type="button" className="pb-partition" aria-label={L(WORDS.partition)} aria-pressed={partitioning} onClick={()=>{setPartitioning(!partitioning);setStartRow(null)}}><Group size={16} /></button>}
+        {!packing?.ids&&!picking&&!fixed&&manualBlocks&&blocks&&<button type="button" className="pb-partition" aria-label={L(WORDS.partition)} aria-pressed={partitioning} onClick={()=>{cancel?.();setPartitioning(!partitioning);setStartRow(null)}}><Group size={16} /></button>}
         {history && !picking && (
           <span className="pb-steps">
             <button type="button" onClick={history.undo} disabled={!history.canUndo} aria-label={tr('撤销')} title={tr('撤销')}><Undo2 size={16} /></button>

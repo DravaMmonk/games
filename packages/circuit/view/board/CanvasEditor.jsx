@@ -122,7 +122,7 @@ function DraftWire({ ref, anchor, fromOutput, pattern }) {
  * choose: a circuit too big for the board at it starts at its top left, and the rest is a pan away. An editable board
  * receives both its change callback and its history. A display without them only pans, zooms and fits.
  */
-export default function CanvasEditor({ blocks = null, graph, activity, onChange, history, parts, body, head, caption, outNote, cardClass, wireState, height = 230, corner, types, refit = false, minFit = 0, regionNote, resultNote, onTarget, onClear, inspect, onCardOrder, placing = null, onTrayDrop, vacant }) {
+export default function CanvasEditor({ packing, blocks = null, graph, activity, onChange, history, parts, body, head, caption, outNote, cardClass, wireState, height = 230, corner, types, refit = false, minFit = 0, regionNote, resultNote, onTarget, onClear, inspect, onCardOrder, placing = null, onTrayDrop, vacant }) {
   const boardNumber = useBoardNumber()
   const plain = usePlainProse()
   const [connectionLabels] = useSetting('connectionLabels')
@@ -698,7 +698,8 @@ export default function CanvasEditor({ blocks = null, graph, activity, onChange,
         className={`node is-${role} ${parts.packed?.(node) ? 'is-packed' : ''} ${regions.length ? 'is-frame' : ''} ${node.fold ? 'is-folded' : ''} ${folded ? 'is-body-folded' : ''} ${selected?.node === node.id ? 'is-selected' : ''} ${cardClass?.(node) ?? ''}`}
         role={activate ? 'button' : undefined}
         tabIndex={activate ? 0 : undefined}
-        aria-pressed={selectable ? selected?.node === node.id : undefined}
+        aria-pressed={packing?.ids ? packing.choice(node.id) : selectable ? selected?.node === node.id : undefined}
+        data-pack-choice={packing?.choice?.(node.id)}
         aria-label={activate ? plain(parts.label(node)) : undefined}
         onKeyDown={activate && ((event) => {
           if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
@@ -853,7 +854,7 @@ export default function CanvasEditor({ blocks = null, graph, activity, onChange,
   }
 
   return (
-    <div data-canvas={onTrayDrop ? "" : undefined} className={`kit-board ${picking ? 'is-picking' : ''} ${readOnly ? 'is-readonly' : ''}`} ref={surface} onPointerDownCapture={partitioning ? beginPartition : undefined}
+    <div data-canvas={onTrayDrop ? "" : undefined} className={`kit-board ${picking ? 'is-picking' : ''} ${readOnly ? 'is-readonly' : ''}`} ref={surface} onPointerDownCapture={partitioning ? beginPartition : undefined} {...packing?.events}
       onPointerDown={beginPan} onPointerMove={movePointer} onPointerUp={endPan} onPointerCancel={endPan} onLostPointerCapture={endPan}>
       <div className="board-grid" ref={grid} />
       <div className="board-layer" ref={layer}>
@@ -895,8 +896,8 @@ export default function CanvasEditor({ blocks = null, graph, activity, onChange,
         })}</div>}
       </div>
 
-      {!readOnly && !draftPort && !partitioning && selectedNode && isPart(parts, selectedNode) && (
-        <PartSelection name={plain(parts.label(selectedNode))} inspect={inspect?.(selectedNode)}
+      {packing?.ids ? <PartSelection packing={packing} /> : !readOnly && !draftPort && !partitioning && selectedNode && isPart(parts, selectedNode) && (
+        <PartSelection packing={packing} id={selectedNode.id} name={plain(parts.label(selectedNode))} inspect={inspect?.(selectedNode)}
           remove={canDelete ? removeSelected : null} clear={() => setSelected(null)} />
       )}
       {refused && <p className="board-refusal" role="status">{L(refused)}</p>}
@@ -915,7 +916,7 @@ export default function CanvasEditor({ blocks = null, graph, activity, onChange,
             <i className="board-zoom-rule" aria-hidden="true" />
           </>
         )}
-        {!readOnly&&blocks&&<button type="button" aria-label={L(WORDS.partition)} aria-pressed={partitioning} onClick={()=>{if(partitioning)cancelSelection();setPartitioning(!partitioning);setSelectionRect(null)}}><Group size={14} /></button>}
+        {!readOnly&&!packing?.ids&&blocks&&<button type="button" aria-label={L(WORDS.partition)} aria-pressed={partitioning} onClick={()=>{if(partitioning)cancelSelection();setPartitioning(!partitioning);setSelectionRect(null)}}><Group size={14} /></button>}
         <button onClick={() => zoomAt(0.85, ...centre())} aria-label={tr('缩小')}><Minus size={14} /></button>
         <output ref={readout}>100%</output>
         <button onClick={() => zoomAt(1 / 0.85, ...centre())} aria-label={tr('放大')}><Plus size={14} /></button>

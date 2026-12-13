@@ -2,17 +2,8 @@
 # changed (the studio and the operation set), and kit code by test-kit.yml: this workflow only builds and publishes.
 name: Deploy games
 
+# Publishing is an explicit release action, independent of changes on main.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'games/**'
-      - 'packages/**'
-      # Design notes and specs are not on the site; the kit's own Markdown is read by its code.
-      - '!games/**/*.md'
-      - 'games/kit/**/*.md'
-      - 'site/**'
-      - '.github/workflows/deploy-games.yml'
   workflow_dispatch:
 
 permissions:

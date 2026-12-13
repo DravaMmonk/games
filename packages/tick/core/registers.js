@@ -5,6 +5,7 @@ import declarations from '../capabilities/operation.json' with { type: 'json' }
 export const operations = qualifyItems('tick', {
   held: {
     ...declarations.items.held,
+    circuitPart: settingsOf => ({ stateKey: node => settingsOf(node).reg }),
     run: (_args, { reg, start }, ctx) => {
       const value = ctx?.held?.(`${ctx.scope ?? ''}${reg}`)
       return value === undefined ? start : value
@@ -17,6 +18,7 @@ export const operations = qualifyItems('tick', {
       sink: true,
       collect: inputs => inputs.in,
       register: node => settingsOf(node).reg,
+      stateKey: node => settingsOf(node).reg,
     }),
   },
 })

@@ -223,7 +223,7 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
     fresh: () => hold(fresh ? fresh(level) : opening()),
     clearable,
   })
-  const board = ready ? { ...state, change: (next, options) => state.change(hold(next, state.circuit), options) } : state
+  const board = ready ? { ...state, change: (next, options) => state.change(hold(next, state.circuit, options?.projected), options) } : state
   const { circuit: drawn, change } = board
   const [cardOrder, setCardOrder] = useState([])
   const onCardOrder = useCallback((order) => {
@@ -603,6 +603,7 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
         <PlaneExtent.Provider value={extent}>
         <CircuitLevel
           stages={stages}
+          packaging={!surface?.busy && partState.packaging}
           onCardOrder={log || context ? onCardOrder : undefined}
           screen={screen}
           board={training ? { ...board, clear: () => { board.clear(); practice.clear() } } : surface?.busy ? { ...board, change: () => {}, clear: () => {} } : board}

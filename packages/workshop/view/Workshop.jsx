@@ -1,19 +1,19 @@
 import { T as catalogText } from 'kernel/words'
 import { useMemo, useState } from 'react'
-import { ArrowDownFromLine, ArrowUpFromLine, Check, CircuitBoard, Layers, Pin, Plus, Trash2, X } from 'lucide-react'
+import { ArrowDownFromLine, ArrowUpFromLine, Check, CircuitBoard, Boxes, Layers, Pencil, Pin, Plus, Trash2, X } from 'lucide-react'
 import { CircuitEditor as CircuitLevel, Glyph } from 'circuit/view'
 import { RunDock } from 'kernel/view'
 
 import { Popover } from 'kernel/view'
 
-import { Sheet } from 'kernel/view'
+import PackagePrompt, { labelError, nameCheck, savePersonal } from './PackagePrompt.jsx'
 
 import { boardFits } from 'circuit'
-import { isPair, L, sideOf } from "kernel/view"
+import { L } from "kernel/view"
 import { tr } from 'kernel/words'
 
 import {
-  draftWorkshop, featureWorkshop, publishWorkshop, removeWorkshopPart, trayKey, trayTypes, workshopEntries, workshopInTray,
+  draftWorkshop, featureWorkshop, removeWorkshopPart, trayKey, trayTypes, workshopEntries, workshopInTray,
 } from "../core/workshop.js"
 import { sourceOf } from 'circuit'
 import {
@@ -74,16 +74,24 @@ export default function Workshop({ screen, tray = '', board, parts, packed, card
     && graph.nodes.every((node) => isPart(node) ? keptPart(node.type) : ends.has(node.type))
 
   const blank = useMemo(() => unlockDraft({ ...board, nodes: board.nodes.filter((node) => !isPart(node)), wires: [] }), [board, parts])
-  const [draft, setDraft] = useState(() => {
+  const [scratch, setScratch] = useState(() => {
     const kept = library.drafts[slot]
     if (kept && fits(kept.graph)) return unlockDraft(kept.graph, parts, kept.names)
     return blank
   })
+  const [edited, setEdited] = useState(false)
+  const [configId, configure] = useState(null)
+  const [copy, setCopy] = useState(null)
+  const draft = copy?.graph ?? scratch
   const [confirm, setConfirm] = useState(false)
   const [notice, setNotice] = useState(null)
-  const keep = (graph) => {
-    setDraft(graph)
-    setNotice(null)
+  const keep = (graph, { automatic } = {}) => {
+    if (!automatic) setNotice(null)
+    if (copy) return setCopy({ ...copy, graph })
+    setScratch(graph)
+    // Measuring the canvas on entry or after closing a copy must not overwrite the tray draft.
+    if (automatic && !edited) return
+    setEdited(graph !== blank)
     update((current) => draftWorkshop(current, slot, graph === blank ? null : { graph }))
   }
 
@@ -101,15 +109,34 @@ export default function Workshop({ screen, tray = '', board, parts, packed, card
       : { fail: true, text: tr("未能删除，浏览器存储不可用。") })
   }
 
-  const normal = (name) => String(L(name) ?? '').normalize('NFKC').trim().toLowerCase()
-  const catalog = game.partDefs?.parts ?? {}
-  const originalNames = new Set([
-    ...[...base].flatMap((type) => Object.hasOwn(catalog, type) ? [catalog[type].name] : []),
-    ...items.filter((item) => !own(item)).map(({ label }) => label),
-    INPUT_LABEL, OUTPUT_LABEL,
-  ].flatMap((label) => isPair(label) ? ['zh', 'en'].map((lang) => normal(sideOf(label, lang))) : [normal(label)]))
-  const nameTaken = (name, book) => originalNames.has(normal(name)) ||
-    workshopEntries(book).some((part) => belongs(part) && normal(part.name) === normal(name))
+  const nameTaken = nameCheck(game, slot, base, items.filter(item => !own(item)).map(item => item.label))
+  const config = made.find(part => part.id === configId)
+  const pins = config && Object.fromEntries(['inputs', 'outputs'].map(side => [side, config[side].map(name => ({ name }))]))
+  const saveConfig = (details, pin) => {
+    const issue = savePersonal(update, nameTaken, slot, { ...details, id: configId }, pin, true)
+    if (issue) return issue
+    configure(null)
+    setNotice({ text: tr('已保存「{name}」的配置。', { name: details.name }) })
+    return null
+  }
+  // Redesign a copy independently; the tray draft and all published instances stay intact.
+  const startCopy = () => {
+    const nodes = config.graph.nodes.map(node => {
+      const input = node.type === WORKSHOP_INPUT
+      if (!input && !config.terminals.includes(node.type)) return { ...node, ...config.children?.[node.type]?.original }
+      const name = node.params.name
+      const text = config.labels?.[input ? 'inputs' : 'outputs']?.[name] ?? name
+      const key = input ? null : 'in'
+      return { ...node, type: input ? WORKSHOP_INPUT : WORKSHOP_OUTPUT, terminal: { text, ports: [{ key, native: key, label: text }] } }
+    })
+    const sinks = new Set(nodes.filter(node => node.type === WORKSHOP_OUTPUT).map(node => node.id))
+    const graph = unlockDraft({ nodes, wires: config.graph.wires.map(wire => sinks.has(wire.to) ? { ...wire, port: 'in' } : wire) })
+    configure(null)
+    if (!fits(graph)) return setNotice({ fail: true, text: tr('当前托盘缺少副本中的元件。') })
+    setNotice(null)
+    setEdited(false)
+    setCopy({ id: config.id, graph })
+  }
   const beginPack = () => {
     const { graph, names, order, missing } = flattenWorkshopTerminals(draft, parts, (text) => String(L(text)).trim())
     if (!Object.keys(names.outputs).length || missing.length) {
@@ -119,34 +146,20 @@ export default function Workshop({ screen, tray = '', board, parts, packed, card
     const wired = new Set(graph.wires.map(({ from }) => from))
     const inputs = order.filter((ref) => wired.has(ref)).map((ref) => names.inputs[ref])
     const outputs = Object.values(names.outputs)
-    const valid = (labels) => labels.every((label) => label.trim()) && new Set(labels.map(normal)).size === labels.length
-    if (!valid(inputs) || !valid(outputs)) {
-      setNotice({ fail: true, text: tr("同一侧的端口标签必须非空且互不重复。") })
-      return
-    }
-    if ([...inputs, ...outputs].some((label) => label.includes('|') || label.startsWith('__'))) {
-      setNotice({ fail: true, text: tr("端口标签不能包含 | 或以 __ 开头。") })
-      return
-    }
+    const problem = labelError([inputs, outputs])
+    if (problem) return setNotice({ fail: true, text: problem })
     setNotice(null)
     setConfirm({ graph, names, order })
   }
-  const pack = (name, description) => {
-    if (!name) return tr("请输入元件名称。")
-    const duplicate = tr("同一托盘已有这个名称的元件。")
-    if (nameTaken(name, library)) return duplicate
+  const pack = ({ name, description }, pin) => {
     const part = capture(confirm.graph, {
       name, description, tray: slot, names: confirm.names, order: confirm.order, parts: drawn,
     })
     if (!part) return tr("板上有不能封装的元件。")
-    let taken = false
-    const saved = update((current) => {
-      taken = nameTaken(name, current)
-      return taken ? current : publishWorkshop(current, part, { id: part.id })
-    })
-    if (taken) return duplicate
-    if (!saved) return tr("未能保存，浏览器存储不可用。")
+    const issue = savePersonal(update, nameTaken, slot, part, pin)
+    if (issue) return issue
     setConfirm(false)
+    setCopy(null)
     setNotice({ text: tr("「{name}」已放入托盘。", {name: part.name}) })
     return null
   }
@@ -169,6 +182,7 @@ export default function Workshop({ screen, tray = '', board, parts, packed, card
               <i className="family-chip"><Glyph icon={CircuitBoard} size={12} /></i>
               <span title={part.description || undefined}>{part.name}</span>
               <small>{part.inputs.length} → {part.outputs.length}</small>
+              <button type="button" className="ws-tool" title={tr('配置元件')} aria-label={tr('配置 {name}', { name: part.name })} onClick={() => configure(part.id)}><Pencil size={15} /></button>
               <button type="button" className={`ws-tool ${on ? 'is-on' : ''}`} aria-pressed={on} aria-label={tr("把 {name} 固定在托盘主区", {name: part.name})} title={tr("固定在托盘主区")} onClick={() => update((current) => featureWorkshop(current, slot, part.id, !on))}><Pin size={13} /></button>
               <button type="button" className="ws-tool ws-remove" aria-label={tr("删除元件 {name}", {name: part.name})} title={tr("删除元件")} onClick={() => remove(part)}><Trash2 size={13} /></button>
             </li>
@@ -177,18 +191,22 @@ export default function Workshop({ screen, tray = '', board, parts, packed, card
       </ul>
     </section>
   )
-  const dock = <RunDock meta={notice && <p role="status" className={`ws-notice ${notice.fail ? 'is-fail' : ''}`}>{notice.text}</p>}
-    go={{ submit: false, label: tr("封装为元件"), icon: <CircuitBoard size={16} />, attrs: { onClick: beginPack } }} />
+  const dock = <RunDock meta={<>
+    {copy && <button type="button" className="kit-btn is-label" onClick={() => { setNotice(null); setCopy(null) }}><X size={16} />{tr('退出改造')}</button>}
+    {notice && <p role="status" className={`ws-notice ${notice.fail ? 'is-fail' : ''}`}>{notice.text}</p>}
+  </>}
+    go={{ submit: false, label: copy ? tr('另存为新元件') : tr("封装为元件"), icon: <CircuitBoard size={16} />, attrs: { onClick: beginPack } }} />
 
   return (
     <>
       <CircuitLevel
-        className="ws-level"
+        key={copy?.id ?? slot} className="ws-level"
         screen={screen} trayNames={tray ? [tray] : []} trayControl={picker}
         trayActions={terminals.map(({ role, ...item }) => ({ ...item, onPick: () => addTerminal(role, item.label) }))}
         board={{ circuit: draft, change: keep, clear: () => keep(blank), clearable: () => draft !== blank }}
         parts={drawn} defaults={defaults} defined={defined} packed={packed} run={silent}
         tileSettings={tileSettings} card={{ phoneRegionLabel }}
+        monitorControl={{ label: tr("我的元件"), icon: Boxes }}
         brief={phone ? null : shelf} results={phone ? shelf : null} scope={`workshop:${slot}`}
         items={items.filter((item) => !own(item) || featured.has(item.type))} folded={items.filter((item) => own(item) && !featured.has(item.type))}
         types={[...allowed]} tabs={false} pad={dock}
@@ -198,7 +216,9 @@ export default function Workshop({ screen, tray = '', board, parts, packed, card
           change={(terminal) => change(editWorkshopTerminal(graph, parts, node.id, terminal))}
           remove={() => { change(editWorkshopTerminal(graph, parts, node.id, null)); close() }} />}
       />
-      {confirm && <PackagePrompt onClose={() => setConfirm(false)} onPack={pack} />}
+      {confirm && <PackagePrompt onClose={() => setConfirm(false)} onSave={pack} />}
+      {config && <PackagePrompt part={config} pins={pins} featured={featured.has(configId)}
+        onClose={() => configure(null)} onSave={saveConfig} onCopy={!copy && available(config) ? startCopy : null} />}
     </>
   )
 }
@@ -257,24 +277,5 @@ function TerminalFields({ node, parts, graph, title, family, change, remove }) {
         <button type="button" className="kit-btn is-label ws-remove" onClick={remove}><Trash2 size={15} />{tr("删除")}</button>
       </div>
     </div>
-  )
-}
-
-function PackagePrompt({ onClose, onPack }) {
-  const [error, setError] = useState(null)
-  const submit = (event) => {
-    event.preventDefault()
-    const fields = new FormData(event.currentTarget)
-    setError(onPack(fields.get('partTitle').trim(), fields.get('description').trim()))
-  }
-  return (
-    <Sheet title={tr("封装为元件")} onClose={onClose} initialFocus='[name="partTitle"]'>
-      <form className="ws-fields" autoComplete="off" onSubmit={submit} onChange={() => setError(null)}>
-        <label>{tr("元件名称")}<input name="partTitle" autoComplete="off" required maxLength={80} /></label>
-        <label>{tr("描述")}<textarea name="description" rows={3} maxLength={320} /></label>
-        {error && <p role="alert" className="ws-notice is-fail">{error}</p>}
-        <button type="submit" className="run-go">{tr("确认封装")}</button>
-      </form>
-    </Sheet>
   )
 }

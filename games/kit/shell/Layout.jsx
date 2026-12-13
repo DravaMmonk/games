@@ -41,7 +41,7 @@ export function Level({ phone, stage, ...props }) {
 
 // Navigation and task share the top edge. The monitor and dock sit together
 // below the workspace; opening results never changes the player's board selection.
-export function PhonePage({ feedback, onShowResults, rootRef, scrollRef, onScroll, className = '', brief, taskNav, tests, children, tools, results, dock }) {
+export function PhonePage({ feedback, onShowResults, monitorControl, rootRef, scrollRef, onScroll, className = '', brief, taskNav, tests, children, tools, results, dock }) {
   const own = useRef(null)
   const scroller = scrollRef ?? own
   const body = useRef(null)
@@ -60,7 +60,7 @@ export function PhonePage({ feedback, onShowResults, rootRef, scrollRef, onScrol
   }), [onShowResults, showMonitor])
   const submit = dock && <div className="run-foot"><RunResults.Provider value={shown}>{dock}</RunResults.Provider></div>
   const monitor = (results || tests) && (
-    <section className="pl-results" aria-label={tr('结果')} data-running={busy || undefined}>
+    <section className="pl-results" aria-label={monitorControl?.label ?? tr('结果')} data-running={busy || undefined}>
       {tests && (
         <div className="monitor-head" onClickCapture={event => {
           if (event.target.closest('.pb-test,.reading-stepper button') && body.current) body.current.scrollTop = 0
@@ -81,7 +81,7 @@ export function PhonePage({ feedback, onShowResults, rootRef, scrollRef, onScrol
       {feedback}
       {(monitor || tools || submit) && (
         <FloatingConsole panels={panels} tray={tools && <PlayDock className="assembly-rail">{tools}</PlayDock>}
-          monitor={monitor} busy={busy} action={submit} translate={L} />
+          monitor={monitor} monitorControl={monitorControl} busy={busy} action={submit} translate={L} />
       )}
     </div>
   )

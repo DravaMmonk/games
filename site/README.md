@@ -66,4 +66,4 @@ npm run preview:games
 
 `npm run publish:content -- state-graph` 校验并更新已有构建目录里的内容资产，要求目标页面已经存在。它不会重新打包代码或完整离线清单。`npm run publish -- <包名>` 属于包版本工具，会更改本地版本和发布工件。两者都不用于普通预览。
 
-[部署工作流](../.github/workflows/deploy-games.yml)对匹配路径的主分支推送可触发外部发布，包含 `games/kit/` 下的 Markdown。合并前确认[授权、版本和恢复](../games/design/release-community.md)。
+[部署工作流](../.github/workflows/deploy-games.yml)仅在 GitHub Actions 手动运行「Deploy games」时发布。提交到 `main` 保留自动测试，公开站点继续使用上次发布的版本。手动发布前确认[授权、版本和恢复](../games/design/release-community.md)。

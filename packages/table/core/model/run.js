@@ -29,7 +29,7 @@ const OUT = sink();
 
 const ACCEPTS = { 'kernel/number': ['kernel/number'], 'kernel/boolean': ['kernel/boolean'], 'table/category': ['table/category'], 'kernel/any': ['kernel/number', 'kernel/boolean', 'table/category'], 'table/number-input': ['kernel/number', 'table/numbers'], 'table/boolean-input': ['kernel/boolean', 'table/booleans'] };
 
-const fits = (sink, src) => src === 'kernel/any' || sink === 'workshop-any' || ACCEPTS[sink].includes(src);
+const fits = (sink, src) => src === 'kernel/any' || sink === 'workshop-any' || sink === src || Boolean(ACCEPTS[sink]?.includes(src));
 
 /** Why a wire from a source of type `src` cannot go into a sink of type `sink`. */
 function misfit(sink, src) {

@@ -5,10 +5,10 @@ import './floating-console.css'
 
 // Keep both panels mounted. Switching views must preserve
 // tray scroll position, the chosen test, focus and the board's drag sensors.
-export default function FloatingConsole({ panels, tray, monitor, action, busy, translate }) {
+export default function FloatingConsole({ panels, tray, monitor, monitorControl, action, busy, translate }) {
   const label = (zh, en) => translate({ zh, en })
   const trayName = label('元件托盘', 'Parts tray')
-  const screen = label('监视区', 'Monitor')
+  const screen = monitorControl?.label ?? label('监视区', 'Monitor')
   const labels = { tray: trayName, monitor: screen }
   const id = useId()
   const deck = useRef(null)
@@ -106,7 +106,7 @@ export default function FloatingConsole({ panels, tray, monitor, action, busy, t
       </div>
       <PlayDock className="float-keys">
         {tray && toggle('tray', Inbox)}
-        {monitor && toggle('monitor', Waves)}
+        {monitor && toggle('monitor', monitorControl?.icon ?? Waves)}
         {action}
       </PlayDock>
     </PlayConsole>

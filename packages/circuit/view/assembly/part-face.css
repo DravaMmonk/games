@@ -116,3 +116,21 @@
 @media (prefers-reduced-motion: reduce) {
   .assembly-selection .selection-tools { animation: none; }
 }
+
+/* A second tap toggles membership, including the frame's nested circuit. */
+.game [data-pack-selecting] [data-pack-choice] {
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.game [data-pack-choice='true'] {
+  outline: 3px solid var(--green, #147c69);
+  outline-offset: 4px;
+}
+.game [data-pack-selecting] :is(.port, .pb-dot, .pb-edit) {
+  pointer-events: none;
+}
+.assembly-selection .selection-tools [data-action='pack'] {
+  background: var(--green, #147c69);
+  color: white;
+}
+.assembly-selection .selection-tools [data-action='pack']:disabled { opacity: .55; }

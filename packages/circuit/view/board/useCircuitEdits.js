@@ -9,9 +9,9 @@ export function useCircuitEdits(graph, onChange, scope) {
     cue('undo')
     onChange(next, {})
   }, scope, { mergeMs: 700, normalize: (next) => keepLocked(graph, next) })
-  function change(proposed, { automatic = false, ...options } = {}) {
+  function change(proposed, options = {}) {
     const next = keepLocked(graph, proposed)
-    if (automatic) history.adjust(next)
+    if (options.automatic) history.adjust(next)
     else if (next !== graph) {
       const delta = next.nodes.length - graph.nodes.length
       const rewired = next.wires !== graph.wires && JSON.stringify(next.wires) !== JSON.stringify(graph.wires)

@@ -1,6 +1,6 @@
 // Player-owned circuit artifacts. Versions are immutable; the visible library points at the latest publication.
 import { packed, sink, source, withBoardRuntime } from 'circuit'
-import { canonicalJson } from 'kernel'
+import { canonicalJson, sameJson } from 'kernel'
 
 
 import { defaultOf } from 'circuit'
@@ -45,6 +45,13 @@ export function featureWorkshop(library, tray, id, enabled) {
   if (enabled) featured.add(id)
   else featured.delete(id)
   return { ...library, featured: { ...library.featured, [tray]: [...featured] } }
+}
+
+// Updating a player's presentation never changes the executable snapshot or its identity.
+export function configureWorkshop(library, id, { name, description, labels }) {
+  const part = library.parts[id]
+  if (!part || part.lineage || part.deleted) return library
+  return { ...library, parts: { ...library.parts, [id]: { ...part, name, description, labels } } }
 }
 
 /** Remove a hand-built part from the catalogue while retaining its immutable version for existing boards. */
@@ -160,8 +167,11 @@ export function captureWorkshop(graph, options) {
         if (!child || child.inputs.some((name) => !inputs.includes(name))
           || (outputs?.length ? outputs.join() !== child.outputs.join() : child.outputs.length !== 1)) return child ? fail('ports', node) : null
         const id = `${options.scope}_${++nextChild}`
-        children[id] = { ...child, inputs, name: parts.label(node), description: '' }
-        requirements.push(...child.requirements)
+        children[id] = { ...child, inputs, name: parts.label(node), description: '', original: { type: node.type, params: node.params ?? {} } }
+        // A course may lend a finished tool while withholding its building blocks. Keep the exact
+        // snapshot for execution, but let that same offered tool satisfy its own requirements.
+        const providedBy = { type: node.type, identity: options.identity(node.type), settings: node.params ?? {} }
+        requirements.push(...child.requirements.map(need => ({ ...need, providedBy })))
         nodes.push({ ...node, type: id, params: {} })
       } else {
         if (isWorkshopType(node.type) || !options.resolve(node.type)) return fail('unknown', node)
@@ -202,10 +212,20 @@ export function workshopCompatible(part, { identity, resolve }) {
 }
 
 export function workshopAvailable(part, context) {
-  const { types, has, allows } = context
-  return workshopCompatible(part, context) && part.requirements.every(({ type, settings }) =>
-    types.has(type) && allows(type, settings)
-    && Object.entries(settings).every(([key, value]) => has(type, key) && has(type, key, String(value))))
+  const { types, has, allows, controls, identity } = context
+  const held = ({ type, settings }) => {
+    if (!types.has(type) || !allows(type, settings)) return false
+    const card = has.definition?.(type)
+    return Object.entries(settings).every(([key, value]) => {
+      // Fixed settings must match the current stage. Some games supply a task's choices directly.
+      const setting = card?.setting?.[key]
+      if (setting?.fixed) return sameJson(value, defaultOf(setting))
+      if (!setting && controls?.(type, settings).some(control => control.key === key)) return true
+      return has(type, key) && has(type, key, String(value))
+    })
+  }
+  return workshopCompatible(part, context) && part.requirements.every(need => held(need) ||
+    (need.providedBy && identity(need.providedBy.type) === need.providedBy.identity && held(need.providedBy)))
 }
 
 export function workshopDefinitions(library) {

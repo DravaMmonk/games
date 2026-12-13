@@ -5,7 +5,7 @@ import { operations } from '../core/registers.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { bitsOf, lineOf } from '../core/line.js'
-import { defineParts } from '../../circuit/core/index.js'
+import { defineParts, planPackage } from '../../circuit/core/index.js'
 import { board } from '../core/board.js'
 import { primitivesOnly } from '../../circuit/core/index.js'
 import { runLevel } from '../core/run.js'
@@ -66,6 +66,8 @@ test('a workshop part preserves independent register state for each instance', (
     'out <- r',
   ], innerTask, plain)
   const library = { parts: {} }
+  assert.equal(planPackage(inner, board.wiring(innerTask, plain), ['r'], partOf).error, 'state')
+  assert.ok(planPackage(inner, board.wiring(innerTask, plain), ['r', 'k'], partOf).circuit)
   const delay = captureWorkshop(inner, {
     parts: board.wiring(innerTask, plain), resolve: partOf, identity: type => type,
     defaults: () => ({}), book: library, scope: 'user_delay',

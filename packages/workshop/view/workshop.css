@@ -43,7 +43,7 @@
 .ws-notice { margin: 0; color: var(--muted); font: var(--fs-ui)/var(--lh-ui) var(--sans); }
 .ws-notice.is-fail { color: var(--fail); }
 
-.ws-shelf li { min-height: var(--sp-8); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: var(--sp-4); }
+.ws-shelf li { min-height: var(--sp-8); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto auto; align-items: center; gap: 4px; }
 .ws-remove:hover, .ws-remove:focus-visible { color: var(--fail); }
 .ws-shelf li span { overflow: hidden; color: var(--ink); font-size: var(--fs-ui); white-space: nowrap; text-overflow: ellipsis; }
 .ws-shelf li small { color: var(--faint); font: var(--fs-label)/1 var(--mono); }
@@ -60,3 +60,21 @@
   .ws-term-ports li { min-height: calc(var(--sp-8) + var(--sp-5)); }
   .ws-tool { width: calc(var(--sp-8) + var(--sp-4)); height: calc(var(--sp-8) + var(--sp-4)); }
 }
+
+.ws-pins {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ws-pins legend { padding: 0 0 6px; font-weight: 700; color: var(--ink); }
+.ws-pins label { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; }
+.ws-pins span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-fields .ws-feature, .ws-prompt-actions { display: flex; align-items: center; gap: 10px; }
+.ws-fields .ws-feature input { width: 20px; height: 20px; accent-color: var(--green, #147c69); }
+.ws-prompt-actions .run-go { flex: 1; width: auto; }
+.ws-fields .ws-prompt-actions button { min-height: 44px; }
+.ws-shelf .ws-tool { min-width: 32px; min-height: 36px; }
+.ws-shelf .ws-tool svg { width: 16px; height: 16px; }

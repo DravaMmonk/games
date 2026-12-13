@@ -71,7 +71,7 @@ export function workshopView(circuit, library, available, runtime) {
     const base = scope.board
     const view = {
       ...scope,
-      workshop: parts,
+      workshop: Object.fromEntries(indexes),
       extraPart: (type) => indexes.get(type),
       opening: (task, progress) => scope.opening(task, progress, project),
       stageChain: (task, built) => scope.stageChain(task, built, project),
@@ -87,7 +87,7 @@ export function workshopView(circuit, library, available, runtime) {
             inputs: (node) => own(node) ? indexes.get(node.type).inputs : original.inputs(node),
             outputs: (node) => own(node) ? outputsOf(indexes.get(node.type)) : original.outputs(node),
             packed: (node) => own(node) || original.packed?.(node),
-            portLabel: (node, port) => own(node) ? port : original.portLabel?.(node, port),
+            portLabel: (node, port) => own(node) ? indexes.get(node.type).labels?.inputs?.[port] ?? port : original.portLabel?.(node, port),
           }
         },
       },
@@ -98,7 +98,7 @@ export function workshopView(circuit, library, available, runtime) {
   return { known, view: project(circuit), project, resolve: partOf }
 }
 
-const outputsOf = ({ outputs }) => outputs.length > 1 ? outputs.map((name) => ({ key: name, label: name })) : null
+const outputsOf = ({ outputs, labels }) => outputs.length > 1 ? outputs.map(key => ({ key, label: labels?.outputs?.[key] ?? key })) : null
 
 /** Open a workshop version in the library captured on the parent, or in the active library for a draft. */
 export function openWorkshopPart(node, parent, activeWorkshop) {
@@ -108,12 +108,16 @@ export function openWorkshopPart(node, parent, activeWorkshop) {
 }
 
 /** Draw the ports of a personal part on its own board. */
-export function workshopWiring(parts) {
+export function workshopWiring(parts, labels) {
   const output = (node) => node.type === WORKSHOP_OUTPUT
   return {
     ...parts,
     role: (node) => workshopInput(node) ? 'source' : output(node) ? 'sink' : parts.role(node),
-    label: (node) => workshopInput(node) || output(node) ? node.params.name : parts.label(node),
+    label: (node) => {
+      if (!workshopInput(node) && !output(node)) return parts.label(node)
+      const side = workshopInput(node) ? 'inputs' : 'outputs'
+      return labels?.[side]?.[node.params.name] ?? node.params.name
+    },
     inputs: (node) => workshopInput(node) ? [] : output(node) ? ['in'] : parts.inputs(node),
     outputs: (node) => workshopInput(node) || output(node) ? null : parts.outputs(node),
   }

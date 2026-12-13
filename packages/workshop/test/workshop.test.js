@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { packed, runBoard, sink, source } from 'circuit'
-import { captureWorkshop, draftWorkshop, featureWorkshop, loadWorkshop, publishWorkshop, removeWorkshopPart, workshopAvailable, workshopCompatible, workshopEntries, trayKey, workshopIdentity, workshopInTray, workshopParts } from '../core/workshop.js'
+import { expandPackage, packed, planPackage, runBoard, sink, source } from 'circuit'
+import { workshopWiring } from '../core/workshop-view.js'
+import { captureWorkshop, configureWorkshop, draftWorkshop, featureWorkshop, loadWorkshop, publishWorkshop, removeWorkshopPart, workshopAvailable, workshopCompatible, workshopEntries, trayKey, workshopIdentity, workshopInTray, workshopParts } from '../core/workshop.js'
 
 import { addTerminalPort, addWorkshopTerminal, editWorkshopTerminal, flattenWorkshopTerminals, sideLabels, terminalPorts, workshopTerminalParts, WORKSHOP_OUTPUT } from '../core/workshop-terminals.js'
 
@@ -252,4 +253,34 @@ test('a lemma whose board names its inputs differently from its ports is kept, i
   const library = publishWorkshop(empty(), kept, { id: kept.id })
   const engine = workshopParts(library, lookup)
   assert.deepEqual(runBoard(kept.graph, { parts: engine, bind: { a: 9, b: 4 } }).outputs, { out: 5 })
+})
+
+test('selection packaging shares inputs, preserves output fan-out and survives a display rename and expansion', () => {
+  const parts = { ...drawing, role: node => node.type === 'multiply' ? 'part' : drawing.role(node) }
+  const graph = {
+    nodes: [...base().nodes, { id: 'three', type: 'multiply', params: { factor: 3 } }, outNode('other'), outNode('again')],
+    wires: [...base().wires, wire('in', 'three'), wire('three', 'other'), wire('mul', 'again')],
+  }
+  const plan = planPackage(graph, parts, ['mul', 'three'], resolve)
+  const part = take(plan.circuit, { parts: workshopWiring(parts) })
+  assert.deepEqual(part.inputs, ['in1'])
+  assert.deepEqual(part.outputs, ['out1', 'out2'])
+  const library = configureWorkshop(publishWorkshop(empty(), part, { id: part.id }), part.id, {
+    name: 'Multiples', description: '', labels: { inputs: { in1: 'x' }, outputs: { out1: '2x', out2: '3x' } },
+  })
+  const folded = plan.collapse(part.id)
+  const restored = expandPackage(folded, folded.nodes.find(n => n.type === part.id), library.parts[part.id])
+  for (const board of [graph, folded, restored]) {
+    const result = runBoard(board, { parts: workshopParts(library, resolve), bind: { in: 5 } })
+    assert.deepEqual(result.outputs, { out: 10, other: 15, again: 10 })
+  }
+})
+
+test('a selection cannot take a preset, hide missing inputs or lose an unconnected output', () => {
+  const graph = base()
+  const parts = { ...drawing, role: () => 'part' }
+  const problem = wires => planPackage({ ...graph, wires }, parts, ['mul'], resolve).error
+  assert.equal(problem([{ ...graph.wires[0], locked: true }]), 'protected')
+  assert.equal(problem([graph.wires[1]]), 'unwired')
+  assert.equal(problem([graph.wires[0]]), 'no-output')
 })

@@ -56,6 +56,7 @@ export { packedBoards } from './board/packed-boards.js'
 export { frameId, frameTree, regionAddress } from './board/regions.js'
 export { isFixed, withPreset, presetCardIds, presetOf } from './board/presets.js'
 export { boardShape } from './board-shape.js'
+export { planPackage, expandPackage } from './board/packaging.js'
 export { VIRTUAL_INPUT, VIRTUAL_OUTPUT } from './board/virtual-terminals.js'
 
 /** Blueprint codecs and port checks for adapters with their own node and sensor types. */

@@ -22,14 +22,11 @@ const fixture = () => {
   }
 }
 
-test('circuit core registers, checks, round-trips and blind-plays in Node', async () => {
+test('circuit core registers, round-trips and blind-plays in Node', async () => {
   const content = fixture()
   const kernel = createPluginKernel()
   register(kernel.forPackage('circuit', 'core'))
   registerScalar(kernel.forPackage('numlib', 'core'))
-  assert.deepEqual(await kernel.checks({ content }), [{
-    plugin: 'circuit/boards', level: 'sample/sum', fail: false, text: 'sample/task: circuit reference and naive PASS',
-  }])
   const task = content.levels[0].tasks[0]
   const context = { content, task }
   const start = boardPlay.initial(context)
@@ -52,7 +49,4 @@ test('circuit core registers, checks, round-trips and blind-plays in Node', asyn
   const changed = evaluatePlay(kernel, task, task.solution, context)
   assert.equal(changed.verdict.pass, false)
   assert.equal(changed.report.fail.check, 1)
-  assert.deepEqual(await kernel.checks({ content }), [{
-    plugin: 'circuit/boards', level: 'sample/sum', fail: true, text: 'sample/task: circuit reference and naive FAIL',
-  }])
 })

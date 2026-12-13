@@ -3,13 +3,11 @@ import assert from 'node:assert/strict'
 import { createPluginKernel, pluginMeanings } from '../../../games/kit/engine/plugins.js'
 import { projectVocabulary } from '../../../games/kit/engine/kind-meanings.js'
 import { vocabularyFor } from '../../../games/kit/engine/kernel.js'
-import { packageCodeProblems } from '../../../games/kit/engine/plugin-boundaries.js'
 import { register, operations } from '../core/index.js'
 
 test('numlib registers executable operations and their signatures without circuit', () => {
   const kernel = createPluginKernel()
   register(kernel.forPackage('numlib', 'core'))
-  assert.deepEqual(packageCodeProblems('numlib', new URL('../../../', import.meta.url).pathname), [])
   assert.equal(kernel.tables.play.size, 0)
   const base = vocabularyFor()
   const vocabulary = projectVocabulary({ ...base, meanings: pluginMeanings(kernel) })

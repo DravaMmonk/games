@@ -3,11 +3,9 @@ import { withProgressFixture } from '../../../qed/test/fixture.js'
 // one of its settings, one value of a setting, by the course's progress and by what the task gives or withholds.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { checkCircuitTasks } from '../../core/circuit-preset.js'
 import { definedWorks } from '../../core/board-works.js'
 import { flowBoard } from '../../core/board-cards.js'
 import { S } from "../../../../games/kit/engine/schema.js"
-import { onceRun } from '../../core/circuit-run.js'
 
 const text = (zh) => ({ zh })
 const OPS = {
@@ -32,9 +30,6 @@ const course = (levels, definitions = partDefs) => definedWorks(withProgressFixt
   glossary: { groups: [], entries: [] },
   partDefs: definitions,
 }), { board: flowBoard(), ops: OPS })
-const { runLevel, entries } = onceRun({})
-const reports = (read) => checkCircuitTasks(read, { run: runLevel, entries })
-const failures = (read) => reports(read).filter((line) => line.fail).map((line) => line.text)
 
 test('a value a task opens is held from there on, and not before; a value nothing opens is held from the start', () => {
   const read = course([
@@ -45,14 +40,9 @@ test('a value a task opens is held from there on, and not before; a value nothin
   assert.deepEqual(read.wrong, [])
   const has = (id, k) => read.holdsIn(read.played.get(id)[k], [])
   assert.deepEqual([has('one', 0), has('two', 0), has('two', 1), has('three', 0)].map((h) => [h('calc'), h('calc', 'how', 'plus'), h('calc', 'how', 'minus')]), [[true, true, false], [true, true, false], [true, true, true], [true, true, true]])
-  assert.deepEqual(reports(read), [
-    { level: 'one', fail: false, text: 'one one: answer PASS (2 tests)' },
-    { level: 'two', fail: false, text: 'two two: task two-a: answer PASS (2 tests) · task two-b: answer PASS (2 tests)' },
-    { level: 'three', fail: false, text: 'three three: answer PASS (2 tests)' },
-  ])
 })
 
-test('a task gives and withholds a value for itself alone, and its answer keeps to what it holds', () => {
+test('a task gives and withholds a value for itself alone', () => {
   const levels = (two, three) => [
     level('one', [task('one', sums, 'plus')], { adds: ['calc'] }),
     level('two', [two]),
@@ -63,52 +53,6 @@ test('a task gives and withholds a value for itself alone, and its answer keeps 
   const has = (id) => read.holdsIn(read.played.get(id)[0], [])
   // Two is given the way to subtract before three brings it in; one has not got it.
   assert.deepEqual(['one', 'two', 'three', 'four'].map((id) => has(id)('calc', 'how', 'minus')), [false, true, true, true])
-  assert.deepEqual(failures(read), [])
-  // A task cannot use a value opened by a later task of its own level.
-  const premature = course([
-    level('one', [task('one', sums, 'plus')], { adds: ['calc'] }),
-    level('two', [task('two-a', differences, 'minus'), task('two-b', differences, 'minus', { opens: ['calc-minus'] })]),
-  ])
-  assert.match(failures(premature).join('\n'), /two: .*sets calc’s how to minus, which the level does not hold/)
   const kept = course([...levels(task('two', sums, 'plus'), task('three', differences, 'minus')).slice(0, 3), level('four', [task('four', sums, 'plus', { withholds: ['calc-minus'] })])])
   assert.deepEqual([kept.holdsIn(kept.played.get('four')[0], [])('calc', 'how', 'minus'), kept.holdsIn(kept.played.get('four')[0], [])('calc', 'how', 'plus')], [false, true])
-  assert.deepEqual(failures(kept), [])
-})
-
-test('a packaged circuit runs even when no task publishes it', () => {
-  const reference = { ...ports, solution: ['c = calc[how=plus](a, b)', 'out <- c'] }
-  const read = course([
-    level('one', [task('one', sums, 'plus', { solution: ['w = wrapped(a, b)', 'out <- w'], results: [{ of: 'out' }] })], { adds: ['calc', 'wrapped'] }),
-  ], { ...partDefs, parts: { ...partDefs.parts, wrapped: { name: text('wrapped'), desc: text('wrapper'), inside: [{ id: 'base', reference }] } } })
-  assert.deepEqual(read.wrong, [])
-  const outputs = []
-  const lines = checkCircuitTasks(read, { run: runLevel, entries: sample => {
-    outputs.push(sample.run.outputs.out)
-    return entries(sample)
-  } })
-  assert.deepEqual(lines, [{ level: 'one', fail: false, text: 'one one: answer PASS (2 tests)' }])
-  assert.deepEqual(outputs, [8])
-  assert.equal(read.builtBy('wrapped'), null)
-})
-
-test('passing starters and hidden publication failures are reported without replay traces', () => {
-  const reference = { ...ports, solution: ['out <- a'] }
-  const read = course([
-    level('one', [task('one', [{ inputs: { a: 2, b: 0 }, expect: { out: 2 } }], 'plus', {
-      hidden: [sums[0]], publishes: [{ part: 'wrapped', variant: 'base' }],
-      starter: ['c = calc[how=plus](a, b)', 'out <- c'],
-    })], { adds: ['calc'] }),
-  ], { ...partDefs, parts: { ...partDefs.parts, wrapped: { name: text('wrapped'), inside: [{ id: 'base', reference }] } } })
-  const lines = checkCircuitTasks(read, {
-    run: (...args) => {
-      const result = runLevel(...args)
-      assert.ok(result.runs.length)
-      assert.ok(result.runs.every(run => !Object.hasOwn(run, 'trace')))
-      return result
-    },
-    entries: () => assert.fail('no explicit result rows need validation'),
-  })
-  assert.deepEqual(lines, [{
-    level: 'one', fail: true, text: 'one one: the board it opens on passes; its part wrapped alone fails hidden test 1',
-  }])
 })

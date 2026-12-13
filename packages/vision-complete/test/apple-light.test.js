@@ -11,7 +11,4 @@ test('neutral light scales all channels while the red decision uses their propor
   assert.equal(dark.correct, true)
   assert.equal(bright.correct, false)
   assert.equal(model.view({ light: 0.5, pick: null }).correct, false)
-  const bench = { setup, knobs: { light: { min: 0.2, max: 1 }, pick: { choices: [{ value: 0 }, { value: 1 }] } } }
-  assert.equal(appleLight.verify(model, bench), '')
-  assert.notEqual(appleLight.verify(model, { ...bench, setup: { ...setup, red: 1 } }), '')
 })

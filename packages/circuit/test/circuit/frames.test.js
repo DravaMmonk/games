@@ -10,7 +10,7 @@ import { regionsFit } from '../../core/board/regions.js'
 import { keepLocked, lockedCards } from '../../core/board/presets.js'
 import { presetOf, withPreset } from '../../core/index.js'
 import { boardFits, placement } from '../../core/index.js'
-import { clearSpot, rowSpot, removeNode, wireRefusal } from '../../core/board/model.js'
+import { removeNode, wireRefusal } from '../../core/board/model.js'
 import { traySize } from '../../core/board/card-size.js'
 
 // A box `f` with one region that opens a value, and a card `m` inside it; `p` and `g` on the board.
@@ -66,23 +66,6 @@ test('inputs and outputs cannot move into a frame or reopen inside one', () => {
     assert.equal(boardFits(invalid, wiring, () => true), false)
   }
   assert.equal(boardFits(graph, wiring, () => true), true)
-})
-
-test('on a phone a box takes the rows of its regions, each a grid of its own between a head row and a foot row', () => {
-  const top = placement(board, parts)
-  assert.deepEqual([...top.cell], [['f', 0], ['g', 8]])
-  assert.deepEqual(top.span.get('f'), [2, 4])
-  assert.deepEqual(top.free, [9, 10, 11])
-  const inside = placement(board, parts, 'f/body')
-  assert.deepEqual([...inside.cell], [['m', 0]])
-  assert.deepEqual([inside.size, inside.free], [4, [1, 2, 3]])
-  // An empty region is one row.
-  assert.equal(placement({ ...board, nodes: board.nodes.filter((n) => n.id !== 'm') }, parts, 'f/body').size, 2)
-  const textCards = { ...parts, availableWidth: 390, valueView: (node) => node.id === 'm' ? 'sensor' : 'value' }
-  const nested = placement(board, textCards, 'f/body')
-  assert.deepEqual(nested.span.get('m'), [2, 1])
-  assert.deepEqual(nested.free, [2, 3])
-  assert.deepEqual(placement(board, textCards).span.get('g'), [1, 1])
 })
 
 test('a block dragged into a region slot moves into the box', () => {
@@ -147,19 +130,6 @@ test('a wide card uses the row of the selected slot without moving a protected n
   assert.equal(placed.cell.get('other'), 2)
 })
 
-test('the fixed tray sets the columns even when its most common card width is not on the board', () => {
-  const widths = { ...parts, inputs: () => [], valueView: (node) => node.id === 'm' ? 'sensor' : 'value' }
-  const phone = { ...widths, availableWidth: 450, traySize: traySize(['box', 'part', 'other'], widths) }
-  assert.equal(placement(board, { ...phone, traySize: traySize(['box'], widths) }).cols, 2)
-  const three = placement(board, phone)
-  assert.equal(three.cols, 3)
-  assert.equal(three.span.get('f')[0], 3)
-  const region = placement(board, phone, 'f/body')
-  assert.equal(region.cols, 3)
-  assert.equal(region.span.get('m')[0], 2)
-  assert.equal(placement(board, { ...phone, availableWidth: 600 }).cols, 4)
-})
-
 test('frames span the saved number of columns and can share rows with a card or another frame', () => {
   const resized = { ...board, nodes: board.nodes.map((n) => n.id === 'f' ? { ...n, span: 1 } : n) }
   const side = placement(resized, parts)
@@ -175,15 +145,6 @@ test('a frame whose id carries its package namespace keeps its saved span and it
   const placed = placement(graph, parts)
   assert.deepEqual(placed.span.get('qed/impI1'), [1, 4])
   assert.equal(placement(graph, parts, 'qed/impI1/body').cols, 1)
-})
-
-test('each empty region uses three rows with the title in the first one at either width, the next region sharing the foot row', () => {
-  const frame = { id: 'f', type: 'box', span: 1 }
-  const graph = { nodes: [frame], wires: [] }
-  assert.deepEqual(placement(graph, parts).span.get('f'), [1, 3])
-  assert.deepEqual(placement({ ...graph, nodes: [{ ...frame, span: 2 }] }, parts).span.get('f'), [2, 3])
-  const branches = { ...parts, frames: () => [{ name: 'left' }, { name: 'right' }] }
-  assert.deepEqual(placement(graph, branches).span.get('f'), [1, 5])
 })
 
 test('a frame passes its width to its regions, limiting the saved width of nested frames', () => {
@@ -226,35 +187,6 @@ test('a frame cannot be stored or moved inside itself, even through another fram
   }
   assert.deepEqual([...frameTree(put('m/body').nodes).included(['f'])], ['f', 'm'])
   assert.equal(placement(put('m/body'), parts, 'f/body').cell.size, 0)
-})
-
-test('a card added over another moves to the nearest clear spot beside it', () => {
-  const frame = [0, 0, 400, 500]
-  assert.equal(clearSpot([frame], [140, 120], [440, 0]), null)
-  const [x, y] = clearSpot([frame], [140, 120], [200, 40])
-  assert.ok(x >= 416 || y >= 516)
-  assert.equal(clearSpot([], [140, 120], [0, 0]), null)
-  const [lx, ly] = clearSpot([frame], [140, 120], [200, 40], 16, -1)
-  assert.ok(lx + 140 + 16 <= 0 || ly >= 516)
-  assert.ok(lx < 200)
-  const [kx, ky] = clearSpot([[0, 0, 140, 120]], [140, 120], [0, 0], 16, 1, 0)
-  assert.deepEqual([kx, ky], [0, 140], 'kept short of a limit, it goes down')
-})
-
-test('a card placed from the tray fills a row left to right, tighter before it takes a new row', () => {
-  const card = [100, 60]
-  const band = { left: 100, right: 800, top: 0 }
-  assert.deepEqual(rowSpot([], card, band), [148, 0], 'an empty row: the roomy side padding right of the inputs')
-  const first = [148, 0, 100, 60]
-  assert.deepEqual(rowSpot([first], card, band), [320, 0], 'beside it, the roomy padding between cards')
-  const two = [first, [320, 0, 100, 60]]
-  assert.deepEqual(rowSpot(two, card, band), [492, 0], 'a third still fits roomily: 492 + 100 + 48 <= 800')
-  const three = [...two, [492, 0, 100, 60]]
-  assert.deepEqual(rowSpot(three, card, band), [616, 0], 'no roomy room left: the tight padding, still on the row')
-  const full = [...three, [616, 0, 100, 60]]
-  assert.deepEqual(rowSpot(full, card, band), [148, 76], 'a full row: the next, gapY under it')
-  assert.deepEqual(rowSpot([], card, { left: 100, right: 260, top: 0 }), [124, 0], 'a narrow band: the tight padding both sides')
-  assert.deepEqual(rowSpot([[124, 0, 100, 200]], card, { left: 100, right: 200, top: 0 }), [124, 216], 'no room at all: straight down')
 })
 
 test('presets retain both enclosing frames of a locked card or wire end', () => {

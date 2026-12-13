@@ -38,7 +38,7 @@ export function upgradeTarget(target, dependency, root = contentRoot()) {
   return lock
 }
 function checkObservation(target, root, probe = false) {
-  const result = spawnSync(process.execPath, [resolve(kitDirectory, 'engine/check.js'), `--${target.kind}`, target.id], { cwd: resolve(kitDirectory, '../../site'), env: { ...process.env, GAMES_ROOT: root, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --no-warnings`, GAMES_DEPENDENCY_PROBE: probe ? '1' : '0' }, encoding: 'utf8', maxBuffer: 64 << 20 })
+  const result = spawnSync(process.execPath, [resolve(kitDirectory, 'engine/check.js'), '--compatibility', `--${target.kind}`, target.id], { cwd: resolve(kitDirectory, '../../site'), env: { ...process.env, GAMES_ROOT: root, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --no-warnings`, GAMES_DEPENDENCY_PROBE: probe ? '1' : '0' }, encoding: 'utf8', maxBuffer: 64 << 20 })
   if (result.error || result.signal || result.status === null) throw result.error ?? new Error('check interrupted')
   return { status: result.status, stdout: result.stdout.replaceAll(root, '<project>'), stderr: result.stderr.replaceAll(root, '<project>') }
 }

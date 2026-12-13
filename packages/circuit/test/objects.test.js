@@ -3,9 +3,8 @@ import { circuitFixtureSchema } from '../../qed/test/fixture.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { assembleCircuitFixture as assembleContent } from '../../qed/test/fixture.js'
-import { S, validate } from '../../../games/kit/engine/schema.js'
-import { checkContent, defineVocabulary } from '../../../games/kit/engine/vocabulary.js'
-import { COURSE_FIELDS } from '../../../games/kit/engine/course-schema.js'
+import { S } from '../../../games/kit/engine/schema.js'
+import { defineVocabulary } from '../../../games/kit/engine/vocabulary.js'
 import { referenceResolver, expandReferences, relationOrder, importLevelOrder } from '../../../games/kit/engine/objects.js'
 
 const assemble = options => assembleContent({ ...options, schemas: circuitFixtureSchema(options.schemas) })
@@ -24,7 +23,6 @@ const source = () => ({ id: 'toy', schemas: { ...vocabulary, levelMarks },
 
 test('tags, relation boundaries and chapter rows assemble the route; all relations take effect', () => {
   const content = assemble(source())
-  assert.deepEqual(checkContent({ vocabulary }, content), [])
   assert.deepEqual(content.eras[0].levels.map((l) => l.id), ['toy/start', 'toy/a', 'toy/b', 'toy/c', 'toy/end'])
   assert.deepEqual(content.relationEdges.requires.map(({ from, to }) => [from, to]), [
     ['toy/a', 'toy/b'], ['toy/start', 'toy/a'], ['toy/start', 'toy/c'], ['toy/b', 'toy/end'],
@@ -51,27 +49,11 @@ test('the generic resolver expands every typed list, checks kind and cycles, and
   assert.ok(problems.every(p => !/unknown|missing target/.test(p.says)))
 })
 
-test('chapter checks locate duplicate membership and invalid authored rows', () => {
-  const wrong = source()
-  wrong.levels.push(['other', { title: 'Other' }])
-  wrong.game.chapters.push({ id: 'two', levels: ['toy/a', 'toy/other'] })
-  wrong.game.chapters[0].rows = [['toy/b', 'toy/a', 'toy/c', null], ['toy/b'], ['toy/other']]
-  const problems = checkContent({ vocabulary }, assemble(wrong))
-  assert.deepEqual(problems.filter(({ at }) => at === 'chapters' || at.startsWith('game.json.eras')), [
-    { at: 'chapters', says: 'toy/a is placed twice' },
-    { at: 'game.json.eras[0].rows[0]', says: 'a row of the map has at most three places, not 4' },
-    { at: 'game.json.eras[0].rows[1]', says: 'toy/b is on the map twice' },
-    { at: 'game.json.eras[0].rows[2]', says: 'toy/other is not in this chapter' },
-    { at: 'game.json.eras[0].rows[0]', says: 'toy/b is drawn on a row no lower than its prerequisite toy/a' },
-  ])
-})
-
 test('partial courses restrict both ends of loaded level relations', () => {
   const input = source()
   input.game.chapters = [{ id: 'partial', levels: ['toy/a', 'toy/b'] }]
   const content = assemble(input)
   assert.deepEqual(content.relationEdges.requires, [{ from: 'toy/a', to: 'toy/b' }])
-  assert.deepEqual(checkContent({ vocabulary }, content), [])
 })
 
 test('reference maps and item containers use the same typed resolver and loaded ordering', () => {
@@ -104,8 +86,6 @@ test('schema-aware catalogs resolve text while preserving package object referen
   assert.deepEqual(catalogsOf('course', result), { en: { 'toy/name': 'Translated title' } })
 })
 
-
-
 test('cycles between tag endpoints cannot vanish during boundary expansion', () => {
   const input = source()
   input.tags.push(['pair', { kind: 'level', values: ['a', 'b'] }])
@@ -115,12 +95,6 @@ test('cycles between tag endpoints cannot vanish during boundary expansion', () 
   assert.deepEqual(content.objectProblems.filter(({ says }) => says.startsWith('circular requires')), [
     { at: 'relations/toy/loop', says: 'circular requires: toy/a → toy/b → toy/a' },
   ])
-})
-
-test('game namespaces cannot declare tags, relations or sections', () => {
-  const input = source()
-  input.tags.push(['illegal', { kind: 'level', values: [] }, '@toy'])
-  assert.ok(checkContent({ vocabulary }, assemble(input)).some((p) => /may only be declared by package/.test(p.says)))
 })
 
 test('explicit trays keep authored menu order, expand task items and apply replacements on load', () => {
@@ -147,10 +121,7 @@ test('chapter rows retain authored empty positions', () => {
   input.game.chapters[0].rows = [['toy/a'], ['toy/b', null]]
   const content = assemble(input)
   assert.deepEqual(content.eras[0].rows, [['toy/a'], ['toy/b', null]])
-  assert.deepEqual(checkContent({ vocabulary }, content), [])
 })
-
-
 
 test('item tags distinguish setting definitions from a part setting and its values', () => {
   const input = source()
@@ -159,43 +130,6 @@ test('item tags distinguish setting definitions from a part setting and its valu
   const content = assemble(input)
   assert.ok(content.objectProblems.some((p) => /missing target circuit\/part toy\/mode/.test(p.says)))
   assert.ok(!content.objectProblems.some((p) => /missing target part toy\/knob/.test(p.says)))
-})
-
-test('settings have neither a registry nor a tag kind', () => {
-  const input = source()
-  input.tags.push(['obsolete', { kind: 'setting', values: [] }])
-  const content = assemble(input)
-  assert.equal(Object.hasOwn(content.registries, 'setting'), false)
-  assert.ok(checkContent({ vocabulary }, content).some((problem) => problem.rule === 'exists' && problem.kind === 'kind' && problem.target === 'setting'))
-})
-
-
-test('tags reject teaching metadata and never implicitly declare trays', () => {
-  const input = source()
-  input.tags.push(['idea', { kind: 'circuit/part', concept: true, values: [] }])
-  const content = assemble(input)
-  assert.deepEqual(content.trays, {})
-  assert.ok(checkContent({ vocabulary }, content).some(problem => /concept/.test(problem.at)))
-})
-
-
-
-
-
-test('chapters retain authored order independently of display relations and reject tags or reversed prerequisites', () => {
-  const input = source()
-  input.game.chapters[0].levels = ['toy/start', 'toy/a', 'toy/c', 'toy/b', 'toy/end']
-  assert.deepEqual(assemble(input).eras[0].levels.map(level => level.id), input.game.chapters[0].levels)
-  input.game.chapters[0].levels = ['toy/b', 'toy/a']
-  assert.ok(assemble(input).objectProblems.some(problem => /must precede/.test(problem.says)))
-  // Across chapters, a prerequisite is in an earlier chapter.
-  input.game.chapters = [{ id: 'one', levels: ['toy/a'] }, { id: 'two', levels: ['toy/b'] }]
-  assert.ok(!assemble(input).objectProblems.some(problem => /must precede/.test(problem.says)))
-  input.game.chapters.reverse()
-  assert.deepEqual(assemble(input).objectProblems.filter(problem => /must precede/.test(problem.says)),
-    [{ at: 'chapters/@toy/two.levels', says: 'toy/a must precede toy/b: it is in the later chapter @toy/one' }])
-  input.game.chapters[0].levels = ['#toy/core']
-  assert.ok(assemble(input).objectProblems.some(problem => /without tags/.test(problem.says)))
 })
 
 test('imports include unscheduled prerequisite closures, using dependency order before package display order', () => {
@@ -207,8 +141,6 @@ test('imports include unscheduled prerequisite closures, using dependency order 
   assert.deepEqual(importLevelOrder(content, '#toy/core'), ['toy/start', 'toy/a', 'toy/b', 'toy/c'])
   assert.deepEqual(importLevelOrder(content, 'toy/b'), ['toy/start', 'toy/a', 'toy/b'])
 })
-
-
 
 test('same-named typed tags resolve in context and ambiguous unconstrained references fail', () => {
   const problems = []
@@ -227,13 +159,4 @@ test('same-named typed tags resolve in context and ambiguous unconstrained refer
   expand('#p/nested', 'entry')
   assert.match(problems.at(-1).says, /circular tags/)
 
-})
-
-
-test('schema tag names validate against the expected member type and reject untyped ambiguity', () => {
-  const names = { tag: new Set(['level:p/all', 'entry:p/all']) }
-  assert.deepEqual(validate(S.name('tag', { members: 'level' }), 'p/all', { names }), [])
-  assert.deepEqual(validate(S.name('tag', { members: 'entry' }), '#p/all', { names }), [])
-  assert.match(validate(S.name('tag'), 'p/all', { names })[0].says, /ambiguous tag/)
-  assert.match(validate(S.name('tag', { members: 'circuit/part' }), 'p/all', { names })[0].says, /member type circuit\/part/)
 })

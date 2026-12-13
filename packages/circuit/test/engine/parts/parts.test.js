@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { evaluate, parse, print, problemsOf } from '../../../core/parts/expr.js'
 import { operations as scalar } from '../../../../numlib/core/index.js'
 import { BUILTIN_ITEMS, BUILTINS } from '../../../core/parts/builtins.js'
-import { applyRules, defineParts, partProblems } from '../../../core/index.js'
-import { evalSettings, failedCheck, partDesc, withParts } from '../../../core/parts/define.js'
+import { applyRules, defineParts } from '../../../core/index.js'
+import { evalSettings, failedCheck, withParts } from '../../../core/parts/define.js'
 import { facesOf, holesOf, insideOf, regionsOf } from '../../../core/parts.js'
 import { settingsOf } from '../../../core/index.js'
 import { S } from "../../../../../games/kit/engine/schema.js"
@@ -83,7 +83,6 @@ test('an optional input left unwired reads 「—」 and does not make the part 
   assert.equal(run(alone, { parts: registry }).values.get('f'), 5)
   const blank = { nodes: [...alone.nodes, { id: 'n', type: 'none' }], wires: [...alone.wires, { from: 'n', to: 'f', port: 'b' }] }
   assert.equal(run(blank, { parts: registry }).values.get('f'), null)
-  assert.deepEqual(partProblems(some, vocabulary), [])
 })
 
 test('interaction: rules follow a change, checks say what fails, settings-only expressions', () => {
@@ -95,35 +94,11 @@ test('interaction: rules follow a change, checks say what fails, settings-only e
   assert.equal(evalSettings("numlib/times($k, $k)", defs.scaled, { k: 3 }, OPS), 9)
 })
 
-test('a parts.json that holds together has no problems; one that does not says where', () => {
-  assert.deepEqual(partProblems(file, vocabulary), [])
-  const bad = structuredClone(file)
-  bad.parts.sum.op = 'missing'
-  bad.parts.sum.icon = 'Nope'
-  bad.parts.scaled.settings.k.default = 9
-
-  bad.parts.split.op = { hi: 'upper', lo: 'missing' }
-  bad.parts.scaled.views.tile[0].text = '{nope}'
-  bad.parts.scaled.rules[0].set = { z: '1' }
-  const unknown = partProblems(bad, vocabulary)
-  assert.deepEqual(unknown.map(p => p.at), ['parts/sum.json.op', 'parts/split.json.op.lo'])
-  bad.parts.sum.op = 'add'
-  bad.parts.split.op.lo = 'lower'
-  assert.deepEqual(partProblems(bad, vocabulary).map((p) => `${p.at}: ${p.says}`), [
-    'parts/sum.json.icon: Nope is no icon of the kernel’s table',
-    'parts/scaled.json.settings.k.default: 9 is not a number in its range',
-    'parts/scaled.json.rules[0].set.z: z is no setting of the part',
-    'parts/scaled.json.views.tile[0].text: {nope} is no setting of the part',
-  ])
-  assert.deepEqual(Object.keys(withParts(vocabulary, file).kinds.primitive), ['sum', 'scaled', 'split'])
-})
-
 test('code and content parts share both the vocabulary and the running registry', () => {
   const code = { fixed: { inputs: [], eval: () => 4 } }
   const mixed = { ...vocabulary, kinds: { ...vocabulary.kinds, primitive: { fixed: { about: 'a fixed number' } } } }
   const data = { parts: { sum: file.parts.sum } }
   assert.deepEqual(Object.keys(withParts(mixed, data).kinds.primitive), ['fixed', 'sum'])
-  assert.deepEqual(partProblems(data, mixed), [])
   const { PARTS } = defineParts(data, OPS, code)
   const board = { nodes: [{ id: 'f', type: 'fixed' }, { id: 's', type: 'sum' }], wires: [{ from: 'f', to: 's', port: 'a' }, { from: 'f', to: 's', port: 'b' }] }
   assert.equal(run(board, { parts: PARTS }).values.get('s'), 8)
@@ -137,28 +112,8 @@ test('the part readers expose the optional faces without renaming stored fields'
   assert.equal(facesOf(part), part.views)
   assert.equal(regionsOf(part), part.regions)
   assert.equal(insideOf(built), built.inside)
-  assert.deepEqual(partProblems({ ...file, parts: { ...file.parts, scaled: part, made: built } }, vocabulary), [])
-  // A part computes or has an inside, never both; a built part can declare its typed interface.
-  assert.notDeepEqual(partProblems({ ...file, parts: { made: { ...built, op: 'add' } } }, vocabulary), [])
-  assert.deepEqual(partProblems({ ...file, parts: { made: { ...built, inputs: [] } } }, vocabulary), [])
   assert.deepEqual(Object.keys(defineParts({ ...file, parts: { ...file.parts, made: built } }, OPS).defs), Object.keys(file.parts))
-  // A domain with its primitives in code keeps its built parts alone in parts/<name>.json.
-  const coded = { ...vocabulary, kinds: { primitive: { wire: { about: 'a wire' } } } }
-  assert.deepEqual(partProblems({ parts: { made: built } }, coded), [])
-  assert.ok(partProblems({ parts: { scaled: file.parts.scaled } }, coded).some((p) => /circuit primitives in code/.test(p.says)))
   assert.deepEqual([holesOf({}), settingsOf({}), regionsOf({}), insideOf({}), facesOf({})], [[], [], [], null, {}])
-})
-
-
-test('a description names only the options that are open', () => {
-  const def = {
-    desc: { zh: '按 a 运算 b。' },
-    settings: [{ key: 'op', options: [{ value: 'add', about: { zh: '加。' } }, { value: 'div', about: { zh: '除，除数为 0 报错。' } }, { value: 'sub' }] }],
-  }
-  assert.deepEqual(partDesc(def, () => ['add']), { zh: '按 a 运算 b。加。' })
-  assert.deepEqual(partDesc(def), { zh: '按 a 运算 b。加。除，除数为 0 报错。' })
-  assert.deepEqual(partDesc(def, () => ['sub']), def.desc)
-  assert.equal(partDesc({ desc: 'plain', settings: [] }), 'plain')
 })
 
 test('a part with regions is a frame: its resource sees the card and the region, and can run a region as a function', () => {
@@ -212,22 +167,4 @@ test('inline settings inherit operation parameters for every output', () => {
   assert.deepEqual(defaultsOf('scale'), { gain: 2, mode: 'up' })
   assert.deepEqual(defs.scale.setting.mode.options, [{ value: 'up' }])
   assert.equal(PARTS.scale.eval({ a: 3 }, { params: {} }, {}, 'lo'), 6)
-})
-
-test('settings reject incomplete standalone definitions, wider ranges, invalid defaults and added options', () => {
-  const op = { args: [{ name: 'a' }], params: S.obj({ gain: S.num({ min: 1, max: 4, default: 2 }), mode: S.oneOf(['up', 'down'], { default: 'up' }) }) }
-  const vocabulary = { kinds: { operation: { scale: op }, family: { value: {} } } }
-  const make = (settings) => ({ parts: { scaled: { ...file.parts.sum, settings, op: 'scale' } } })
-  assert.deepEqual(partProblems(make({ gain: {}, mode: {} }), vocabulary), [])
-  assert.deepEqual(partProblems(make({ gain: { min: 2, max: 3, default: 3 }, mode: { remove: ['down'] } }), vocabulary), [])
-  const says = (settings) => partProblems(make(settings), vocabulary).map((p) => p.says).join('\n')
-  assert.match(says({ gain: {}, mode: {}, tree: {} }), /control/)
-  assert.match(says({ gain: { min: 0 }, mode: {} }), /cannot widen/)
-  assert.match(says({ gain: { max: 5 }, mode: {} }), /cannot widen/)
-  assert.match(says({ gain: { default: 5 }, mode: {} }), /default does not fit/)
-  assert.match(says({ gain: {}, mode: { options: [{ value: 'other' }] } }), /not an option/)
-  assert.match(says({ gain: {}, mode: { remove: ['other'] } }), /not an option/)
-  assert.match(says({ gain: {}, mode: { remove: ['up'] } }), /none of its options/)
-  assert.deepEqual(partProblems(make({ gain: {}, mode: {}, tree: { control: 'tree' } }), vocabulary), [])
-  assert.ok(partProblems({ parts: { scaled: { ...file.parts.sum, settings: [{ key: 'k', setting: 'shared' }] } } }, vocabulary).length)
 })

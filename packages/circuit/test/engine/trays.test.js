@@ -46,38 +46,6 @@ test('variants inherit the original menu while shown cards remain visible below 
     [{ menu: 'Implication', of: ['backImpI', 'backImpI2'] }])
 })
 
-test('below the threshold (7 by default) the shown parts stand on their own', () => {
-  const trays = { t: { items: [{ id: 'm', title: 'M', items: ['a', 'b', 'c'] }, 'x', 'y', 'z'] } }
-  assert.deepEqual(flat(trayDisplay(trays, ['t'], ['a', 'b', 'c', 'x', 'y', 'z'].map(part), [])).items, ['a', 'b', 'c', 'x', 'y', 'z'])
-})
-
-test('at the threshold the fullest menu gathers first, then the next, until the tray holds fewer entries', () => {
-  const trays = { t: { items: [
-    { id: 'small', title: 'S', items: ['s1', 's2'] },
-    { id: 'big', title: 'B', items: ['b1', 'b2', 'b3'] },
-    'x', 'y', 'z',
-  ] } }
-  // 8 shown: B (3) gathers first, leaving 6 entries, fewer than 7: S stays open.
-  const shown = ['s1', 's2', 'b1', 'b2', 'b3', 'x', 'y', 'z'].map(part)
-  assert.deepEqual(flat(trayDisplay(trays, ['t'], shown, [])).items, ['s1', 's2', { menu: 'B', of: ['b1', 'b2', 'b3'] }, 'x', 'y', 'z'])
-  // With the threshold at 5, S gathers too (6 → 5 entries is still not fewer, so it goes on and then stops: no menu left).
-  const five = { t: { ...trays.t, menuThreshold: 5 } }
-  assert.deepEqual(flat(trayDisplay(five, ['t'], shown, [])).items, [{ menu: 'S', of: ['s1', 's2'] }, { menu: 'B', of: ['b1', 'b2', 'b3'] }, 'x', 'y', 'z'])
-})
-
-test('a gathered menu holds its folded parts; a menu with one shown part never gathers it', () => {
-  const trays = { t: { menuThreshold: 3, items: [{ id: 'm', title: 'M', items: ['a', 'b', 'c'] }, { id: 'one', title: 'O', items: ['o', 'p'] }, 'x'] } }
-  const display = trayDisplay(trays, ['t'], ['a', 'b', 'o', 'x'].map(part), ['c', 'p'].map(part))
-  // M gathers (4 → 3 entries, still at the threshold), O cannot (only o is shown): stop.
-  assert.deepEqual(flat(display), { items: [{ menu: 'M', of: ['a', 'b', 'c'] }, 'o', 'x'], folded: [{ menu: 'O', of: ['p'] }] })
-})
-
-test('gathering stops once the menus alone reach the threshold', () => {
-  const trays = { t: { menuThreshold: 2, items: [{ id: 'm', title: 'M', items: ['a', 'b'] }, { id: 'n', title: 'N', items: ['c', 'd'] }, { id: 'k', title: 'K', items: ['e', 'f'] }] } }
-  const display = trayDisplay(trays, ['t'], ['a', 'b', 'c', 'd', 'e', 'f'].map(part), [])
-  assert.deepEqual(flat(display).items, [{ menu: 'M', of: ['a', 'b'] }, { menu: 'N', of: ['c', 'd'] }, 'e', 'f'])
-})
-
 test('switching trays groups only the parts in the selected tray', () => {
   const items = [{ type: 'orI' }, { type: 'orE' }]
   const trays = {

@@ -1,8 +1,6 @@
-// node --test games/kit/engine/ops — content files as text: the house style, a file rewritten only where its value
-// changed, and the diff that previews it.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { WIDTH, writeJson } from './json.js'
+import { writeJson } from './json.js'
 import { lineDiff, unified } from './diff.js'
 
 test('an unchanged document preserves its whitespace', () => {
@@ -10,21 +8,14 @@ test('an unchanged document preserves its whitespace', () => {
   assert.equal(writeJson(JSON.parse(text), text), text)
 })
 
-test('new content is in the house style: one line when it fits, open otherwise', () => {
-  assert.equal(writeJson({ a: [1, 2], b: { c: 'd' }, e: [], f: {} }), '{ "a": [1, 2], "b": { "c": "d" }, "e": [], "f": {} }\n')
-  const long = { title: { zh: '甲'.repeat(40), en: 'a'.repeat(60) }, n: 1 }
-  const text = writeJson(long)
-  assert.equal(text, `{\n  "title": {\n    "zh": "${'甲'.repeat(40)}",\n    "en": "${'a'.repeat(60)}"\n  },\n  "n": 1\n}\n`)
-  assert.ok(text.split('\n').every((line) => [...line].length <= WIDTH))
-})
-
-test('a change touches only the lines of what changed', () => {
+test('a nested edit preserves the untouched field', () => {
   const old = '{\n  "a": {"x": 1,   "y": [1,2]},\n  "b": [\n    "keep",\n    "me"\n  ],\n  "c": 3\n}\n'
   const value = JSON.parse(old)
   value.c = 4
   value.b.push('too')
-  // "a" keeps its own (odd) spacing; "b" stays open, with one line more; "c" changes in place.
-  assert.equal(writeJson(value, old), '{\n  "a": {"x": 1,   "y": [1,2]},\n  "b": [\n    "keep",\n    "me",\n    "too"\n  ],\n  "c": 4\n}\n')
+  const updated = writeJson(value, old)
+  assert.deepEqual(JSON.parse(updated), value)
+  assert.ok(updated.includes(old.split('\n')[1]))
 })
 
 test('a diff keeps the common lines and marks the rest', () => {

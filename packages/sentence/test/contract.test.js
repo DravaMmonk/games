@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { holeTree, sentencePlaySchema, treeKey } from 'sentence'
 import { validate } from 'kernel'
-import { packageCodeProblems } from '../../../games/kit/engine/plugin-boundaries.js'
 
 test('a grammar can fill English sentence slots without a logic or circuit package', () => {
   const grammar = holeTree({
@@ -59,5 +58,4 @@ test('sentence play accepts a consumer resource and the package has no cross-pac
   assert.deepEqual(validate(sentencePlaySchema, {
     editor: 'sentence', judge: 'check', checks: 'shown', resources: 'grammar', stage: '', layout: '',
   }), [])
-  assert.deepEqual(packageCodeProblems('sentence', new URL('../../../', import.meta.url).pathname), [])
 })

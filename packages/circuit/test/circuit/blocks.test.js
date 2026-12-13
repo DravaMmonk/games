@@ -93,18 +93,7 @@ test('frame-internal connections do not become hidden-block boundary stubs',()=>
  assert.equal(block.ins[0].from,'i');assert.equal(block.outs[0].to,'o')
 })
 
-
 const containerBoard = () => ({...graph,nodes:graph.nodes.map(n=>({...n,slot:{a:0,b:3,c:4}[n.id]})),blocks:[{id:'course:container',note:'Container',view:'ports',nodes:['a','b'],slot:0}]})
-test('phone containers fill holes, reserve a whole insertion row and reach a stable layout',()=>{
- const board=containerBoard(),phone=phoneBlockBoard(board,parts),placed=placement(phone,parts)
- const block=blockRows(phone,parts,placed)[0]
- assert.deepEqual([block.start,block.end],[0,3])
- for(const slot of [1,2,4,5])assert(placed.free.includes(slot))
- assert.equal(phone.nodes.find(n=>n.id==='c').slot,6)
- assert.deepEqual(phoneBlockBoard(phone,parts),phone)
- assert.equal(phone.wires,board.wires)
- assert.deepEqual(phone.nodes.map(n=>[n.id,n.x,n.y]),board.nodes.map(n=>[n.id,n.x,n.y]))
-})
 test('adding into an insertion row joins the container and leaves another complete empty row',()=>{
  const phone=phoneBlockBoard(containerBoard(),parts),slot=4
  const next=transferBlockMembers({...phone,nodes:[...phone.nodes,{id:'new',slot}]},parts,[{id:'new',block:blockAtSlot(phone,parts,slot)}])

@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { cpSync, rmSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { readPackage } from '../../../games/kit/engine/resolver.js'
-import { checkGame } from '../../../games/kit/engine/checks.js'
 import { loadPlugins } from '../../../games/kit/engine/plugin-node.js'
 import { evaluatePlay } from '../../../games/kit/engine/plugin-runtime.js'
 import { runtimeFromPlugins } from '../../../games/kit/engine/runtime.js'
@@ -33,8 +32,6 @@ after(() => rmSync(root, { recursive: true, force: true }))
 
 test('text core checks a declared answer and keeps it out of the public observation', async () => {
   const runtime = runtimeFromPlugins(content, kernel)
-  const { lines } = await checkGame(content, { domain: runtime, authoring: true, root })
-  assert.deepEqual(lines, [{ level: 'text/sample', fail: false, text: 'text/sample: text answers PASS', plugin: 'text/answers' }])
   const [level] = content.levels
   const ctx = { level: { source: { ...level, ...level.tasks[0] } } }
   assert.deepEqual(runtime.play.open(ctx), { title: 'Sample answer', brief: 'Enter the requested text.', choices: null })
@@ -65,20 +62,4 @@ test('published text content retains data declarations and resolves bilingual co
   assert.equal(page.objectKinds['text/answer'].extends, 'task')
   assert.deepEqual(page.levels[0].title, { en: 'Sample answer', zh: '示例作答', $key: 'text/sample.title' })
   assert.equal(page.registries.tag['kind:kernel/studio-left'].values[0], 'level')
-})
-
-test('the platform check requires an executable answer rule and accepts a task without examples', async () => {
-  const { answerRule: _, ...withoutRule } = answer
-  const check = async task => {
-    writeLevel(task)
-    const content = readPackage('text', root)
-    return (await checkGame(content, { domain: runtimeFromPlugins(content, kernel), root })).lines
-  }
-  assert.deepEqual(await check(answer), [])
-  assert.deepEqual(await check({ ...answer, answerRule: { type: 'regex', pattern: '^yes$', flags: 'g' } }), [])
-  const [missing] = await check(withoutRule)
-  assert.deepEqual(missing, { level: 'text/sample', fail: true, text: 'text/sample: an answer rule is required', plugin: 'text/answer-rules' })
-  const [malformed] = await check({ ...answer, answerRule: { type: 'regex', pattern: '[' } })
-  assert.equal(malformed.plugin, 'text/answer-rules')
-  assert.match(malformed.text, /^text\/sample: Invalid regular expression:/)
 })

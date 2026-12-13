@@ -5,7 +5,6 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { runtimeOf, readPackage } from '../../../games/kit/engine/resolver.js'
-import { checkGame } from '../../../games/kit/engine/checks.js'
 import { lockTarget } from '../../../games/kit/engine/releases.js'
 import { packageLevel, packageLevelOrder } from '../../../games/kit/engine/package-play.js'
 import { contentAssets, CONTENT_FILE } from '../../../games/kit/app/content-assets.js'
@@ -38,7 +37,7 @@ function library() {
   return project
 }
 
-test('a parts-only package opens without a course, checks and writes its own log without a game', async () => {
+test('a parts-only package opens without a course and writes its own log without a game', async () => {
   const { root } = library()
   const ws = openPackage('library', root)
   const content = ws.content()
@@ -46,9 +45,6 @@ test('a parts-only package opens without a course, checks and writes its own log
   assert.deepEqual(content.levels, [])
   assert.equal('eras' in content, false)
   assert.equal('chapters' in content, false)
-  const domain = await runtimeOf(content)
-  const { lines } = await checkGame(content, { domain, root })
-  assert.deepEqual(lines.filter((line) => line.fail), [])
   adopt(ws, 'Start the independent library log.')
   const result = await runChangeset(ws, { ops: [{ op: 'parts.set', path: ['parts', 'apply', 'desc'], value: 'Use the implication rule.' }] }, { write: true, check: false })
   assert.equal(result.ok, true, result.problems.join('\n'))
@@ -157,44 +153,11 @@ test('a standalone machine reference runs its bound rules in a task without boun
   }))
   const content = readPackage(id, root)
   const domain = await runtimeOf(content)
-  const { lines } = await checkGame(content, { domain, root, authoring: true })
-  assert.deepEqual(lines.filter(line => line.fail), [])
   const shell = packageLevel(content, `${id}/suppose`)
   const { logic } = domain.forContent(shell).spec(shell)
   const [caller] = logic.LEVELS[0].tasks
   assert.equal(Boolean(caller.directRuleCards), false)
   assert.equal(runMachine(caller, caller.solution).pass, true)
-})
-
-test('a levels-only package plays dependency parts and checks references and naive answers independently', async () => {
-  const { root, put } = library()
-  put('packages/problems/package.json', { kind: 'lib', version: '1.0.0', kernel: '^0.0.0', uses: { library: '^1.0.0', circuit: '^0.0.0', logic: '^0.0.0', qed: '^0.0.0' } })
-  put('packages/problems/levels/implication.json', {
-    title: 'Implication', after: 'Use the implication.', tasks: [{ id: 'solve', kind: 'logic/proof',
-      tests: [{ premises: { p: 'A → B', q: 'A' }, goal: 'B' }], cases: [{ A: 'A', B: 'B' }],
-      solution: ['m = library/apply(p, q)', 'goal <- m'], naive: ['goal <- q'],
-      brief: 'Prove B.', hint: ['Apply the implication.'],
-    }],
-  })
-  lockTarget({ kind: 'package', id: 'problems' }, root)
-  const content = readPackage('problems', root)
-  const domain = await runtimeOf(content)
-  const check = async () => (await checkGame(content, { domain, authoring: true, root })).lines
-  const lines = await check()
-  assert.deepEqual(lines.filter(l => l.fail), [])
-  assert.deepEqual(lines.filter(l => l.level === 'problems/implication'), [
-    { level: 'problems/implication', fail: false, text: 'problems/implication Implication: solution PASS [1 steps]' },
-    { level: 'problems/implication', fail: false, text: '  naive fails' },
-  ])
-  const [task] = content.levels[0].tasks
-  const { naive } = task
-  task.naive = task.solution
-  assert.deepEqual((await check()).filter(l => l.fail), [
-    { level: 'problems/implication', fail: true, text: '  naive PASSES (bad)' },
-  ])
-  task.naive = naive
-  content.levels[0].gives = ['library/missing']
-  assert.ok((await check()).some(l => l.fail && /library\/missing/.test(l.text)))
 })
 
 test('package dependencies are readable while only the selected layer can be edited', async () => {
@@ -216,7 +179,6 @@ test('package dependencies are readable while only the selected layer can be edi
   assert.equal(readPackage('extra', root).partDefs.parts['library/apply'].desc, 'Local override')
   assert.deepEqual(readLog(openPackage('library', root)), [])
 })
-
 
 test('symbol files, wording, typed tags and overrides use symbols throughout authoring', async () => {
   const { root, put } = library()

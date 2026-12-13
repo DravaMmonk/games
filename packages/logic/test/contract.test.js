@@ -5,7 +5,6 @@ import { proofsRoot } from '../../qed/test/fixture.js'
 import { readPackage } from '../../../games/kit/engine/resolver.js'
 import { packageLevel } from '../../../games/kit/engine/package-play.js'
 import { loadPlugins } from '../../../games/kit/engine/plugin-node.js'
-import { runtimeFromPlugins } from '../../../games/kit/engine/runtime.js'
 
 let fixture
 before(() => { fixture = proofsRoot() })
@@ -16,10 +15,6 @@ test('logic core checks a standalone proof and exposes deterministic work and bl
   const shell = packageLevel(readPackage(id, root), `${id}/apply`)
   const task = shell.levels[0].tasks[0]
   const kernel = await loadPlugins(shell, root)
-  const runtime = runtimeFromPlugins(shell, kernel)
-  assert.deepEqual(await runtime.validate(runtime.spec(shell)), [{
-    level: `${id}/apply`, fail: false, text: `${id}/apply Apply: solution PASS [2 steps]`,
-  }])
   const protocol = kernel.tables.play.get(task.kind)
   const context = { content: shell, task }
   const reference = protocol.read(task.solution, context)

@@ -17,12 +17,13 @@ npm run dev
 | 目的 | 命令 | 注意事项 |
 | --- | --- | --- |
 | 读一关 | `npm run --silent inspect -- state-graph level=state-graph/trace` | 适合查看装配后文字和引用 |
-| 验证一个作品 | `npm run check -- --game state-graph --authoring` | 先重建到临时目录核对插图，再查作品 |
+| 验证一个作品 | `npm run check -- --game state-graph --authoring` | 按需核对作品内容与参考解 |
 | 验证一个包 | `npm run check -- --package tick --authoring` | 还需检查使用该包的作品 |
 | 静态检查 | `npm run lint`、`npm run lint:kit` | 分别看站点和内核、包代码 |
-| 目录与回归 | `npm run words -- --check`、`npm test` | 与[测试工作流](../.github/workflows/test-kit.yml)对照 |
+| 引擎回归 | `npm test` | [测试工作流](../.github/workflows/test-kit.yml)只运行装配和基本行为测试 |
+| 按需核对词条与插图 | `npm run words -- --check`、`npm run figures -- --check` | 独立于常驻测试 |
 | 更新插图 | `npm run figures` | 重新写入生成文件，检查差异后提交 |
-| 生产检查 | `npm run check` | 检查全部可发现目标。深度教学评估见[验收说明](../games/design/rules-and-checks.md) |
+| 启动检查 | `npm run check` | 装配可发现的作品和包，加载运行时与视图。教学评估见[验收说明](../games/design/rules-and-checks.md) |
 
 缺少 `espree` 或 `esbuild` 时先确认在 `site/` 安装了含开发工具的锁定依赖。若 `kernel` 导入失败，优先使用已有 npm 脚本，它们会注册公共模块入口。同名包和作品用 `--package` 与 `--game` 区分。
 
@@ -45,7 +46,7 @@ npm run test:panels
 npm run test:assembly
 ```
 
-大厅测试包含卡通、简约和夜间主题、静音与音量、错答与锁定音效、系列和章节跳转、关卡侧栏、直接进关、继续关卡、收起题面、提示、找路、真值表改错、图像电路、提交后查看结果、另存电路、导入导出与无效文件保护、接线显示、托盘、详情返回和撤销。默认宽度为 1366 和 390，可以通过环境变量 WIDTHS 指定逗号分隔的宽度。固定栏测试使用长电路检查到顶、到底时的自动收展和验证期间的监视锁定。在真实触屏设备上还需复核手指遮挡、浏览器地址栏收起、安全区与软键盘。
+大厅测试包含卡通、简约和夜间主题、静音与音量、错答与锁定提示、系列和章节跳转、关卡侧栏、直接进关、继续关卡、收起题面、提示、找路、真值表改错、图像电路、提交后查看结果、另存电路、导入导出与无效文件保护、接线显示、托盘、详情返回和撤销。默认宽度为 1366 和 390，可以通过环境变量 WIDTHS 指定逗号分隔的宽度。固定栏测试使用长电路检查到顶、到底时的自动收展和验证期间的监视锁定。在真实触屏设备上还需复核手指遮挡、浏览器地址栏收起、安全区与软键盘。
 
 托管时，完整发布 `dist-games/` 中的大厅、共享资源和各作品子目录。将站点入口指向该目录里的 `index.html`。
 

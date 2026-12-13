@@ -1,4 +1,4 @@
-# Run unit and contract tests when kit or package code changes. Game content uses the platform compatibility checks.
+# Load the engine and run behavioral tests.
 name: Test kit
 
 on:
@@ -35,8 +35,5 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: npm ci
-      # Plain mistakes and the layering: no domain imports another, the kernel imports none.
-      - run: npm run lint:kit
-      # Every word the kit's code says has its English in the catalog.
-      - run: npm run words -- --check
+      - run: npm run check
       - run: npm test

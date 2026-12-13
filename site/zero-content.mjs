@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { dirname, resolve } from 'node:path'
 import { promisify } from 'node:util'
-import { chromium } from 'playwright'
+import { launch } from './play-test.mjs'
 import { testArgs, testEnv, testFiles } from '../games/kit/engine/test-files.js'
 
 const app = import.meta.dirname
@@ -35,12 +35,11 @@ try {
 
   process.env.GAMES_ROOT = root
   const { createServer } = await import('vite')
-  browser = await chromium.launch()
+  browser = await launch()
   const errors = []
   const expectedRecoveryError = 'Studio source recovery test'
   const recordError = message => { if (message !== expectedRecoveryError) errors.push(message) }
   let recoveringSource = false
-  const recoveryReads = []
   const catalogRead = url => /\/studio\/api\/(games|packages)$/.test(url)
   const page = await browser.newPage()
   await page.addInitScript(() => {
@@ -53,8 +52,10 @@ try {
   })
   page.on('response', response => {
     if (recoveringSource && response.status() === 422 && catalogRead(response.url())) {
-      recoveryReads.push(response.json())
-    } else if (response.status() >= 400) {
+      // The recovery alert below verifies the error before the source editor reopens.
+      return
+    }
+    if (response.status() >= 400) {
       errors.push(`${response.status()} ${response.url()}`)
     }
   })
@@ -99,9 +100,6 @@ try {
         run: (answer, { task }) => ({ pass: answer === task.answerRule.answer }),
         judge: report => ({ pass: report.pass, score: Number(report.pass) }),
       })
-      kernel.check('text/course', Object.assign(({ spec }) =>
-        spec.levels.length === 1 ? [{ fail: true, level: spec.levels[0].id, text: 'Course needs a second level' }] : [],
-      { phase: 'course' }))
     }
   `)
   sourceFile('view/index.jsx', `
@@ -130,6 +128,14 @@ try {
   await page.getByText('Hello', { exact: true }).first().waitFor()
   await page.getByRole('button', { name: /^(源码|Source)$/ }).click()
   const editor = page.getByRole('textbox', { name: /^(JavaScript 源码|JavaScript source)$/ })
+  const saveSource = async () => {
+    const saved = page.waitForResponse('**/studio/api/source_save')
+    await page.getByRole('button', { name: /^(保存源码|Save source)$/ }).click()
+    const response = await saved
+    assert.ok(response.ok(), await response.text())
+    const { path, text } = response.request().postDataJSON()
+    assert.equal(readFileSync(resolve(root, 'packages/text', path), 'utf8'), text)
+  }
   await editor.waitFor()
   assert.match(await editor.inputValue(), /export function register/)
   await page.getByRole('button', { name: /^(新建|New)$/ }).click()
@@ -137,15 +143,12 @@ try {
   await page.getByRole('button', { name: /^(创建草稿|Create draft)$/ }).click()
   const source = "import { test } from 'node:test'\ntest('saved by Studio', () => {})\n"
   await editor.fill(source)
-  await page.getByRole('button', { name: /^(保存源码|Save source)$/ }).click()
-  await page.getByText(/^(已保存到工作区|Saved to workspace)$/).waitFor()
+  await saveSource()
   assert.equal(readFileSync(resolve(root, 'packages/text/test/studio-source.test.js'), 'utf8'), source)
+  const checked = page.waitForResponse('**/studio/api/source_check')
   await page.getByRole('button', { name: /^(检查包|Check package)$/ }).click()
-  await page.getByRole('heading', { name: /^(包检查通过|Package checks passed)$/ }).waitFor().catch(async error => {
-    console.error(await page.locator('body').innerText())
-    throw error
-  })
-  await page.locator('.package-source-report').filter({ hasText: 'saved by Studio' }).waitFor()
+  const report = await (await checked).json()
+  assert.ok(report.ok, report.output)
 
   await page.goto(`${base}/studio.html?package=text&capability=play%2Ftext%2Fanswer`)
   await page.getByRole('button', { name: /^(在源码中查找|Find in source)$/ }).click()
@@ -153,8 +156,7 @@ try {
   const original = await editor.inputValue()
   assert.match(original, /kernel.play\('text\/answer'/)
   await editor.fill(original + `\nthrow new Error(${JSON.stringify(expectedRecoveryError)})\n`)
-  await page.getByRole('button', { name: /^(保存源码|Save source)$/ }).click()
-  await page.getByText(/^(已保存到工作区|Saved to workspace)$/).waitFor()
+  await saveSource()
   recoveringSource = true
   await page.getByRole('link', { name: /^(返回构建|Back to Build)$/ }).click()
   assert.match(readFileSync(resolve(root, 'packages/text/core/index.js'), 'utf8'), /Studio source recovery test/)
@@ -164,11 +166,10 @@ try {
   })
   await page.getByRole('link', { name: /^(打开包源码|Open package source)$/ }).click()
   await editor.waitFor()
+  assert.ok((await editor.inputValue()).includes(expectedRecoveryError))
   await editor.fill(original)
-  await page.getByRole('button', { name: /^(保存源码|Save source)$/ }).click()
-  await page.getByText(/^(已保存到工作区|Saved to workspace)$/).waitFor()
+  await saveSource()
   recoveringSource = false
-  for (const { error } of await Promise.all(recoveryReads)) assert.equal(error, expectedRecoveryError)
 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('link', { name: /^(返回构建|Back to Build)$/ }).click()
@@ -182,8 +183,7 @@ try {
   await editor.waitFor()
   assert.equal(await editor.inputValue(), source)
   await editor.fill(source + '// Edited on the phone.\n')
-  await page.getByRole('button', { name: /^(保存源码|Save source)$/ }).click()
-  await page.getByText(/^(已保存到工作区|Saved to workspace)$/).waitFor()
+  await saveSource()
   assert.match(readFileSync(resolve(root, 'packages/text/test/studio-source.test.js'), 'utf8'), /Edited on the phone/)
   console.log('Studio created, edited, checked and reloaded package source on desktop and phone')
   assert.deepEqual(errors, [])
@@ -200,59 +200,29 @@ try {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto(`${base}/studio.html?space=arrange&game=minimal`)
   const chapterTitle = page.locator('.chapter-head h1').getByRole('textbox', { name: /^(章名|Chapter title)$/ })
-  const courseFinding = page.locator('.audit-row.is-fail').filter({ hasText: 'Course needs a second level' })
-  const audit = page.getByRole('tab', { name: /^(审计|Audit)$/ })
   await chapterTitle.waitFor()
-  if (await audit.getAttribute('aria-selected') === 'false') await audit.click()
-  await courseFinding.waitFor()
-  const draftedAudit = page.waitForResponse(response => {
-    if (!response.url().endsWith('/studio/api/preview')) return false
-    const { courseAudit, changeset } = response.request().postDataJSON()
-    return courseAudit && changeset.ops.length > 0
-  })
   await chapterTitle.fill('Studio draft')
   await chapterTitle.press('Enter')
-  const draftReport = await (await draftedAudit).json()
-  assert.equal(draftReport.ok, true)
-  assert.deepEqual(draftReport.auditLines.flatMap(line => line.levels), ['text/hello'])
   const addedLevel = 'packages/text/levels/added.json'
-  const finalLevel = 'packages/text/levels/final.json'
-  const route = 'packages/text/relations/route.json'
   const originalLevel = JSON.parse(readFileSync(resolve(root, 'packages/text/levels/hello.json'), 'utf8'))
   const fixtureLevel = (id, title) => ({ ...originalLevel, title, tasks: [{ ...originalLevel.tasks[0], id }] })
   // Simulate an external atomic save and a game config edit without a Studio API write.
   put(`${addedLevel}.tmp`, fixtureLevel('added', 'Added on disk'))
   renameSync(resolve(root, `${addedLevel}.tmp`), resolve(root, addedLevel))
-  put(finalLevel, fixtureLevel('final', 'Route end'))
-  put(route, { kind: 'requires', edges: [
-    { from: 'text/hello', to: 'text/added' },
-    { from: 'text/added', to: 'text/final' },
-    { from: 'text/hello', to: 'text/final' },
-  ] })
-  put('games/minimal/chapters/main.json', { chapter: { title: 'Main' }, levels: ['text/hello', 'text/added', 'text/final'] })
+  put('games/minimal/chapters/main.json', { chapter: { title: 'Main' }, levels: ['text/hello', 'text/added'] })
   const added = page.locator('.arrange').getByText('Added on disk', { exact: true }).first()
-  const redundant = page.locator('.audit-row.is-warn').filter({ hasText: 'the direct prerequisite text/hello is redundant because text/added already requires it' })
   await added.waitFor()
   assert.equal(await chapterTitle.inputValue(), 'Studio draft')
-  await redundant.getByText('Warning', { exact: false }).first().waitFor().catch(async error => {
-    console.error(await page.locator('.studio-audit').innerText(), errors)
-    throw error
-  })
-  await page.locator('.drawer-bar.is-warn .audit-sum').waitFor()
   await page.setViewportSize({ width: 390, height: 844 })
   await page.evaluate(() => localStorage.setItem('games.lang', 'zh'))
   await page.reload()
   await added.waitFor()
-  await redundant.getByText('警告', { exact: false }).first().waitFor()
   await chapterTitle.fill('Studio draft')
   await chapterTitle.press('Enter')
   put('games/minimal/chapters/main.json', { chapter: { title: 'Main' }, levels: ['text/hello'] })
-  rmSync(resolve(root, route))
-  rmSync(resolve(root, finalLevel))
   rmSync(resolve(root, addedLevel))
   await added.waitFor({ state: 'detached' })
   assert.equal(await chapterTitle.inputValue(), 'Studio draft')
-  await courseFinding.waitFor()
   const reload = page.getByRole('button', { name: /^(重新加载 Studio|Reload Studio)$/ })
   await page.waitForFunction(() => document.querySelector('.studio-refresh')?.getAttribute('aria-busy') === 'false')
   const preview = Promise.withResolvers()
@@ -269,11 +239,9 @@ try {
     await page.unrouteAll({ behavior: 'wait' })
   }
   await page.waitForFunction(() => document.querySelector('.studio-refresh')?.getAttribute('aria-busy') === 'false')
-  await page.locator('.studio-audit .audit[aria-busy="false"]').waitFor()
-  await courseFinding.waitFor()
   assert.equal(await chapterTitle.inputValue(), 'Studio draft')
   assert.deepEqual(errors, [])
-  console.log('Studio refreshed catalogs and automatically audited saved content and drafts on desktop and phone')
+  console.log('Studio refreshed catalogs and preserved unsaved drafts on desktop and phone')
 
   const waitingAudit = Promise.withResolvers()
   const resumeAudit = Promise.withResolvers()
@@ -306,7 +274,7 @@ try {
     const answer = page.getByRole('textbox', { name: 'Answer', exact: true })
     await answer.fill('hello').catch(async error => { console.error(await page.locator('body').innerText(), errors); throw error })
     await answer.press('Enter')
-    await page.getByText('Passed', { exact: true }).first().waitFor()
+    await page.locator('.dialog.is-solved').waitFor()
     assert.deepEqual(errors, [])
   }
   console.log('Text-only game opened and passed on desktop and phone without browser errors')

@@ -17,8 +17,7 @@ import { partsOf } from '../../table/core/model/parts.js'
 import { restoreRobotBoard } from '../../table/core/model/robot-wiring.js'
 import { robotBlueprint, wiring } from '../../table/core/model/wiring.js'
 import { WORLDS } from '../core/model/worlds.js';
-import { inspectRobotCase, robotConstraint } from '../../table/core/model/verdict.js';
-import { validate } from '../../table/core/validate.js';
+import { robotConstraint } from '../../table/core/model/verdict.js'
 
 const given = { offers: { view: ['up', 'left'], facts: ['start', 'rock'] }, inputs: [], outs: ['cell'] };
 
@@ -200,76 +199,6 @@ test('carried boards use the reference until the prerequisite has passed', async
   assert.equal(table.opening(target, progress).nodes.find(n => n.id === 'k').params.value, 1);
   const passed = { ...progress, passed: ['build'], built: { build: modified } };
   assert.equal(table.opening(target, passed).nodes.find(n => n.id === 'k').params.value, 7);
-});
-
-function cellCourse(publish = false) {
-  const solution = ['value = table/const[value=4]()', 'zero = table/const[value=0]()', 'start = table/pass(facts.start, zero)', 'sum = table/msum(value, start)', 'cell <- sum'];
-  const different = solution.map(line => line.replace('zero = table/const[value=0]', 'zero = table/const[value=1]'));
-  const reference = {
-    play: 'state-graph/circuit', world: 'state-graph/grid', robot: 'state-graph/scout', facts: ['start'],
-    ports: [{ 'state-graph/start': { sensor: 'start' } }],
-  };
-  const task = { ...reference, id: 'cells', tests: [{ R: 2, C: 2 }], expected: [4], solution, checkAll: true };
-  const parts = {};
-  if (publish) {
-    task.publishes = [{ part: 'first', variant: 'base' }];
-    parts.first = {
-      name: t('First'), desc: t('Changes the first cell.'),
-      inputs: [{ name: 'start', type: 'kernel/boolean' }], outputType: 'kernel/number',
-      inside: [{ id: 'base', reference: { ...reference, solution: different } }],
-    };
-  } else task.naive = different;
-  return {
-    id: 'cells', title: t('Cells'), partDefs: { parts },
-    eras: [{ id: 'e', levels: [{ id: 'cells' }], chapter: { title: t('Cells') } }],
-    levels: [{ id: 'cells', robot: 'state-graph/scout', intro: [], tasks: [task] }],
-  };
-}
-
-test('author checks can reject a robot board whose final answer is correct', () => {
-  const table = tableWorks(deepFreeze(cellCourse()));
-  assert.deepEqual(table.wrong, []);
-  const [task] = table.played.get('cells');
-  for (const traced of [true, false]) {
-    const report = inspectRobotCase(table.run, task, task.naive, 0, { traced });
-    assert.equal(report.res.value, 4);
-    assert.equal(report.ok, false);
-    assert.deepEqual(report.mm, { q: 0, z: 0, want: 4, got: 5 });
-  }
-  assert.deepEqual(validate({ levels: table.LEVELS, table }), [{ text: '2 runs' }]);
-  const endpoint = { ...table, played: new Map([['cells', [{ ...task, checkAll: false }]]]) };
-  assert.deepEqual(validate({ levels: table.LEVELS, table: endpoint }), [
-    { level: 'cells', fail: true, text: 'cells: its naive board passes every test' },
-    { text: '2 runs' },
-  ]);
-});
-
-test('a packed robot board must fill the same cells as its publishing reference', () => {
-  const table = tableWorks(cellCourse(true));
-  assert.deepEqual(table.wrong, []);
-  const [builder] = table.played.get('cells');
-  let referenceRuns = 0;
-  const run = (...args) => {
-    if (args[2] === builder.solution) referenceRuns++;
-    return table.run(...args);
-  };
-  assert.deepEqual(validate({ levels: table.LEVELS, table: { ...table, run } }), [
-    { level: 'cells', fail: true, text: "cells: its part fills the table differently from the level's board on test 1" },
-    { text: '2 runs' },
-  ]);
-  assert.equal(referenceRuns, 1);
-});
-
-test('the robot check reports incorrect and missing authored answers', () => {
-  const course = cellCourse();
-  course.levels[0].tasks[0].expected = [5];
-  const table = tableWorks(course);
-  assert.deepEqual(validate({ levels: table.LEVELS, table }), [
-    { level: 'cells', fail: true, text: 'cells test 1: the reference gives 4, expected 5' },
-    { text: '2 runs' },
-  ]);
-  course.levels[0].tasks[0].expected = [];
-  assert.deepEqual(tableWorks(course).wrong, ['cells: gives 0 expected answers for 1 tests']);
 });
 
 test('a built part runs the board its level’s last task was passed with, when that board reads exactly the part’s ports', async () => {

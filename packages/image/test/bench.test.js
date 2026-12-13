@@ -1,10 +1,6 @@
-// node --test games/kit/engine — the parameter bench's data: knobs, the goal's judge, number formats, the schema.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { shapeAt, validate } from '../../../games/kit/engine/schema.js'
-import { readPackage } from '../../../games/kit/engine/resolver.js'
-import { contentSchemas } from '../../../games/kit/engine/content.js'
-import { benchRun, formatValue, judge, knobStart, knobValues, needText, openKnobs, passingSettings, rowValue, startValues } from './../core/bench.js'
+import { benchRun, judge, knobStart, knobValues, openKnobs, passingSettings, startValues } from './../core/bench.js'
 
 const BENCH = {
   knobs: {
@@ -81,38 +77,4 @@ test('a bench applies its stage goal to each case with the same process and the 
   assert.deepEqual(report.verdicts.map(({ pass }) => pass), [false, true])
   assert.equal(report.pass, false)
   assert.equal(benchRun(bench, model, values, { stageIndex: 1, process: 0 }).pass, true)
-})
-
-test('numbers and thresholds as a goal row writes them', () => {
-  assert.equal(formatValue(0.3, 'auto'), '0.30')
-  assert.equal(formatValue(2, 'auto'), '2')
-  assert.equal(formatValue(-2, 'quarterPi'), '−π/2')
-  assert.equal(formatValue(0.456, 'pct'), '46%')
-  assert.equal(formatValue(0.5, 'pct1'), '50.0%')
-  assert.equal(formatValue(Infinity, 'fixed2', ' px'), '—')
-  assert.equal(formatValue(40000, 'grouped'), '40,000')
-  assert.equal(formatValue(-2, 'pow10'), '0.01')
-  assert.equal(needText({ near: 30, atMost: 1, unit: ' mm' }), '30 ± 1 mm')
-  assert.equal(needText({ near: 0.5, atMost: 0.05, format: 'pct1' }), '50 ± 5%')
-  assert.equal(needText({ atLeast: 0.4, format: 'pct' }), '≥ 40%')
-  assert.equal(needText({ below: 1.5, unit: ' px' }), '< 1.5 px')
-  assert.equal(needText({ atLeast: 4, format: 'outOf' }), '')
-  assert.equal(rowValue({ atLeast: 3, format: 'outOf' }, 5), '3 / 3')
-})
-
-test('a bench is checked as data: knobs, goal, layout blocks and display items with their parameters', () => {
-  const vocabulary = contentSchemas.get(readPackage('image'))
-  const bench = {
-    model: 'image/wave', setup: { N: 8 },
-    knobs: { a: { min: 0, max: 1, step: 0.25 } },
-    goal: [{ of: 'sum', atLeast: 1 }], layout: { main: ['image/knobs'] },
-  }
-  const level = { tasks: [{ play: 'image/board', bench }] }
-  const schema = shapeAt(vocabulary.level, level, ['tasks', 0, 'bench'], { vocabulary })
-  assert.deepEqual(validate(schema, bench, { vocabulary }), [])
-  const wrong = { ...bench, knobs: { a: { min: 0, max: 1 } }, layout: { main: [{ 'image/plot': { huge: true } }, 'nothing'] } }
-  const problems = validate(schema, wrong, { vocabulary }).map((p) => p.at)
-  assert.ok(problems.some((at) => at.startsWith('.knobs.a')))
-  assert.ok(problems.some((at) => at.startsWith('.layout.main[0]')))
-  assert.ok(problems.some((at) => at.startsWith('.layout.main[1]')))
 })

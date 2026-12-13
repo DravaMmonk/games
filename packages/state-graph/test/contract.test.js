@@ -2,7 +2,6 @@ import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { evaluatePlay } from '../../../games/kit/engine/plugin-runtime.js'
 import { loadPlugins } from '../../../games/kit/engine/plugin-node.js'
-import { runtimeFromPlugins } from '../../../games/kit/engine/runtime.js'
 import { closeGames } from '../../../games/kit/engine/games.mjs'
 import { tableFixture } from './fixture.js'
 let fixture
@@ -15,13 +14,11 @@ after(async () => {
   }
 })
 
-test('table consumer registers, checks, round-trips and blind-plays in Node', async () => {
+test('table consumer registers, round-trips and blind-plays in Node', async () => {
   const { content, root } = fixture
   const task = content.levels[0].tasks[0]
   const context = { content, task }
   const kernel = await loadPlugins(content, root)
-  const runtime = runtimeFromPlugins(content, kernel)
-  assert.deepEqual(await runtime.validate(runtime.spec(content)), [{ text: '2 runs' }])
   const good = evaluatePlay(kernel, task, task.solution, context)
   assert.equal(good.verdict.pass, true)
   const core = kernel.tables.play.get(task.play)

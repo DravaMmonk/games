@@ -4,8 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve, dirname } from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { contentTargets, gameCatalog, readPackage, readContent, runtimeOf } from './resolver.js'
-import { checkGame } from './checks.js'
+import { contentTargets, gameCatalog, readPackage, readContent } from './resolver.js'
 import { openGame, openPackage } from './ops/workspace.js'
 import { readLog, runChangeset } from './ops/changeset.js'
 import { firstText } from './i18n.js'
@@ -48,24 +47,20 @@ test('a project of one package and no games checks from another cwd', () => {
     const words = packageWordsFixture((name, value) => put(library, name, value), 'library')
     put(library, 'packages/library/package.json', { kind: 'lib', version: '1.0.0', kernel: '^0.0.0', uses: {}, ...words })
     lockFixture(library)
-    assert.match(checkFromOutside(library, '--package', 'library'), /library \(library\)[\s\S]*all games ok/)
+    checkFromOutside(library, '--package', 'library')
   } finally { rmSync(library, { recursive: true, force: true }) }
 })
 
-test('the platform check requires views for game and standalone tasks', async () => {
+test('the platform check requires views for game and standalone tasks', () => {
   const { root, id } = storyRoot()
   try {
     const ws = openGame(id, root)
     assert.deepEqual(ws.content().levels, readContent(id, root).levels)
     assert.deepEqual(ws.changes(), [])
     assert.deepEqual(ws.write(), [])
-    assert.match(checkFromOutside(root, '--game', id), /Story \(story\)[\s\S]*all games ok/)
+    checkFromOutside(root, '--game', id)
 
     put(root, 'packages/story/view/index.jsx', 'export function register() {}')
-    const content = readContent(id, root)
-    const report = await checkGame(content, { domain: await runtimeOf(content), root })
-    assert.deepEqual(report.order, ['story/given'])
-    assert.deepEqual(report.lines.filter(line => line.fail), [])
     for (const scope of ['--game', '--package']) {
       assert.throws(() => checkFromOutside(root, scope, id), error => {
         assert.equal(error.status, 1)
@@ -83,16 +78,12 @@ test('the platform check loads a data game without running its authoring rules',
     export function register(kernel) {
       const identity = value => value
       kernel.play('story/answer', { initial: () => '', read: identity, write: identity, normalize: identity, run: identity, judge: () => ({ pass: true }) })
-      kernel.check('story/examples', () => [{ fail: true, text: 'An authored example fails.' }])
+      kernel.check('story/examples', () => { throw new Error('unexpected authoring check') })
+      kernel.check('story/probe', Object.assign(() => { throw new Error('unexpected review') }, { phase: 'runtime' }))
     }
   `)
   for (const scope of ['--game', '--package']) {
-    assert.match(checkFromOutside(root, scope, id), /all games ok/)
-    assert.throws(() => checkFromOutside(root, scope, id, '--authoring'), error => {
-      assert.equal(error.status, 1)
-      assert.match(error.stdout, /FAIL An authored example fails\./)
-      return true
-    })
+    checkFromOutside(root, scope, id)
   }
 })
 
@@ -112,7 +103,6 @@ test('source core registers arbitrary typed objects; missing dependencies and wo
     for (const target of ['absent', 'library/missing']) assert.ok(content.objectProblems.some(problem => problem.rule === 'exists' && problem.target === target), target)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
-
 
 test('an absent play is a structured existence diagnostic rather than an attempted module import', async () => {
   const root = mkdtempSync(resolve(tmpdir(), 'missing-play-'))

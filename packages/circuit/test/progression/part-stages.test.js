@@ -10,8 +10,8 @@ import { partStages, progressMeaning } from '../../core/progression/index.js'
 import { stageForSettings } from '../../core/progression/part-stages.js'
 import { partDefinition, stagedDefinition, holds } from '../../core/index.js'
 import { withDefinitions } from '../../view/defined.js'
-import { defineParts, partProblems } from '../../core/index.js'
-import { audit, defineCourse } from '../../core/progression/index.js'
+import { defineParts } from '../../core/index.js'
+import { defineCourse } from '../../core/progression/index.js'
 import { contentCourse } from '../../core/course-model.js'
 import { boardView } from '../../core/index.js'
 import { referenceResolver, expandRelations } from "../../../../games/kit/engine/objects.js"
@@ -111,15 +111,6 @@ test('part tags expand stages while replaces accepts only distinct base parts', 
   assert.ok(problems.some(problem => /only links different base parts/.test(problem.says)))
 })
 
-test('all stage settings are checked against their operation and empty output maps fail', () => {
-  const vocabulary = { kinds: { operation: operations, family: { 'toy/family': {} } } }
-  const stages = definition => progressMeaning.validate({ content: { levels: [], registries: { 'progress/policy': { parts: { kind: 'circuit/part', checks: ['stages'] } } }, partDefs: { parts: { scale: definition } } }, vocabulary })
-  assert.deepEqual(stages(part), [])
-  const invalid = { ...part, stages: [{ id: 'invalid', settings: { gain: { max: 9 } } }] }
-  assert.ok(stages(invalid).some(problem => /cannot widen/.test(problem.says)))
-  assert.ok(partProblems({ parts: { scale: { ...partStages({ scale: part }).get('scale').definition, op: {} } } }, vocabulary).some(problem => /at least one output/.test(problem.says)))
-})
-
 test('earned stage flags upgrade the same card without changing its saved identity', () => {
   const course = defineCourse({ levels: [{ id: 'only' }], primitives: ['scale'],
     parts: { scale: { stages: [{ id: 'advanced', desc: 'Advanced scale.' }] } },
@@ -137,12 +128,4 @@ test('a level award waits for its final task to pass', () => {
   const course = contentCourse(withProgressFixture(content))
   assert.deepEqual(course.awards({ id: 'only', task: 1 }), [])
   assert.deepEqual(course.awards({ id: 'only', task: 2 }), ['advanced'])
-})
-
-test('the course audit requires a provider for each tray stage', () => {
-  const options = { levels: [{ id: 'only' }], primitives: ['scale'],
-    parts: { scale: { stages: [{ id: 'advanced' }] } }, trays: { main: { items: ['advanced'] } },
-    adds: () => ['scale'], builds: () => [], needs: () => null }
-  assert.equal(audit(defineCourse(options)).some(problem => problem.part === 'advanced' && problem.rule === 'tray-unmet'), true)
-  assert.equal(audit(defineCourse({ ...options, opens: () => ['advanced'] })).some(problem => problem.rule === 'tray-unmet'), false)
 })

@@ -61,7 +61,6 @@ test('a text course configures inline stages and grants by object type without c
   assert.equal(progress({ passed: ['story/given'], solved: [] }).stage('entry', 'story/bonus').id, 'story/bonus')
   assert.deepEqual(progress({ passed: [], solved: ['story/given'] }).grants('entry'), { awards: ['story/bonus'], introduced: ['story/given'] })
   assert.deepEqual(progress({ passed: [], solved: ['story/given'] }).grants('level').awards, [])
-  assert.deepEqual(progressMeaning.contentChecks({ content }), [])
   const stages = progressMeaning.studio.stages
   assert.deepEqual(stages(content, 'entry', 'story/given'), [
     { id: 'story/learned', index: 1, title: 'Clue unlocked', path: ['stages', 0] },

@@ -33,8 +33,7 @@
 .game [data-panel-scroll]:not([data-pan-task]) > .play-mission[aria-hidden] {
   visibility: hidden;
 }
-/* Even a board with a single part can scroll by exactly one brief.
-   Selection tools own ::after and may appear without changing this floor. */
+/* Even a board with a single part can scroll by exactly one brief. */
 .game [data-panel-scroll]:not(:has(> [data-pinned]))::before {
   content: "";
   position: absolute;

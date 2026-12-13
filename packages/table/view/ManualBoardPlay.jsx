@@ -106,17 +106,27 @@ export default function ManualBoardPlay({ screen, play, resource: { useBoard, br
   const [toast, toastEl] = useToast()
   const boardRef = useRef(null)
   const scrollRef = useRef(null)
+  const padRef = useRef(null)
   const revealBoard = () => {
     const page = scrollRef.current
     if (phone && page && boardRef.current) page.scrollTop += boardRef.current.getBoundingClientRect().top - page.getBoundingClientRect().top - 8
   }
   const { drawing, capacity, note, row, selector, cards, dock, tests, states, ti, onTest, comparison } = useBoard({ ...screen, play, toast, revealBoard })
-  // The keypad changes the available height. Keep the edited square, not
-  // the top of a long board, in view as focus moves on to the next one.
+  // Keep the input hint with the floating keypad so the board doesn't grow.
+  const pad = phone && dock.pad ? { ...dock.pad, ref: padRef, note: note && L(note) } : dock.pad
   useLayoutEffect(() => {
     if (!dock.pad) return
-    boardRef.current?.querySelector('.cell.sel')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }, [dock.pad?.title])
+    const cell = boardRef.current?.querySelector('.cell.sel')
+    if (!cell) return
+    if (!padRef.current) return cell.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    // Move just enough to expose a covered cell, without adding scroll space.
+    const page = scrollRef.current
+    const { top, bottom } = cell.getBoundingClientRect()
+    const brief = page.querySelector('.play-mission')?.getBoundingClientRect().bottom
+    const keypad = padRef.current.getBoundingClientRect().top
+    if (top < brief) cell.scrollIntoView({ block: 'nearest' })
+    else if (bottom > keypad) page.scrollTop += bottom - keypad + 8
+  }, [dock.pad?.title, phone])
   const panel = <div className={layout.panelClass}>{cards.map((card, i) => <PlayCard key={i} {...card} />)}</div>
   const brief = <Brief game={game} level={level} text={text} hint={hint} sections={play.taskBoard} />
   const taskNav = <TaskNavigation level={level} />
@@ -125,7 +135,7 @@ export default function ManualBoardPlay({ screen, play, resource: { useBoard, br
       {tests && <TestTabs tests={tests} states={states} index={ti} onSelect={onTest} phone={phone} inline />}
       {selector && <Choices choices={selector} />}
       {capacity ? <CapacityBoard {...capacity} /> : <InteractiveDrawing {...drawing} />}
-      {note && <p role="status" className={layout.noteClass}>{L(note)}</p>}
+      {note && !pad?.note && <p role="status" className={layout.noteClass}>{L(note)}</p>}
       {row?.length > 0 && <div className="sg-row-picker">
         {row.map(({ id, label, column, value, pick, failed }) => (
           <button key={id} type="button" aria-label={L(label) + ' · ' + value} aria-invalid={failed || undefined} onClick={pick}>
@@ -137,7 +147,7 @@ export default function ManualBoardPlay({ screen, play, resource: { useBoard, br
     </section>
   )
   const stage = <div className="sg-activity">{board}{panel}</div>
-  const bar = <Dock {...dock} meta={<Markup text={dock.meta} />} controls={dock.controls?.map(withIcon)} go={withIcon(dock.go)} secondary={withIcon(dock.secondary)} />
+  const bar = <Dock {...dock} pad={pad} meta={<Markup text={dock.meta} />} controls={dock.controls?.map(withIcon)} go={withIcon(dock.go)} secondary={withIcon(dock.secondary)} />
   return phone ? (
     <PhonePage scrollRef={scrollRef} brief={brief} taskNav={taskNav} className={layout.phoneClass} dock={bar}>
       {stage}{toastEl}

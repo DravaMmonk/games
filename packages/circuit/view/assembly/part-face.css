@@ -35,8 +35,7 @@
   font-size: 13px;
 }
 
-/* Desktop coordinates belong to the canvas. On phones this zero-height
-   anchor follows the viewport, independent of the board's scroll position. */
+/* Desktop tools follow the canvas. Phone tools share the floating console. */
 .assembly-selection {
   position: absolute;
   z-index: 6;
@@ -47,21 +46,9 @@
   align-items: flex-end;
   justify-content: center;
 }
-.game .play-phone > .assembly-selection {
-  position: relative;
-  flex: none;
-  height: 0;
-  bottom: calc(var(--console-inset, 0px) + 8px);
-}
-.game .play-phone > .pl-scroll:has(+ .assembly-selection) {
-  scroll-padding-bottom: 64px;
-}
-.game .play-phone > .pl-scroll:has(+ .assembly-selection)::after {
-  content: '';
-  display: block;
-  flex: none;
-  height: 56px;
-  pointer-events: none;
+.float-console > .assembly-selection {
+  position: static;
+  margin-bottom: 8px;
 }
 .assembly-selection .selection-tools {
   pointer-events: auto;

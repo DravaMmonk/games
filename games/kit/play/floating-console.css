@@ -1,13 +1,13 @@
+/* Only the permanent button row needs clearance at the last port. */
 .game .play-phone:has(> .float-console) {
   position: relative;
+  --key-size: 50px;
+  --key-bottom: calc(12px + env(safe-area-inset-bottom));
 }
 .game .pl-scroll:has(~ .float-console) {
   isolation: isolate;
-  padding-bottom: var(--keys-inset);
-  scroll-padding-bottom: calc(var(--console-inset) + 12px);
-}
-.game .pl-scroll:has(~ .float-console):has(+ .assembly-selection) {
-  scroll-padding-bottom: calc(var(--console-inset, 0px) + 64px);
+  padding-bottom: calc(var(--key-size) + var(--key-bottom));
+  scroll-padding-bottom: calc(var(--console-inset, 0px) + 12px);
 }
 .game :is(.play-phone.cl-phone, .pl-scroll:has(.pb-board)) {
   background-color: var(--play-canvas);
@@ -18,7 +18,6 @@
   position: absolute;
   inset: auto 0 0;
   pointer-events: none;
-  --key-size: 50px;
   --monitor-limit: clamp(104px, 40dvh, 420px);
   --float-gap: 10px;
   --float-shadow: 0 3px 0 var(--play-outline), 0 6px 13px -5px #13293342;
@@ -26,7 +25,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  padding: 0 max(12px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  padding: 0 max(12px, env(safe-area-inset-right)) var(--key-bottom) max(12px, env(safe-area-inset-left));
   z-index: 5;
   border: 0;
   border-radius: 0;
@@ -280,10 +279,11 @@
 .game .float-console .monitor-card .monitor-head:has(.reading-stepper) { justify-content: space-between; }
 .game .float-console .monitor-card .monitor-head:has(.pb-tests) > .monitor-waves { display: none; }
 .game .float-console .monitor-card .monitor-head:empty { display: none; }
-.game .assembly-selection ~ .float-console { --selection-space: 58px; }
+.game .float-console:has(> .assembly-selection) { --selection-space: 58px; }
 
 @media (max-height: 650px) {
-  .game.is-playing .play-console.float-console[data-motion] { --key-size: 44px; --float-gap: 7px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .game .play-phone:has(> .float-console) { --key-size: 44px; --key-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .game .play-console.float-console[data-motion] { --float-gap: 7px; }
   .game .play-console .play-dock.float-keys { margin-top: 9px; }
   .game .float-console .tray-card .pb-tray-parts { padding-block: 5px 8px; }
   .game .float-console .tray-card .assembly-tray-scroll button[data-assembly-part='tray'],

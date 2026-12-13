@@ -225,6 +225,7 @@
   min-width: 0;
   padding-bottom: var(--sp-2);
 }
+.sg-level.play-phone .pad-top span { line-height: 1.3; }
 .sg-level .pad .pad-top span {
   font-size: 0.92rem;
 }

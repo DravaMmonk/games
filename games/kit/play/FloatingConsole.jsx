@@ -5,7 +5,7 @@ import './floating-console.css'
 
 // Keep both panels mounted. Switching views must preserve
 // tray scroll position, the chosen test, focus and the board's drag sensors.
-export default function FloatingConsole({ panels, tray, monitor, monitorControl, action, busy, translate }) {
+export default function FloatingConsole({ panels, tray, monitor, monitorControl, feedback, action, busy, translate }) {
   const label = (zh, en) => translate({ zh, en })
   const trayName = label('元件托盘', 'Parts tray')
   const screen = monitorControl?.label ?? label('监视区', 'Monitor')
@@ -14,26 +14,19 @@ export default function FloatingConsole({ panels, tray, monitor, monitorControl,
   const deck = useRef(null)
   const active = panels.tool
 
-  // Only the keys need scroll space. Selection tools and drag bounds
-  // follow the full overlay, including the open card.
+  // The overlay limits drag and focus targets, never the canvas scroll range.
   useLayoutEffect(() => {
     const bar = deck.current.parentElement
     const host = bar.parentElement
-    const board = host.querySelector(':scope > .pl-scroll')
-    const keys = bar.querySelector('.float-keys')
-    function measure() {
-      const { bottom, height } = bar.getBoundingClientRect()
-      bar.style.setProperty('--work-height', `${bottom - board.getBoundingClientRect().top}px`)
-      host.style.setProperty('--console-inset', `${height}px`)
-      board.style.setProperty('--keys-inset', `${bottom - keys.getBoundingClientRect().top}px`)
-    }
-    measure()
-    const resize = new ResizeObserver(measure)
-    for (const el of [board, bar, keys]) resize.observe(el, { box: 'border-box' })
+    const resize = new ResizeObserver(() => {
+      host.style.setProperty('--console-inset', `${bar.offsetHeight}px`)
+      bar.style.setProperty('--work-height', `${host.clientHeight}px`)
+    })
+    resize.observe(host)
+    resize.observe(bar, { box: 'border-box' })
     return () => {
       resize.disconnect()
       host.style.removeProperty('--console-inset')
-      board.style.removeProperty('--keys-inset')
     }
   }, [])
 
@@ -58,6 +51,7 @@ export default function FloatingConsole({ panels, tray, monitor, monitorControl,
   }
   return (
     <PlayConsole className="float-console" busy={busy}>
+      {feedback}
       <div className="float-deck" ref={deck} data-active={active}>
         {panel('tray', tray)}
         {panel('monitor', monitor)}

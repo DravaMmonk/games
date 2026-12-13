@@ -78,9 +78,8 @@ export function PhonePage({ feedback, onShowResults, monitorControl, rootRef, sc
         <AssemblyMission panels={panels} brief={brief} taskNav={taskNav}/>
         {children}
       </div>
-      {feedback}
-      {(monitor || tools || submit) && (
-        <FloatingConsole panels={panels} tray={tools && <PlayDock className="assembly-rail">{tools}</PlayDock>}
+      {(monitor || tools || submit || feedback) && (
+        <FloatingConsole panels={panels} feedback={feedback} tray={tools && <PlayDock className="assembly-rail">{tools}</PlayDock>}
           monitor={monitor} monitorControl={monitorControl} busy={busy} action={submit} translate={L} />
       )}
     </div>

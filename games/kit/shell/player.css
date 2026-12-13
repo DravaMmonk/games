@@ -245,25 +245,8 @@
 .play-history button:enabled:active {
   background: var(--play-mint);
 }
-:root .game p.verdict[role='status'] {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-3);
-  padding: var(--sp-3) var(--sp-4);
-  line-height: 1.55;
-  border-radius: var(--play-curve);
-  background: color-mix(in srgb, currentColor 7%, var(--play-panel));
-}
-.verdict > svg {
-  flex: none;
-  margin-block-start: 0.1em;
-}
-.verdict > span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
 @media (prefers-reduced-motion: no-preference) {
-  .answer-meter i[data-filled], .verdict > svg {
+  .answer-meter i[data-filled], svg.verdict {
     animation: play-mark-in 160ms ease-out;
   }
 }

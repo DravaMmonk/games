@@ -5,7 +5,7 @@ import { lcsLen } from '../../../core/model/algo.js'
 import { E } from '../../../core/model/scene.js'
 import { tr } from '../../../core/lang.js'
 import { boardDrawing } from '../scene.js'
-import { buzz, useLater, useVerdict, L as text } from 'kernel/view'
+import { buzz, useLater, useVerdict } from 'kernel/view'
 
 export default function useLink({ level, saved, save, solve, fail, toast }) {
   const L = level.source
@@ -73,7 +73,6 @@ export default function useLink({ level, saved, save, solve, fail, toast }) {
     buzz(8)
     if (!solvedIn(all, ti)) return
     if (L.tests.every((_, k) => solvedIn(all, k))) return
-    toast(tr("第 {ti} 题完成", {ti: ti + 1}))
     const nx = L.tests.findIndex((_, k) => !solvedIn(all, k))
     later(() => selectTest(nx), 900)
   }
@@ -119,7 +118,7 @@ export default function useLink({ level, saved, save, solve, fail, toast }) {
       goal: {
         ready: pending < 0,
         onPass: () => verdict.pass({ links }),
-        onMiss: () => { selectTest(pending); toast(text({ zh: '还有题目未连够目标根数。', en: 'Reach the target number of links in each case.' })) },
+        onMiss: () => selectTest(pending),
       },
       meta: tr("已连 <b>{length}</b> 根 · 目标 <b>{value}</b> 根", {length: mine.length, value: target(ti)}),
       secondary: mine.length ? { label: tr("清空这题"), icon: 'trash', onClick: () => { keep(withLinks([])); setSel(null) } } : null,

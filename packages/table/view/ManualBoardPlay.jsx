@@ -23,15 +23,7 @@ function Choices({ choices }) {
   )
 }
 
-function Feedback({ feedback, reveal }) {
-  const message = useRef(null)
-  useLayoutEffect(() => {
-    if (reveal) message.current?.scrollIntoView({ block: 'nearest' })
-  }, [feedback, reveal])
-  return <div ref={message} role="status" className={`msg ${feedback.cls}`}><Lines text={feedback.body()} /></div>
-}
-
-function PlayCard({ title, badge, rule, body, choices, list, tokens, action, feedback, footnote }) {
+function PlayCard({ title, badge, rule, body, choices, list, tokens, action, footnote }) {
   return (
     <div className="pcard">
       <h3>{L(title)}{badge != null && <small>{L(badge)}</small>}</h3>
@@ -53,7 +45,6 @@ function PlayCard({ title, badge, rule, body, choices, list, tokens, action, fee
         </div>
       )}
       {action && <button className="sec-btn" type="button" disabled={action.disabled} onClick={action.run}>{L(action.label)}</button>}
-      {feedback && <Feedback feedback={feedback} />}
       {footnote && <p className="opthint"><Markup text={footnote} /></p>}
     </div>
   )
@@ -119,7 +110,7 @@ export default function ManualBoardPlay({ screen, play, resource: { useBoard, br
     const page = scrollRef.current
     if (phone && page && boardRef.current) page.scrollTop += boardRef.current.getBoundingClientRect().top - page.getBoundingClientRect().top - 8
   }
-  const { drawing, capacity, note, row, selector, feedback, cards, dock, tests, states, ti, onTest, comparison } = useBoard({ ...screen, play, toast, revealBoard })
+  const { drawing, capacity, note, row, selector, cards, dock, tests, states, ti, onTest, comparison } = useBoard({ ...screen, play, toast, revealBoard })
   // The keypad changes the available height. Keep the edited square, not
   // the top of a long board, in view as focus moves on to the next one.
   useLayoutEffect(() => {
@@ -134,11 +125,10 @@ export default function ManualBoardPlay({ screen, play, resource: { useBoard, br
       {tests && <TestTabs tests={tests} states={states} index={ti} onSelect={onTest} phone={phone} inline />}
       {selector && <Choices choices={selector} />}
       {capacity ? <CapacityBoard {...capacity} /> : <InteractiveDrawing {...drawing} />}
-      {note && !feedback && <p role="status" className={layout.noteClass}>{L(note)}</p>}
-      {feedback && <Feedback feedback={feedback} reveal />}
+      {note && <p role="status" className={layout.noteClass}>{L(note)}</p>}
       {row?.length > 0 && <div className="sg-row-picker">
-        {row.map(({ id, label, column, value, pick }) => (
-          <button key={id} type="button" aria-label={L(label) + ' · ' + value} onClick={pick}>
+        {row.map(({ id, label, column, value, pick, failed }) => (
+          <button key={id} type="button" aria-label={L(label) + ' · ' + value} aria-invalid={failed || undefined} onClick={pick}>
             <small>{column}</small><b>{value}</b>
           </button>
         ))}

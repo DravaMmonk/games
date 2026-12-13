@@ -179,6 +179,13 @@
   background: var(--play-mint);
   box-shadow: var(--play-shadow), inset 0 -3px var(--play-key-top);
 }
+:root .game .play-dock .play-action.is-fail {
+  background: color-mix(in srgb, var(--fail) 16%, var(--paper));
+  color: var(--ink);
+  border-color: var(--fail);
+  box-shadow: var(--play-shadow);
+}
+.play-action.is-fail svg { color: var(--fail); }
 :root .game .play-dock .play-action.is-busy {
   background: var(--play-gold);
   color: var(--play-on-gold);

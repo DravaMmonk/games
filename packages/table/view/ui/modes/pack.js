@@ -14,7 +14,6 @@ export default function usePack({ level, saved, save, solve, fail, toast }) {
   const [bags, setBags] = useState(() => L.tests.map((_, k) => saved?.bags?.[k] || []))
   // The packings tried on each test, by the items in them.
   const [tried, setTried] = useState(() => bags.map((b) => new Set([b.join(',')])))
-  const [msg, setMsg] = useState(null) // { cls, body() } what a shortcut did
   const verdict = useVerdict({ hints: L.hints, solve, fail })
   const later = useLater()
   const t = L.tests[ti], bag = bags[ti]
@@ -23,10 +22,6 @@ export default function usePack({ level, saved, save, solve, fail, toast }) {
   const solvedIn = (all, k) => sumOf(all[k], k, 'v') >= target(k)
   const used = sumOf(bag, ti, 'w'), value = sumOf(bag, ti, 'v'), goal = target(ti)
 
-  const pick = (k) => {
-    setTi(k)
-    setMsg(null)
-  }
   const pending = L.tests.findIndex((_, k) => !solvedIn(bags, k))
   /** A new packing of this test: kept, counted as tried, and judged. */
   const settle = (next) => {
@@ -37,13 +32,11 @@ export default function usePack({ level, saved, save, solve, fail, toast }) {
     save(work)
     if (!solvedIn(all, ti)) return
     if (L.tests.every((_, k) => solvedIn(all, k))) return
-    toast(tr("第 {ti} 题完成，达到了目标价值", {ti: ti + 1}))
     const nx = L.tests.findIndex((_, k) => !solvedIn(all, k))
-    later(() => pick(nx), 1000)
+    later(() => setTi(nx), 1000)
   }
   const toggle = (k) => {
     if (bag.includes(k)) {
-      setMsg(null)
       buzz(6)
       settle(bag.filter((x) => x !== k))
       return
@@ -54,7 +47,6 @@ export default function usePack({ level, saved, save, solve, fail, toast }) {
       rejectMove()
       return
     }
-    setMsg(null)
     buzz(6)
     settle([...bag, k].sort((p, q) => p - q))
   }
@@ -65,12 +57,6 @@ export default function usePack({ level, saved, save, solve, fail, toast }) {
     let left = t.W
     for (const k of order) if (t.items[k].w <= left) { nb.push(k); left -= t.items[k].w }
     nb.sort((p, q) => p - q)
-    const v = sumOf(nb, ti, 'v'), tg = goal
-    const names = (ks) => ks.map((k) => text(t.items[k].n))
-    setMsg({
-      cls: v >= tg ? 'good' : 'bad',
-      body: () => tr("按「{value}」依次看 {value2}，装得下就装。结果装了{value3}，价值 <b>{v}</b>。{value4}", {value: text(GREEDY[g]), v, value2: { zh: String(names(order).join('、')), en: String(names(order).join(', ')) }, value3: { zh: String(names(nb).join('、')), en: String(names(nb).join(', ')) }, value4: { zh: String(v >= tg ? '正好达到目标。' : `比目标少 <b>${tg - v}</b>。`), en: String(v >= tg ? 'That hits the target exactly.' : `That is <b>${tg - v}</b> short of the target.`) }}),
-    })
     buzz(10)
     settle(nb)
   }
@@ -99,12 +85,11 @@ export default function usePack({ level, saved, save, solve, fail, toast }) {
     tests: L.tests.map((x, k) => ({ label: tr("第 {k} 题 · {W} kg 背包", {k: k + 1, W: x.W}) })),
     states: L.tests.map((_, k) => solvedIn(bags, k) ? 'pass' : null),
     ti,
-    onTest: pick,
+    onTest: setTi,
     cards: [{
       title: tr("自动装包"),
       body: tr("两种常见的捷径：按某种顺序挨个看，装得下就装。"),
       choices: { items: ['val', 'ratio'].map((g) => ({ label: text(GREEDY[g]), select: () => greedy(g) })) },
-      feedback: msg,
       footnote: tr("「最划算」指每千克的价值最高。"),
     }, {
       title: tr("试过的装法"),
@@ -115,10 +100,10 @@ export default function usePack({ level, saved, save, solve, fail, toast }) {
       goal: {
         ready: pending < 0,
         onPass: () => verdict.pass({ bags }),
-        onMiss: () => { pick(pending); toast(text({ zh: '还有背包未达到目标价值。', en: 'Reach the target value for each pack.' })) },
+        onMiss: () => setTi(pending),
       },
       meta: tr("价值 <b>{value}</b> · 目标 <b>{goal}</b>", {value, goal}),
-      secondary: bag.length ? { label: tr("倒空背包"), icon: 'trash', onClick: () => { const all = bags.map((b, k) => (k === ti ? [] : b)); setBags(all); setMsg(null); save({ bags: all }) } } : null,
+      secondary: bag.length ? { label: tr("倒空背包"), icon: 'trash', onClick: () => { const all = bags.map((b, k) => (k === ti ? [] : b)); setBags(all); save({ bags: all }) } } : null,
     },
   }
 }

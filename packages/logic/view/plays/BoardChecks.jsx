@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Checks from './Checks.jsx'
-import { L, RunDock, TestTabs, Verdict, usePlayback, PlayLayout, useSavedWork } from 'kernel/view'
+import { L, RunDock, TestTabs, usePlayback, PlayLayout, useSavedWork } from 'kernel/view'
 import BoardStage from './BoardStage.jsx'
 import { usePreferredTest } from '../general-form.js'
 
@@ -28,9 +28,8 @@ export default function BoardChecks({ screen, resource, play }) {
     kept: history.lastRun,
     onKeep: history.keepRun,
   })
-  const { run, passed, states } = playback
+  const { states } = playback
   const result = resource.result(work, at, playback.shown(at).list.length)
-  const text = run?.over ? passed ? L(resource.passed(work)) : run.results.at(-1)?.reason : null
   const table = (
     <Checks
       {...fields} phone={phone} rows={work} onChange={change} onPick={setRow}
@@ -41,5 +40,5 @@ export default function BoardChecks({ screen, resource, play }) {
   const stage = <BoardStage className={play.stage} say={resource.prompt} rows={resource.rows(at)} lines={resource.lines(at, L)} table={table} />
   const tests = play.checks === 'shown' && <TestTabs tests={tabs} states={states} first={first} index={at} onSelect={select} phone={phone} />
   const dock = <RunDock {...playback.dock({ go: L(resource.go), done: L(resource.done) })} />
-  return <PlayLayout screen={screen} play={play} tests={tests} stage={stage} results={text ? <Verdict pass={passed}>{text}</Verdict> : null} dock={dock} />
+  return <PlayLayout screen={screen} play={play} tests={tests} stage={stage} dock={dock} />
 }

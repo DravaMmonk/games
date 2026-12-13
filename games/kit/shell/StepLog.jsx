@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import Verdict from './Verdict.jsx'
 import { L, tr } from './i18n.js'
 
 // The steps of a run so far, in a box beside the board (usePlayback shown): each step's number, what ran (a card's
@@ -24,9 +25,8 @@ export default function StepLog({ steps, at }) {
     <ol className="step-log" ref={box} aria-label={tr('运行步骤')}>
       {steps.map((s, k) => (
         <li key={k} className={`step-log-item ${k === at ? 'is-on' : ''} ${s.failed ? 'is-fail' : ''}`}>
-          <span className="step-log-head"><b>{k + 1}</b>{s.mark}{L(s.label)}{s.detail && <span className="step-log-detail">{L(s.detail)}</span>}</span>
+          <span className="step-log-head"><b>{s.failed ? <Verdict pass={false} /> : k + 1}</b>{s.mark}{L(s.label)}{s.detail && <span className="step-log-detail">{L(s.detail)}</span>}</span>
           <div className="step-log-value">{s.value}</div>
-          {s.failed && <span className="step-log-why">{L(s.failed)}</span>}
         </li>
       ))}
     </ol>

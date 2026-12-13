@@ -1,6 +1,6 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, CircleHelp, Scan, XCircle } from 'lucide-react'
-import { pixelText, readCell } from 'kernel/view'
+import { useMemo, useState } from 'react'
+import { ArrowRight, CircleHelp, Scan } from 'lucide-react'
+import { pixelText, readCell, Verdict } from 'kernel/view'
 import { GridView, GridPicture } from 'kernel/view'
 import { useMark } from 'kernel/view'
 import { L, keyOf } from "kernel/view"
@@ -8,16 +8,12 @@ import { tr } from 'kernel/words'
 import './grid-probe.css'
 
 /** Inspect the inputs and outputs of a black box, then identify its operation. */
-export default function GridProbe({ resource, renderPlay, toast }) {
-  const { examples, run, question, answers, judge, wrong, rangeFor } = resource
+export default function GridProbe({ resource, renderPlay }) {
+  const { examples, run, question, answers, judge, rangeFor } = resource
   const mark = useMark()
   const [active, setActive] = useState(0)
   const [answer, setAnswer] = useState(null)
-  const [rejected, setRejected] = useState(null)
-  const response = useRef(null)
-  useLayoutEffect(() => {
-    if (rejected !== null) response.current?.scrollIntoView({ block: 'nearest' })
-  }, [rejected])
+  const [passed, setPassed] = useState(null)
   const [point, setPoint] = useState(null)
   const { input } = examples[active]
   const output = useMemo(() => run(input), [run, input])
@@ -26,20 +22,16 @@ export default function GridProbe({ resource, renderPlay, toast }) {
   const select = (index) => {
     setActive(index)
     setPoint(null)
-    setRejected(null)
+    setPassed(null)
   }
   const choose = (choice) => {
     setAnswer(choice)
-    setRejected(null)
+    setPassed(null)
   }
   const check = () => {
-    if (answer === null) {
-      toast(L({ zh: '先选一个答案。', en: 'Choose an answer first.' }))
-      return false
-    }
-    const ok = judge(answer)
-    setRejected(ok ? null : answer)
-    return Boolean(ok)
+    const ok = answer !== null && Boolean(judge(answer))
+    setPassed(ok)
+    return ok
   }
   const figure = (value, label, reading) => {
     const pick = (x, y) => setPoint({ x, y, source: value })
@@ -75,12 +67,14 @@ export default function GridProbe({ resource, renderPlay, toast }) {
         <p {...mark('question')}>{L(question)}</p>
         <div className="probe-answers">
           {answers.map((choice, index) => (
-            <button key={keyOf(choice)} type="button" {...mark(`answers[${index}]`)} aria-pressed={choice === answer} aria-invalid={rejected === choice || undefined} onClick={() => choose(choice)}>{L(choice)}</button>
+            <button key={keyOf(choice)} type="button" {...mark(`answers[${index}]`)} aria-pressed={choice === answer} aria-invalid={passed === false && choice === answer || undefined} onClick={() => choose(choice)}>
+              {L(choice)}
+              {passed !== null && choice === answer && <Verdict corner pass={passed} />}
+            </button>
           ))}
         </div>
-        <p ref={response} className="probe-feedback" aria-live="polite">{rejected !== null && <><XCircle size={18} aria-hidden="true" /><span>{`${tr("不是 {value}。", {value: L(rejected)})}${L(wrong)}`}</span></>}</p>
       </div>
     </div>,
-    { check },
+    { check, failed: passed === false },
   )
 }

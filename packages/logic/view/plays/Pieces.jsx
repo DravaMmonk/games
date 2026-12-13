@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { checkAction, FormulaText, L, NamedLines, PlayLayout, RunDock, TestTabs, Verdict, inspectWork, useCheckedWork } from 'kernel/view'
+import { checkAction, FormulaText, L, NamedLines, PlayLayout, RunDock, TestTabs, inspectWork, useCheckedWork } from 'kernel/view'
 import { tr } from 'kernel/words'
 import Unwind from './Unwind.jsx'
 import { usePreferredTest } from '../general-form.js'
@@ -76,7 +76,6 @@ export default function Pieces({ screen, resource, play }) {
     </div>
   )
   const tests = resource.tabs?.length > 1 && <TestTabs tests={resource.tabs} first={first} index={at} onSelect={select} phone={phone} />
-  const results = verdict && <Verdict pass={verdict.pass} failure={verdict.failure}>{L(resource.passed)}</Verdict>
-  const dock = <RunDock edits={edits} go={checkAction(check, Boolean(verdict?.pass))} />
-  return <PlayLayout screen={screen} play={play} tests={tests || null} stage={stage} results={results} dock={dock} />
+  const dock = <RunDock edits={edits} go={checkAction(check, verdict?.pass)} />
+  return <PlayLayout screen={screen} play={play} tests={tests || null} stage={stage} dock={dock} />
 }

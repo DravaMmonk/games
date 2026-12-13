@@ -220,13 +220,13 @@ export default function MachineReport({ steps, at, ended, run, task, test, show,
                 <span className={`mr-item ${step.current ? 'is-on' : ''}`}>
                   <span className="mr-num">{number}</span>
                   <span className="mr-name">{s.mark}<NotationLabel label={L(s.label)} /></span>
-                  {refused && !waiting ? <span className="mr-wrong" aria-label={L(refused)}><NotationLabel label={mark('cross')} /></span>
+                  {(broken || refused) && !waiting ? <span className="mr-wrong" role="img" aria-label={L(broken || refused)}><NotationLabel label={mark('cross')} /></span>
                     : left ? <Unsettled names={left} />
                     : !waiting && s.detail && <Formula text={s.detail} className="mr-note" />}
                   {explained && info(s, k, true)}
                 </span>
                 {trail.map(skip)}
-                {(broken || waiting) && <span className="mr-why">{L(broken || refused)}</span>}
+                {waiting && <span className="mr-why">{L(broken || refused)}</span>}
               </li>,
               !broken && !waiting && s.value !== undefined && <Box key={`b${k}`} value={refused ? { ...s.value, error: undefined } : s.value} task={task} show={show} diff={s.entry.diff} next={nextOf(s.entry.proof?.id)} on={current} cut={Boolean(left)} />,
             ]

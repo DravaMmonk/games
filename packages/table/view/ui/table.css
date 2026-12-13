@@ -64,6 +64,8 @@ button:disabled{cursor:not-allowed}
 .cell.pred rect{stroke:var(--signal);stroke-width:2.6;stroke-dasharray:4 3}
 .cell.hot rect{fill:var(--signal);stroke:var(--signal)}
 .cell.hot text{fill:var(--signal-ink)}
+.cell-check{stroke:var(--bad);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.cell.ok .cell-check{stroke:var(--good)}
 .cell.ok rect{stroke:var(--good);stroke-width:2.6;fill:var(--good-soft)}
 .cell.bad rect{stroke:var(--bad);stroke-width:2.6;fill:var(--bad-soft)}
 .cell.path rect{stroke:var(--good);stroke-width:2.6;fill:var(--good-soft)}
@@ -125,10 +127,6 @@ button:disabled{cursor:not-allowed}
 .route{font:600 13px var(--f-mono);padding:var(--sp-4) var(--sp-4);border-radius:var(--r-md);background:var(--good-soft);color:var(--good);overflow-wrap:anywhere}
 .route.now{background:var(--cyan-soft);color:var(--cyan)}
 .route.empty{background:var(--panel-2);color:var(--ink-3)}
-.msg{padding:var(--sp-5) var(--sp-5);border-radius:var(--r-md);background:var(--panel-2);font-size:14px;color:var(--ink-2)}
-.msg.good{background:var(--good-soft);color:var(--ink)}
-.msg.bad{background:var(--bad-soft);color:var(--ink)}
-.msg b{color:var(--ink);font-family:var(--f-mono)}
 
 .sec-btn{flex:none;min-height:44px;padding:0 var(--sp-5);border-radius:var(--r-md);border:1px solid var(--line);font-weight:600;font-size:14px}
 .pad{max-width:520px;margin:0 auto;width:100%;display:grid;gap:var(--sp-4)}

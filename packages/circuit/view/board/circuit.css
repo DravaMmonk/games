@@ -515,16 +515,12 @@
 
 /* ---- a level on the circuit base (shell/CircuitScreen.jsx): a card's settings and value, the strip under the board ---- */
 .cs-card { padding: var(--sp-2) var(--sp-4) 0; display: grid; gap: var(--sp-2); min-width: 0; }
-.cs-error { color: var(--fail); font-size: 11.5px; line-height: 1.45; }
 /* A phone tile has room for one line of why, above its port labels; its sheet shows the rest. */
-.pb-thumb .cs-error { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
 .cs-field { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sp-3); }
 .cs-field > span { color: var(--muted); font-size: 11px; }
 .cs-field select, .cs-field input { min-width: 0; height: 26px; padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--ink); background: var(--canvas); font: 12px var(--mono); }
 .cs-field select:focus, .cs-field input:focus { outline: none; border-color: var(--fam, var(--accent)); background: var(--paper); }
 .cs-strip { display: grid; gap: var(--sp-4); min-width: 0; }
-.cs-verdict { margin: 0; font-size: 13px; line-height: 1.55; }
-.cs-verdict.is-fail { color: var(--fail); }
 .cl-sheet .cs-card { padding: 0; }
 .cl-sheet .cs-field select, .cl-sheet .cs-field input { height: 40px; font-size: 16px; }
 

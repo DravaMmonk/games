@@ -74,6 +74,13 @@ async function exercise(browser, width) {
     await press(target)
     await press(source)
     await check(true, 'reverse connection')
+    // The gate's input is still empty. Its failed case must fit in the same monitor.
+    const cases = page.locator('.cs-cases')
+    const height = () => cases.evaluate(el => el.offsetHeight)
+    const before = await height()
+    await press(page.locator('.run-go'))
+    await cases.locator('.beat.miss').first().waitFor()
+    assert.equal(await height(), before, label + ' stable monitor height')
     assert.deepEqual(errors, [])
     console.log(label, 'connect, inert wire, unplug, undo and reverse connect passed')
   } finally {

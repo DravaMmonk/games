@@ -10,7 +10,7 @@ import { tr } from 'kernel/words'
 
 import { default as Knob } from './Knob.jsx'
 
-import { TestTabs } from 'kernel/view'
+import { TestTabs, Verdict as CheckMark } from 'kernel/view'
 
 import { default as Plot } from './Plot.jsx'
 import { Legend } from './Plot.jsx'
@@ -70,13 +70,13 @@ function Step({ ctx }) {
 }
 
 function Verdict({ params, ctx }) {
-  const { stage, bench, q, pass, phone } = ctx
+  const { q, pass, phone, revealed } = ctx
   if (q.say) {
     const say = q.say
+    if (say.tone === 'pass' || say.tone === 'fail') return <CheckMark pass={say.tone === 'pass'} />
     return <p className={`bk-verdict bench-say ${say.tone ? `is-${say.tone}` : ''} ${params.center ? 'is-center' : ''}`} aria-live="polite"><Rich text={phone && say.phone ? say.phone : say.text} /></p>
   }
-  const text = pass ? stage?.win ?? bench.win ?? q.win : stage?.status ?? bench.status ?? q.status
-  return <p className={`bk-verdict ${pass ? 'is-pass' : ''}`} aria-live="polite">{pass && <Check size={15} />}<Rich text={text} /></p>
+  return revealed ? <CheckMark corner pass={pass} /> : null
 }
 
 function Goals({ params, ctx }) {

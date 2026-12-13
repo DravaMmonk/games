@@ -1,3 +1,4 @@
+import Verdict from './Verdict.jsx'
 import { PartArt } from '../play/parts/PartArt.jsx'
 import { createElement, isValidElement } from 'react'
 import { L, tr } from './i18n.js'
@@ -40,7 +41,7 @@ export function TaskDoneDialog({ game, level, task, index, next, revisit, onStay
     <div ref={overlay} className="dialog-scrim">
       <div className="dialog is-solved" role="dialog" aria-modal="true" aria-label={tr('任务完成')}>
         <div className="solved-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" /><path d="M12 20.5l5.5 5.5L28.5 14" /></svg></div>
-        <h2>{game.levelLabel(level)} <Markup text={level.title} /> · {tr("任务 {index} 完成", {index: index + 1})}</h2>
+        <h2>{game.levelLabel(level)} <Markup text={level.title} /> · {L({ zh: `任务 ${index + 1}`, en: `Task ${index + 1}` })}</h2>
         <Paragraphs text={task.after} />
         {revisit && <p>{tr('本关还有未完成的必做任务，完成后才能通过整关。')}</p>}
         <div className="dialog-actions">
@@ -66,7 +67,7 @@ export function SolvedDialog({ game, level, unlocked, onStay, onExit, onNext }) 
     <div ref={overlay} className="dialog-scrim">
       <div className="dialog is-solved" role="dialog" aria-modal="true" aria-label={tr("通过")}>
         <div className="solved-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" /><path d="M12 20.5l5.5 5.5L28.5 14" /></svg></div>
-        <h2>{tr("通过")} · {game.levelLabel(level)} <Markup text={level.title} /></h2>
+        <h2>{game.levelLabel(level)} <Markup text={level.title} /></h2>
         {level.afterTitle && <h3 className="dialog-title"><Markup text={level.afterTitle} /></h3>}
         <Paragraphs text={level.after} />
         {level.afterShow && <Show {...readShow(level.afterShow)} scene="figure" />}
@@ -111,7 +112,7 @@ export function FailDialog({ fail, fails, onClose }) {
   return (
     <div ref={overlay} className="dialog-scrim">
       <div className="dialog is-failed" role="dialog" aria-modal="true" aria-label={tr("未通过")}>
-        <h2>{tr("未通过")}</h2>
+        <h2><Verdict pass={false} /></h2>
         {fail.head && <h3 className="dialog-title"><Markup text={fail.head} /></h3>}
         <Paragraphs text={fail.body} />
         {fail.extra && (isValidElement(fail.extra) ? <div className="dialog-extra">{fail.extra}</div> : <div className="dialog-extra"><Markup text={fail.extra} /></div>)}

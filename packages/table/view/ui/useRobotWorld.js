@@ -2,7 +2,7 @@ import { lastIndexMatching } from 'kernel'
 import { tableAt } from 'circuit'
 import { splitSource } from 'circuit'
 import { useEffect, useState } from 'react'
-import { tr, lazy } from '../../core/lang.js'
+import { tr } from '../../core/lang.js'
 import { robotOf } from '../../core/model/robots.js'
 import { picksOf, withPicks } from '../../core/model/board.js'
 import { isCard, modelsOf } from '../../core/model/parts.js'
@@ -14,7 +14,7 @@ import { trace } from '../../core/items/traces.js'
 import { panelData } from '../../core/items/panels.js'
 import { boardDrawing } from './scene.js'
 import { robotDrawing, robotWindow } from './robotDrawing.js'
-import { missingRobotOutput, robotHint, tutorialFailure } from '../../core/model/verdict.js'
+import { missingRobotOutput, tutorialFailure } from '../../core/model/verdict.js'
 import { probeValues, wireStateOf } from './circuitRun.js'
 import { L, buzz, typing, useToast, useVerdict } from 'kernel/view'
 import { useWorkspaceKeys } from 'kernel/view'
@@ -57,12 +57,8 @@ function noteOf(world, view) {
   const where = world.where(step.cell)
   if (!view.end) return tr("{value}正在算{where}", {where, value: { zh: String(step.round ? `第 ${step.round} 轮 · ` : ''), en: String(step.round ? `Round ${step.round} · ` : '') }})
   if (view.focus != null) return tr("正在看{where}，再点一次取消。", {where})
-  if (view.halt) return tr("机器在{where}出了错。", {where})
-  const { rounds, value } = view.res
-  const scans = rounds ? tr("扫了 {rounds} 轮，最后一轮一格也没变。", {rounds, value: rounds === 1 ? '' : 's'}) : ''
-  return scans + (view.pass
-    ? tr("答案 {value}，正确。", {value: signal(value)})
-    : L({ zh: '机器算出 ' + signal(value) + '，未通过。', en: 'The machine returned ' + signal(value) + '. Incorrect.' }))
+  if (view.halt) return ''
+  return L({ zh: '结果', en: 'Result' }) + ' ' + signal(view.res.value)
 }
 
 /** The robot's world, drawing and card controls. Editing, tests and playback belong to the circuit screen. */
@@ -192,23 +188,15 @@ export function useRobotWorld({ screen, task, test, run, report, preview, at, en
       return true
     },
     fail: (last, runs) => {
-      if (last.final) {
-        verdict.fail({ head: T("还不能做成元件"), body: last.final, hint: null })
-        return
-      }
+      if (last.final || !task.onFail) return
       const bad = runs[last.test]
-      if (task.onFail) {
-        verdict.fail({
-          ...tutorialFailure(task, last.test, bad.report.res),
-          cta: { label: task.onFail.next, fn: () => { solve(null); level.steps.go(task.task + 1) } },
-          hint: null,
-          panel: panelData(task.onFail.show, task.tests[0]),
-        })
-        return
-      }
-      const before = verdict.fails.current
-      const hintFor = () => robotHint(task, circuit, before - 1)
-      verdict.fail({ ...bad.failure, hint: hintFor() ? lazy(hintFor) : null })
+      // This tutorial advances through a deliberate counterexample.
+      verdict.fail({
+        ...tutorialFailure(task, last.test, bad.report.res),
+        cta: { label: task.onFail.next, fn: () => { solve(null); level.steps.go(task.task + 1) } },
+        hint: null,
+        panel: panelData(task.onFail.show, task.tests[0]),
+      })
     },
     solve: () => verdict.pass(),
   }

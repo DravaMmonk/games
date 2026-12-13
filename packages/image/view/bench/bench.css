@@ -6,6 +6,7 @@
 .bk-split.is-even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .bk-split.is-narrow { grid-template-columns: minmax(0, 1fr) minmax(300px, 340px); }
 .bk-split.is-wide { grid-template-columns: minmax(0, 1fr) minmax(340px, 430px); }
+.bk-stack:has(> .verdict.is-corner) { position: relative; }
 .bk-stack { display: grid; gap: var(--sp-5); align-content: start; }
 .bk-stack > *, .bk-split > * { min-width: 0; }
 .bk-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }

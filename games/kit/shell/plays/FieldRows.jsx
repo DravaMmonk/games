@@ -62,17 +62,17 @@ export default function FieldRows({ screen, resource, play }) {
       <WorkGoal premises={resource.premises} goal={resource.goal} />
       <ol className="fr-rows">
         {resource.describe(rows).map(({ label, name, depth, opens, closes, slots }, i) => {
-          const why = verdict?.failure?.at?.row === i ? verdict.failure.why : null
+          const failed = verdict?.failure?.at?.row === i
           return (
             <Fragment key={i}>
-              <li className={`fr-row ${at === i ? 'is-on' : ''} ${why ? 'is-fail' : ''}`} style={{ '--depth': depth }} onFocus={() => !locked && setAt(i)} onClick={() => !locked && setAt(i)}>
+              <li className={`fr-row ${at === i ? 'is-on' : ''} ${failed ? 'is-fail' : ''}`} style={{ '--depth': depth }} onFocus={() => !locked && setAt(i)} onClick={() => !locked && setAt(i)}>
                 <div className="fr-line">
                   <b className="fr-keyword">{label}</b>
                   {name && <code className="fr-name">{name}</code>}
                   {slots.map((slot) => <Slot key={slot.key} slot={slot} write={(value) => put(i, slot.key, value)} />)}
                   {!locked && <button type="button" className="fr-remove" aria-label={tr("删除这一行", {}, "field-rows")} onClick={(event) => { event.stopPropagation(); remove(i) }}><X size={14} /></button>}
                 </div>
-                {why && <p className="fr-error">{L(why)}</p>}
+                {failed && <Verdict corner pass={false} />}
               </li>
               {opens && <li className="fr-region" style={{ '--depth': depth }}>{L(resource.openLabel)}</li>}
               {closes.map((at) => <li key={at} className="fr-region" style={{ '--depth': at }}>{L(resource.closeLabel)}</li>)}
@@ -83,8 +83,6 @@ export default function FieldRows({ screen, resource, play }) {
       {!locked && <div className="fr-add" onKeyDown={focusChoice}>{resource.add.map(({ label, make }) => <button key={label} type="button" onClick={() => add(make)}><Plus size={13} />{label}</button>)}</div>}
     </div>
   )
-  const pass = Boolean(verdict?.pass)
-  const results = verdict && <Verdict pass={pass} compact>{L(pass ? resource.passed : verdict.failure.why)}</Verdict>
-  const dock = <RunDock edits={edits} go={checkAction(check, pass)} />
-  return <PlayLayout screen={screen} play={play} stage={stage} results={results} dock={dock} />
+  const dock = <RunDock edits={edits} go={checkAction(check, verdict?.pass)} />
+  return <PlayLayout screen={screen} play={play} stage={stage} dock={dock} />
 }

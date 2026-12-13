@@ -199,6 +199,13 @@
 .reading-strip .beat > span b { white-space: nowrap; }
 .game .cs-cases .reading-strip .beat { min-width: 53px; }
 .game .cs-cases .reading-strip .beat > span b { font: 750 14px/1.45 var(--play-number); }
+.game .cs-cases .reading-strip .got b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.game .cs-cases .reading-strip .got svg { flex: none; }
 .game .cs-cases .reading-strip .names > span { padding-inline: 1px 4px; }
 .game .cs-cases .reading-strip .names > span > .signal-head { line-height: 1.1; }
 .game .cs-cases .reading-strip .names > span,

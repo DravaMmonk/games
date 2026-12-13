@@ -68,6 +68,7 @@ export function createSceneRenderer({ W, robots: ROBOTS, icons: ICONS }) {
       ${c.label ? `<text class="lb" y="${-hh + 17}">${esc(c.label)}</text>` : ''}
       ${corner !== undefined && corner !== null && corner !== '' ? `<text class="cn" x="${-hw + (mark ? 18 : 6)}" y="${-hh + 14}">${esc(corner)}</text>` : ''}
       ${mark ? markSVG(mark, -hw + 4, -hh + 4, Math.min(14, c.w * 0.3)) : ''}
+      ${c.verdict ? `<path class="cell-check" transform="translate(${hw - 14} ${-hh + 4})" d="${c.verdict === 'ok' ? 'M0 5l3 3 7-7' : 'M1 1l8 8m0-8L1 9'}" />` : ''}
       <text class="val" y="${valY}"${fit}>${esc(txt)}</text>
       ${c.bar !== undefined ? `<rect class="bar" x="${-hw + 5}" y="${hh - 8}" width="${f1(Math.max(0, Math.min(1, c.bar)) * (c.w - 10))}" height="3.5" rx="1.75"/>` : ''}
       ${c.sub ? `<text class="sb" y="${hh - 10}">${esc(c.sub)}</text>` : ''}

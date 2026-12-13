@@ -416,28 +416,11 @@
 .cs-cases .case-result.is-fail {
   color: var(--fail);
 }
-.cs-cases .rv-verdict {
-  max-width: 35rem;
-  margin-inline: auto;
-  text-wrap: pretty;
-}
-/* On wide workbenches the verdict fits beside the readings. Narrow ones wrap below. */
-.cl-level .cs-cases:has(.rv-verdict) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-6);
-}
 .cl-level .cs-cases .rt {
   width: 100%;
   flex: 1 1 26rem;
   max-width: 35rem;
   margin-inline: auto;
-}
-.cl-level .cs-cases .rv-verdict {
-  flex: 1 1 11rem;
-  max-width: 15rem;
 }
 @media (max-width: 360px) {
   .cs-cases .rt-table :is(th, td) {

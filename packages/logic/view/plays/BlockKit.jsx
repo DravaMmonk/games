@@ -1,4 +1,4 @@
-import { checkAction, RunDock, Verdict, L, PlayLayout, inspectWork, useCheckedWork } from 'kernel/view'
+import { checkAction, RunDock, PlayLayout, inspectWork, useCheckedWork } from 'kernel/view'
 import { tr } from 'kernel/words'
 
 // Building numbers from blocks (blocks.js): the shelf, its blocks put in the kit or taken out with a tap, and every
@@ -46,7 +46,6 @@ export default function BlockKit({ screen, resource, play }) {
       <ol className="lg-plots">{resource.numbers(kit).map((plot) => <Plot key={plot.n} {...plot} />)}</ol>
     </div>
   )
-  const results = verdict && <Verdict pass={verdict.pass} failure={verdict.failure}>{L(resource.passed)}</Verdict>
-  const dock = <RunDock edits={edits} go={checkAction(check, Boolean(verdict?.pass))} />
-  return <PlayLayout screen={screen} play={play} tests={null} stage={stage} results={results} dock={dock} />
+  const dock = <RunDock edits={edits} go={checkAction(check, verdict?.pass)} />
+  return <PlayLayout screen={screen} play={play} tests={null} stage={stage} dock={dock} />
 }

@@ -32,19 +32,13 @@
 .sg-activity .pcard h3 small {
   font-size: 0.82rem;
 }
-.sg-activity .pcard :is(p, .rule, .msg, .route) {
+.sg-activity .pcard :is(p, .rule, .route) {
   color: var(--body);
   font: 500 0.93rem/1.6 var(--sans);
 }
 .sg-activity .pcard .rule {
   color: var(--ink);
   font-weight: 650;
-}
-.sg-activity .pcard :is(.msg.bad, .msg.good) {
-  border-left: 3px solid var(--status);
-}
-.sg-activity .pcard .msg.bad {
-  border-color: var(--fail);
 }
 .sg-activity .bnote {
   color: var(--body);
@@ -323,15 +317,10 @@
   width: min(100%, 420px);
   align-self: center;
 }
-.sg-activity .bcard > .msg {
-  max-width: 52ch;
-  margin-inline: auto;
-  text-wrap: pretty;
-  font-size: 1rem;
-  line-height: 1.5;
+.sg-row-picker button[aria-invalid] {
+  border-color: var(--fail);
+  color: var(--fail);
 }
-.sg-activity .bcard > .msg.bad { border-inline-start: 3px solid var(--fail); }
-.sg-activity .bcard > .msg.good { border-inline-start: 3px solid var(--status); }
 .sg-row-picker {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(40px, 1fr));

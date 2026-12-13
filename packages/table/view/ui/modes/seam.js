@@ -36,11 +36,11 @@ function cutting({ img, cuts, firstSeam }, count) {
   return { steps, end: { img, cuts, firstSeam } }
 }
 
-export default function useSeam({ level, solve, fail, toast, revealBoard }) {
+export default function useSeam({ level, solve, fail, revealBoard }) {
   const L = level.source
   const [work, setWork] = useState(() => ({ img: L.img, cuts: 0 }))
   const [handPath, setPath] = useState([])
-  const [msg, setMsg] = useState(null) // { cls, body() }
+  const [rejected, setRejected] = useState(null)
   const [batch, setBatch] = useState(null)
   const verdict = useVerdict({ hints: L.hints, solve, fail })
   const playback = usePlayback({
@@ -84,32 +84,29 @@ export default function useSeam({ level, solve, fail, toast, revealBoard }) {
     if (!path.length) {
       const min = Math.min(...f[H - 1])
       if (f[r][c] !== min) {
-        const v = f[r][c]
-        setMsg({ cls: 'bad', body: () => tr("这一格是 <b>{v}</b>，最底一行最小的是 <b>{min}</b>。缝要花的能量越少越好。", {v, min}) })
+        setRejected(id)
         rejectMove()
         return
       }
       setPath([[r, c]])
-      setMsg(null)
+      setRejected(null)
       buzz(8)
       return
     }
     const [r0, c0] = path.at(-1), need = f[r0][c0] - e[r0][c0]
     if (f[r][c] !== need) {
-      const a = f[r][c], b = e[r0][c0], cur = f[r0][c0]
-      setMsg({ cls: 'bad', body: () => tr("{a} + {b} = <b>{a2}</b>，不等于当前格子的 <b>{cur}</b>。缝不是从这里来的。", {a, b, a2: a + b, cur}) })
+      setRejected(id)
       rejectMove()
       return
     }
     const next = [...path, [r, c]]
     setPath(next)
-    setMsg(next.length === H ? { cls: 'good', body: () => tr("一直退到了顶行：这就是能量最小的那条缝。") } : null)
+    setRejected(null)
     buzz(8)
   }
   const cutIt = () => {
     setWork({ img: cutOut(img, path), cuts: cuts + 1, firstSeam: path })
     setPath([])
-    setMsg({ cls: 'good', body: () => tr("剪掉了！图片窄了一列。") })
     buzz(15)
   }
 
@@ -120,7 +117,7 @@ export default function useSeam({ level, solve, fail, toast, revealBoard }) {
   img.forEach((row, r) => row.forEach((v, c) => cells.push({ id: `p${r},${c}`, x: c * sp, y: r * sp, w: sp, h: sp, rx: 0, value: '', fill: shade(v), cls: on.has(`${r},${c}`) ? 'cut' : 'px' })))
   f.forEach((row, r) => row.forEach((v, c) => {
     const id = `${r},${c}`
-    cells.push({ id, x: c * sp, y: y0 + r * sp, w: sp - 4, h: sp - 4, rx: 7, value: v, corner: opts.includes(id) || (now && now.join() === id) ? `+${e[r][c]}` : '', cls: [on.has(id) ? 'path' : '', opts.includes(id) ? 'pred' : ''].filter(Boolean).join(' '), tap: opts.includes(id), aria: tr("第 {r} 行第 {c} 列", {r: r + 1, c: c + 1}) })
+    cells.push({ id, x: c * sp, y: y0 + r * sp, w: sp - 4, h: sp - 4, rx: 7, value: v, corner: opts.includes(id) || (now && now.join() === id) ? `+${e[r][c]}` : '', cls: [on.has(id) ? 'path' : '', rejected === id ? 'bad' : opts.includes(id) ? 'pred' : ''].filter(Boolean).join(' '), tap: opts.includes(id), aria: tr("第 {r} 行第 {c} 列", {r: r + 1, c: c + 1}) })
   }))
   const edges = []
   for (let q = 0; q + 1 < path.length; q++) edges.push(E(path[q].join(), path[q + 1].join(), 'good'))
@@ -136,7 +133,6 @@ export default function useSeam({ level, solve, fail, toast, revealBoard }) {
   const goal = {
     ready: work.cuts >= L.cuts,
     onPass: () => verdict.pass(work),
-    onMiss: () => toast(label({ zh: '先按目标宽度剪完图片。', en: 'Finish cutting to the target width first.' })),
   }
   const dock = running
     ? { meta: tr("剪了 <b>{cuts}</b> 条", {cuts}), go: { label: tr("跳过动画"), busy: true, onClick: playback.play } }
@@ -146,15 +142,14 @@ export default function useSeam({ level, solve, fail, toast, revealBoard }) {
         : { meta: tr("剪了 <b>{cuts}</b> / {cuts2} 条", {cuts, cuts2: L.cuts}), controls: [{ key: 'one', label: tr("再剪一条"), icon: 'cut', onClick: () => carve(1) }], secondary: { label: tr("剪到够"), icon: 'skip', onClick: () => carve(L.cuts - cuts) } }
       : top
         ? { meta: tr("找到了一条缝"), secondary: { label: tr("剪掉"), icon: 'cut', onClick: cutIt } }
-        : { meta: tr("已经倒推了 <b>{value}</b> 行", {value: Math.max(0, path.length - 1)}), secondary: path.length ? { label: tr("重新找"), icon: 'reset', onClick: () => { setPath([]); setMsg(null) } } : null }
+        : { meta: tr("已经倒推了 <b>{value}</b> 行", {value: Math.max(0, path.length - 1)}), secondary: path.length ? { label: tr("重新找"), icon: 'reset', onClick: () => { setPath([]); setRejected(null) } } : null }
   return {
     drawing: boardDrawing({ cells, edges }, { label: tr("棋盘"), maxScale: 1 }, onCell, 'sg-board seam-board'),
     // Only the selectable row needs full-size targets, even on a wide photograph.
     row: opts.map(id => {
       const [r, c] = rc(id)
-      return { id, column: c + 1, value: f[r][c], label: tr("第 {r} 行第 {c} 列", {r: r + 1, c: c + 1}), pick: () => onCell(id) }
+      return { id, failed: id === rejected, column: c + 1, value: f[r][c], label: tr("第 {r} 行第 {c} 列", {r: r + 1, c: c + 1}), pick: () => onCell(id) }
     }),
-    feedback: msg,
     note,
     comparison: cuts >= L.cuts ? {
       title: tr("同样窄 {cuts} 列", {cuts}),

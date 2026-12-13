@@ -11,13 +11,13 @@ import { DRAWN, SIZE, overlays, sized } from './plots/drawn.js'
 import { frequency, readFrequency, spectrumOf } from './plots/spectrum.js'
 import ViewSwitch from './ViewSwitch.jsx'
 
-// A results area (games/design/README.md 6.9): the verdict first, then the rows content laid out (../../engine/views.js
+// A results area (games/design/README.md 6.9): the rows content laid out (../../engine/views.js
 // rowsOf), each in the view kept for its value (./picks.js: an input's or output's, the one its card and detail draw),
 // switched in the row's head. Rows of values a tick (bits, ticks) share one
 // time axis; one-value rows (scalar) run on one line; a grid or a list is a row of its own. An output shows the
 // board's result against the value wanted, what differs marked; before a run, only the value wanted.
 //
-//   <Results rows={rows} text={show} verdict={[line…]} at={tick} count={ticks} marks={[tick…]} />
+//   <Results rows={rows} text={show} at={tick} count={ticks} marks={[tick…]} />
 //
 // text(value) is a value in words (the domain's); `at` the tick shown (−1 none), `count` how many ticks, `marks` the
 // ticks that went wrong.
@@ -166,7 +166,7 @@ function groups(rows) {
   return out
 }
 
-export default function Results({ rows, text, verdict = [], at = -1, count = 0, marks = [] }) {
+export default function Results({ rows, text, at = -1, count = 0, marks = [] }) {
   const picks = useViewPicks()
   const { controls, authoring } = useContext(ViewScope)
   const inspection = useState(null)
@@ -191,7 +191,6 @@ export default function Results({ rows, text, verdict = [], at = -1, count = 0, 
   const linked = controls || rows.some(({ entry }) => entry.difference) ? readingsOf(drawn) : []
   return (
     <div className="rv">
-      {verdict.filter(Boolean).map((line, k) => <p key={k} className="rv-verdict is-fail">{L(line)}</p>)}
       {together && <div><ViewSwitch views={choices} value={choices.find((view) => switchable.every((r) => r.view === view))}
         onChange={(view) => change(switchable, view)} compact /></div>}
       {groups(drawn).map((g, k) => {

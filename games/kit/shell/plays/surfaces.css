@@ -215,9 +215,8 @@
   background: color-mix(in srgb, var(--play-link) 14%, var(--paper));
 }
 .vt-answer {
-  display: grid;
-  justify-items: center;
-  gap: var(--sp-2);
+  width: fit-content;
+  margin-inline: auto;
 }
 .vt-pick,
 .vt-mark-pick {
@@ -239,10 +238,15 @@
   box-shadow: none;
   cursor: default;
 }
-.vt-answer-status {
-  color: var(--fail);
-  font-size: var(--fs-ui);
-  font-weight: 600;
+.vt-answer, .vt-mark-pick, .fr-row {
+  position: relative;
+}
+/* Anchor the mark to the selected key. A blank pair shares one question mark. */
+:is(.vt-answer, .vt-mark-pick):has(button:first-child[aria-pressed="true"]) > .verdict {
+  inset-inline-end: calc(50% - 4px);
+}
+:is(.vt-answer, .vt-mark-pick):not(:has([aria-pressed="true"])) > .verdict {
+  inset-inline-end: calc(50% - 9px);
 }
 .vt-claim {
   min-width: 0;

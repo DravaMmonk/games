@@ -7,7 +7,7 @@ import { allRoutes } from '../../../core/model/algo.js'
 import { E } from '../../../core/model/scene.js'
 import { tr } from '../../../core/lang.js'
 import { boardDrawing } from '../scene.js'
-import { buzz, useVerdict, L as text } from 'kernel/view'
+import { buzz, useVerdict } from 'kernel/view'
 
 export default function useTrace({ level, saved, save, solve, fail, toast, revealBoard }) {
   const L = level.source
@@ -109,7 +109,6 @@ export default function useTrace({ level, saved, save, solve, fail, toast, revea
       goal: {
         ready: found.length === total,
         onPass: () => verdict.pass({ found }),
-        onMiss: () => toast(text({ zh: '还差几条路线，再找找。', en: 'Find the remaining routes.' })),
       },
       meta: tr("已找到 <b>{length}</b> / {total} 条", {length: found.length, total}),
       secondary: { label: tr("撤销一步"), icon: 'undo', attrs: { disabled: !route.length }, onClick: undo },

@@ -1,6 +1,7 @@
 import { PlayAction } from '../play/Frame.jsx'
-import { createContext, useContext, useLayoutEffect } from 'react'
+import { createContext, useContext, useLayoutEffect, useState } from 'react'
 import { Redo2, SkipForward, Undo2 } from 'lucide-react'
+import { WORDS } from './words.js'
 import { L, tr } from './i18n.js'
 import { cue } from './sound.js'
 import { useWorkspaceKeys } from './useOverlay.js'
@@ -8,11 +9,11 @@ import { historyKey } from './useHistory.js'
 
 // The run bar every level ends in, the same in every game (after 状态之图's): where the level stands (tests and resources),
 // a quiet second action (clear, undo a step…), and the big Run button, which skips the animation while a run plays
-// and keeps its flag when the player edits or resubmits. The level's frame puts it at the bottom right on a desktop (Workbench.jsx)
+// and restores the flag when the player edits. The level's frame puts it at the bottom right on a desktop (Workbench.jsx)
 // and pinned to the bottom on a phone (Layout.jsx PhonePage). The monitor stays open for the entire run.
 //
 // meta: a line on where the level stands (a node)   lead: anything before it (an undo button)
-// secondary: { label, icon?, onClick?, attrs? }     go: { label, busy?, pass?, pulse?, icon?, onClick?, attrs? }
+// secondary: { label, icon?, onClick?, attrs? }     go: { label, busy?, pass?, failed?, pulse?, icon?, onClick?, attrs? }
 // controls: [{ key, label, icon, onClick?, attrs? }] small buttons before them (step through a run, pause, go on)
 // attrs are spread onto the button, so a page that handles clicks itself (data-act=…) can keep doing so.
 
@@ -34,14 +35,16 @@ function EditActions({ edits }) {
 
 // Hands-on tasks may show progress as the player works. Only the flag commits
 // the current answer. A check returning null has advanced an intermediate stage.
-function submitGoal({ ready, check, onPass, onMiss }) {
+function submitGoal({ ready, check, onPass, onMiss, failed }, flashMiss) {
   return {
     pulse: ready,
+    failed,
     onClick() {
       const pass = check ? check() : ready
       if (pass === true) onPass()
       else if (pass === false) {
         cue('miss')
+        if (failed === undefined) flashMiss()
         onMiss?.()
       }
     },
@@ -49,10 +52,19 @@ function submitGoal({ ready, check, onPass, onMiss }) {
 }
 
 export default function RunDock({ meta, lead, edits, secondary, controls = [], go: action, goal, className = '' }) {
-  const go = goal ? submitGoal(goal) : action
+  // A manual goal without a saved verdict briefly marks a missed submission.
+  const [miss, setMiss] = useState(0)
+  useLayoutEffect(() => {
+    if (!miss) return
+    const timer = setTimeout(() => setMiss(0), 1400)
+    return () => clearTimeout(timer)
+  }, [miss])
+  const go = goal ? submitGoal(goal, () => setMiss(n => n + 1)) : action
+  const failed = go?.failed ?? Boolean(goal && !goal.ready && miss)
   const results = useContext(RunResults)
   const submit = go?.submit !== false
-  const label = submit && !go?.busy && !go?.pass ? L({ zh: '提交验证', en: 'Submit' }) : go?.label
+  const label = submit && !go?.busy ? L(WORDS.check) : go?.label
+  const status = failed ? tr('未通过') : go?.pass ? L(WORDS.passed) : undefined
   useWorkspaceKeys(event => {
     if (!results || !edits || !(event.metaKey || event.ctrlKey) || event.altKey) return
     if (event.target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return
@@ -84,8 +96,8 @@ export default function RunDock({ meta, lead, edits, secondary, controls = [], g
       )}
       {go && (
         <PlayAction submit={submit} className={go.pulse ? 'run-go is-pulse' : 'run-go'}
-          icon={icon} label={label} busy={go.busy} pass={go.pass}
-          title={label} aria-label={label}
+          icon={icon} label={label} busy={go.busy} pass={go.pass} failed={failed}
+          title={label} aria-label={label} aria-description={status}
           onClick={go.onClick && showing(go.onClick)} {...go.attrs} />
       )}
     </div>

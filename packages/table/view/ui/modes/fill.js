@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react'
 import { evalGraph } from '../../../core/model/algo.js'
 import { E } from '../../../core/model/scene.js'
 import { W } from '../../../core/model/robot-scene.js'
-import { tr, lazy } from '../../../core/lang.js'
+import { tr } from '../../../core/lang.js'
 import { boardDrawing } from '../scene.js'
 import { buzz, typing, useVerdict } from 'kernel/view'
 import { useWorkspaceKeys } from 'kernel/view'
@@ -70,10 +70,9 @@ export default function useFill({ level, saved, save, solve, fail, toast }) {
     const current = commit()
     setSel(null)
     const read = (id) => valIn(current, id)
-    const empties = missing(current)
-    if (empties) {
-      toast(tr("还有 {empties} 个{value}没填", {empties, value: L.grid ? '路口' : '地点', value2: L.grid ? 'crossing' : 'place', value3: empties === 1 ? ' is' : 's are'}))
-      rejectMove()
+    if (missing(current)) {
+      setMarks(Object.fromEntries(order.filter(id => read(id) === null).map(id => [id, 'bad'])))
+      rejectMove(true)
       return
     }
     const wrong = order.filter((id) => read(id) !== truth.val[id])
@@ -82,14 +81,7 @@ export default function useFill({ level, saved, save, solve, fail, toast }) {
       verdict.pass({ vals: current })
       return
     }
-    const w = wrong[0], ps = preds(w), pv = ps.map(read), right = truth.val[w], mine = read(w), n = wrong.length
-    const body = () => {
-      const from = ps.map(name).join(tr("和"))
-      return ps.length === 1
-        ? tr("指向{value}的箭头只来自{from}，所以它和{from}一样，是 <b>{value2}</b>。你填的是 <b>{mine}</b>。", {value: name(w), from, value2: pv[0], mine})
-        : tr("指向{value}的箭头来自{from}，它们的数是 {value3}，所以应该是 <b>{value2} = {right}</b>。你填的是 <b>{mine}</b>。", {value: name(w), from, value2: pv.join(' + '), right, mine, value3: { zh: String(pv.join(' 和 ')), en: String(pv.join(' and ')) }})
-    }
-    verdict.fail({ head: lazy(() => tr("{n} 处填得不对", {n, value: n === 1 ? ' is' : 's are'})), body: lazy(() => tr("红框是填错的格子。先看第一个：{value}", {value: body()})) })
+    rejectMove(true)
   }
 
   const pr = sel ? preds(sel) : []
@@ -98,7 +90,9 @@ export default function useFill({ level, saved, save, solve, fail, toast }) {
       const v = valOf(c.id)
       const cls = [c.id === L.start ? 'src' : '', sel === c.id ? 'sel' : '', pr.includes(c.id) ? 'pred' : '', marks[c.id] || '']
       const base = by[c.id].grid ? { w: 58, h: 58, corner: c.id === L.start ? W.start : c.id === L.end ? W.end : '' } : { w: 84, h: 64, label: c.label }
-      return { id: c.id, x: c.x, y: c.y, ...base, value: sel === c.id ? (input || '_') : v === null ? '' : v, cls: cls.filter(Boolean).join(' '), tap: true, aria: name(c.id) }
+      const mark = marks[c.id]
+      const status = mark && text(mark === 'ok' ? WORDS.passed : { zh: '未通过', en: 'Incorrect' })
+      return { id: c.id, verdict: mark, x: c.x, y: c.y, ...base, value: sel === c.id ? (input || '_') : v === null ? '' : v, cls: cls.filter(Boolean).join(' '), tap: true, aria: [name(c.id), status].filter(Boolean).join(' · ') }
     }),
     edges: L.edges.map(([a, b]) => E(a, b, b === sel ? 'hot' : by[a].grid ? 'dim' : 'idle')),
   }
@@ -114,7 +108,7 @@ export default function useFill({ level, saved, save, solve, fail, toast }) {
     dock: {
       pad: sel ? { title: tr("到{value}的路线数", {value: name(sel)}), value: input, onKey: key } : null,
       meta: tr("已填 <b>{filled}</b> / {total}", {filled, total}),
-      go: { label: text(WORDS.check), onClick: check },
+      go: { failed: Object.values(marks).includes('bad'), label: text(WORDS.check), onClick: check },
     },
   }
 }

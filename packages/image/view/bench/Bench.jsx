@@ -52,10 +52,7 @@ export default function Bench({ resource: { bench, model, displays }, renderPlay
       return null
     }
     setCheckedAt(all => all.map((x, i) => i === at ? v : x))
-    if (!run.pass) {
-      toast(L({ zh: '还没达到目标，再调整一下。', en: 'Try adjusting the settings to meet the goal.' }))
-      return false
-    }
+    if (!run.pass) return false
     if (!stages) return true
     const done = passed.map((ok, i) => ok || i === at)
     setPassed(done)
@@ -127,7 +124,7 @@ export default function Bench({ resource: { bench, model, displays }, renderPlay
         {foot?.some(shown) && <div className="bk-stack">{render(foot)}</div>}
       </div>
     </>,
-    { ready: pass && !running, check },
+    { ready: pass && !running, failed: checkedAt[at] === v && !run.pass, check },
   )
 }
 

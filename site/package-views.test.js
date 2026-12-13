@@ -261,7 +261,7 @@ test('the robot window shows intrinsic sweep values and recorded table values', 
   assert.deepEqual(prior.cells.map(({ value, state }) => [value, state]), [['5', 'read'], ['—', ''], ['', 'empty'], ['', '']])
 })
 
-test('channel display renders the sample and gives feedback only after an incorrect submission', async () => {
+test('channel display shows accessible marks only after submission', async () => {
   const kernel = createPluginKernel()
   const view = await loadModule(new URL('../packages/vision-complete/view/index.jsx', import.meta.url).pathname)
   view.register(kernel.forPackage('vision-complete', 'view'))
@@ -271,8 +271,13 @@ test('channel display renders the sample and gives feedback only after an incorr
   assert.deepEqual([...display.matchAll(/aria-label="([^"]+)"/g)].map(([, label]) => label), ['A R 0.00', 'A G 0.50', 'A B 1.00'])
   const feedback = (revealed, pass) => renderToString(createElement(decision, { ctx: { revealed, pass } }))
   assert.equal(feedback(false, false), '')
-  assert.match(feedback(true, false), /role="status"/)
-  assert.equal(feedback(true, true), '')
+  const results = [feedback(true, false), feedback(true, true)]
+  for (const result of results) {
+    assert.match(result, /role="img"/)
+    assert.match(result, /aria-label="[^"]+"/)
+    assert.equal(result.replace(/<[^>]*>/g, ''), '')
+  }
+  assert.notEqual(...results)
 })
 
 test('text answers pair with the shell and render the registered preview', async () => {

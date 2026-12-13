@@ -69,7 +69,7 @@
   box-shadow: var(--play-shadow);
   color: var(--play-ink);
 }
-.pixel-probe, .probe-feedback {
+.pixel-probe {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -92,9 +92,8 @@
 }
 .probe-question > p:first-child { margin: 0 0 var(--sp-5); font: 750 1.15rem/1.45 var(--play-font); }
 .probe .probe-answers button { min-height: 48px; font-size: 1.25rem; padding: var(--sp-3); background: var(--work-tint); }
+.probe .probe-answers button { position: relative; }
 .probe .probe-answers button[aria-invalid] { color: var(--fail); border-color: currentColor; background: var(--play-panel); }
-.probe-feedback { color: var(--fail); margin-top: var(--sp-6); }
-.probe-feedback:empty { display: none; }
 .probe p svg { flex: none; }
 @media (hover:hover) {
   .probe :is(.probe-choice, .probe-answers button):hover { border-color: var(--play-link); transform: translateY(-1px); }
@@ -115,7 +114,6 @@
   .probe-choice canvas { width: 36px; }
   .probe-question { padding: var(--sp-4); }
   .probe .probe-answers button { min-height: 42px; }
-  .probe-feedback { margin-top: var(--sp-4); }
 }
 
 .probe .probe-answers button[aria-pressed="true"]:not([aria-invalid="true"]) {

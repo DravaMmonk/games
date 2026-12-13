@@ -126,9 +126,6 @@
   --gv-frame-w: 220px;
   --gv-frame-h: 150px;
 }
-.rv-verdict { margin: 0; font: 600 .92rem/1.5 var(--sans); text-wrap: pretty; }
-.rv-verdict.is-fail { color: var(--fail); }
-.rv-verdict.is-pass { color: var(--status); }
 .rv-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-3) var(--sp-6); margin: 0; font: 700 1rem/1.4 var(--readout-face); }
 .rv-chip { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-4); }
 .rv-chip > b, .rv-row > h4, .rv-seq > b, .rv-order > b { color: var(--muted); font: 650 .91rem/1.4 var(--sans); }

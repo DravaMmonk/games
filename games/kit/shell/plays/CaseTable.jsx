@@ -10,6 +10,8 @@ function reading(text, value) {
   return <span className={`truth-reading ${value ? 'is-t' : 'is-f'}`}>{L(text)}</span>
 }
 
+const resultLabel = state => L(state === 'pass' ? WORDS.passed : { zh: '错误', en: 'Incorrect' })
+
 function result({ got, state, values, preview }) {
   if (preview && !state) return reading(got, values.got)
   if (!state) return (
@@ -20,11 +22,10 @@ function result({ got, state, values, preview }) {
   const pass = state === 'pass'
   const Icon = pass ? Check : X
   const missing = !pass && values && values.got == null
-  const absent = L({ zh: '无输出', en: 'No output' })
   return (
     <span className={`case-result is-${state}`}>
-      <Icon size={16} strokeWidth={3} role="img" aria-label={L(pass ? WORDS.passed : { zh: '错误', en: 'Incorrect' })} />
-      {missing ? absent : L(got)}
+      <Icon size={16} strokeWidth={3} role="img" aria-label={resultLabel(state)} />
+      {missing ? '—' : L(got)}
     </span>
   )
 }
@@ -48,13 +49,15 @@ export default function CaseTable({ play, inputs, rows, at, select, locked }) {
     return <ReadingStrip heading={name} labels={fields.map(f => f.head ?? f.label)} count={rows.length}
       current={at} choose={select} locked={locked} missed={k => rows[k].state === 'fail'}
       label={k => [name + ' ' + (k + 1), ...fields.filter(f => f.role !== 'got' || rows[k].state || rows[k].preview)
-        .map(f => f.label + ' ' + L(f.text(rows[k])))].join(' · ')}
+        .map(f => f.label + ' ' + L(f.text(rows[k]))),
+        rows[k].state && resultLabel(rows[k].state)].filter(Boolean).join(' · ')}
       cell={(k, j) => {
         const field = fields[j], row = rows[k]
         const output = field.role === 'got'
         const text = L(field.text(row))
+        const Icon = row.state === 'pass' ? Check : X
         return { role: field.role, on: field.value(row) === true, pending: output && !row.state && !row.preview,
-          bad: output && row.state === 'fail', text: output && row.state ? (row.state === 'pass' ? '✓ ' : '× ') + text : text }
+          bad: output && row.state === 'fail', text: output && row.state ? <><Icon size={13} strokeWidth={3} aria-hidden="true" />{text}</> : text }
       }} />
   }
   const columns = inputs.map(({ key, label, head }) => ({

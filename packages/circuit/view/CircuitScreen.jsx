@@ -2,7 +2,7 @@ import { completionResult } from 'kernel'
 import { partsFor, packedView } from './board/board-parts.js'
 import { sourceOf, srcNode } from "../core/wire-source.js"
 import { openCircuit } from "../core/board-view.js"
-import { TaskStatements, VIEWS, valueText } from 'kernel/view'
+import { TaskStatements, Verdict, VIEWS, valueText } from 'kernel/view'
 
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { SignalHead, SignalValue, signalText, usePlayOptions } from 'kernel/view'
@@ -118,7 +118,7 @@ import "./training.css"
 //   card?                 faces of a card over the base's (CircuitLevel card)
 //   canvas                { height } of a part's card on the desktop board
 //   words                 what the game calls its tests (../engine/tests.js TEST_WORDS)
-//   says?                 { go?, done?, pass?, fail? } the run button's words, and a table's verdicts
+//   says?                 { go?, done? } the run button's words
 //   table?(task) → play   the tests are the rows of a table (CaseTable.jsx, its target column the play's),
 //                         picked there rather than in tabs; a run goes down it a row at a time, with no steps inside
 //   told?(task, test) → [{ label?, text }]   lines the task says, under it (a sentence, a script to follow)
@@ -153,7 +153,7 @@ function CardField({ label, value, options, onChange, disabled }) {
 function Value({ value, error, show, of, views, idle = false, waiting = false }) {
   if (value === undefined) return !error || error === MISSING
     ? <Show value={null} scene="card" text={() => ((idle && !error) || waiting ? '—' : WORDS.notWired)} />
-    : <span className="cs-error">{L(error)}</span>
+    : <Verdict pass={false} />
   return <Show value={value} scene="card" text={show} of={of} views={views} />
 }
 
@@ -385,10 +385,10 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
     }
     return into ? <Value value={ctx.view.values.get(into.from)} error={ctx.view.errors.get(srcNode(into.from))} show={cardShow} of={of} views={valueViews?.(ctx.board.level ?? level, node, drawn)} idle={ctx.view.idle} /> : <Value value={valueOf(node, null, ctx.view)} error={ctx.view.errors.get(node.id)} show={cardShow} of={of} views={valueViews?.(ctx.board.level ?? level, node, drawn)} idle={ctx.view.idle} waiting={waitingOn(node, ctx)} />
   }
-  // A card with several outputs shows their values at its ports, and here only why it gives none.
+  // A card with several outputs shows their values at its ports, and marks a failure here if it gives none.
   const failure = (node, ctx) => {
     const error = ctx.view.errors.get(node.id)
-    return error && error !== MISSING && outputsOf(ctx.board.parts, node).every(({ key }) => valueOf(node, key, ctx.view) === undefined) ? <span className="cs-error">{L(error)}</span> : null
+    return error && error !== MISSING && outputsOf(ctx.board.parts, node).every(({ key }) => valueOf(node, key, ctx.view) === undefined) ? <Verdict pass={false} /> : null
   }
   const showsValue = (node, ctx) => !ctx.board.parts.outputs(node) || (ctx.board.parts.role(node) === 'source' && outputsOf(ctx.board.parts, node).some(({ key }) => key === null))
   const cardSettings = (node, ctx) => settings?.(node, { ...ctx, task: ctx.board.level ?? level }).map(({ key, label, value, options }) => (
@@ -433,12 +433,7 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
     )
   }
   const detailBody = sheet ? (node, ctx) => sheet(node, ctx, (key) => (v) => setParam(node, ctx, key, v)) : timed ? tickDetail : body
-  const targetDetail = (node, ctx) => {
-    if (!targetOf(node, ctx)) return detailBody(node, ctx)
-    const check = outputCheck(node)
-    const status = check && L(check.pass ? WORDS.passed : check.reason)
-    return <>{body(node, ctx)}{status && <p className={`rv-verdict ${check.pass ? 'is-pass' : 'is-fail'}`}>{status}</p>}</>
-  }
+  const targetDetail = (node, ctx) => targetOf(node, ctx) ? body(node, ctx) : detailBody(node, ctx)
   // A defined part shows each output's value; with several, none of its own (its detail, `inspect`'s).
   // What the task holds of a defined part's setting (../course.js holds): null when every value, [] when not the
   // setting itself, else the values it holds. A setting the course's part has none of is the board's own (a machine
@@ -480,7 +475,6 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
     return source ? { ...item, traySource: source } : item
   }
 
-  const verdict = !sampled && ended && (reportedFailure(runOf) ?? (runOf.fail?.at?.tick !== undefined ? failureText(runOf.fail) : null))
   // A task may draw a shape in views of its own (its `views`): on its cards, in its results and its details.
   const views = useMemo(() => (level.views ? { ...game, views: level.views } : game), [game, level.views])
   // A proof goal on the board is part of the problem statement. Only mask
@@ -544,10 +538,7 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
     }).map((step) => ({ ...step, mark: markOf(step.entry) }))
   }, [logged, runOf, drawn, level, parts, packed, cards, cardOrder])
   const stepLog = logged && <StepLog steps={named.slice(0, shown.list.length).map((s) => ({ label: s.label, mark: s.mark, detail: s.detail, value: s.value === undefined ? null : <Show value={s.value} scene="card" text={show} />, failed: s.failed }))} at={shown.at} />
-  const final = judged
-    ? ended && (checked.constraint || (run.hidden?.failed && run.hidden.note))
-    : hasPlayback && run.run.over && run.run.final
-  const outcome = <Results key={run.at} rows={rows} text={show} verdict={[verdict, final]} at={timed && run.run ? at : -1} count={timed && test ? timeline.count(test) : 0} marks={timed && ended && runOf.fail?.at?.tick !== undefined ? [runOf.fail.at.tick] : []} />
+  const outcome = <Results key={run.at} rows={rows} text={show} at={timed && run.run ? at : -1} count={timed && test ? timeline.count(test) : 0} marks={timed && ended && runOf.fail?.at?.tick !== undefined ? [runOf.fail.at.tick] : []} />
   const results = reportOnly
     // Only the run's report: a box of one size under the board, there before any run.
     ? <div className="cs-report">{outcome}{Report
@@ -579,7 +570,6 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
           }
         })}
       />
-      {run.over && <p className={`rv-verdict ${run.passed ? 'is-pass' : 'is-fail'}`}>{L(run.passed ? says.pass : run.run.final || says.fail)}</p>}
     </div>
   )
   // The scene comes first: beside the results on a desktop, above them on a phone.

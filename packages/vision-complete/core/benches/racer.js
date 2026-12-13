@@ -82,7 +82,7 @@ export const racer = {
           seconds,
           dots: Array.from({ length: total }, (_, i) => (i < p.results.length ? (p.results[i] ? 'right' : 'wrong') : i === p.index && p.phase === 'play' ? 'now' : '')),
           score: t("答对 {n} / {total} · 过关需 {pass}", {n, total, pass}),
-          result: p.phase === 'done' ? { text: n >= pass ? t("答对 {n} / {total}，过关。", {n, total}) : t("答对 {n} / {total}，还差 {pass} 轮。", {n, total, pass: pass - n}), tone: n >= pass ? 'pass' : '' } : null,
+          result: p.phase === 'done' ? { text: `${n} / ${total}`, tone: n >= pass ? 'pass' : 'fail' } : null,
           rules: [t("{total} 轮", {total}), t("答对 {pass} 轮过关", {pass}), v.untimed ? t('不限时') : t("首轮 {value} 秒，逐轮缩短", {value: timeFor(0).toFixed(0)})].map((text) => ({ text })),
           labels: { start: p.phase === 'done' ? t('再玩一局') : t('开始') },
           say: !p.feedback

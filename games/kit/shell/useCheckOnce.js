@@ -22,6 +22,7 @@ export function useCheckOnce({ lastRun, keepRun }, inspect, onChecked) {
   return { verdict, check: () => record(inspect()), record, reset }
 }
 
+// Keep pass unset until submission. Only an explicit false marks a failed check.
 export function checkAction(onClick, pass, go = L(WORDS.check), done = L(WORDS.passed)) {
-  return { label: pass ? done : go, pass, onClick }
+  return { label: pass ? done : go, pass, failed: pass === false, onClick }
 }

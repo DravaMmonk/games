@@ -1,6 +1,6 @@
 import { SentenceRow, TreeButton, TreeList } from 'sentence/view'
 import { Formula } from '../ui/Formula.jsx'
-import { ChoiceField, Field, InlineChoice, RowTable, Verdict, L } from 'kernel/view'
+import { ChoiceField, Field, InlineChoice, RowTable, L } from 'kernel/view'
 
 const read = (cell, row) => cell.read ? cell.read(row) : row[cell.name]
 const placeholder = (cell) => <span className="ck-placeholder">{L(cell.placeholder)}</span>
@@ -54,7 +54,7 @@ function CellForm({ cell, row, set, at }) {
 }
 
 /** Each row is a check. The shape of a value chooses its table display and editor. */
-export default function Checks({ cells, rows, onChange, result, rowClass, onPick, verdict, phone, ...table }) {
+export default function Checks({ cells, rows, onChange, result, rowClass, onPick, phone, ...table }) {
   const columns = cells.map((cell) => {
     const fixedValue = (row) => <span className="ck-fixed">{display(cell, row)}</span>
     return {
@@ -75,7 +75,6 @@ export default function Checks({ cells, rows, onChange, result, rowClass, onPick
   return (
     <div className="ck">
       <RowTable {...table} phone={phone} rows={rows} columns={columns} onChange={onChange} rowClass={rowClass} onPick={onPick} form={(row, set, at) => cells.map((cell) => <CellForm key={cell.name} cell={cell} row={row} set={set} at={at} />)} />
-      {verdict && <Verdict pass={verdict.pass}>{verdict.text}</Verdict>}
     </div>
   )
 }

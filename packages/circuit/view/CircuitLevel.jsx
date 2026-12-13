@@ -175,7 +175,7 @@ export function useLevelRun(screen, board, { tests, prepare, steps = null, judge
     hidden: hidden?.count ? { count: hidden.count, failed: failedHidden, note: failedHidden ? missed(failedHidden) : hidden.words.note } : null,
     /** The run bar's buttons, given the big button's labels (RunDock). */
     dock: ({ go, done }) => {
-      if (!steps) return { go: checkAction(() => { if (!guard?.()) check() }, passed, go, done) }
+      if (!steps) return { go: checkAction(() => { if (!guard?.()) check() }, verdict && passed, go, done) }
       const d = playback.dock({ go, done })
       if (!guard) return d
       const guarded = (f) => () => (live || !guard() ? f() : null)

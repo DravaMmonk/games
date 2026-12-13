@@ -41,8 +41,7 @@ export function RansacTrial({ ctx }) {
         </g>
       </svg>
       <p className="mb-trial-verdict">
-        {trial.ok ? <Check size={15} className="mb-ok" /> : <X size={15} className="mb-bad" />}
-        <span className={trial.ok ? 'mb-ok' : 'mb-bad'}>{trial.ok ? tr('成功') : tr('失败')}</span>
+        {trial.ok ? <Check size={15} className="mb-ok" role="img" aria-label={tr('成功')} /> : <X size={15} className="mb-bad" role="img" aria-label={tr('失败')} />}
         <span className="mb-readout">{tr('支持')} <b>{trial.result?.inliers ?? 0}</b> {tr('个点')} · {tr('真内点')} <b>{trial.inliers}</b>{tr(' 个')}</span>
       </p>
     </figure>

@@ -1,11 +1,11 @@
 import { T as catalogText } from 'kernel/words'
 // The shell owns saving, checking and progress; packages only render and edit work. A plugin's main area sits in the
-// same frame as every play (shell/plays/PlayLayout.jsx): the task card, the stage, the verdict and the run bar.
+// same frame as every play (shell/plays/PlayLayout.jsx): the task card, the stage and the run bar.
 import { createElement, useState } from 'react'
-import { defineGame, tr } from './view.jsx'
+import { defineGame } from './view.jsx'
 import { Brief, Level, TaskNavigation } from '../shell/Layout.jsx'
 import RunDock from '../shell/RunDock.jsx'
-import Verdict from '../shell/Verdict.jsx'
+import { cue } from '../shell/sound.js'
 import { checkAction } from '../shell/useCheckOnce.js'
 import { evaluatePlay, pluginRuntime } from '../engine/plugin-runtime.js'
 
@@ -19,7 +19,7 @@ export function pluginGame(id, kernel, vocabulary, { view = true } = {}) {
   const runtime = pluginRuntime(id, kernel, vocabulary)
   const kinds = Object.fromEntries([...kernel.tables.play].filter(([name]) => name.startsWith(`${id}/`)).map(([name, core]) => {
     const view = kernel.tables.playView.get(name)
-    function Screen({ level, saved, save, solve, fail, progress, game, phone }) {
+    function Screen({ level, saved, save, solve, progress, game, phone }) {
       const task = level.source
       const context = { content: game.pluginContent, task, kernel, progress, passed: progress?.passed ?? [] }
       const [work, setWork] = useState(() => core.normalize(core.read(saved ?? core.initial(context), context), context))
@@ -29,13 +29,11 @@ export function pluginGame(id, kernel, vocabulary, { view = true } = {}) {
         const result = evaluatePlay(kernel, task, work, context)
         setResult(result.verdict)
         if (result.verdict.pass) solve(result.verdict.result, result.work)
-        else fail?.({ body: tr("再试一次") })
+        else cue('miss')
       }
-      const pass = Boolean(result?.pass)
       const stage = <div className="plugin-stage">{createElement(view.component, { task, work, onChange: change, onSubmit: check, state: kernel.state(context), context, phone })}</div>
-      const results = result && <Verdict pass={pass} compact>{pass ? tr("通过") : tr("还不对，再试一次")}</Verdict>
       return <Level phone={phone} brief={<Brief game={game} level={level} hint={task.hint} />} taskNav={<TaskNavigation level={level} />}
-        stage={stage} results={results} dock={<RunDock go={checkAction(check, pass)} />} />
+        stage={stage} dock={<RunDock go={checkAction(check, result?.pass)} />} />
     }
     return [name, { Screen, icon: view?.icon, label: catalogText("作答") }]
   }))

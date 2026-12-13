@@ -18,10 +18,7 @@ export default function LookupCheck({ screen, resource, play }) {
     kept: history.lastRun,
     onKeep: history.keepRun,
   })
-  const { run, passed } = playback
   const shown = playback.shown(0)
-  const failed = run?.over && !passed ? run.results.at(-1)?.reason : null
-  const verdict = passed ? L(resource.passed) : failed
   const toggle = (k, d) => change(work.map((picked, j) => (j !== k ? picked : picked.includes(d) ? picked.filter((x) => x !== d) : [...picked, d].sort())))
   const table = (
     <div className="ck-world">
@@ -37,17 +34,12 @@ export default function LookupCheck({ screen, resource, play }) {
               <button key={thing.value} type="button" aria-pressed={work[k].includes(thing.value)} onClick={() => toggle(k, thing.value)}>{L(thing.text)}</button>
             ))}
           </div>
-          {shown.list.length > k && (
-            <div className={lines[k].right ? 'ck-right' : 'ck-wrong'}>
-              {L(T('实际结果'))} · {L(lines[k].text)}
-            </div>
-          )}
+          {shown.list.length > k && <Verdict corner pass={lines[k].right} />}
         </section>
       ))}
     </div>
   )
   const stage = <BoardStage className={play.stage} say={resource.prompt} rows={resource.board} table={table} />
-  const results = verdict ? <Verdict pass={passed} compact>{verdict}</Verdict> : null
   const dock = <RunDock {...playback.dock({ go: L(resource.go), done: L(resource.done) })} />
-  return <PlayLayout screen={screen} play={play} stage={stage} results={results} dock={dock} />
+  return <PlayLayout screen={screen} play={play} stage={stage} dock={dock} />
 }

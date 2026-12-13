@@ -16,11 +16,5 @@ export const gatesScreen = {
   table: gatesPlayFor,
   told: (level, _test, { progress }) => translationStatements(level, progress),
   readouts: (level, _circuit, { score }) => [{ value: score.steps, label: T('门') }, level.budget !== undefined && { value: level.budget, label: T('最多') }],
-  says: {
-    go: T('逐行运行'),
-    done: T('真值表全部正确'),
-    pass: T('全部通过，电路在每组输入下都给出了正确的真值。'),
-    fail: T('这一行的结果错误，运行停在这里。板上每个元件显示它在这一行算出的值。'),
-  },
   canvas: { height: 110 },
 }

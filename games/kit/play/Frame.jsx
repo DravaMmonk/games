@@ -1,6 +1,6 @@
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronDown, Flag, Lightbulb, Map as MapIcon, Pin, Settings, X } from 'lucide-react'
+import { Check, ChevronDown, Flag, Lightbulb, Map as MapIcon, Pin, Settings, X } from 'lucide-react'
 import { useOverlay, useWorkspaceKeys } from '../shell/useOverlay.js'
 import { usePlayOptions } from './options.jsx'
 import { appearances } from './appearance.js'
@@ -218,8 +218,9 @@ export function PlayDock({ className = '', children }) {
   return <footer className={`play-dock ` + className}>{children}</footer>
 }
 
-export function PlayAction({ className = '', icon, label, busy, pass, submit = true, ...props }) {
+export function PlayAction({ className = '', icon, label, busy, pass, failed, submit = true, ...props }) {
   const button = useRef(null)
+  const SubmitIcon = failed ? X : pass ? Check : Flag
   // Keyboard, touch and mouse all use the current action, including fast-forward.
   useWorkspaceKeys(event => {
     const current = button.current
@@ -235,10 +236,10 @@ export function PlayAction({ className = '', icon, label, busy, pass, submit = t
       ref={button}
       aria-keyshortcuts={submit ? 'Control+Enter Meta+Enter' : undefined}
       data-submit={submit ? '' : undefined}
-      className={`play-action ` + className + (busy ? ' is-busy' : '') + (pass ? ' is-pass' : '')}
+      className={`play-action ` + className + (busy ? ' is-busy' : '') + (pass ? ' is-pass' : failed ? ' is-fail' : '')}
       {...props}
     >
-      {submit && !busy ? <Flag size={18} fill="currentColor" aria-hidden="true" /> : icon}
+      {submit && !busy ? <SubmitIcon size={18} strokeWidth={pass || failed ? 3 : 2} fill={pass || failed ? "none" : "currentColor"} aria-hidden="true" /> : icon}
       <span>{label}</span>
     </button>
   )

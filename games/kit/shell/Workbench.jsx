@@ -127,9 +127,9 @@ export function TestStatus({ states, hidden }) {
       <span className="wb-dots" aria-hidden="true">{states.map((s, k) => <i key={k} className={s ? `is-${s}` : ''} />)}</span>
       <b>{ran ? passed : '–'}/{states.length}</b>
       {hidden?.count > 0 && (
-        <span className={`wb-hidden ${hidden.failed ? 'is-fail' : ''}`} title={L(hidden.note)}>
+        <span className={`wb-hidden ${hidden.failed ? 'is-fail' : ''}`} aria-label={L(hidden.note)}>
           <EyeOff size={13} aria-hidden="true" />
-          {hidden.failed ? tr("{failed} 个未通过", {failed: hidden.failed}) : `+${hidden.count}`}
+          {hidden.failed ? `×${hidden.failed}` : `+${hidden.count}`}
         </span>
       )}
     </div>

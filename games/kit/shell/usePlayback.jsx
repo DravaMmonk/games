@@ -139,7 +139,7 @@ export function usePlayback({ prepare, count, stepsOf, check, final, onSolve, on
         ...(live ? [playing ? { key: 'pause', label: tr('暂停'), icon: <Pause size={16} />, onClick: api.pause } : { key: 'resume', label: tr('继续'), icon: <Play size={16} />, onClick: api.resume }] : []),
       ],
       go: { label: live ? run.rate > 1 ? L({zh:'跳到结果',en:'Skip to result'}) : L({zh:'4 倍快进',en:'Speed up ×4'}) : passed ? done : go,
-        icon: live && run.rate === 1 ? <FastForward size={17} /> : undefined, busy: Boolean(live), pass: passed, onClick: api.play },
+        icon: live && run.rate === 1 ? <FastForward size={17} /> : undefined, busy: Boolean(live), pass: passed, failed: run?.over && !passed, onClick: api.play },
     }),
   }
   return api

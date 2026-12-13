@@ -9,8 +9,6 @@
 [data-family='end'] { --fam: var(--accent); }
 
 /* ---- what a screen says wrong, and its verdict ---- */
-.lg-error { color: var(--fail); font-size: var(--fs-ui); line-height: 1.55; }
-.lg-error.is-missing { color: var(--faint); }
 .node-verdict { margin-left: auto; font-style: normal; font-size: 11px; color: var(--muted); }
 .lg-scroll-x { overflow-x: auto; max-width: 100%; }
 
@@ -125,10 +123,6 @@
 .lg-board > .fo-prompt { display: block; }
 .lg-board .rr-item.is-live { flex: 1 1 auto; min-width: 0; }
 .lg-board .rr-item.is-live .ks-strip { flex: 1; padding: var(--sp-2) var(--sp-5); font-size: 22px; }
-.tree-evidence { display: grid; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5); border-radius: var(--r-md); background: color-mix(in srgb, var(--fail) 6%, var(--paper)); font-size: var(--fs-small); }
-.tree-evidence p { margin: 0; }
-.tree-description { display: grid; gap: var(--sp-2); font-size: var(--fs-small); line-height: 1.6; color: var(--body, var(--ink)); }
-.tree-description p { margin: 0; }
 .fo-level { --fam-pred: #3f7fb5; --fam-name: #2f918f; --fam-var: #7a6fb0; --fam-quant: #b4579a; --fam-conn: #b98516; }
 :root[data-theme='night'] .fo-level { --fam-pred: #8db3d6; --fam-name: #7fc2c2; --fam-var: #b3a9dc; --fam-quant: #c5a0cc; --fam-conn: #e0ac4f; }
 .fo-level [data-family='pred'] { --fam: var(--fam-pred); }
@@ -247,7 +241,7 @@
 
 /* A query has one shared sentence. Keep the answer directly under each family. */
 .ck-world { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: var(--sp-5); }
-.ck-world section { min-width: 0; display: grid; grid-template-rows: auto 1fr auto; gap: var(--sp-4); padding: var(--sp-5); background: var(--paper); border-radius: var(--r-lg); border: var(--play-line) solid var(--play-edge); box-shadow: var(--play-shadow); overflow-wrap: anywhere; }
+.ck-world section { position: relative; min-width: 0; display: grid; grid-template-rows: auto 1fr auto; gap: var(--sp-4); padding: var(--sp-5); background: var(--paper); border-radius: var(--r-lg); border: var(--play-line) solid var(--play-edge); box-shadow: var(--play-shadow); overflow-wrap: anywhere; }
 .ck-world section.is-on { border-color: var(--accent-ink); }
 .ck-world h3 { margin: 0; font: 750 1.05rem/1.3 var(--sans); }
 .ck-family { display: grid; align-content: start; gap: var(--sp-1); font-size: .97rem; line-height: 1.55; text-wrap: pretty; }
@@ -272,7 +266,6 @@
 /* A world (ui/WorldGraph.jsx), built under a check's sentences or shown where a translation is caught: things in a
    row, arrows between them, each thing's chips under it. */
 .wg { display: grid; gap: var(--sp-4); padding: var(--sp-5) var(--sp-5) var(--sp-6); border-radius: var(--r-md); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgba(30, 26, 18, .04); }
-.tree-evidence .wg { padding: var(--sp-3) 0 0; background: transparent; box-shadow: none; }
 .wg-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); min-height: 32px; }
 .wg-keys { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
 .wg-key { min-height: 30px; padding: 0 var(--sp-4); display: inline-flex; align-items: center; gap: var(--sp-2); border: 0; border-radius: var(--r-full); color: var(--muted); background: transparent; font: 500 13.5px var(--sans); }

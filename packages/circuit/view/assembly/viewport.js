@@ -4,9 +4,9 @@ const taskHeight = (pane) => parseFloat(pane.style.getPropertyValue('--task-rang
 // Neither edge is a drop target.
 export function boardBounds(pane) {
   const { top, bottom, left, right } = pane.getBoundingClientRect()
-  const inset = parseFloat(getComputedStyle(pane).getPropertyValue('--console-inset')) || 0
+  const deck = pane.nextElementSibling?.querySelector('.float-deck')
   const header = pane.hasAttribute('data-hold-task') ? taskHeight(pane) : 0
-  return { top: top + header, bottom: bottom - inset, left, right }
+  return { top: top + header, bottom: deck?.getBoundingClientRect().top ?? bottom, left, right }
 }
 
 // Dragging a wire or part can pan the board, but never into the task's

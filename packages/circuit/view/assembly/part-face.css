@@ -46,7 +46,7 @@
   align-items: flex-end;
   justify-content: center;
 }
-.float-console > .assembly-selection {
+.float-deck > .assembly-selection {
   position: static;
   margin-bottom: 8px;
 }

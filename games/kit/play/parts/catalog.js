@@ -1,3 +1,4 @@
+import { L } from '../../shell/i18n.js'
 import { optic } from './optic.js'
 import { reasoning } from './reasoning.js'
 import { hardware } from './hardware.js'
@@ -27,4 +28,4 @@ function lookup(id) {
 }
 export const hasPartArt = (id) => lookup(id) !== null
 export const artKeyFor = (id) => lookup(id) ?? 'chip'
-export const artLabel = (id) => captions[artKeyFor(id)] ?? shortPartName(id)
+export const artLabel = (id) => L(captions[artKeyFor(id)]) ?? shortPartName(id)

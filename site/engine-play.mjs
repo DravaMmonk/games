@@ -1,13 +1,13 @@
 // Exercise the production bundles offline, using real controls and isolated browser profiles.
 // After npm run build:games, run with node engine-play.mjs from site/. CHROME overrides Playwright's browser.
-import { base, launch, openPage } from './play-test.mjs'
+import { base, launch, openPage, touchAt } from './play-test.mjs'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 const browser = await launch()
 const errors = []
 const act = async (p, target) => {
   const item = typeof target === 'string' ? p.locator(target).first() : target
-  if (p.viewportSize().width < 761) await item.tap()
+  if (touchAt(p.viewportSize().width)) await item.tap()
   else await item.click()
 }
 async function testCircuitFiles(p, snap) {
@@ -223,7 +223,7 @@ async function testDirectory(p, snap) {
   console.log('directory, cancel, cross-series jump, locked prerequisite, last chapter, overview')
 }
 async function visit(width, theme) {
-  const { page: p, touch: phone } = await openPage(browser, width, { errors })
+  const { page: p, phone, touch } = await openPage(browser, width, { errors })
   const jump = async (game) => {
     if (game === 'qed') {
       await p.goto(base + game + '/index.html')
@@ -341,26 +341,29 @@ async function visit(width, theme) {
     await snap('failed')
     assert.equal(await p.locator('.is-solved').count(), 0)
     await p.keyboard.press('Escape')
+    // The result panel covers the lower sockets on phones. Close it to edit.
+    if (phone) await act(p, '.monitor-key[aria-expanded=true]')
     const dots = p.locator('[data-p]:visible')
     for (const k of [0, 1]) {
       const dot = dots.nth(k)
       await dot.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }))
       await p.waitForTimeout(100)
       const b = await dot.boundingBox()
-      if (phone) await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
+      if (touch) await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
       else await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2)
     }
-    await p.getByText('待验证', { exact: true }).first().waitFor()
-    const read = () => p.locator(phone ? '.pl-results' : '.wb-results').innerText()
-    assert.doesNotMatch(await read(), /输出|目标|误差/)
-    await snap('wired')
     if (phone) {
       const output = p.locator('.pb-dot.is-out[data-p]').first()
       await act(p, output)
       await p.locator('.kw[data-tracing]').first().waitFor({ state: 'attached' })
       await act(p, output)
       await p.locator('.kw[data-tracing]').first().waitFor({ state: 'detached' })
+      await act(p, '.monitor-key[aria-expanded=false]')
     }
+    await p.getByText('待验证', { exact: true }).first().waitFor()
+    const read = () => p.locator(phone ? '.pl-results' : '.wb-results').innerText()
+    assert.doesNotMatch(await read(), /输出|目标|误差/)
+    await snap('wired')
     await act(p, '.run-go')
     await act(p, p.locator('.run-go.is-busy'))
     if (await p.locator('.run-go.is-busy').isVisible()) await p.locator('.run-go.is-busy').evaluate((el) => el.click())
@@ -382,7 +385,7 @@ async function visit(width, theme) {
   }
 }
 try {
-  for (const width of (process.env.WIDTHS || '1366,390').split(',').map(Number))
+  for (const width of (process.env.WIDTHS || '1366,1133,390').split(',').map(Number))
     await visit(width, width > 760 ? 'paper' : 'cartoon')
 } finally {
   await browser.close()

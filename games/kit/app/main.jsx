@@ -18,6 +18,7 @@ import { loadDomain } from 'virtual:game'
 import { assetSignature, cleanRefreshURL, recoveryURL } from './release.js'
 import { ReleaseWatch, Unreadable } from './ReleaseWatch.jsx'
 import { pageContent } from './page-content.js'
+import { startWhenReady } from './ScreenNotice.jsx'
 import { registerOffline } from './offline.js'
 
 async function open(published) {
@@ -65,5 +66,5 @@ async function start() {
   )
 }
 
-void start()
+startWhenReady(start)
 if (!document.getElementById('game-base')) registerOffline(new URL('../', window.location.href))

@@ -1,3 +1,4 @@
+import { tr } from '../../lang.js'
 // The published game and player progress never share a key with an author's
 // work. Save a validated project and its predecessor in a single transaction.
 const dbName = 'learning-engine.works'
@@ -6,7 +7,7 @@ function transaction(mode, start) {
     const open = indexedDB.open(dbName, 1)
     open.onupgradeneeded = () => open.result.createObjectStore('courses')
     open.onerror = () => reject(open.error)
-    open.onblocked = () => reject(new Error('请先关闭正在编辑同一课程的其他标签页。'))
+    open.onblocked = () => reject(new Error(tr('请先关闭正在编辑同一课程的其他标签页。')))
     open.onsuccess = () => {
       const db = open.result
       const tx = db.transaction('courses', mode)

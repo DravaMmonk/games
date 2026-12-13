@@ -1,3 +1,4 @@
+import { L, T, tr } from '../../shell/i18n.js'
 import { SignalFields, localName, InsertSignal, isProseField } from './SignalLibrary.jsx'
 import { signalWords, signalRefs } from '../signals/text.js'
 import { TextInput, revealField } from '../TextInput.jsx'
@@ -12,45 +13,55 @@ import './fields.css'
 // without first registering an editor for its particular shape.
 // prettier-ignore
 const labels = {
-  title: '标题', author: '作者', short: '短标题', lede: '导语', description: '简介', topic: '主题', art: '插画', icon: '图标',
-  mission: '任务说明', goal: '目标', how: '操作方法', tasks: '任务', step: '步骤名', ask: '提问', say: '题目', brief: '题面', briefNote: '补充说明',
-  intro: '引言', after: '完成后', hint: '提示', hints: '分步提示', hintText: '提示文字', debrief: '过关总结', body: '正文', t: '文字',
-  desc: '说明', fig: '配图', label: '名称', caption: '图注', question: '问题', text: '文本', value: '数值', name: '名称',
-  target: '目标', tests: '测试', hidden: '隐藏测试', solution: '参考解', expected: '预期结果', check: '验证规则', want: '目标值',
-  cases: '示例', inputs: '输入', outputs: '输出', inputLabels: '输入名称', outputLabel: '输出命题', outputLabels: '输出名称', in: '输入', out: '输出',
-  tray: '元件托盘', tools: '可用元件', parts: '元件', adds: '新增元件', unlocks: '解锁内容', awards: '奖励', award: '奖励',
-  levels: '关卡', chapters: '章节', chapter: '章节', volumes: '系列', machine: '机器', encyclopedia: '百科', from: '起始章节',
-  setup: '初始设置', scene: '场景', facts: '已知条件', world: '环境', words: '词汇', consts: '常量', defs: '定义',
-  robot: '机器人', naive: '初步解法', publishes: '发布', sentences: '命题', decoys: '干扰项', types: '类型', answer: '答案', answers: '答案',
-  diagnose: '错误说明', alsoFails: '其他失败条件', views: '视图', rows: '行', boards: '电路', boardOpt: '电路设置', ports: '端口',
-  premise: '前提', premises: '前提', rule: '规则', rules: '规则', testLabel: '测试名称', given: '已知条件', budget: '用量限制', rounds: '轮数',
-  panel: '面板', trace: '轨迹', start: '起点', end: '终点', cells: '格子', edges: '边', rocks: '石块坐标', R: '行数', C: '列数',
-  id: '标识', kind: '类型', play: '玩法', preset: '预设', samples: '样例', constraints: '限制条件', requires: '先决条件',
-  truth: '真值表', summary: '通关总结', color: '颜色', nodes: '元件', links: '连线', type: '类型', x: '横坐标', y: '纵坐标',
-  license: '许可与署名', hero: '封面', dev: '开发信息', carries: '沿用内容', carry: '继承内容', withholds: '暂不开放', without: '禁用元件',
-  opens: '开放内容', opensViews: '开放视图', gives: '奖励', backtrack: '回退', translationFrom: '来源任务', ruleFrom: '来源规则',
-  slots: '空位', binder: '绑定变量', test: '测试', checkAll: '检查全部', local: '本关可用', declare: '声明',
-  things: '对象', map: '地图', grid: '网格', dirs: '方向', guide: '指引', thing: '对象', explain: '解释', tip: '提示', answerAt: '答案位置',
-  trainRate: '学习率', trainRates: '学习率', scan: '扫描', fail: '失败', onFail: '失败反馈', wrong: '错误选项', fn: '函数',
-  inputDescriptions: '输入说明', formulas: '公式', viewsAt: '视图', optional: '可选', constraint: '约束', part: '元件', max: '最大值', min: '最小值',
+  title: T('标题'), author: T('作者', {}, 'developer'), short: T('短标题'), lede: T('导语'), description: T('简介'), topic: T('主题', {}, 'developer'), art: T('插画'), icon: T('图标'),
+  mission: T('任务说明'), goal: T('目标', {}, 'developer'), how: T('操作方法'), tasks: T('任务'), step: T('步骤名'), ask: T('提问'), say: T('题目'), brief: T('题面'), briefNote: T('补充说明'),
+  intro: T('引言'), after: T('完成后'), hint: T('提示'), hints: T('分步提示'), hintText: T('提示文字'), debrief: T('过关总结'), body: T('正文'), t: T('文字'),
+  desc: T('说明'), fig: T('配图'), label: T('名称'), caption: T('图注'), question: T('问题'), text: T('文本'), value: T('数值'), name: T('名称'),
+  target: T('目标', {}, 'developer'), tests: T('测试'), hidden: T('隐藏测试'), solution: T('参考解'), expected: T('预期结果'), check: T('验证规则'), want: T('目标值'),
+  cases: T('示例'), inputs: T('输入'), outputs: T('输出'), inputLabels: T('输入名称'), outputLabel: T('输出命题'), outputLabels: T('输出名称'), in: T('输入'), out: T('输出'),
+  tray: T('元件托盘'), tools: T('可用元件'), parts: T('元件'), adds: T('新增元件'), unlocks: T('解锁内容'), awards: T('奖励'), award: T('奖励'),
+  levels: T('关卡'), chapters: T('章节'), chapter: T('章节', {}, 'developer'), volumes: T('系列'), machine: T('机器'), encyclopedia: T('百科'), from: T('起始章节'),
+  setup: T('初始设置'), scene: T('场景'), facts: T('已知条件'), world: T('环境'), words: T('词汇'), consts: T('常量'), defs: T('定义'),
+  robot: T('机器人'), naive: T('初步解法'), publishes: T('发布'), sentences: T('命题'), decoys: T('干扰项'), types: T('类型', {}, 'developer'), answer: T('答案'), answers: T('答案'),
+  diagnose: T('错误说明'), alsoFails: T('其他失败条件'), views: T('视图'), rows: T('行', {}, 'developer'), boards: T('电路'), boardOpt: T('电路设置'), ports: T('端口'),
+  premise: T('前提'), premises: T('前提'), rule: T('规则'), rules: T('规则'), testLabel: T('测试名称'), given: T('已知条件'), budget: T('用量限制'), rounds: T('轮数'),
+  panel: T('面板'), trace: T('轨迹'), start: T('起点'), end: T('终点'), cells: T('格子'), edges: T('边'), rocks: T('石块坐标'), R: T('行数'), C: T('列数'),
+  id: T('标识'), kind: T('类型', {}, 'developer'), play: T('玩法', {}, 'developer'), preset: T('预设'), samples: T('样例'), constraints: T('限制条件'), requires: T('先决条件'),
+  truth: T('真值表'), summary: T('通关总结'), color: T('颜色'), nodes: T('元件'), links: T('连线'), type: T('类型', {}, 'developer'), x: T('横坐标'), y: T('纵坐标'),
+  license: T('许可与署名'), hero: T('封面'), dev: T('开发信息'), carries: T('沿用内容'), carry: T('继承内容'), withholds: T('暂不开放'), without: T('禁用元件'),
+  opens: T('开放内容'), opensViews: T('开放视图'), gives: T('奖励'), backtrack: T('回退'), translationFrom: T('来源任务'), ruleFrom: T('来源规则'),
+  slots: T('空位'), binder: T('绑定变量'), test: T('测试', {}, 'developer'), checkAll: T('检查全部'), local: T('本关可用'), declare: T('声明'),
+  things: T('对象', {}, 'developer'), map: T('地图'), grid: T('网格'), dirs: T('方向'), guide: T('指引'), thing: T('对象', {}, 'developer'), explain: T('解释'), tip: T('提示'), answerAt: T('答案位置'),
+  trainRate: T('学习率'), trainRates: T('学习率'), scan: T('扫描'), fail: T('失败'), onFail: T('失败反馈'), wrong: T('错误选项'), fn: T('函数'),
+  inputDescriptions: T('输入说明'), formulas: T('公式'), viewsAt: T('视图'), optional: T('可选', {}, 'developer'), constraint: T('约束'), part: T('元件'), max: T('最大值'), min: T('最小值'),
+  partRulesAt: T('规则解锁关卡'), power: T('开场说明'), box: T('预览框'), number: T('编号'),
+  on: T('递归参数'), blocks: T('积木'), upto: T('数值上限'), datatype: T('数据类型'),
+  ways: T('构造方式'), motive: T('归纳命题'), meant: T('原意'), take: T('选用规则'),
+  caseGoal: T('分支目标'), symbolicWords: T('符号表'), blind: T('隐藏答案'), hideTarget: T('隐藏目标'),
+  propertyWords: T('性质名称'), worlds: T('情形'), fixedPremises: T('固定前提数'), fixedConclusion: T('固定结论'),
+  ruleAudit: T('检查规则'), starts: T('起点列表'), maze: T('迷宫'), img: T('图像', {}, 'developer'),
+  cuts: T('切割次数'), done: T('完成反馈'), border0: T('边界补零'), noTrace: T('隐藏首个错误格'),
+  remember: T('记忆项'), prob: T('概率模式'), arrows: T('方向箭头'), diag: T('对角线初值'),
+  empty0: T('空区间取零'), noArm: T('禁用机械臂'), filter: T('筛选条件'), unlockToast: T('解锁提示'),
+  landmarks: T('地标'), probes: T('探针'), bench: T('实验台'),
 }
 // Labels are display-only. The installed package schema supplies the legal
 // choices and their order, including choices added by third-party packages.
 const optionLabels = {
-  ask: { fill: '逐行填表', valid: '判断是否永真', counter: '找出反例', sat: '找出满足条件的一行' },
-  answerAt: { start: '起点', end: '终点' },
+  ask: { fill: T('逐行填表'), valid: T('判断是否永真'), counter: T('找出反例'), sat: T('找出满足条件的一行') },
+  answerAt: { start: T('起点'), end: T('终点') },
   scan: {
-    rowTL: '逐行，从上往下',
-    rowBR: '逐行，从下往上',
-    colL: '逐列，从左往右',
-    colR: '逐列，从右往左',
-    colRB: '逐列，从右下往上',
-    colLB: '逐列，每列从下往上',
-    len: '按长度，从短到长',
+    rowTL: T('逐行，从上往下'),
+    rowBR: T('逐行，从下往上'),
+    colL: T('逐列，从左往右'),
+    colR: T('逐列，从右往左'),
+    colRB: T('逐列，从右下往上'),
+    colLB: T('逐列，每列从下往上'),
+    len: T('按长度，从短到长'),
   },
 }
 const SchemaContext = createContext(null)
-const fieldLabel = (key) => (Object.hasOwn(labels, key) ? labels[key] : String(key ?? '内容'))
+const fieldLabel = (key) => (Object.hasOwn(labels, key) ? L(labels[key]) : String(key ?? tr('内容')))
 const priorities = [
   'title',
   'short',
@@ -88,19 +99,19 @@ const localized = (value) =>
 const scalar = (value) => value == null || typeof value !== 'object' || localized(value)
 const startsWith = (path, prefix) => prefix.length <= path.length && prefix.every((item, index) => path[index] === item)
 const replaceAt = (items, index, value) => items.map((old, i) => (i === index ? value : old))
-const types = { text: '文本', translation: '多语言文本', number: '数字', boolean: '开关', list: '列表', object: '对象' }
+const types = { text: T('文本'), translation: T('多语言文本'), number: T('数字'), boolean: T('开关'), list: T('列表', {}, 'developer'), object: T('对象', {}, 'developer') }
 const initial = (type, lang) =>
   ({ text: '', translation: { [lang]: '' }, number: 0, boolean: false, list: [], object: {} })[type]
 const singular = {
-  tasks: '任务',
-  tests: '测试',
-  hidden: '隐藏测试',
-  hints: '提示',
-  intro: '引言页',
-  levels: '关卡',
-  inputs: '输入',
-  outputs: '输出',
-  solution: '步骤',
+  tasks: T('任务'),
+  tests: T('测试', {}, 'developer'),
+  hidden: T('隐藏测试'),
+  hints: T('提示'),
+  intro: T('引言页'),
+  levels: T('关卡', {}, 'developer'),
+  inputs: T('输入'),
+  outputs: T('输出'),
+  solution: T('步骤'),
 }
 
 function summary(value, lang) {
@@ -149,13 +160,13 @@ function Action({ name, icon: Icon, onClick, disabled, danger, children }) {
 
 function Remove({ name, onRemove }) {
   const [armed, setArmed] = useState(false)
-  if (!armed) return <Action name={'删除' + name} icon={Trash2} danger onClick={() => setArmed(true)} />
+  if (!armed) return <Action name={tr('删除{name}', { name })} icon={Trash2} danger onClick={() => setArmed(true)} />
   return (
     <>
-      <Action name={'确认删除' + name} icon={Check} danger onClick={onRemove}>
-        删除
+      <Action name={tr('确认删除{name}', { name })} icon={Check} danger onClick={onRemove}>
+        {tr('删除')}
       </Action>
-      <Action name="取消删除" icon={X} onClick={() => setArmed(false)} />
+      <Action name={tr('取消删除')} icon={X} onClick={() => setArmed(false)} />
     </>
   )
 }
@@ -165,7 +176,7 @@ function TypeSelect({ label, type, change }) {
     <select aria-label={label} value={type} onChange={(event) => change(event.target.value)}>
       {Object.entries(types).map(([key, text]) => (
         <option key={key} value={key}>
-          {text}
+          {L(text)}
         </option>
       ))}
     </select>
@@ -206,12 +217,12 @@ function Input({ value, onChange, path, label, lang }) {
       <select className="df-choice" aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
         {!shape.values.includes(value) && (
           <option value={value} disabled>
-            {value} · 请选择
+            {tr('{value} · 请选择', { value })}
           </option>
         )}
         {shape.values.map((v) => (
           <option key={v} value={v}>
-            {Object.hasOwn(options, v) ? options[v] : v}
+            {Object.hasOwn(options, v) ? L(options[v]) : v}
           </option>
         ))}
       </select>
@@ -220,9 +231,9 @@ function Input({ value, onChange, path, label, lang }) {
   if (value == null)
     return (
       <div className="df-controls">
-        <TypeSelect type={type} label={label + '类型'} change={change} />
-        <Action icon={Plus} name={'填写' + label} onClick={() => onChange(initial(type, lang))}>
-          填写
+        <TypeSelect type={type} label={tr('{label}类型', { label })} change={change} />
+        <Action icon={Plus} name={tr('填写{label}', { label })} onClick={() => onChange(initial(type, lang))}>
+          {tr('填写')}
         </Action>
       </div>
     )
@@ -272,7 +283,7 @@ function AddField({ value, path, lang, add, close }) {
   const [type, change] = useState('text')
   const name = key.trim()
   const invalid =
-    reserved.has(name) || locked(name) ? '这个字段名已保留' : Object.hasOwn(value, name) ? '字段名已存在' : ''
+    reserved.has(name) || locked(name) ? tr('这个字段名已保留') : Object.hasOwn(value, name) ? tr('字段名已存在') : ''
   const presets = value.tasks
     ? { intro: 'list', after: 'translation', short: 'translation' }
     : value.play || value.kind
@@ -301,13 +312,13 @@ function AddField({ value, path, lang, add, close }) {
       </div>
       <div className="df-controls">
         <input
-          aria-label="字段名"
-          placeholder="字段名"
+          aria-label={tr('字段名')}
+          placeholder={tr('字段名')}
           autoComplete="off"
           value={key}
           onChange={(event) => setKey(event.target.value)}
         />
-        <TypeSelect label="字段类型" type={type} change={change} />
+        <TypeSelect label={tr('字段类型')} type={type} change={change} />
       </div>
       {invalid && (
         <span className="df-danger" role="alert">
@@ -315,16 +326,16 @@ function AddField({ value, path, lang, add, close }) {
         </span>
       )}
       <div className="df-controls">
-        <Action name="取消新增" icon={X} onClick={close}>
-          取消
+        <Action name={tr('取消新增')} icon={X} onClick={close}>
+          {tr('取消')}
         </Action>
         <Action
           icon={Check}
-          name="确认新增字段"
+          name={tr('确认新增字段')}
           disabled={!name || !!invalid}
           onClick={() => add(name, initial(type, lang))}
         >
-          新增
+          {tr('新增')}
         </Action>
       </div>
     </div>
@@ -435,12 +446,12 @@ function ObjectFields({ value, path, onChange, focus, lang, root }) {
         {editing ? (
           <>
             <Check size={15} />
-            完成字段管理
+            {tr('完成字段管理')}
           </>
         ) : (
           <>
             <Plus size={15} />
-            增删字段
+            {tr('增删字段')}
           </>
         )}
       </button>
@@ -460,7 +471,7 @@ function ObjectFields({ value, path, onChange, focus, lang, root }) {
       <details className="df-more" open={secondary.includes(focus[path.length]) || undefined}>
         <summary>
           <ChevronRight size={16} />
-          {lesson ? '关卡设置' : '玩法与测试'}
+          {lesson ? tr('关卡设置') : tr('玩法与测试')}
         </summary>
         <div className="df-group">
           {secondary.map(field)}
@@ -478,7 +489,7 @@ function ListFields({ value, path, onChange, focus, lang }) {
   const key = path.at(-1)
   const tasks = doc.lesson && key === 'tasks' && path.length === 1
   const selected = doc.task
-  const name = Object.hasOwn(singular, key) ? singular[key] : key === 'hint' ? '提示' : '项'
+  const name = Object.hasOwn(singular, key) ? L(singular[key]) : key === 'hint' ? tr('提示') : tr('项')
   const [inserted, setInserted] = useState(null)
   const insert = (next, index = value.length) => {
     const copy = [...value]
@@ -511,7 +522,7 @@ function ListFields({ value, path, onChange, focus, lang }) {
         const controls = (
           <button
             type="button"
-            aria-label={label + '操作'}
+            aria-label={tr('{label}操作', { label })}
             aria-expanded={tools === index}
             onClick={() => setTools(tools === index ? null : index)}
           >
@@ -522,17 +533,17 @@ function ListFields({ value, path, onChange, focus, lang }) {
           <div className="df-controls df-actions">
             <Action
               icon={ArrowUp}
-              name={'上移' + label}
+              name={tr('上移{label}', { label })}
               disabled={index === 0}
               onClick={() => move(index, index - 1)}
             />
             <Action
               icon={ArrowDown}
-              name={'下移' + label}
+              name={tr('下移{label}', { label })}
               disabled={index === value.length - 1}
               onClick={() => move(index, index + 1)}
             />
-            <Action icon={Copy} name={'复制' + label} onClick={() => insert(copyItem(value, item, key), index + 1)} />
+            <Action icon={Copy} name={tr('复制{label}', { label })} onClick={() => insert(copyItem(value, item, key), index + 1)} />
             {(key !== 'tasks' || value.length > 1) && (
               <Remove
                 name={label}
@@ -554,7 +565,7 @@ function ListFields({ value, path, onChange, focus, lang }) {
               <div className="df-task-switch">
                 {value.length > 1 ? (
                   <select
-                    aria-label="编辑任务"
+                    aria-label={tr('编辑任务')}
                     value={index}
                     onChange={(e) => {
                       setTools(null)
@@ -563,14 +574,14 @@ function ListFields({ value, path, onChange, focus, lang }) {
                   >
                     {value.map((entry, i) => (
                       <option key={entry.id} value={i}>
-                        {'任务 ' + (i + 1) + (entry.step ? ' · ' + summary(entry.step, lang) : '')}
+                        {tr('任务 {k}', { k: i + 1 }) + (entry.step ? ' · ' + summary(entry.step, lang) : '')}
                       </option>
                     ))}
                   </select>
                 ) : (
-                  <strong>本关任务</strong>
+                  <strong>{tr('本关任务')}</strong>
                 )}
-                <Action name="添加任务" icon={Plus} onClick={() => insert(copyItem(value, item, key), index + 1)} />
+                <Action name={tr('添加任务')} icon={Plus} onClick={() => insert(copyItem(value, item, key), index + 1)} />
                 {controls}
               </div>
               {actions}
@@ -601,10 +612,10 @@ function ListFields({ value, path, onChange, focus, lang }) {
       {!tasks && (
         <div className="df-controls">
           {!value.length && !['intro', 'hint', 'hints', 'solution'].includes(key) && (
-            <TypeSelect label="新增项类型" type={type} change={change} />
+            <TypeSelect label={tr('新增项类型')} type={type} change={change} />
           )}
-          <Action name={'添加' + name} icon={Plus} onClick={add}>
-            添加{name}
+          <Action name={tr('添加{name}', { name })} icon={Plus} onClick={add}>
+            {tr('添加{name}', { name })}
           </Action>
         </div>
       )}

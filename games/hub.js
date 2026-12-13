@@ -7,6 +7,7 @@ import { paintText } from './kit/bar.js'
 import { mountHubBar } from './hub-bar.jsx'
 import { applyTheme, currentTheme } from './kit/theme.js'
 import { solvedCount } from './kit/shell/progress.js'
+import { startWhenReady } from './kit/app/ScreenNotice.jsx'
 import { registerOffline } from './kit/app/offline.js'
 
 function render() {
@@ -52,22 +53,25 @@ function paintPage() {
   )
 }
 
-mountHubBar(document.querySelector('#hub-bar'))
-addEventListener('langchange', () => {
+document.body.hidden = false
+startWhenReady(() => {
+  mountHubBar(document.querySelector('#hub-bar'))
+  addEventListener('langchange', () => {
+    paintText()
+    paintPage()
+    render()
+  })
+  applyTheme(currentTheme())
   paintText()
   paintPage()
   render()
-})
-applyTheme(currentTheme())
-paintText()
-paintPage()
-render()
-// Progress may change in another tab.
-addEventListener('pageshow', (e) => {
-  if (e.persisted) render()
-})
-addEventListener('themechange', render)
-addEventListener('storage', (e) => {
-  if (e.key === 'games.lastPlayed') render()
+  // Progress may change in another tab.
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) render()
+  })
+  addEventListener('themechange', render)
+  addEventListener('storage', (e) => {
+    if (e.key === 'games.lastPlayed') render()
+  })
 })
 registerOffline(new URL('./', location.href))

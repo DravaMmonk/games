@@ -66,7 +66,7 @@ export function useCircuitWorkshop({ screen, course, base, cards, portLabels, de
   const put = (part, lineage, rank, replaces) => update((current) => publishWorkshop(current, part, {
     id: part.id, lineage, rank, replaces,
   }))
-  const tray = pickedTrays.find(name => profile?.trays[name]?.workshop !== false) ?? ''
+  const tray = pickedTrays.find(name => profile?.trays?.[name]?.workshop !== false) ?? ''
   const slot = trayKey(game.id, tray)
   const packaging = profile && !screen.workshopOnly && (!pickedTrays.length || tray) ? {
     resolve, notify: showNotice,

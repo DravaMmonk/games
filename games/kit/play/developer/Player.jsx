@@ -1,9 +1,10 @@
+import { L, T, tr } from '../../shell/i18n.js'
 import { Component, lazy, Suspense, useCallback, useRef, useState } from 'react'
 import GameShell from '../../shell/GameShell.jsx'
 import { cue } from '../../shell/sound.js'
 import { createProgress, current } from '../../shell/progress.js'
 import { taskStamps } from '../../engine/stamp.js'
-import { currentLang } from '../../lang.js'
+import { useLang } from '../../shell/useLang.js'
 import { DeveloperContext, DraftTextContext } from './controls.jsx'
 import { withSignals } from './project.js'
 import { readDraft, saveDraft } from './drafts.js'
@@ -13,7 +14,6 @@ import './player.css'
 import { PlayOptions } from '../options.jsx'
 
 const Editor = lazy(() => import('./Editor.jsx'))
-const titleOf = (value) => value?.zh ?? value?.en ?? value ?? ''
 
 export function createPlayable(source, define, project, mode, previous) {
   const content = compileProject(source, project)
@@ -53,12 +53,12 @@ class ScreenGuard extends Component {
     if (!this.state.failed) return this.props.children
     return (
       <div className="dev-recovery" role="alert">
-        <strong>这个关卡暂时无法显示</strong>
+        <strong>{tr('这个关卡暂时无法显示')}</strong>
         <button type="button" onClick={this.props.repair}>
-          检查配置
+          {tr('检查配置')}
         </button>
         <button type="button" onClick={this.props.leave}>
-          退出开发者模式
+          {tr('退出开发者模式')}
         </button>
       </div>
     )
@@ -68,6 +68,7 @@ class ScreenGuard extends Component {
 // The original game, editing surface and test player are three views of the
 // same shell. The content adapter is the only part that knows a game's rules.
 export default function Player({ source, define, original, published }) {
+  const lang = useLang()
   const [session, setSession] = useState(null)
   const [dialog, setDialog] = useState(null)
   const [textDraft, previewText] = useState(null)
@@ -110,7 +111,7 @@ export default function Player({ source, define, original, published }) {
       try {
         draft = await readDraft(key)
       } catch {
-        say('此浏览器无法读取本地作品，请及时导出课程。')
+        say(T('此浏览器无法读取本地作品，请及时导出课程。'))
       }
       history.current = draft
       if (draft?.project) {
@@ -122,13 +123,13 @@ export default function Player({ source, define, original, published }) {
           launch(project, compiled, { level: draft.level })
           return
         } catch {
-          say('本地作品需要修复。已打开原版，可在文件页取回之前的配置。')
+          say(T('本地作品需要修复。已打开原版，可在文件页取回之前的配置。'))
         }
       }
       const compiled = createPlayable(source, define, template.current, 'edit', original.store)
       launch(template.current, compiled, lastLocation.current)
     } catch (e) {
-      say(e.message)
+      say(e.localized ?? e.message)
       cue('blocked')
     } finally {
       setLoading(false)
@@ -169,12 +170,12 @@ export default function Player({ source, define, original, published }) {
   const apply = async (project, level, task, preview) => {
     const compiled =
       project === session.project ? session : createPlayable(source, define, project, 'edit', session.store)
-    if (!compiled.game.byId[level]) throw new Error('请把所选关卡加入课程地图。')
+    if (!compiled.game.byId[level]) throw new Error(tr('请把所选关卡加入课程地图。'))
     if (project !== history.current?.project) {
       try {
         history.current = await saveDraft(key, project, level)
       } catch {
-        say('存储空间不足或不可用。修改已在本页应用，请在离开前导出课程。')
+        say(T('存储空间不足或不可用。修改已在本页应用，请在离开前导出课程。'))
       }
     }
     if (project === session.project && lastLocation.current.level === level && task === lastLocation.current.task) {
@@ -224,11 +225,11 @@ export default function Player({ source, define, original, published }) {
         )}
         {notice && (
           <button type="button" className="dev-notice" role="alert" onClick={() => say('')}>
-            {notice} ×
+            {L(notice)} ×
           </button>
         )}
         {dialog && session && (
-          <Suspense fallback={<div className="dev-notice">正在打开编辑工具…</div>}>
+          <Suspense fallback={<div className="dev-notice">{tr('正在打开编辑工具…')}</div>}>
             <Editor
               initial={dialog}
               gameView={session.game}
@@ -236,12 +237,11 @@ export default function Player({ source, define, original, published }) {
               source={source}
               template={template.current}
               earlier={history.current?.project !== session.project ? history.current : history.current?.previous}
-              lang={currentLang()}
+              lang={lang}
               apply={apply}
               previewText={previewText}
               close={() => setDialog(null)}
               leave={leave}
-              title={titleOf(session.project.game.title)}
               validate={(project) => createPlayable(source, define, project, 'edit')}
             />
           </Suspense>

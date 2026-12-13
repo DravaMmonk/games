@@ -295,6 +295,10 @@
   }
 }
 @media (max-width: 760px) {
+  /* Leave the current route above the floating submit controls. */
+  .sg-level .sg-activity .street-map .board-svg {
+    max-height: max(256px, calc(100dvh - 344px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  }
   .sg-level .sg-activity > .bcard {
     padding-top: 0;
   }

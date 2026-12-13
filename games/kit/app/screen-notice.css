@@ -1,0 +1,79 @@
+html.screen-limited {
+  overflow: hidden;
+}
+.screen-limited body > :not(.screen-notice) {
+  visibility: hidden;
+}
+.screen-notice::backdrop {
+  background: var(--canvas);
+}
+.screen-notice[open] {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  box-sizing: border-box;
+  border: 0;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  text-align: center;
+  font: 500 16px/1.6 var(--sans);
+  color: var(--body);
+  background: radial-gradient(var(--hairline) 1px, transparent 1.25px) 0 0 / 22px 22px, var(--canvas);
+}
+.screen-notice > div {
+  margin: auto;
+  max-width: 26rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.screen-symbol {
+  display: inline-grid;
+  place-items: center;
+  color: var(--ink);
+}
+.screen-symbol svg {
+  grid-area: 1 / 1;
+  width: 76px;
+  height: 76px;
+  stroke-width: 1.35;
+  fill: var(--paper);
+}
+.screen-symbol svg + svg {
+  width: 24px;
+  height: 24px;
+  color: var(--accent-ink);
+  stroke-width: 2.3;
+  fill: none;
+  margin-bottom: 10px;
+}
+.screen-notice h1 {
+  color: var(--heading);
+  font: 800 clamp(21px, 6vw, 28px)/1.35 var(--sans);
+  margin: 16px 0 8px;
+}
+.screen-notice p {
+  margin: 0;
+  text-wrap: balance;
+}
+.screen-sizes {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 20px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+@media (max-height: 255px) {
+  .screen-symbol { display: none; }
+  .screen-notice h1 { margin-top: 0; }
+}

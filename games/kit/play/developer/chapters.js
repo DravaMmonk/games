@@ -1,10 +1,11 @@
-import { insertLevel, removeLevel } from './project.js'
+import { T } from 'kernel/words'
+import { ProjectError, insertLevel, removeLevel } from './project.js'
 
 // Only scheduled chapters are destinations. Library levels must never be
 // silently turned into playable tasks when the source selection goes stale.
 function chapterOf(project, levelId) {
   const key = project.game.chapters?.find((k) => project.chapters[k]?.levels.includes(levelId))
-  if (!key) throw new Error('请先选择地图上的关卡。')
+  if (!key) throw new ProjectError(T('请先选择地图上的关卡。'))
   return key
 }
 
@@ -59,8 +60,8 @@ export function transferLevel(project, levelId, targetChapter) {
   const origin = chapterOf(project, levelId)
   if (origin === targetChapter) return project
   const target = project.chapters[targetChapter]
-  if (!project.game.chapters.includes(targetChapter) || !target) throw new Error('请选择课程中已有的章节。')
-  if (target.levels.includes(levelId)) throw new Error('目标章节已包含这个关卡。')
+  if (!project.game.chapters.includes(targetChapter) || !target) throw new ProjectError(T('请选择课程中已有的章节。'))
+  if (target.levels.includes(levelId)) throw new ProjectError(T('目标章节已包含这个关卡。'))
   // Remove just the old placement, not the definition, its saved boards, or
   // its task IDs. The ordinary removal rule also protects the last puzzle.
   const next = removeLevel(project, levelId, { keepLibrary: true })
@@ -74,8 +75,8 @@ export function transferLevel(project, levelId, targetChapter) {
 export function removeChapter(project, key) {
   const order = project.game.chapters ?? []
   const index = order.indexOf(key)
-  if (index < 0 || !Object.hasOwn(project.chapters, key)) throw new Error('请选择课程中已有的章节。')
-  if (order.length === 1) throw new Error('课程至少保留一个章节。')
+  if (index < 0 || !Object.hasOwn(project.chapters, key)) throw new ProjectError(T('请选择课程中已有的章节。'))
+  if (order.length === 1) throw new ProjectError(T('课程至少保留一个章节。'))
   const chapters = { ...project.chapters }
   delete chapters[key]
   const game = { ...project.game, chapters: order.filter(id => id !== key) }

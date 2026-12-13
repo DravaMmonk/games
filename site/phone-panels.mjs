@@ -1,4 +1,4 @@
-// Run after build:games with CHROME=/usr/bin/chromium WIDTHS=320,390,430 node phone-panels.mjs
+// Run after build:games with CHROME=/usr/bin/chromium WIDTHS=390,430 node phone-panels.mjs
 // The isolated mobile browser only sees local production files. No server or saved player data is used.
 import assert from 'node:assert/strict'
 import { base, launch, openPage } from './play-test.mjs'
@@ -6,8 +6,8 @@ import { base, launch, openPage } from './play-test.mjs'
 const browser = await launch()
 
 async function checkPhone(width) {
-  const height = width < 360 ? 680 : 810
-  const { page, errors } = await openPage(browser, width, { height })
+  const { page, errors } = await openPage(browser, width)
+  const { height } = page.viewportSize()
   const pane = page.locator('.pl-scroll')
   const mission = page.locator('.play-mission')
   const pin = page.locator('.task-pin')
@@ -73,16 +73,30 @@ async function checkPhone(width) {
     await scrollTo(1)
     await active('tray')
     assert.ok(await mission.isHidden())
-    // At the last output, changing the overlay must not move or extend the board.
-    const position = () => pane.evaluate(el => [el.scrollTop, el.scrollHeight, el.clientHeight])
-    const end = await position()
-    for (const [key, tool] of [[tray, null], [monitor, 'monitor'], [tray, 'tray']]) {
+
+    const canvas = () => pane.evaluate(el => ({
+      height: el.clientHeight,
+      extent: el.scrollHeight,
+      offset: el.scrollTop,
+      boardBottom: el.querySelector('.pb-board').getBoundingClientRect().bottom,
+    }))
+    const bottom = await canvas()
+    assert.ok(Math.abs(bottom.extent - bottom.height - bottom.offset) <= 1)
+    assert.equal(await pane.evaluate(el => getComputedStyle(el).maskImage), 'none')
+    for (const [key, name] of [[monitor, 'monitor'], [monitor, null], [tray, 'tray']]) {
       await key.tap()
-      await active(tool)
-      await page.waitForTimeout(300)
-      assert.deepEqual(await position(), end)
+      await active(name)
+      await page.waitForTimeout(250)
+      assert.deepEqual(await canvas(), bottom, 'Floating controls moved the canvas at the bottom')
+      await shot(game + '-bottom-' + (name ?? 'closed'))
     }
-    await shot(game + '-bottom')
+    await pane.locator('.pb-tile').last().tap()
+    const cancel = page.locator('.selection-tools [data-action=cancel]')
+    await cancel.waitFor()
+    assert.deepEqual(await canvas(), bottom, 'Selection tools moved the canvas')
+    await cancel.tap()
+    await cancel.waitFor({ state: 'hidden' })
+    assert.deepEqual(await canvas(), bottom)
     await scrollTo(0)
     await pin.tap()
     assert.equal(await pin.getAttribute('aria-pressed'), 'true')

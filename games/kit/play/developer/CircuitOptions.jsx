@@ -1,8 +1,9 @@
+import { L, T, tr } from '../../shell/i18n.js'
 import { Toggle } from './controls.jsx'
 
 const options = [
-  ['previewCase', '拼装时预览所选案例'],
-  ['showTarget', '监视窗显示预期目标'],
+  ['previewCase', T('拼装时预览所选案例')],
+  ['showTarget', T('监视窗显示预期目标')],
 ]
 
 export default function CircuitOptions({ value, onChange, defaults = {} }) {
@@ -12,11 +13,11 @@ export default function CircuitOptions({ value, onChange, defaults = {} }) {
     onChange(next)
   }
   return (
-    <div className="dev-circuit-options" role="group" aria-label="拼装与验证">
+    <div className="dev-circuit-options" role="group" aria-label={tr('拼装与验证')}>
       {options.map(([key, label]) => (
         <Toggle
           key={key}
-          label={label}
+          label={L(label)}
           checked={value[key] ?? defaults[key] ?? false}
           onChange={(enabled) => change(key, enabled)}
         />

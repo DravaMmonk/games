@@ -412,10 +412,12 @@
 .assembly-rail:has(.run-ctl, .run-sec, .run-meta:not(:empty), .run-dock > :not(.run-go, .run-meta)) .pb-tray-wrap {
   flex-basis: 100%;
 }
-.float-console > :is(.pb-banner, .pb-toast.ph-toast) {
+.float-deck > :is(.pb-banner, .pb-toast.ph-toast) {
   position: static;
   pointer-events: auto;
-  margin-bottom: 8px;
+  z-index: 6;
+  transform: none;
+  margin: 0 0 8px;
   padding: 0 var(--sp-4) 0 var(--sp-5);
   flex: none;
   display: flex;
@@ -434,7 +436,7 @@
   background: var(--ink);
   color: var(--paper);
 }
-.float-console > :is(.pb-banner, .pb-toast) button {
+.float-deck > :is(.pb-banner, .pb-toast) button {
   color: inherit;
 }
 @media (max-height: 620px) and (min-width: 761px) {

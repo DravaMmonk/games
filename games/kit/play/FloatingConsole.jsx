@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef } from 'react'
+import { useId } from 'react'
 import { Inbox, Waves } from 'lucide-react'
 import { PlayConsole, PlayDock } from './Frame.jsx'
 import './floating-console.css'
@@ -11,24 +11,7 @@ export default function FloatingConsole({ panels, tray, monitor, monitorControl,
   const screen = monitorControl?.label ?? label('监视区', 'Monitor')
   const labels = { tray: trayName, monitor: screen }
   const id = useId()
-  const deck = useRef(null)
   const active = panels.tool
-
-  // The overlay limits drag and focus targets, never the canvas scroll range.
-  useLayoutEffect(() => {
-    const bar = deck.current.parentElement
-    const host = bar.parentElement
-    const resize = new ResizeObserver(() => {
-      host.style.setProperty('--console-inset', `${bar.offsetHeight}px`)
-      bar.style.setProperty('--work-height', `${host.clientHeight}px`)
-    })
-    resize.observe(host)
-    resize.observe(bar, { box: 'border-box' })
-    return () => {
-      resize.disconnect()
-      host.style.removeProperty('--console-inset')
-    }
-  }, [])
 
   function panel(name, body) {
     return body && (
@@ -51,8 +34,8 @@ export default function FloatingConsole({ panels, tray, monitor, monitorControl,
   }
   return (
     <PlayConsole className="float-console" busy={busy}>
-      {feedback}
-      <div className="float-deck" ref={deck} data-active={active}>
+      <div className="float-deck" data-active={active}>
+        {feedback}
         {panel('tray', tray)}
         {panel('monitor', monitor)}
       </div>

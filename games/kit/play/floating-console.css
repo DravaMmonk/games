@@ -1,23 +1,12 @@
-/* Only the permanent button row needs clearance at the last port. */
-.game .play-phone:has(> .float-console) {
-  position: relative;
-  --key-size: 50px;
-  --key-bottom: calc(12px + env(safe-area-inset-bottom));
-}
-.game .pl-scroll:has(~ .float-console) {
-  isolation: isolate;
-  padding-bottom: calc(var(--key-size) + var(--key-bottom));
-  scroll-padding-bottom: calc(var(--console-inset, 0px) + 12px);
-}
+.game .play-phone > .pl-scroll { isolation: isolate; }
 .game :is(.play-phone.cl-phone, .pl-scroll:has(.pb-board)) {
   background-color: var(--play-canvas);
   background-image: radial-gradient(circle, color-mix(in srgb, var(--play-ink) 13%, transparent) 1px, transparent 1.3px);
   background-size: 22px 22px;
 }
 .game .play-phone > .play-console.float-console {
-  position: absolute;
-  inset: auto 0 0;
   pointer-events: none;
+  --key-size: 50px;
   --monitor-limit: clamp(104px, 40dvh, 420px);
   --float-gap: 10px;
   --float-shadow: 0 3px 0 var(--play-outline), 0 6px 13px -5px #13293342;
@@ -25,7 +14,8 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  padding: 0 max(12px, env(safe-area-inset-right)) var(--key-bottom) max(12px, env(safe-area-inset-left));
+  margin-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  padding: 0 0 calc(12px + env(safe-area-inset-bottom));
   z-index: 5;
   border: 0;
   border-radius: 0;
@@ -36,10 +26,12 @@
 [data-theme='paper'] .game .play-console.float-console[data-motion] {
   --float-shadow: 0 2px 0 var(--play-hair), 0 4px 10px #23384c0d;
 }
+/* Only the keys occupy space. Panels stack above them without resizing the canvas. */
 .float-deck {
-  position: relative;
-  flex: none;
-  min-width: 0;
+  position: absolute;
+  inset: auto 0 100%;
+  display: flex;
+  flex-direction: column;
 }
 .float-card {
   position: absolute;
@@ -236,8 +228,7 @@
 .game .float-console .monitor-card > .pl-results {
   display: flex;
   flex-flow: column nowrap;
-  /* Even with a long pinned task, leave the toolbar and selection available. */
-  max-height: min(var(--monitor-limit), max(86px, calc(var(--work-height, 100dvh) - var(--key-size) - 88px - var(--selection-space, 0px) - env(safe-area-inset-bottom))));
+  max-height: var(--monitor-limit);
   gap: 0;
   min-height: 0;
   min-width: 0;
@@ -279,11 +270,9 @@
 .game .float-console .monitor-card .monitor-head:has(.reading-stepper) { justify-content: space-between; }
 .game .float-console .monitor-card .monitor-head:has(.pb-tests) > .monitor-waves { display: none; }
 .game .float-console .monitor-card .monitor-head:empty { display: none; }
-.game .float-console:has(> .assembly-selection) { --selection-space: 58px; }
 
 @media (max-height: 650px) {
-  .game .play-phone:has(> .float-console) { --key-size: 44px; --key-bottom: calc(8px + env(safe-area-inset-bottom)); }
-  .game .play-console.float-console[data-motion] { --float-gap: 7px; }
+  .game.is-playing .play-console.float-console[data-motion] { --key-size: 44px; --float-gap: 7px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
   .game .play-console .play-dock.float-keys { margin-top: 9px; }
   .game .float-console .tray-card .pb-tray-parts { padding-block: 5px 8px; }
   .game .float-console .tray-card .assembly-tray-scroll button[data-assembly-part='tray'],

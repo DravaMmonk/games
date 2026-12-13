@@ -1,3 +1,4 @@
+import { tr } from '../../lang.js'
 import { assemble } from '../../engine/content.js'
 import { copyWithoutTextKeys } from '../../engine/catalogs.js'
 import { checkContent } from '../../engine/vocabulary.js'
@@ -20,15 +21,15 @@ export function compileProject(source, project) {
   const { game, levels, chapters } = project
   const vocabulary = source.schemas
   const ids = new Set(levels.map((l) => l.id))
-  if (game.chapters?.some((k) => !Object.hasOwn(chapters, k))) throw new Error('课程引用了不存在的章节。')
+  if (game.chapters?.some((k) => !Object.hasOwn(chapters, k))) throw new Error(tr('课程引用了不存在的章节。'))
   if (!game.chapters?.length || !game.chapters.some((k) => chapters[k].levels.length))
-    throw new Error('请给课程添加至少一关。')
+    throw new Error(tr('请给课程添加至少一关。'))
   const chapterIds = new Set(game.chapters)
-  if (chapterIds.size !== game.chapters.length) throw new Error('课程中有重复的章节。')
+  if (chapterIds.size !== game.chapters.length) throw new Error(tr('课程中有重复的章节。'))
   const scheduled = new Set()
   for (const key of chapterIds)
     for (const id of chapters[key].levels) {
-      if (scheduled.has(id)) throw new Error('关卡重复加入地图 · ' + id)
+      if (scheduled.has(id)) throw new Error(tr('关卡重复加入地图 · {id}', { id }))
       scheduled.add(id)
     }
   const retained = (id) => typeof id !== 'string' || !source.levels.some(([name]) => name === id) || ids.has(id)
@@ -53,7 +54,7 @@ export function compileProject(source, project) {
       .slice(0, 4)
       .map((p) => p.at + ' · ' + p.says)
       .join('\n')
-    throw new Error('请检查下列配置\n' + message)
+    throw new Error(tr('请检查下列配置\n{message}', { message }))
   }
   return content
 }

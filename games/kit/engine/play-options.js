@@ -1,3 +1,4 @@
+import { tr } from 'kernel/words'
 import { isText } from './i18n.js'
 
 // The editor and runtime share these data-only course settings.
@@ -49,7 +50,7 @@ export const playOptionsSchema = {
 const dict = (value) => value != null && typeof value === 'object' && !Array.isArray(value)
 const safe = (key) => !Object.hasOwn(Object.prototype, key) && key !== 'prototype'
 function checkSignals(signals) {
-  if (!dict(signals)) throw Error('请检查状态库。')
+  if (!dict(signals)) throw Error(tr('请检查状态库。'))
   for (const [id, item] of Object.entries(signals)) {
     const label = item?.label
     const names =
@@ -68,12 +69,12 @@ function checkSignals(signals) {
       !names.some((t) => t.trim()) ||
       names.some((t) => /[<>【】]/.test(t) || t.includes('{{'))
     )
-      throw Error('请检查状态名称、图标与类型 · ' + id)
+      throw Error(tr('请检查状态名称、图标与类型 · {id}', { id }))
   }
 }
 export function checkPlayOptions(options) {
   if (options === undefined) return
-  if (!dict(options)) throw Error('请检查界面与动效设置。')
+  if (!dict(options)) throw Error(tr('请检查界面与动效设置。'))
   for (const [name, value] of Object.entries(options)) {
     if (name === 'signals') {
       checkSignals(value)
@@ -96,6 +97,6 @@ export function checkPlayOptions(options) {
                 safe(key) &&
                 /^[\w./@+-]{1,140}$/.test(key),
             )
-    if (!valid) throw Error('请检查界面与动效设置 · ' + name)
+    if (!valid) throw Error(tr('请检查界面与动效设置 · {name}', { name }))
   }
 }

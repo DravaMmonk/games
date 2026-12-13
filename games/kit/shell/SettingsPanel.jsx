@@ -62,7 +62,7 @@ export default function SettingsPanel({ home, game, theme, onTheme, anchor, onCl
         </section>
       })}
       {developer && <section>
-        <DeveloperSwitch lang={currentLang()} enabled={developer.enabled} onChange={enabled => {
+        <DeveloperSwitch enabled={developer.enabled} onChange={enabled => {
           onClose()
           developer.onChange(enabled)
         }} />

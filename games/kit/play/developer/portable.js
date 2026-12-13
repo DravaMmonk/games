@@ -1,3 +1,4 @@
+import { currentLang, tr } from '../../lang.js'
 import { downloadConfig } from './files.js'
 import { readTheme } from '../appearance.js'
 
@@ -16,7 +17,7 @@ export function embeddedGame() {
   const lookup = new Map(paths(manifest).map(path => [new URL(path, document.baseURI).href, path]))
   const fetcher = async url => {
     const path = lookup.get(String(url))
-    if (!path || !Object.hasOwn(catalogs, path)) throw Error('缺少语言文件 ' + String(url))
+    if (!path || !Object.hasOwn(catalogs, path)) throw Error(tr('缺少语言文件 {url}', { url: String(url) }))
     return { ok: true, json: async () => catalogs[path] }
   }
   return { manifest, fetcher, project: data('game-project') }
@@ -24,9 +25,9 @@ export function embeddedGame() {
 
 async function load(path) {
   const url = new URL(path, document.baseURI)
-  if (url.origin !== location.origin) throw Error('素材必须来自当前游戏。')
+  if (url.origin !== location.origin) throw Error(tr('素材必须来自当前游戏。'))
   const response = await fetch(url, { cache: 'no-store' })
-  if (!response.ok) throw Error('无法读取游戏资源 ' + path + '，请检查网络或刷新页面。')
+  if (!response.ok) throw Error(tr('无法读取游戏资源 {path}，请检查网络或刷新页面。', { path }))
   return response.json()
 }
 
@@ -43,7 +44,7 @@ async function resources(gameId) {
   // its HMR client. Use the last local production build for this adapter.
   const runtime = import.meta.env?.DEV
     ? load('/dist-games/' + encodeURIComponent(gameId) + '/portable-runtime.json').catch(() => {
-        throw Error('本地开发服务器需要先运行 npm run build:games 生成离线模板。')
+        throw Error(tr('本地开发服务器需要先运行 npm run build:games 生成离线模板。'))
       })
     : load('portable-runtime.json')
   const [manifest, { css, js, notices }] = await Promise.all([load('content.json'), runtime])
@@ -69,7 +70,7 @@ export function gameHTML({ base, css, js }, project, title) {
 
 export async function exportGame({ gameId, project, title }) {
   const bundle = await resources(gameId)
-  if (bundle.base.manifest.id !== gameId) throw Error('课程与当前游戏不匹配。')
-  const name = (typeof title === 'string' ? title : title?.zh || title?.en)?.trim() || gameId
+  if (bundle.base.manifest.id !== gameId) throw Error(tr('课程与当前游戏不匹配。'))
+  const name = (typeof title === 'string' ? title : title?.[currentLang()] || title?.en || title?.zh)?.trim() || gameId
   downloadConfig(name.slice(0, 64) + '.html', gameHTML(bundle, project, name), 'text/html')
 }

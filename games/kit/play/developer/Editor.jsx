@@ -1,3 +1,4 @@
+import { L, T, tr } from '../../shell/i18n.js'
 import { revealField, useInputFrame } from '../TextInput.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -43,7 +44,7 @@ import './editor.css'
 
 const first = (p) => p.chapters[p.game.chapters[0]].levels[0]
 const replace = (p, level) => ({ ...p, levels: p.levels.map((l) => (l.id === level.id ? level : l)) })
-const label = (t, lang = 'zh') => (typeof t === 'string' ? t : t?.[lang] || t?.zh || t?.en || '')
+const label = (t, lang) => (typeof t === 'string' ? t : t?.[lang] || t?.zh || t?.en || '')
 function templateName(level, vocabulary, lang) {
   const task = level.tasks[0]
   const name = task?.play ?? task?.kind ?? ''
@@ -53,10 +54,10 @@ function templateName(level, vocabulary, lang) {
 }
 
 const tabs = [
-  ['level', '关卡', Layers],
-  ['order', '编排', ListOrdered],
-  ['course', '课程', ChapterMap],
-  ['files', '文件', FolderOpen],
+  ['level', T('关卡', {}, 'developer'), Layers],
+  ['order', T('编排'), ListOrdered],
+  ['course', T('课程'), ChapterMap],
+  ['files', T('文件'), FolderOpen],
 ]
 
 function Action({ name, icon: Icon, action, disabled = false, danger = false }) {
@@ -98,12 +99,12 @@ function Confirm({ title, body, action, accept, cancel }) {
         if (e.target === e.currentTarget) cancel()
       }}
     >
-      <section className="de-confirm" ref={ref} role="alertdialog" aria-modal="true" aria-label={title}>
-        <h3>{title}</h3>
-        <p>{body}</p>
+      <section className="de-confirm" ref={ref} role="alertdialog" aria-modal="true" aria-label={L(title)}>
+        <h3>{L(title)}</h3>
+        <p>{L(body)}</p>
         <div className="de-tools">
           <button type="button" onClick={cancel}>
-            取消
+            {tr('取消')}
           </button>
           <button
             type="button"
@@ -113,7 +114,7 @@ function Confirm({ title, body, action, accept, cancel }) {
               action()
             }}
           >
-            {accept}
+            {L(accept)}
           </button>
         </div>
       </section>
@@ -142,7 +143,7 @@ export default function Editor({
   source,
   template,
   earlier,
-  lang: initialLang,
+  lang: uiLang,
   apply,
   close,
   leave,
@@ -158,7 +159,7 @@ export default function Editor({
   const { game, levels, chapters } = project
   const parts = useMemo(() => {
     const list = new Map()
-    const partName = (name) => name && (gameView?.plainProse?.(name) || label(name))
+    const partName = (name) => name && (gameView?.plainProse?.(name) || label(name, uiLang))
     for (const item of gameView?.parts?.all ?? []) {
       const part = item.part ?? item.key
       if (typeof part === 'string') list.set(part, partName(item.name) || part)
@@ -166,8 +167,10 @@ export default function Editor({
     for (const [id, def] of Object.entries(gameView?.partDefs?.parts ?? {}))
       if (!list.has(id)) list.set(id, partName(def.name) || id)
     return Array.from(list, ([id, label]) => ({ id, label }))
-  }, [gameView])
-  const [lang, language] = useState(initialLang)
+  }, [gameView, uiLang])
+  // The author can edit a translation without changing the game interface.
+  const [editingLang, language] = useState(null)
+  const lang = editingLang ?? uiLang
   const [tab, switchTab] = useState(initial.tab ?? 'level')
   const [chapter, showChapter] = useState(initial.chapter ?? '')
   const [adding, setAdding] = useState(false)
@@ -188,7 +191,7 @@ export default function Editor({
   const key = game.chapters.find((k) => chapters[k]?.levels.includes(id))
   const row = chapters[key]?.levels ?? []
   const at = row.indexOf(id)
-  const txt = (value) => label(value, lang)
+  const txt = (value) => label(value, uiLang)
   const byId = useMemo(() => new Map(levels.map((l) => [l.id, l])), [levels])
   const focus = current.path ?? []
   const task = Math.max(0, Math.min(current.task ?? 0, level.tasks.length - 1))
@@ -262,7 +265,7 @@ export default function Editor({
     if (busy) return
     if (adding) return setAdding(false)
     if (!dirty) return close()
-    ask({ title: '放弃这次修改？', body: '上次保存的课程会保留。', accept: '放弃修改', action: close })
+    ask({ title: T('放弃这次修改？'), body: T('上次保存的课程会保留。'), accept: T('放弃修改'), action: close })
   }
   const run = async (action) => {
     if (busy) return
@@ -272,7 +275,7 @@ export default function Editor({
     try {
       await action()
     } catch (error) {
-      fail(error.message || '打开失败，请检查文件内容。')
+      fail(error.localized || error.message || T('打开失败，请检查文件内容。'))
       cue('blocked')
     } finally {
       wait(false)
@@ -321,9 +324,9 @@ export default function Editor({
   }
   function drop() {
     ask({
-      title: '从本章移除关卡？',
+      title: T('从本章移除关卡？'),
       body: txt(level.title),
-      accept: '移除',
+      accept: T('移除'),
       action: () =>
         run(() => {
           const next = removeLevel(project, id, { keepLibrary: source.levels.some(([name]) => name === id) })
@@ -333,14 +336,11 @@ export default function Editor({
   }
   function dropChapter() {
     ask({
-      title: '从地图移除本章？',
-      body:
-        '「' +
-        txt(ch.chapter?.title) +
-        '」包含 ' +
-        ch.levels.length +
-        ' 关。移除后仍可用作模板。如果后续关卡依赖本章，请先移走被引用的关卡。',
-      accept: '移除',
+      title: T('从地图移除本章？'),
+      body: T('「{chapter}」包含 {count} 关。移除后仍可用作模板。如果后续关卡依赖本章，请先移走被引用的关卡。', {
+        chapter: txt(ch.chapter?.title), count: ch.levels.length,
+      }),
+      accept: T('移除'),
       action: () =>
         run(() => {
           const next = removeChapter(project, chapter)
@@ -351,8 +351,8 @@ export default function Editor({
   function reset(next, title) {
     ask({
       title,
-      body: '这会替换编辑中的课程。保存前可撤销，原游戏和玩家进度会保留。',
-      accept: '继续',
+      body: T('这会替换编辑中的课程。保存前可撤销，原游戏和玩家进度会保留。'),
+      accept: T('继续'),
       action: () => run(() => adopt(next, 'course')),
     })
   }
@@ -374,9 +374,9 @@ export default function Editor({
       validate(next.project)
       const name = txt(one ? data.level.title : next.project.game.title)
       ask({
-        title: '导入「' + name + '」？',
-        body: one ? '作为新关卡插入当前关之后，保留原关卡。' : '替换编辑中的课程，保存前可撤销。',
-        accept: '确认导入',
+        title: T('导入「{name}」？', { name }),
+        body: one ? T('作为新关卡插入当前关之后，保留原关卡。') : T('替换编辑中的课程，保存前可撤销。'),
+        accept: T('确认导入'),
         action: () => adopt(next),
       })
     })
@@ -388,7 +388,7 @@ export default function Editor({
       else if (type === 'level')
         downloadConfig(txt(level.title) + '.level.json', encodeLevel(source.id, level, game.playOptions?.signals))
       else downloadConfig(txt(game.title) + '.game.json', encodeProject(source.id, project))
-      say('文件已生成')
+      say(T('文件已生成'))
       cue('place')
     })
   }
@@ -399,11 +399,11 @@ export default function Editor({
         : [...levels]
             .sort((a, b) => Number(b.id === id) - Number(a.id === id))
             .filter((l) =>
-              (templateName(l, source.schemas, lang) + ' ' + l.id + ' ' + (l.tasks[0]?.play ?? l.tasks[0]?.kind ?? ''))
+              (templateName(l, source.schemas, uiLang) + ' ' + l.id + ' ' + (l.tasks[0]?.play ?? l.tasks[0]?.kind ?? ''))
                 .toLowerCase()
                 .includes(query.trim().toLowerCase()),
             ),
-    [levels, id, lang, query, source.schemas, adding],
+    [levels, id, uiLang, query, source.schemas, adding],
   )
   const chosen = templates.find((t) => t.id === blueprint) ?? templates[0]
   const ch = chapters[chapter]
@@ -436,26 +436,26 @@ export default function Editor({
         }}
         role="dialog"
         aria-modal="true"
-        aria-label="关卡编辑器"
+        aria-label={tr('关卡编辑器')}
         aria-busy={busy}
         inert={!!confirm}
       >
         <header className="de-tools de-head">
           <div className="de-heading">
-            <strong>{txt(game.title) || '新作品'}</strong>
-            {dirty && <small>未保存</small>}
+            <strong>{txt(game.title) || tr('新作品')}</strong>
+            {dirty && <small>{tr('未保存')}</small>}
           </div>
-          <Action name="撤销编辑" icon={Undo2} disabled={busy || !past.length} action={undo} />
-          <Action name="重做编辑" icon={Redo2} disabled={busy || !future.length} action={redo} />
-          <button type="button" aria-label="关闭编辑器" className="de-icon de-close" onClick={dismiss}>
+          <Action name={tr('撤销编辑')} icon={Undo2} disabled={busy || !past.length} action={undo} />
+          <Action name={tr('重做编辑')} icon={Redo2} disabled={busy || !future.length} action={redo} />
+          <button type="button" aria-label={tr('关闭编辑器')} className="de-icon de-close" onClick={dismiss}>
             <X size={19} />
           </button>
         </header>
-        <nav className="de-tabs" role="tablist" aria-label="编辑范围">
+        <nav className="de-tabs" role="tablist" aria-label={tr('编辑范围')}>
           {tabs.map(([key, text, Icon]) => (
             <button type="button" key={key} role="tab" aria-selected={tab === key} onClick={() => changeTab(key)}>
               <Icon size={17} />
-              {text}
+              {L(text)}
             </button>
           ))}
         </nav>
@@ -463,9 +463,9 @@ export default function Editor({
           {tab === 'level' && !adding && (
             <>
               <div className="de-tools de-location">
-                <select aria-label="选择编辑的关卡" value={id} onChange={(e) => selectLevel(e.target.value)}>
+                <select aria-label={tr('选择编辑的关卡')} value={id} onChange={(e) => selectLevel(e.target.value)}>
                   {game.chapters.map((k, n) => (
-                    <optgroup key={k} label={txt(chapters[k]?.chapter?.title) || '章节 ' + (n + 1)}>
+                    <optgroup key={k} label={txt(chapters[k]?.chapter?.title) || tr('章节 {n}', { n: n + 1 })}>
                       {chapters[k]?.levels.map((l, i) => (
                         <option key={l} value={l}>
                           {i + 1} · {txt(byId.get(l)?.title) || l}
@@ -478,8 +478,8 @@ export default function Editor({
                 <button
                   type="button"
                   className="de-icon"
-                  title="新建关卡"
-                  aria-label="新建关卡"
+                  title={tr('新建关卡')}
+                  aria-label={tr('新建关卡')}
                   onClick={() => {
                     setAdding(true)
                     choose(id)
@@ -509,12 +509,12 @@ export default function Editor({
           )}
           {tab === 'level' && adding && (
             <>
-              <h3>选择玩法模板</h3>
+              <h3>{tr('选择玩法模板')}</h3>
               <input
                 className="de-query"
                 type="search"
-                aria-label="搜索关卡模板"
-                placeholder="搜索关卡或玩法"
+                aria-label={tr('搜索关卡模板')}
+                placeholder={tr('搜索关卡或玩法')}
                 value={query}
                 onChange={(e) => filter(e.target.value)}
               />
@@ -522,19 +522,19 @@ export default function Editor({
                 size={7}
                 className="de-templates"
                 value={chosen?.id ?? ''}
-                aria-label="关卡模板"
+                aria-label={tr('关卡模板')}
                 onChange={(e) => choose(e.target.value)}
               >
                 {templates.map((l) => (
                   <option key={l.id} value={l.id}>
-                    {templateName(l, source.schemas, lang)}
+                    {templateName(l, source.schemas, uiLang)}
                   </option>
                 ))}
               </select>
-              <p>{chosen ? '沿用模板的规则、测试和元件，在本关后插入可修改的新关卡。' : '未找到关卡。'}</p>
+              <p>{chosen ? tr('沿用模板的规则、测试和元件，在本关后插入可修改的新关卡。') : tr('未找到关卡。')}</p>
               <div className="de-tools">
                 <button type="button" onClick={() => setAdding(false)}>
-                  取消
+                  {tr('取消')}
                 </button>
                 <button
                   className="primary"
@@ -542,7 +542,7 @@ export default function Editor({
                   disabled={!chosen}
                   onClick={() => run(() => append(chosen, true))}
                 >
-                  创建关卡
+                  {tr('创建关卡')}
                 </button>
               </div>
             </>
@@ -552,7 +552,7 @@ export default function Editor({
               <div className="de-order-head">
                 <div className="de-tools de-location">
                   <select
-                    aria-label="浏览章节"
+                    aria-label={tr('浏览章节')}
                     value={key}
                     onChange={(e) => selectLevel(chapters[e.target.value].levels[0])}
                   >
@@ -563,7 +563,7 @@ export default function Editor({
                     ))}
                   </select>
                   <Action
-                    name="编辑章节"
+                    name={tr('编辑章节')}
                     icon={Pencil}
                     action={() => {
                       changeTab('course')
@@ -579,7 +579,7 @@ export default function Editor({
                     }}
                   >
                     <Plus size={17} />
-                    新建
+                    {tr('新建')}
                   </button>
                 </div>
                 <div className="de-selection">
@@ -589,31 +589,31 @@ export default function Editor({
                   <b>{txt(level.title)}</b>
                 </div>
                 <div className="de-tools de-order">
-                  <Action name="复制关卡" icon={Copy} action={() => run(() => append(level))} />
+                  <Action name={tr('复制关卡')} icon={Copy} action={() => run(() => append(level))} />
                   <Action
-                    name="上移关卡"
+                    name={tr('上移关卡')}
                     disabled={at <= 0}
                     icon={ArrowUp}
                     action={() => update(moveLevel(project, id, -1))}
                   />
                   <Action
-                    name="下移关卡"
+                    name={tr('下移关卡')}
                     disabled={at < 0 || at === row.length - 1}
                     icon={ArrowDown}
                     action={() => update(moveLevel(project, id, 1))}
                   />
                   {game.chapters.length > 1 && (
-                    <label className="de-move" title={row.length <= 1 ? '每章至少保留一关' : '移动到其他章节'}>
+                    <label className="de-move" title={row.length <= 1 ? tr('每章至少保留一关') : tr('移动到其他章节')}>
                       <FolderInput size={18} aria-hidden="true" />
                       <select
-                        aria-label="移动到其他章节"
+                        aria-label={tr('移动到其他章节')}
                         value={key}
                         disabled={row.length <= 1}
                         onChange={(e) => {
                           const dest = e.target.value
                           run(() => {
                             update(transferLevel(project, id, dest))
-                            say('已移至「' + (txt(chapters[dest]?.chapter?.title) || dest) + '」')
+                            say(T('已移至「{chapter}」', { chapter: txt(chapters[dest]?.chapter?.title) || dest }))
                             cue('place')
                           })
                         }}
@@ -626,7 +626,7 @@ export default function Editor({
                       </select>
                     </label>
                   )}
-                  <Action name="移除关卡" icon={Trash2} danger disabled={row.length <= 1} action={drop} />
+                  <Action name={tr('移除关卡')} icon={Trash2} danger disabled={row.length <= 1} action={drop} />
                 </div>
               </div>
               <ol>
@@ -644,7 +644,7 @@ export default function Editor({
                     </button>
                     <button
                       type="button"
-                      aria-label={'编辑第 ' + (i + 1) + ' 关'}
+                      aria-label={tr('编辑第 {n} 关', { n: i + 1 })}
                       onClick={() => {
                         selectLevel(entry)
                         changeTab('level')
@@ -662,13 +662,13 @@ export default function Editor({
               <div className="de-tools de-location">
                 <select
                   value={ch ? chapter : ''}
-                  aria-label="课程与章节"
+                  aria-label={tr('课程与章节')}
                   onChange={(e) => {
                     showChapter(e.target.value)
                     setCurrent({ ...current, path: [] })
                   }}
                 >
-                  <option value="">作品信息</option>
+                  <option value="">{tr('作品信息')}</option>
                   {game.chapters.map((k) => (
                     <option key={k} value={k}>
                       {txt(chapters[k]?.chapter?.title) || k}
@@ -679,18 +679,18 @@ export default function Editor({
               </div>
               <div className="de-tools de-sub">
                 <span>
-                  {game.chapters.length} 章 · {count} 关
+                  {tr('{chapters} 章 · {count} 关', { chapters: game.chapters.length, count })}
                 </span>
                 <button
                   type="button"
                   onClick={() => run(() => adopt(addChapter(project, ch?.levels[0] ?? id), 'course'))}
                 >
                   <Plus size={16} />
-                  新建章节
+                  {tr('新建章节')}
                 </button>
                 {ch && (
                   <Action
-                    name="移除章节"
+                    name={tr('移除章节')}
                     icon={Trash2}
                     danger
                     disabled={game.chapters.length <= 1}
@@ -736,16 +736,16 @@ export default function Editor({
           )}
           {tab === 'files' && (
             <>
-              <h3>作品</h3>
+              <h3>{tr('作品')}</h3>
               <FileAction
-                title="新建课程"
-                caption="从一关起步，逐关添加"
+                title={tr('新建课程')}
+                caption={tr('从一关起步，逐关添加')}
                 icon={Plus}
-                action={() => reset(starterProject(template), '新建课程？')}
+                action={() => reset(starterProject(template), T('新建课程？'))}
               />
               <FileAction
-                title="导入关卡或课程"
-                caption="选择 JSON 文件"
+                title={tr('导入关卡或课程')}
+                caption={tr('选择 JSON 文件')}
                 icon={Upload}
                 action={() => file.current?.click()}
               />
@@ -754,48 +754,48 @@ export default function Editor({
                 ref={file}
                 type="file"
                 accept=".json,application/json"
-                aria-label="导入关卡或课程"
+                aria-label={tr('导入关卡或课程')}
                 onChange={receive}
               />
-              <h3>导出</h3>
+              <h3>{tr('导出')}</h3>
               <FileAction
-                title="导出关卡"
+                title={tr('导出关卡')}
                 icon={FileJson}
                 caption={txt(level.title) + ' · JSON'}
                 action={() => send('level')}
               />
               <FileAction
-                title="导出课程"
+                title={tr('导出课程')}
                 icon={Download}
-                caption={count + ' 关 · JSON'}
+                caption={tr('{count} 关 · JSON', { count })}
                 action={() => send('project')}
               />
-              <FileAction title="导出游戏" icon={Gamepad2} caption="独立 HTML 网页" action={() => send('play')} />
-              <h3>本机草稿</h3>
+              <FileAction title={tr('导出游戏')} icon={Gamepad2} caption={tr('独立 HTML 网页')} action={() => send('play')} />
+              <h3>{tr('本机草稿')}</h3>
               {earlier && (
                 <FileAction
-                  title="恢复上次保存"
+                  title={tr('恢复上次保存')}
                   caption={txt(earlier.project.game.title)}
                   icon={History}
-                  action={() => reset({ project: earlier.project, id: earlier.level }, '恢复上一版？')}
+                  action={() => reset({ project: earlier.project, id: earlier.level }, T('恢复上一版？'))}
                 />
               )}
               <FileAction
-                title="恢复原始课程"
+                title={tr('恢复原始课程')}
                 caption={txt(template.game.title)}
                 icon={RotateCcw}
-                action={() => reset({ project: template }, '恢复原始课程？')}
+                action={() => reset({ project: template }, T('恢复原始课程？'))}
               />
               <FileAction
-                title="退出开发者模式"
-                caption="回到玩家存档"
+                title={tr('退出开发者模式')}
+                caption={tr('回到玩家存档')}
                 icon={BookOpen}
                 action={() =>
                   dirty
                     ? ask({
-                        title: '放弃未保存的修改？',
-                        body: '已保存作品仍可在本机打开。',
-                        accept: '退出',
+                        title: T('放弃未保存的修改？'),
+                        body: T('已保存作品仍可在本机打开。'),
+                        accept: T('退出'),
                         action: leave,
                       })
                     : leave()
@@ -806,18 +806,18 @@ export default function Editor({
         </div>
         {(error || note) && (
           <div className="de-feedback" data-error={!!error} role={error ? 'alert' : 'status'}>
-            {error || note}
+            {L(error || note)}
           </div>
         )}
         {!adding && (
           <footer className="de-tools de-foot">
             <button type="button" title="Ctrl / ⌘ + Enter" onClick={() => save(true)} disabled={busy}>
               <Play size={16} />
-              {authorLabels.play.zh}
+              {L(authorLabels.play)}
             </button>
             <button type="button" className="primary" title="Ctrl / ⌘ + S" onClick={() => save(false)} disabled={busy}>
               <Check size={18} />
-              {busy ? '处理中…' : '保存并应用'}
+              {busy ? tr('处理中…') : tr('保存并应用')}
             </button>
           </footer>
         )}
@@ -829,8 +829,8 @@ export default function Editor({
 
 function Language({ lang, change }) {
   return (
-    <select className="de-language" value={lang} aria-label="编辑语言" onChange={(e) => change(e.target.value)}>
-      <option value="zh">中文</option>
+    <select className="de-language" value={lang} aria-label={tr('编辑语言')} onChange={(e) => change(e.target.value)}>
+      <option value="zh" lang="zh-CN">中文</option>
       <option value="en">EN</option>
     </select>
   )

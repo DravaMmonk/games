@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { isDeepStrictEqual } from 'node:util'
 import { base, launch, openPage } from './play-test.mjs'
+import english from '../games/kit/i18n/en.json' with { type: 'json' }
 
 const courses = [
   ['qed', 'proof-logic/table'],
@@ -12,7 +13,7 @@ const courses = [
 ]
 
 async function exercise(browser, width, gameId, levelId) {
-  const { page, errors, press, button } = await openPage(browser, width, { height: width <= 320 ? 646 : undefined })
+  const { page, errors, press, button } = await openPage(browser, width)
   const title = page.locator('[data-edit="title"]:visible').first()
   const heading = page.locator('.level-name:visible, .brief-head h1:visible').first()
   const editor = button('编辑关卡')
@@ -68,6 +69,28 @@ async function exercise(browser, width, gameId, levelId) {
     assert.ok(progress, 'Expected a player save after closing the introduction')
 
     await toggle(true)
+    // The game language drives the tools. The editor's own language picker
+    // only changes which translation is being written.
+    const en = english.ui
+    await press(button('设置'))
+    await press(button('English'))
+    await page.getByRole('switch', { name: en['开发者模式'] }).waitFor()
+    await page.keyboard.press('Escape')
+    await press(button(en['编辑关卡']))
+    const language = page.getByRole('combobox', { name: en['编辑语言'], exact: true })
+    const translation = page.getByRole('textbox', { name: en['标题'], exact: true }).first()
+    assert.equal(await language.inputValue(), 'en')
+    const englishTitle = 'Lighthouse ' + width
+    await translation.fill(englishTitle)
+    await language.selectOption('zh')
+    assert.equal(await translation.inputValue(), original)
+    await language.selectOption('en')
+    assert.equal(await translation.inputValue(), englishTitle)
+    await page.keyboard.press('Control+s')
+    await savedTitle(englishTitle)
+    await press(button(en['设置']))
+    await press(button('简体中文'))
+    await page.keyboard.press('Escape')
     await press(title)
     const input = page.locator('.dev-fields [aria-label="标题"]').first()
     const edited = '灯塔练习' + width
@@ -92,6 +115,7 @@ async function exercise(browser, width, gameId, levelId) {
     assert.equal(data.gameId, gameId)
     assert.equal(data.level.id, levelId)
     assert.equal(data.level.title.zh, edited)
+    assert.equal(data.level.title.en, englishTitle)
     assert.ok(data.level.tasks.length)
 
     // A failed import has no side effects. A valid file of the same name can

@@ -1,0 +1,73 @@
+// Exercise the actual hub and game startup, including a rotation with unsaved work.
+import assert from 'node:assert/strict'
+import { base, launch, openPage } from './play-test.mjs'
+import english from '../games/kit/i18n/en.json' with { type: 'json' }
+
+const browser = await launch()
+const { page, errors, press, button } = await openPage(browser, 375, { height: 812 })
+const resize = (width, height) => page.setViewportSize({ width, height })
+const notice = page.getByRole('dialog')
+async function blocked(title) {
+  await notice.getByRole('heading', { name: title }).waitFor()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Tab')
+  assert.ok(await notice.isVisible())
+  assert.equal(await page.getByRole('button').count(), 0)
+  assert.equal(await page.getByRole('link').count(), 0)
+  if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + page.viewportSize().width + '-notice.png' })
+}
+try {
+  await page.goto(base + 'index.html')
+  await blocked('请换用更大的屏幕')
+  await resize(844, 390)
+  await blocked('请旋转至竖屏')
+  await resize(1133, 640)
+  await button('设置').waitFor()
+  await resize(1132, 640)
+  await blocked('请旋转至竖屏')
+  await resize(390, 650)
+  await button('设置').waitFor()
+
+  await page.evaluate(() => localStorage.setItem('games.lang', 'en'))
+  const en = english.ui
+  await resize(844, 390)
+  await page.goto(base + 'qed/index.html?level=proof-logic%2Ftable')
+  await blocked(en['请旋转至竖屏'])
+  assert.equal(await page.evaluate(() => localStorage.getItem('qed.v3')), null)
+  await resize(390, 844)
+  await page.locator('.level-name').first().waitFor()
+  const power = page.locator('.dialog.is-intro .is-primary')
+  if (await power.isVisible()) await press(power)
+  await press(page.locator('.intro-close'))
+  const answer = page.locator('.vt-pick').first().locator('button[data-value="true"]')
+  await press(answer)
+  await resize(844, 390)
+  await blocked(en['请旋转至竖屏'])
+  await resize(1133, 744)
+  await page.locator('.brief-head h1').first().waitFor()
+  assert.equal(await answer.getAttribute('aria-pressed'), 'true')
+  await resize(390, 844)
+  await page.locator('.level-name').first().waitFor()
+  assert.equal(await answer.getAttribute('aria-pressed'), 'true')
+  await press(button(en['设置']))
+  await press(page.getByRole('switch', { name: en['开发者模式'] }))
+  await press(button(en['编辑关卡']))
+  const title = page.getByRole('textbox', { name: en['标题'], exact: true }).first()
+  // A keyboard that resizes the layout must not displace the focused editor.
+  await title.focus()
+  await resize(390, 420)
+  await title.fill('Still editing')
+  await resize(390, 844)
+  await resize(844, 390)
+  await blocked(en['请旋转至竖屏'])
+  await page.keyboard.press('Control+s')
+  await resize(390, 650)
+  await title.waitFor()
+  assert.equal(await title.inputValue(), 'Still editing')
+  await page.keyboard.press('Control+s')
+  await page.locator('[data-edit="title"]:visible').filter({ hasText: 'Still editing' }).first().waitFor()
+  assert.deepEqual(errors, [])
+  console.log('Screen limits, rotation, input isolation and draft recovery passed')
+} finally {
+  await browser.close()
+}

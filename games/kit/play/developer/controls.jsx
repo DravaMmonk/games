@@ -1,11 +1,12 @@
+import { T, tr } from '../../shell/i18n.js'
 import { createContext } from 'react'
 import { PencilRuler } from 'lucide-react'
 import './controls.css'
 
 export const authorLabels = {
-  edit: { zh: '编辑关卡', en: 'Edit level' },
-  back: { zh: '返回编辑', en: 'Back to editing' },
-  play: { zh: '试玩本关', en: 'Playtest' },
+  edit: T('编辑关卡'),
+  back: T('返回编辑'),
+  play: T('试玩本关'),
 }
 
 export const DraftTextContext = createContext(null)
@@ -28,7 +29,7 @@ export function Toggle({ label, checked, onChange, icon: Icon }) {
   )
 }
 
-export function DeveloperSwitch({ enabled, onChange, lang = 'zh' }) {
-  const label = lang === 'en' ? 'Developer mode' : '开发者模式'
+export function DeveloperSwitch({ enabled, onChange }) {
+  const label = tr('开发者模式')
   return <Toggle label={label} checked={!!enabled} onChange={onChange} icon={PencilRuler} />
 }

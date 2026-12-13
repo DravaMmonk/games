@@ -1,3 +1,4 @@
+import { L, T, tr } from '../../shell/i18n.js'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { Check, ChevronDown, ChevronLeft, ChevronRight, RotateCcw, Search, SlidersHorizontal } from 'lucide-react'
 import { focusChoice } from '../Frame.jsx'
@@ -16,19 +17,19 @@ function withOption(value, key, next) {
 }
 
 const groups = [
-  { field: 'panels', label: '手机题面', names: { auto: '随滚动', manual: '默认固定' } },
-  { field: 'speed', label: '验证速度' },
-  { field: 'motion', label: '元件动效', names: { full: '完整', reduced: '轻量', off: '关闭' } },
+  { field: 'panels', label: T('手机题面'), names: { auto: T('随滚动'), manual: T('默认固定') } },
+  { field: 'speed', label: T('验证速度') },
+  { field: 'motion', label: T('元件动效'), names: { full: T('完整'), reduced: T('轻量'), off: T('关闭', {}, 'developer') } },
 ]
 
 function Choice({ label, field, names, value, onPick }) {
   return (
     <div className="da-choice">
-      <span>{label}</span>
-      <div role="group" aria-label={label} onKeyDown={focusChoice}>
+      <span>{L(label)}</span>
+      <div role="group" aria-label={L(label)} onKeyDown={focusChoice}>
         {playOptionsSchema.fields[field].values.map((option) => (
           <button key={option} type="button" aria-pressed={value === option} onClick={() => onPick(option)}>
-            {names?.[option] ?? option + '×'}
+            {L(names?.[option]) ?? option + '×'}
           </button>
         ))}
       </div>
@@ -39,12 +40,13 @@ function Choice({ label, field, names, value, onPick }) {
 const perPage = 12
 const defaultGraphic = (part) => artKeyFor(part.origin ?? part.id)
 const graphicFor = (part, art) => art[part.id] ?? art[shortPartName(part.id)] ?? defaultGraphic(part)
-const symbols = artKeys.map((id) => ({ id, label: artLabel(id), graphic: id }))
 const queryKey = (text) => text.trim().toLowerCase().replace(/\s+/g, '')
 
 // Parts and pictures use the same searchable picker. Only one page of
 // static SVGs is mounted. The current part above it previews the motion.
-function Picker({ items, kind, selected, onPick }) {
+function Picker({ items, icons = false, selected, onPick }) {
+  const kind = icons ? tr('图标') : tr('元件')
+  const searchLabel = icons ? tr('搜索图标') : tr('搜索元件')
   const [query, search] = useState('')
   const [page, setPage] = useState(() =>
     Math.floor(
@@ -67,8 +69,8 @@ function Picker({ items, kind, selected, onPick }) {
             <Search size={15} aria-hidden="true" />
             <input
               type="search"
-              aria-label={'搜索' + kind}
-              placeholder={'搜索' + kind}
+              aria-label={searchLabel}
+              placeholder={searchLabel}
               autoComplete="off"
               value={query}
               onChange={(event) => {
@@ -86,7 +88,7 @@ function Picker({ items, kind, selected, onPick }) {
           </span>
           {pages > 1 && (
             <>
-              <button type="button" aria-label={'上一页' + kind} disabled={at === 0} onClick={() => setPage(at - 1)}>
+              <button type="button" aria-label={icons ? tr('上一页图标') : tr('上一页元件')} disabled={at === 0} onClick={() => setPage(at - 1)}>
                 <ChevronLeft size={18} />
               </button>
               <small aria-live="polite">
@@ -94,7 +96,7 @@ function Picker({ items, kind, selected, onPick }) {
               </small>
               <button
                 type="button"
-                aria-label={'下一页' + kind}
+                aria-label={icons ? tr('下一页图标') : tr('下一页元件')}
                 disabled={at === pages - 1}
                 onClick={() => setPage(at + 1)}
               >
@@ -105,13 +107,13 @@ function Picker({ items, kind, selected, onPick }) {
         </div>
       )}
       {section.length ? (
-        <div className="da-grid" role="group" aria-label={kind + '列表'} onKeyDown={focusChoice}>
+        <div className="da-grid" role="group" aria-label={tr('{kind}列表', { kind })} onKeyDown={focusChoice}>
           {section.map(({ id, label, graphic, changed }) => (
             <button
               key={id}
               type="button"
               title={label + ' · ' + id}
-              aria-label={kind + ' · ' + label + (changed ? '，已自定义' : '')}
+              aria-label={changed ? tr('{kind} · {label}，已自定义', { kind, label }) : kind + ' · ' + label}
               aria-pressed={selected ? id === selected : undefined}
               onClick={(event) => onPick(id, event.currentTarget)}
             >
@@ -124,7 +126,7 @@ function Picker({ items, kind, selected, onPick }) {
         </div>
       ) : (
         <div className="da-empty" role="status">
-          没有匹配的{kind}，试试其他名称
+          {icons ? tr('没有匹配的图标，试试其他名称') : tr('没有匹配的元件，试试其他名称')}
         </div>
       )}
     </div>
@@ -169,7 +171,6 @@ function PartPicker({ parts, art, motion, onChange }) {
     >
       <div hidden={!!part}>
         <Picker
-          kind="元件"
           items={items}
           onPick={(key, button) => {
             previous.current = button
@@ -180,7 +181,7 @@ function PartPicker({ parts, art, motion, onChange }) {
       {part && (
         <>
           <div className="da-current">
-            <button type="button" ref={back} onClick={() => choose(null)} aria-label="返回元件列表">
+            <button type="button" ref={back} onClick={() => choose(null)} aria-label={tr('返回元件列表')}>
               <ChevronLeft size={18} />
             </button>
             <PartArt key={part.graphic} part={id} artKey={part.graphic} size={36} state="running" motion={motion} />
@@ -191,15 +192,20 @@ function PartPicker({ parts, art, motion, onChange }) {
             {part.changed && (
               <button
                 type="button"
-                aria-label="恢复元件默认图标"
-                title="恢复元件默认图标"
+                aria-label={tr('恢复元件默认图标')}
+                title={tr('恢复元件默认图标')}
                 onClick={() => assign(defaultGraphic(part))}
               >
                 <RotateCcw size={17} />
               </button>
             )}
           </div>
-          <Picker kind="图标" items={symbols} selected={part.graphic} onPick={assign} />
+          <Picker
+            icons
+            items={artKeys.map((id) => ({ id, label: artLabel(id), graphic: id }))}
+            selected={part.graphic}
+            onPick={assign}
+          />
         </>
       )}
     </div>
@@ -226,8 +232,8 @@ function Options({ value, parts, onChange }) {
       }}
     >
       <div className="da-toggles">
-        <Toggle label="关卡进度" checked={settings.stops} onChange={set('stops')} />
-        <Toggle label="任务插画" checked={settings.scene} onChange={set('scene')} />
+        <Toggle label={tr('关卡进度')} checked={settings.stops} onChange={set('stops')} />
+        <Toggle label={tr('任务插画')} checked={settings.scene} onChange={set('scene')} />
       </div>
       {groups.map((group) => (
         <Choice key={group.field} {...group} value={settings[group.field]} onPick={set(group.field)} />
@@ -237,7 +243,7 @@ function Options({ value, parts, onChange }) {
           <button
             type="button"
             className="da-title"
-            aria-label="元件图标"
+            aria-label={tr('元件图标')}
             aria-expanded={library}
             onClick={() => showLibrary(!library)}
           >
@@ -248,8 +254,8 @@ function Options({ value, parts, onChange }) {
               state="running"
               motion={settings.motion}
             />
-            元件图标
-            {count > 0 && <small>已改 {count}</small>}
+            {tr('元件图标')}
+            {count > 0 && <small>{tr('已改 {count}', { count })}</small>}
             <ChevronDown size={17} />
           </button>
           {library && <PartPicker art={art} parts={parts} motion={settings.motion} onChange={set('art')} />}
@@ -260,7 +266,7 @@ function Options({ value, parts, onChange }) {
           {confirm ? (
             <>
               <button type="button" onClick={() => ask(false)}>
-                取消
+                {tr('取消')}
               </button>
               <button
                 type="button"
@@ -269,13 +275,13 @@ function Options({ value, parts, onChange }) {
                   onChange({})
                 }}
               >
-                确认恢复默认
+                {tr('确认恢复默认')}
               </button>
             </>
           ) : (
             <button type="button" onClick={() => ask(true)}>
               <RotateCcw size={15} />
-              恢复默认
+              {tr('恢复默认')}
             </button>
           )}
         </div>
@@ -291,7 +297,7 @@ export function Appearance({ value = {}, parts = [], onChange }) {
     <div className="dev-appearance">
       <button type="button" className="da-title" aria-expanded={open} aria-controls={id} onClick={() => show(!open)}>
         <SlidersHorizontal size={19} aria-hidden="true" />
-        界面与动效
+        {tr('界面与动效')}
         <ChevronDown size={18} aria-hidden="true" />
       </button>
       <div id={id} hidden={!open}>

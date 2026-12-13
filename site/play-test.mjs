@@ -3,6 +3,7 @@
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
+import { landscape, portrait } from '../games/kit/shell/viewport.js'
 
 export const base = 'http://127.0.0.1/games/'
 const root = fileURLToPath(new URL('./dist-games/', import.meta.url))
@@ -16,11 +17,15 @@ async function offline(route, only) {
   return route.fulfill({ path }).catch(() => route.abort())
 }
 
+// Exercise both minimum layouts with touch. The tablet still uses desktop controls.
+export const touchAt = width => width <= 760 || width === landscape.width
 export async function openPage(browser, width, { height, errors = [], local = true, only } = {}) {
-  const touch = width <= 760
+  const phone = width <= 760
+  const touch = touchAt(width)
+  const minimum = [portrait, landscape].find(size => size.width === width)
   const page = await browser.newPage({
     locale: 'zh-CN',
-    viewport: { width, height: height ?? (touch ? 844 : 820) },
+    viewport: { width, height: height ?? minimum?.height ?? (phone ? 844 : 820) },
     isMobile: touch,
     hasTouch: touch,
     serviceWorkers: 'block',
@@ -30,5 +35,5 @@ export async function openPage(browser, width, { height, errors = [], local = tr
   if (local) await page.route('**/*', (route) => offline(route, only))
   const press = (item) => (touch ? item.tap() : item.click())
   const button = (name, scope = page) => scope.getByRole('button', { name, exact: true })
-  return { page, touch, press, button, errors }
+  return { page, phone, touch, press, button, errors }
 }

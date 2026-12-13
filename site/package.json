@@ -28,6 +28,7 @@
     "test:developer": "node --import ../games/kit/engine/package-imports.mjs developer-content.mjs && node developer-play.mjs && node portable-play.mjs",
     "test:assembly": "node assembly-play.mjs",
     "test:engine": "node engine-play.mjs",
+    "test:screen": "node screen-play.mjs",
     "test:panels": "node phone-panels.mjs",
     "pipeline": "node --import ../games/kit/engine/package-imports.mjs ../games/kit/pipeline/pipeline.mjs",
     "new-package": "node --import ../games/kit/engine/package-imports.mjs ../games/kit/engine/scaffold.js package",

@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 import { DeveloperContext } from '../developer/controls.jsx'
-import { L } from '../../shell/i18n.js'
+import { L, tr } from '../../shell/i18n.js'
 import { usePlayOptions } from '../options.jsx'
 import { SignalArt } from './SignalArt.jsx'
 import './signals.css'
@@ -43,8 +43,8 @@ export function SignalValue({ id, def, value, label }) {
         <button
           type="button"
           className="signal-edit"
-          aria-label={'编辑共享状态 · ' + L(label)}
-          title="编辑共享状态"
+          aria-label={tr('编辑共享状态 · {label}', { label: L(label) })}
+          title={tr('编辑共享状态')}
           onPointerDown={(e) => e.stopPropagation()}
           onKeyDown={(e) => e.stopPropagation()}
           onClick={open}

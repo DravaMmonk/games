@@ -33,7 +33,7 @@
 [data-theme='night'] .de-backdrop :is(input,textarea,select) {
   background: var(--play-paper);
 }
-@media (max-width: 1159px) {
+@media (max-width: 1132px) {
   [data-theme='night'] .de-backdrop { background: #0007; }
 }
 .de-backdrop * {
@@ -153,7 +153,7 @@
   background: linear-gradient(115deg, var(--dev-soft), var(--dev-paper));
 }
 .de-tabs button {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
   padding: 4px;
   background: none;
@@ -252,7 +252,8 @@
 }
 .de-templates option {
   padding: 5px;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .de-row {
   display: flex;
@@ -272,10 +273,11 @@
   flex: 1;
 }
 .de-row small {
-  max-width: 100%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-weight: 500;
   font-size: 13px;
 }
@@ -295,6 +297,7 @@
 }
 .de-foot button,
 .de-confirm .de-tools button {
+  white-space: normal;
   padding: 8px;
   min-height: 46px;
   flex: 1;
@@ -429,8 +432,19 @@
   }
 }
 
+/* Match the compact toolbar when the inspector leaves a tablet-sized workspace. */
+@media (min-width: 1133px) and (max-width: 1366px) {
+  body:has(.de-backdrop) .game.is-playing .play-header .kit-btn.is-label > span {
+    display: none;
+  }
+  .de-tabs button {
+    font-size: 14px;
+    gap: 4px;
+  }
+}
+
 /* The reading area reflows beside the inspector whenever both fit. */
-@media (min-width: 1160px) {
+@media (min-width: 1133px) {
   :root {
     --inspector-size: clamp(372px, 31vw, 464px);
   }

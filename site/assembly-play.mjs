@@ -3,18 +3,18 @@
 import assert from 'node:assert/strict'
 import { base, launch, openPage } from './play-test.mjs'
 
-async function qed(page, touch, press) {
+async function qed(page, phone, press) {
   // Unlock the course in this profile only. Place the gate and connect it through the normal player controls.
   await page.addInitScript(() => {
     localStorage.setItem('qed.v3', JSON.stringify({ all: true, stamps: {}, seenPower: true }))
   })
   await page.goto(base + 'qed/index.html?level=proof-logic%2Fg-not')
   await press(page.locator('.intro-close'))
-  await press(page.locator(touch ? '.pb-tray [data-tray]' : '.palette [data-tray]').first())
-  const board = page.locator(touch ? '.pb-board' : '.kit-board')
-  const target = board.locator(touch ? '.pb-term.is-output .pb-dot.is-in' : '.is-sink .port-in')
+  await press(page.locator(phone ? '.pb-tray [data-tray]' : '.palette [data-tray]').first())
+  const board = page.locator(phone ? '.pb-board' : '.kit-board')
+  const target = board.locator(phone ? '.pb-term.is-output .pb-dot.is-in' : '.is-sink .port-in')
   return {
-    source: board.locator(touch ? '.pb-tile .pb-dot.is-out' : '.node:not([data-io]) .port-out'),
+    source: board.locator(phone ? '.pb-tile .pb-dot.is-out' : '.node:not([data-io]) .port-out'),
     target,
     wire: board.locator('.kw:not(.is-draft) .kw-line'),
     picked: board.locator('[data-p].is-picked'),
@@ -45,10 +45,10 @@ async function pressWire(page, wire, touch) {
 }
 
 async function exercise(browser, width) {
-  const { page, errors, touch, press } = await openPage(browser, width)
+  const { page, errors, phone, touch, press } = await openPage(browser, width)
   const label = 'qed ' + width
   try {
-    const { source, target, wire, picked, undo, connected } = await qed(page, touch, press)
+    const { source, target, wire, picked, undo, connected } = await qed(page, phone, press)
     async function check(wired, action) {
       await wire.waitFor({ state: wired ? 'attached' : 'detached' })
       assert.equal(await connected(), wired, label + ' endpoint after ' + action)

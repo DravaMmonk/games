@@ -1,3 +1,4 @@
+import { T } from 'kernel/words'
 import { checkPlayOptions } from '../../engine/play-options.js'
 
 // The portable file identifies the host game, not a particular author's copy.
@@ -17,28 +18,70 @@ const validTitle = (value) =>
   (object(value) &&
     Object.entries(value).some(([key, text]) => key !== '$key' && word(text)) &&
     Object.values(value).every((text) => typeof text === 'string'))
+// Keep validation independent of the current UI language. A draft can
+// outlive the language that was active when validation failed.
+export class ProjectError extends Error {
+  constructor(localized) {
+    super(localized.zh)
+    this.localized = localized
+  }
+}
+
+const errors = {
+  fileSize: T('文件太大，单个文件最多 8 MiB。'),
+  depth: T('配置嵌套太深，请拆分关卡。'),
+  number: T('配置中的数值超出有效范围。'),
+  jsonData: T('配置中只能使用 JSON 数据。'),
+  unsafeKey: T('配置中包含不安全的字段名。'),
+  boolean: T('拼装预览和监视目标必须使用布尔值。'),
+  levelTitle: T('请填写有效的关卡编号和标题。'),
+  emptyTasks: T('每个关卡至少需要一个任务。'),
+  taskId: T('任务的编号无效或重复。'),
+  project: T('作品需要标题、章节配置和至少一个关卡。'),
+  duplicateLevel: T('作品中有重复的关卡编号。'),
+  taskConflict: T('任务编号与其他关卡或任务冲突。'),
+  chapterOrder: T('请检查章节列表和顺序。'),
+  chapter: T('每一章都需要编号和至少一个关卡。'),
+  missingLevel: T('章节引用了作品中不存在的关卡。'),
+  repeatedLevel: T('同一关卡不能在地图上出现两次。'),
+  chapterMap: T('请检查章节地图。'),
+  rowWidth: T('地图每行最多三个位置。'),
+  misplacedLevel: T('地图含有重复或不属于本章的关卡。'),
+  gameId: T('缺少游戏标识。'),
+  emptyFile: T('文件为空，请选择 JSON 文件。'),
+  invalidJSON: T('文件不是有效的 JSON，请检查括号、逗号和引号。'),
+  file: T('请选择一个关卡或作品文件。'),
+  format: T('不支持此文件的格式或版本。'),
+  wrongGame: T('此文件属于其他游戏，请到对应的游戏中导入。'),
+  fileType: T('未知的配置文件类型。'),
+  missingSelection: T('找不到这个关卡，请重新选择。'),
+  unmapped: T('请先选择地图上的关卡。'),
+  lastLevel: T('作品至少保留一个关卡。'),
+  lastInChapter: T('本章至少保留一个关卡。'),
+}
+
 function check(ok, message) {
-  if (!ok) throw new Error(message)
+  if (!ok) throw new ProjectError(message)
 }
 
 function checkSize(text) {
   check(
     text.length <= MAX_FILE_BYTES && new TextEncoder().encode(text).length <= MAX_FILE_BYTES,
-    '文件太大，单个文件最多 8 MiB。',
+    errors.fileSize,
   )
 }
 
 function checkTree(value, depth = 0) {
-  check(depth <= MAX_DEPTH, '配置嵌套太深，请拆分关卡。')
+  check(depth <= MAX_DEPTH, errors.depth)
   if (value === null || typeof value === 'boolean' || typeof value === 'string') return
-  if (typeof value === 'number') return check(Number.isFinite(value), '配置中的数值超出有效范围。')
+  if (typeof value === 'number') return check(Number.isFinite(value), errors.number)
   if (Array.isArray(value)) {
     for (const child of value) checkTree(child, depth + 1)
     return
   }
-  check(object(value), '配置中只能使用 JSON 数据。')
+  check(object(value), errors.jsonData)
   for (const [key, child] of Object.entries(value)) {
-    check(!reserved.has(key), '配置中包含不安全的字段名。')
+    check(!reserved.has(key), errors.unsafeKey)
     // The built-in course has optional properties that are absent in JSON.
     if (child !== undefined) checkTree(child, depth + 1)
   }
@@ -46,16 +89,16 @@ function checkTree(value, depth = 0) {
 
 function checkCircuitOptions(value) {
   for (const key of ['previewCase', 'showTarget'])
-    check(value[key] === undefined || typeof value[key] === 'boolean', '拼装预览和监视目标必须使用布尔值。')
+    check(value[key] === undefined || typeof value[key] === 'boolean', errors.boolean)
 }
 
 function checkLevel(level) {
-  check(object(level) && validId(level.id) && validTitle(level.title), '请填写有效的关卡编号和标题。')
+  check(object(level) && validId(level.id) && validTitle(level.title), errors.levelTitle)
   checkCircuitOptions(level)
-  check(Array.isArray(level.tasks) && level.tasks.length, '每个关卡至少需要一个任务。')
+  check(Array.isArray(level.tasks) && level.tasks.length, errors.emptyTasks)
   const ids = new Set()
   for (const task of level.tasks) {
-    check(object(task) && validId(task.id) && !ids.has(task.id), '任务的编号无效或重复。')
+    check(object(task) && validId(task.id) && !ids.has(task.id), errors.taskId)
     checkCircuitOptions(task)
     ids.add(task.id)
   }
@@ -69,20 +112,20 @@ function checkProject(project) {
       object(project.chapters) &&
       Array.isArray(project.levels) &&
       project.levels.length,
-    '作品需要标题、章节配置和至少一个关卡。',
+    errors.project,
   )
   const { game, chapters, levels } = project
   checkPlayOptions(game.playOptions)
   const ids = new Set()
   for (const level of levels) {
     checkLevel(level)
-    check(!ids.has(level.id), '作品中有重复的关卡编号。')
+    check(!ids.has(level.id), errors.duplicateLevel)
     ids.add(level.id)
   }
   const tasks = new Set()
   for (const level of levels)
     for (const task of level.tasks) {
-      check(!tasks.has(task.id) && (!ids.has(task.id) || task.id === level.id), '任务编号与其他关卡或任务冲突。')
+      check(!tasks.has(task.id) && (!ids.has(task.id) || task.id === level.id), errors.taskConflict)
       tasks.add(task.id)
     }
   const order = game.chapters ?? Object.keys(chapters)
@@ -91,7 +134,7 @@ function checkProject(project) {
       order.length &&
       new Set(order).size === order.length &&
       order.every((key) => validId(key) && Object.hasOwn(chapters, key)),
-    '请检查章节列表和顺序。',
+    errors.chapterOrder,
   )
   // Some courses include a library of levels outside the active map.
   const placed = new Set()
@@ -99,23 +142,23 @@ function checkProject(project) {
   for (const [key, chapter] of Object.entries(chapters)) {
     check(
       validId(key) && object(chapter) && Array.isArray(chapter.levels) && chapter.levels.length,
-      '每一章都需要编号和至少一个关卡。',
+      errors.chapter,
     )
     for (const id of chapter.levels) {
-      check(ids.has(id), '章节引用了作品中不存在的关卡。')
+      check(ids.has(id), errors.missingLevel)
       if (!active.has(key)) continue
-      check(!placed.has(id), '同一关卡不能在地图上出现两次。')
+      check(!placed.has(id), errors.repeatedLevel)
       placed.add(id)
     }
     if (chapter.rows !== undefined) {
       const own = new Set(chapter.levels)
       const drawn = new Set()
-      check(Array.isArray(chapter.rows), '请检查章节地图。')
+      check(Array.isArray(chapter.rows), errors.chapterMap)
       for (const row of chapter.rows) {
-        check(Array.isArray(row) && row.length <= 3, '地图每行最多三个位置。')
+        check(Array.isArray(row) && row.length <= 3, errors.rowWidth)
         for (const id of row)
           if (id !== null) {
-            check(own.has(id) && !drawn.has(id), '地图含有重复或不属于本章的关卡。')
+            check(own.has(id) && !drawn.has(id), errors.misplacedLevel)
             drawn.add(id)
           }
       }
@@ -124,7 +167,7 @@ function checkProject(project) {
 }
 
 function validate(gameId, type, data) {
-  check(word(gameId), '缺少游戏标识。')
+  check(word(gameId), errors.gameId)
   if (type === 'project') checkProject(data)
   else checkLevel(data)
 }
@@ -159,16 +202,16 @@ export function withSignals(project, signals) {
 }
 
 export function decodeFile(gameId, text) {
-  check(typeof text === 'string' && text.trim(), '文件为空，请选择 JSON 文件。')
+  check(typeof text === 'string' && text.trim(), errors.emptyFile)
   checkSize(text)
   let file
   try {
     file = JSON.parse(text.replace(/^\uFEFF/, ''))
   } catch {
-    throw new Error('文件不是有效的 JSON，请检查括号、逗号和引号。')
+    throw new ProjectError(errors.invalidJSON)
   }
   checkTree(file)
-  check(object(file), '请选择一个关卡或作品文件。')
+  check(object(file), errors.file)
   let type, data
   if (
     file.format === undefined &&
@@ -179,10 +222,10 @@ export function decodeFile(gameId, text) {
     type = 'level'
     data = file
   } else {
-    check(file.format === FORMAT && file.version === VERSION, '不支持此文件的格式或版本。')
-    check(file.gameId === gameId, '此文件属于其他游戏，请到对应的游戏中导入。')
+    check(file.format === FORMAT && file.version === VERSION, errors.format)
+    check(file.gameId === gameId, errors.wrongGame)
     type = file.type
-    check(type === 'project' || type === 'level', '未知的配置文件类型。')
+    check(type === 'project' || type === 'level', errors.fileType)
     data = file[type]
   }
   validate(gameId, type, data)
@@ -202,11 +245,11 @@ const relocate = (values, from, to) => {
 
 function placement(project, id) {
   const index = project.levels.findIndex((level) => level.id === id)
-  check(index >= 0, '找不到这个关卡，请重新选择。')
+  check(index >= 0, errors.missingSelection)
   const key = (project.game.chapters ?? Object.keys(project.chapters)).find((k) =>
     project.chapters[k].levels.includes(id),
   )
-  check(key, '请先选择地图上的关卡。')
+  check(key, errors.unmapped)
   const chapter = project.chapters[key]
   return { index, key, chapter, at: chapter.levels.indexOf(id) }
 }
@@ -367,9 +410,9 @@ export function moveLevel(project, id, delta) {
 // Unlisting it keeps those references intact without putting it on the map.
 export function removeLevel(project, id, { keepLibrary = false } = {}) {
   const { index, key, chapter } = placement(project, id)
-  check(project.levels.length > 1, '作品至少保留一个关卡。')
+  check(project.levels.length > 1, errors.lastLevel)
   const levels = keepLibrary ? project.levels : project.levels.filter((_, at) => at !== index)
-  check(chapter.levels.length > 1, '本章至少保留一个关卡。')
+  check(chapter.levels.length > 1, errors.lastInChapter)
   const next = { ...chapter, levels: chapter.levels.filter((k) => k !== id) }
   if (chapter.rows)
     next.rows = chapter.rows.map((row) => row.map((k) => (k === id ? null : k))).filter((row) => row.some(Boolean))

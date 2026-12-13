@@ -1,5 +1,5 @@
 
-/* The kit's inks, taken from the site's theme (kit/tokens.css), so the figure sits on paper, night and blueprint. */
+/* The kit's inks, taken from the site's theme (kit/tokens.css), so the figure sits on the game palette. */
 .iso.bx{
   --bx-dark:var(--ink);
   --anatomy-paper:var(--paper);--anatomy-face:var(--paper);--anatomy-top:var(--paper);

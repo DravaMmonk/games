@@ -1,4 +1,4 @@
-import { FormulaText, Markup } from 'kernel/view'
+import { PartArt, FormulaText, Markup } from 'kernel/view'
 import { Boxes, Cpu, LogIn, LogOut, Plus, ShieldCheck, SlidersHorizontal, SquareFunction, Workflow } from 'lucide-react'
 import { L } from "kernel/view"
 import { T, tr } from 'kernel/words'
@@ -134,7 +134,9 @@ export function Named({ def, edit }) {
   return (
     <>
       <header className="pp-sheet-head">
-        {Icon && <i className="family-chip" data-family={def.family} {...mark([def.icon ? 'icon' : 'family'])}><Icon size={13} aria-hidden="true" /></i>}
+        <i className="family-chip" data-family={def.family} {...mark([def.icon ? 'icon' : 'family'])}>
+          {def.type || def.id ? <PartArt part={def.type ?? def.id} size={24} /> : Icon && <Icon size={13} aria-hidden="true" />}
+        </i>
         <h3 {...mark(['name'])}>{L(def.name)}</h3>
       </header>
       <p className="pf-desc" {...mark(['desc'])}><Markup text={def.desc} /></p>

@@ -10,6 +10,7 @@
       "kind": "logic/gates",
       "target": "¬Rain ∧ Wind",
       "brief": "@level.g-tree.tasks.g-tree.brief",
+      "outputLabel": "@level.g-tree.tasks.g-tree.outputLabel",
       "hint": ["@level.g-tree.tasks.g-tree.hint.0"],
       "solution": ["n = qed/gNot(Rain)", "a = qed/gAnd(n, Wind)", "out <- a"],
       "naive": ["a = qed/gAnd(Rain, Wind)", "n = qed/gNot(a)", "out <- n"]
@@ -20,6 +21,7 @@
       "kind": "logic/gates",
       "target": "¬(Rain ∧ Wind)",
       "brief": "@level.g-tree.tasks.g-tree-together.brief",
+      "outputLabel": "@level.g-tree.tasks.g-tree-together.outputLabel",
       "hint": ["@level.g-tree.tasks.g-tree-together.hint.0"],
       "solution": ["a = qed/gAnd(Rain, Wind)", "n = qed/gNot(a)", "out <- n"],
       "naive": ["n = qed/gNot(Rain)", "a = qed/gAnd(n, Wind)", "out <- a"]

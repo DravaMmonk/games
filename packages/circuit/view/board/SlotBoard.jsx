@@ -1,9 +1,13 @@
 import { T as catalogText } from 'kernel/words'
 import BoardLabel from './BoardLabel.jsx'
-import { usePlainProse } from 'kernel/view'
+import { usePlainProse, usePartSymbol } from 'kernel/view'
 import { sourceOf, srcNode } from "../../core/wire-source.js"
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { Group, EyeOff, Pencil, Plus, Redo2, Spline, Undo2, Waypoints } from 'lucide-react'
+import { syncPhoneFields } from './phone-placement.js'
+import { PhoneField } from '../assembly/PhoneField.jsx'
+import { BoardTools, PortPicker } from '../assembly/BoardControls.jsx'
+import { PartFace } from '../assembly/PartFace.jsx'
+import { X, Group, EyeOff, Pencil, Redo2, Spline, Undo2, Waypoints } from 'lucide-react'
 import { blockRows, rowMembers } from "../../core/board/blocks.js"
 import { foldedPartsOf } from "../../core/board/folding.js"
 import BlockHeader from "./BlockHeader.jsx"
@@ -30,16 +34,16 @@ import { tr } from 'kernel/words'
 import Glyph from "./Glyph.jsx"
 import { feeding, inPort, layout, outPort, parsePort, placement } from "../../core/board/model.js"
 import { regionAddress } from "../../core/board/regions.js"
+import { wirePath } from '../../core/wires.js'
 import { cardAt } from '../drag.js'
 import { appearanceAt, DEFAULT_WIRE_PATTERN, wireMarkup, wirePattern } from './wire-appearance.js'
 
 
-// The phone circuit board, the same in every game: the sources on top, parts in a grid of slots that
-// keep their place, the sinks at the bottom. A block's inputs are dots on its top edge and its output a dot on its
+// The phone circuit board, the same in every game: the sources on top, free parts in the middle, the sinks at the bottom. A block's inputs are dots on its top edge and its output a dot on its
 // bottom edge; wires run between the dots. What a block shows (its value, a picture) is the game's (`thumb`).
 
 /**
- * Wires from each output dot down (or round) to the input dot it feeds; `live` is a wire being dragged. The board's
+ * Wires from each output dot to the input dot it feeds; `live` is a wire being dragged. The board's
  * `data-wires` says which wires show: all of them, all but the sources' ('parts'), or none; a picked dot's own block
  * (`data-picked`) still shows its wires either way.
  */
@@ -58,24 +62,8 @@ export function drawWires(el, graph, parts, live) {
     const box = dot.getBoundingClientRect()
     return [box.left + box.width / 2 - origin.left, box.top + box.height / 2 - origin.top]
   }
-  const middle = el.clientWidth / 2
+  const curve = ([x, y], [tx, ty]) => wirePath({ x, y }, { x: tx, y: ty }, { vertical: true })
   const f = (n) => n.toFixed(1)
-  const curve = ([ax, ay], [bx, by]) => {
-    const drop = Math.max(28, Math.abs(by - ay) / 2)
-    // A wire that has to climb loops out sideways instead of cutting through the blocks.
-    if (by < ay + 10) {
-      const side = (bx >= ax ? 1 : -1) * 70
-      return `M${f(ax)},${f(ay)} C${f(ax + side)},${f(ay + drop)} ${f(bx + side)},${f(by - drop)} ${f(bx)},${f(by)}`
-    }
-    // A wire that runs down past a whole row turns toward the middle of the board at once, so it is clear of the
-    // short wire to the block just below and never reads as passing through that block's input.
-    if (by - ay > 150) {
-      const side = (ax < middle ? 1 : -1) * 96
-      const back = Math.abs(bx - ax) < 30 ? side : 0
-      return `M${f(ax)},${f(ay)} C${f(ax + side)},${f(ay + 30)} ${f(bx + back)},${f(by - drop)} ${f(bx)},${f(by)}`
-    }
-    return `M${f(ax)},${f(ay)} C${f(ax)},${f(ay + drop)} ${f(bx)},${f(by - drop)} ${f(bx)},${f(by)}`
-  }
   const nodes = new Map(graph.nodes.map((n) => [n.id, n]))
   const find = (id) => nodes.get(id)
   let markup = ''
@@ -86,14 +74,16 @@ export function drawWires(el, graph, parts, live) {
     const b = at(inPort(w.to, w.port))
     if (!a || !b) continue
     const d = curve(a, b)
-    markup += wireMarkup(d, wirePattern(parts, find, w), { family: parts.family(find(srcNode(w.from)) ?? {}), style: parts.wireStyle?.(w, graph) })
+    const tracing = el.dataset.picked === outPort(w.from) || el.dataset.picked === inPort(w.to,w.port)
+    markup += wireMarkup(d, wirePattern(parts, find, w, graph), { tracing, family: parts.family(find(srcNode(w.from)) ?? {}), style: parts.wireStyle?.(w, graph) })
   }
   if (live) {
     const a = at(live.from)
     if (a) {
-      const b = [live.x - origin.left, live.y - origin.top]
+      const snapped = live.to && live.from.startsWith('o|') !== live.to.startsWith('o|') && at(live.to)
+      const b = snapped || [live.x - origin.left, live.y - origin.top]
       const d = live.from.startsWith('o|') ? curve(a, b) : curve(b, a)
-      markup += wireMarkup(d, appearanceAt(parts, find, live.from).wire ?? DEFAULT_WIRE_PATTERN, { draft: true, casing: false })
+      markup += wireMarkup(d, appearanceAt(parts, find, live.from, graph).wire ?? DEFAULT_WIRE_PATTERN, { draft: true, casing: false })
     }
   }
   // Translated parts and the SVG itself must not permanently enlarge the board's scroll extent.
@@ -103,7 +93,7 @@ export function drawWires(el, graph, parts, live) {
     const { left, top, width, height } = label.getBoundingClientRect()
     return `<rect x="${f(left - origin.left - 2)}" y="${f(top - origin.top - 1)}" width="${f(width + 4)}" height="${f(height + 2)}" fill="black"/>`
   }).join('')
-  svg.innerHTML = holes ? `<defs><mask id="${mask}"><rect width="100%" height="100%" fill="white"/>${holes}</mask></defs><g mask="url(#${mask})">${markup}</g>` : markup
+  svg.innerHTML = holes ? `<defs><mask id="${mask}"><rect x="-10%" width="120%" height="100%" fill="white"/>${holes}</mask></defs><g mask="url(#${mask})">${markup}</g>` : markup
 }
 
 // Which wires the board shows, the player's choice, remembered in this browser: all, all but the sources', or none.
@@ -141,7 +131,7 @@ const readMode = () => {
  *                                         change, and the parts this level offers
  * @param regionLabel(node, index)         a short label before the received value in a multi-region frame
  * @param needsSetting(node)               whether a frame still needs a required setting
- * @param editable(node)                   whether the card holds something the player can set: a pen marks its corner
+ * @param configuration(node)              editable settings summary, or null for a read-only card
  * @param regionNote(node, region)         in a frame's region (frames.js), what the value it opens is (or, for a
  *                                         region that opens none, what the frame holds there: the thing a
  *                                         for-any box takes, say);
@@ -157,8 +147,13 @@ const readMode = () => {
 /** The most outputs a source holds before it takes a row of its own (two rows of four dots, on a phone's half row). */
 const WIDE = 8
 
-export default function SlotBoard({ blocks = null, onPartitionHint, canMove = () => true, graph, parts: givenParts, boardRef, nameOf, thumb, tileExtra, sinkBody, sinkClass, picking, moving, canLand, onPort, onNode, onSlot, fixed = false, nodeClass, outNote, history, onClear, onChange, types, regionNote, resultNote, regionLabel, needsSetting, editable }) {
+function ToolButton({ name, children, onClick }) {
+  return <button type="button" title={name} aria-label={name} onClick={onClick}>{children}</button>
+}
+
+export default function SlotBoard({ order, activity, cancel, locked, direct = false, blocks = null, onPartitionHint, canMove = () => true, graph, parts: givenParts, boardRef, nameOf, thumb, tileExtra, sinkBody, sinkClass, picking, moving, canLand, onPort, onNode, onSlot, onNudge, fixed = false, nodeClass, outNote, history, onClear, onChange, types, regionNote, resultNote, regionLabel, needsSetting, configuration }) {
   const plain = usePlainProse()
+  const partSymbol = usePartSymbol()
   const portMask = useId()
   const ownRef = useRef(null)
   const board = boardRef ?? ownRef
@@ -204,11 +199,10 @@ export default function SlotBoard({ blocks = null, onPartitionHint, canMove = ()
   // about under the player on a phone).
   const [wires, setWires] = useState(readMode)
   const mode = WIRE_MODES.find((m) => m.id === wires)
-  const next = WIRE_MODES[(WIRE_MODES.indexOf(mode) + 1) % WIRE_MODES.length]
-  const cycle = () => {
-    setWires(next.id)
+  const chooseWires = (id) => {
+    setWires(id)
     try {
-      window.localStorage.setItem(WIRES_KEY, next.id)
+      window.localStorage.setItem(WIRES_KEY, id)
     } catch {
       // The choice still holds for this visit.
     }
@@ -232,10 +226,14 @@ export default function SlotBoard({ blocks = null, onPartitionHint, canMove = ()
   useLayoutEffect(() => {
     const el = board.current
     if (!el) return undefined
-    const draw = () => drawWires(el, graph, parts)
+    const draw = () => {
+      if (!fixed && !el.closest('.drag-part')) syncPhoneFields(el, graph)
+      drawWires(el, graph, parts)
+    }
     draw()
     const observer = new ResizeObserver(draw)
     observer.observe(el)
+    if (!fixed) for (const child of el.querySelectorAll('[data-phone-field] > .pb-cell, .pb-block-head, .pb-terms')) observer.observe(child)
     document.fonts?.addEventListener('loadingdone', draw)
     return () => {
       observer.disconnect()
@@ -282,7 +280,7 @@ export default function SlotBoard({ blocks = null, onPartitionHint, canMove = ()
       </>
     )
   }
-  const shapeOf = (p) => appearanceAt(parts, (id) => graph.nodes.find((node) => node.id === id), p).shape
+  const shapeOf = (p) => appearanceAt(parts, (id) => graph.nodes.find((node) => node.id === id), p, graph).shape
   const dot = (p, label, extra = '') => (
     <button
       key={p}
@@ -317,9 +315,20 @@ export default function SlotBoard({ blocks = null, onPartitionHint, canMove = ()
     })
   }
   const activateCard = (event, node) => {
-    if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+    if (event.target !== event.currentTarget) return
+    if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       onNode(node.id)
+    } else if (!fixed && !locked && !partitioning && canMove(node.id) && parts.role(node) === 'part') {
+      const delta = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[event.key]
+      if (!delta) return
+      event.preventDefault()
+      const r = event.currentTarget.getBoundingClientRect()
+      const field = event.currentTarget.closest('[data-phone-field]').getBoundingClientRect()
+      onNudge?.(node.id, node.in ?? null, {
+        x: r.left + r.width / 2 - field.left + delta[0],
+        y: r.top + r.height / 2 - field.top + delta[1],
+      })
     }
   }
   const cardInteraction = (node) => ({
@@ -328,13 +337,34 @@ export default function SlotBoard({ blocks = null, onPartitionHint, canMove = ()
     role: 'button',
     tabIndex: 0,
     'aria-label': plain(nameOf(node)),
+    'aria-pressed': !fixed ? moving === node.id : undefined,
+    title: plain(nameOf(node)),
     onKeyDown: (event) => activateCard(event, node),
     onClick: (event) => { if (cardAt(event.target) === event.currentTarget) onNode(node.id) },
   })
-  const icon = (node) => {
-    const i = parts.icon?.(node)
-    // A packed part's glyph sits on its solid family chip, as on the desktop card.
-    return i ? <i className={`pb-glyph ${parts.packed?.(node) ? 'family-chip' : ''}`}><Glyph icon={i} size={12} strokeWidth={2} /></i> : null
+  const editButton = node => {
+    const action = tr('编辑')
+    return <button type="button" className="pb-edit" aria-label={`${action} ${plain(nameOf(node))}`}
+      title={action} aria-haspopup="dialog" disabled={locked || partitioning}
+      onClick={event => { event.stopPropagation(); onNode(node.id, { inspect: true }) }}>
+      <Pencil size={14} aria-hidden="true" />
+    </button>
+  }
+  const symbols = new Map()
+  for (const node of graph.nodes) {
+    if (parts.role(node) !== 'part') continue
+    const key = partSymbol(node.type)
+    if (!symbols.has(key)) symbols.set(key, new Set())
+    symbols.get(key).add(node.type)
+  }
+  const face = node => {
+    const art = <i className="pb-glyph"><Glyph part={node.type} size={28} state={activity?.(node.id, moving === node.id)} /></i>
+    const index = order?.indexOf(node.id) ?? -1
+    if (fixed || index < 0) return <>{art}<BoardLabel label={nameOf(node)} /></>
+    // Keep a text cue on chips and visually ambiguous instances.
+    const key = partSymbol(node.type)
+    const shared = parts.packed?.(node) || key === 'chip' || symbols.get(key)?.size > 1
+    return <PartFace number={index + 1} icon={art} caption={shared ? plain(parts.label(node)) : null} />
   }
 
   // A grid of slots: the board's, or a region's inside a frame (`region`, rows of the frame's own grid: placement).
@@ -354,6 +384,10 @@ export default function SlotBoard({ blocks = null, onPartitionHint, canMove = ()
       if (!hidden.has(row)) rowTrack.set(row, addTrack())
     }
     const at = (slot, [w, h] = [1, 1]) => {
+      if (!fixed) return {
+        '--piece-width': `calc((100% + var(--pb-column-gap)) * ${w / cols} - var(--pb-column-gap))`,
+        '--piece-span': w,
+      }
       const row = Math.floor(slot / cols)
       const first = region === null ? rowTrack.get(row) : 2 * row + 1
       const last = region === null ? rowTrack.get(row + h - 1) : first + 2 * (h - 1)
@@ -376,41 +410,73 @@ export default function SlotBoard({ blocks = null, onPartitionHint, canMove = ()
       if(region===null&&hidden.has(row))continue
       const node=graph.nodes.find(n=>n.id===id),isFolded=foldedParts.has(id)
       const ports = cardPorts(parts, node)
-      if(ports.regions.length){out.push(frameBlock(node,slot,region,at(slot,span.get(id)),ports));continue}
-      const extra=!isFolded&&tileExtra?.(node)
+      if(ports.regions.length){out.push(frameBlock(node,slot,region,at(slot,span.get(id)),ports,row));continue}
+      const config = !isFolded && configuration?.(node)
+      const edit = config && editButton(node)
+      const extra = !isFolded && (config?.summary ?? tileExtra?.(node))
       const view = cardView(parts.valueView?.(node))
       const tileHeight = isFolded ? undefined : cardHeight(parts, node)
+      const compact = !isFolded && !extra && !view.tileHeight && !view.sentence &&
+        span.get(id)?.[0] === 1 && Math.max(ports.inputs.length, ports.outputs.length) <= 2
       out.push(<div key={id} className={`pb-cell ${isFolded?'is-body-folded':''} ${selected(row)?'is-block-selected':''}`} data-slot={slot} data-pick-row={row} data-region={region??''} style={at(slot, span.get(id))}>
-        <div className={`pb-tile ${isFolded?'is-body-folded':''} ${parts.packed?.(node)?'is-packed':''} ${nodeClass?.(node)??''} ${moving===id?'is-moving':''}`} data-picture={!isFolded && view.tileHeight ? '' : undefined} data-family={parts.family(node)} style={{ ...parts.cardStyle?.(node), minHeight: tileHeight }} {...cardInteraction(node)}>
+        <div className={`pb-tile ${isFolded?'is-body-folded':''} ${parts.packed?.(node)?'is-packed':''} ${nodeClass?.(node)??''} ${moving===id?'is-moving':''}`} data-assembly-part={!isFolded ? 'gate' : undefined} data-compact={compact || undefined} data-picture={!isFolded && view.tileHeight ? '' : undefined} data-family={parts.family(node)} style={{ ...parts.cardStyle?.(node), minHeight: tileHeight }} {...cardInteraction(node)}>
           <span className={`pb-ins ${ports.inputs.length>1?'is-many':''}`}>{inputDots(node, ports)}</span>
-          <span className="pb-name">{icon(node)}<BoardLabel label={nameOf(node)} /></span>
-          {editable?.(node)&&<Pencil className="pb-edit" size={12} aria-hidden="true" />}
-          {!isFolded&&<span className="pb-thumb">{thumb?.(node, 84)}</span>}{extra&&<span className="pb-param">{extra}</span>}{outDots(node, ports.outputs, isFolded)}
+          {/* Give the face its own tap target. Mobile browsers can otherwise
+              redirect a tap on the icon to a nearby socket button. */}
+          <span className="pb-name" onClick={event => { event.stopPropagation(); onNode(node.id) }}>{face(node)}</span>
+          {!isFolded && !(config?.summary && config.idle) && <span className="pb-thumb">{thumb?.(node, 84)}{!extra && edit}</span>}
+          {extra && <span className="pb-param">{extra}{edit}</span>}
+          {outDots(node, ports.outputs, isFolded)}
         </div>{tags(new Set([id]))}
       </div>)
     }
-    for(const slot of free){
-      const row=Math.floor(slot/cols)
-      if(region===null&&hidden.has(row))continue
-      out.push(<div key={`slot-${slot}`} className={`pb-cell ${ranges.some(b=>b.view==='ports'&&row>=b.start&&row<b.end)?'is-body-folded':''} ${selected(row)?'is-block-selected':''}`} data-slot={slot} data-pick-row={row} data-region={region??''} style={at(slot)}>{fixed?<div className="pb-cell is-blank" />:<button type="button" className="pb-slot" onClick={()=>onSlot(slot,region)} aria-label={tr('在这一格放置元件')}><Plus size={20} /></button>}</div>)
+    const className = `pb-grid ${region ? 'is-region' : 'is-blocks'}`
+    if (!fixed) {
+      const spare = parts.traySize?.height
+      const eventRow = event => event.target.closest('[data-pick-row]')?.dataset.pickRow
+      return <PhoneField className={className} data-region={region ?? ''} data-cols={cols} data-size={size}
+        data-spare={spare} style={{ ...style, '--pb-columns': cols }}
+        selected={moving} disabled={partitioning || locked || !!picking}
+        label={moving ? tr('移动') : L({ zh: '放置元件', en: 'Place part' })}
+        onPlace={point => onSlot(region, point)}
+        onClickCapture={region === null && partitioning ? event => {
+          const row = eventRow(event)
+          if (row === undefined) return
+          event.stopPropagation()
+          event.preventDefault()
+          pickRow(Number(row), placed)
+        } : undefined}
+        onPointerOver={partitioning ? event => {
+          const row = eventRow(event)
+          if (row !== undefined) setHoverRow(Number(row))
+        } : undefined}>
+        {out}
+      </PhoneField>
     }
-    return <div className={`pb-grid ${region?'is-region':'is-blocks'}`} data-cols={cols} data-size={size} style={{...style,...(region===null?{gridTemplateRows:tracks.join(' '), '--pb-columns': cols}:{})}} onClickCapture={region===null&&partitioning?(event)=>{const row=event.target.closest('[data-pick-row]')?.dataset.pickRow;if(row!==undefined){event.stopPropagation();event.preventDefault();pickRow(Number(row),placed)}}:undefined} onPointerOver={partitioning?(event)=>{const row=event.target.closest('[data-pick-row]')?.dataset.pickRow;if(row!==undefined)setHoverRow(Number(row))}:undefined}>{out}</div>
+    for (const slot of free) {
+      if (region === null && hidden.has(Math.floor(slot / cols))) continue
+      out.push(<div key={`slot-${slot}`} className="pb-cell" style={at(slot)}><div className="pb-cell is-blank" /></div>)
+    }
+    return <div className={className} data-cols={cols} data-size={size} style={{
+      ...style, ...(region === null ? { gridTemplateRows: tracks.join(' '), '--pb-columns': cols } : {})
+    }}>{out}</div>
   }
 
   // A frame: rows of the grid it sits in, a row for the first region's head, then for each region its rows and a row
   // for its foot, the dot its result goes into, shared with the next region's head; its name and inputs over them,
   // its output under them.
-  function frameBlock(node, slot, region, style, card) {
+  function frameBlock(node, slot, region, style, card, row) {
     const isFolded = foldedParts.has(node.id)
     const { outputs, regions: ownRegions } = card
     const ports = inputDots(node, card)
     const waitingForInput = card.inputs.some((port) => !feeding(graph, node.id, port))
     const waitingForSetting = needsSetting?.(node)
+    const config = !isFolded && configuration?.(node)
+    const edit = config && editButton(node)
     const unavailable = (text) => <Show value={null} scene="card" text={() => text} />
     const title = (
       <div className="pb-frame-head">
-        <span className="pb-name">{icon(node)}<BoardLabel label={nameOf(node)} /></span>
-        {editable?.(node)&&<Pencil className="pb-edit" size={12} aria-hidden="true" />}
+        <span className="pb-name" onClick={event => { event.stopPropagation(); onNode(node.id) }}>{face(node)}</span>
       </div>
     )
     // Rows of the frame's grid: the first region's head, then each region's own rows and the row under them, which
@@ -420,7 +486,7 @@ export default function SlotBoard({ blocks = null, onPartitionHint, canMove = ()
       const address = regionAddress(node.id, r.name)
       const { rows } = placement(graph, parts, address, { fixed })
       const branch = ownRegions.length > 1 ? regionLabel?.(node, index) ?? L(r.label) : null
-      const opening = !isFolded && (regionNote?.(node, r.name) ?? (
+      const opening = !isFolded && ((index === 0 ? config?.summary : null) ?? regionNote?.(node, r.name) ?? (
         r.opens && waitingForInput ? unavailable(WORDS.notWired)
           : waitingForSetting ? unavailable(WORDS.notConfigured)
             : r.opens ? unavailable('—') : null
@@ -435,9 +501,10 @@ export default function SlotBoard({ blocks = null, onPartitionHint, canMove = ()
     const head = ({ r, index, branch, opening }, style) => (
       <header key={`head-${r.name}`} className={`pb-region-head ${r.opens ? 'has-port' : ''}`} style={style}>
         {index === 0 && title}
-        {(branch || opening) && <div className="pb-region-readout">
+        {(branch || opening || (index === 0 && edit)) && <div className="pb-region-readout">
           {branch && <em><BoardLabel label={branch} /></em>}
           {opening && <span className="pb-region-value">{opening}</span>}
+          {index === 0 && edit}
         </div>}
         {r.opens && <span className="pb-out">{dot(outPort(sourceOf(node.id, r.name)), tr("{value} 的{value2}假设", {value: nameOf(node), value2: L(r.label)}), `is-out ${used(sourceOf(node.id, r.name)) ? 'is-wired' : ''}`)}</span>}
       </header>
@@ -463,14 +530,37 @@ export default function SlotBoard({ blocks = null, onPartitionHint, canMove = ()
       k += 1
     }
     return (
-      <div key={node.id} className="pb-cell is-frame" data-slot={slot} data-region={region ?? ''} style={style}>
-        <div className={`pb-frame ${parts.packed?.(node) ? 'is-packed' : ''} ${nodeClass?.(node) ?? ''} ${moving === node.id ? 'is-moving' : ''}`} data-family={parts.family(node)} style={parts.cardStyle?.(node)} {...cardInteraction(node)}>
+      <div key={node.id} className="pb-cell is-frame" data-slot={slot} data-pick-row={row} data-region={region ?? ''} style={style}>
+        <div data-assembly-part={!isFolded ? 'frame' : undefined} className={`pb-frame ${parts.packed?.(node) ? 'is-packed' : ''} ${nodeClass?.(node) ?? ''} ${moving === node.id ? 'is-moving' : ''}`} data-family={parts.family(node)} style={parts.cardStyle?.(node)} {...cardInteraction(node)}>
           {ports.length > 0 && <span className={`pb-ins ${ports.length > 1 ? 'is-many' : ''}`}>{ports}</span>}
           {regions}
           {outDots(node, outputs, isFolded)}
         </div>
       </div>
     )
+  }
+  const namedTargets = () => {
+    const wantsInput = parsePort(picking).side === 'out'
+    const choices = []
+    for (const node of graph.nodes) {
+      const name = plain(nameOf(node))
+      const target = (id, tag, connected) => {
+        if (!canLand(id)) return
+        const suffix = tag ? ' · ' + plain(tag) : ''
+        const from = connected && graph.nodes.find(n => n.id === srcNode(connected))
+        choices.push(<option key={id} value={id}>{name + suffix + (from ? ' ← ' + plain(nameOf(from)) : '')}</option>)
+      }
+      if (wantsInput) {
+        for (const port of parts.inputs(node)) {
+          target(inPort(node.id, port), parts.portLabel?.(node, port) ?? port, feeding(graph,node.id,port))
+        }
+      } else {
+        for (const output of cardPorts(parts,node).outputs) {
+          target(outPort(sourceOf(node.id, output.key)), output.label)
+        }
+      }
+    }
+    return choices
   }
   const tapPort = (event) => {
     if (!event.detail || partitioning) return
@@ -480,31 +570,40 @@ export default function SlotBoard({ blocks = null, onPartitionHint, canMove = ()
     target.click()
   }
   return (
-    <div className="pb-board" ref={board} style={{ ...slotMetrics, '--pb-slot-height': parts.traySize && `${parts.traySize.height}px` }} onClickCapture={tapPort} data-picked={picking ?? undefined} data-moving={moving ?? undefined} data-wires={wires} data-labelled={JSON.stringify(labels.map(wireKey))}>
-      <div className="pb-tools">
-        {!fixed && <SaveSlots phone board={{ graph, parts, change: onChange, types: onChange && types }} />}
+    <div className="pb-board" inert={locked} ref={board} style={{ ...slotMetrics, '--pb-slot-height': parts.traySize && `${parts.traySize.height}px` }} onClickCapture={tapPort} data-picked={picking ?? undefined} data-moving={moving ?? undefined} data-wires={wires} data-labelled={JSON.stringify(labels.map(wireKey))}>
+      <BoardTools className="pb-tools">
+        {picking && cancel && <span className="pb-steps assembly-actions">
+          <PortPicker label={L({zh:'按名称接线',en:'Connect by name'})}
+            prompt={L({zh:'选择端口',en:'Choose a port'})} choose={onPort}>{namedTargets()}</PortPicker>
+          <ToolButton name={tr('取消')} onClick={cancel}><X /></ToolButton>
+        </span>}
+        {!fixed && !picking && <SaveSlots phone board={{ graph, parts, types: onChange && types }} />}
         {/* Always there on an editable board; greyed out while there is nothing to clear (no onClear). */}
-        {!fixed && <span className="pb-steps pb-clear"><ClearButton title={tr('清空整块板？')} lines={[tr('板上的元件和连线将全部移除，清空后仍可撤销。')]} onClear={onClear} size={16} /></span>}
-        {!fixed&&manualBlocks&&blocks&&<button type="button" className="pb-partition" aria-label={L(WORDS.partition)} aria-pressed={partitioning} onClick={()=>{setPartitioning(!partitioning);setStartRow(null)}}><Group size={16} /></button>}
-        {history && (
+        {!fixed && !picking && <span className="pb-steps pb-clear"><ClearButton title={tr('清空整块板？')} lines={[tr('板上的元件和连线将全部移除，清空后仍可撤销。')]} onClear={onClear} size={16} /></span>}
+        {!picking&&!fixed&&manualBlocks&&blocks&&<button type="button" className="pb-partition" aria-label={L(WORDS.partition)} aria-pressed={partitioning} onClick={()=>{setPartitioning(!partitioning);setStartRow(null)}}><Group size={16} /></button>}
+        {history && !picking && (
           <span className="pb-steps">
             <button type="button" onClick={history.undo} disabled={!history.canUndo} aria-label={tr('撤销')} title={tr('撤销')}><Undo2 size={16} /></button>
             <button type="button" onClick={history.redo} disabled={!history.canRedo} aria-label={tr('重做')} title={tr('重做')}><Redo2 size={16} /></button>
           </span>
         )}
-        <button type="button" className="pb-wiremode" onClick={cycle} aria-label={tr("接线显示：{value}，点击切换为「{value2}」", {value: L(mode.label), value2: L(next.label)})}>
-          <mode.Icon size={15} aria-hidden="true" />
+        {!picking && <label className="pb-wiremode" title={L(mode.label)}>
+          <mode.Icon size={18} aria-hidden="true" />
           <span>{L(mode.label)}</span>
-        </button>
-      </div>
-      <svg className="pb-wires" data-port-mask={portMask} aria-hidden="true" />
-      <div className="pb-terms is-sources">
+          <select aria-label={L({zh:'接线显示',en:'Wire visibility'})} value={wires} onChange={event=>chooseWires(event.target.value)}>
+            {WIRE_MODES.map(option => <option key={option.id} value={option.id}>{L(option.label)}</option>)}
+          </select>
+        </label>}
+      </BoardTools>
+      <svg className="pb-wires" pointerEvents="none" data-port-mask={portMask} aria-hidden="true" />
+      <div className="pb-terms is-sources" data-phone-bank={fixed ? undefined : 'in'}>
         {sources.map((node) => {
           const ports = cardPorts(parts, node)
+          const io = tr("输入", {}, "slot-board")
           const view = parts.valueView?.(node)
           const { sourceMinWidth, tileHeight } = cardView(view)
           const style = { ...parts.cardStyle?.(node), ...(sourceMinWidth && { '--pb-source-min-width': `${sourceMinWidth}px` }) }
-          return <div key={node.id} className={`pb-term ${ports.outputs.length > WIDE ? 'is-wide' : ''} ${named(node) ? 'is-named' : ''} ${nodeClass?.(node) ?? ''}`} data-family={parts.family(node)} data-terminal={node.id} data-view={view} data-picture={tileHeight ? '' : undefined} data-io={tr("输入", {}, "slot-board")} style={style} role="button" tabIndex={0} aria-label={plain(nameOf(node))} onClick={() => onNode(node.id)} onKeyDown={(event) => activateCard(event, node)}>
+          return <div key={node.id} className={`pb-term ${ports.outputs.length > WIDE ? 'is-wide' : ''} ${named(node) ? 'is-named' : ''} ${nodeClass?.(node) ?? ''}`} data-family={parts.family(node)} data-terminal={node.id} data-view={view} data-picture={tileHeight ? '' : undefined} data-io={plain(nameOf(node)) === io ? '' : io} style={style} role="button" tabIndex={0} aria-label={plain(nameOf(node))} onClick={() => onNode(node.id)} onKeyDown={(event) => activateCard(event, node)}>
             {/* A source may take an input too (a reader told which layer to read). */}
             {ports.inputs.length > 0 && <span className={`pb-ins ${ports.inputs.length > 1 ? 'is-many' : ''}`}>{inputDots(node, ports)}</span>}
             <span className="pb-thumb">{thumb?.(node, 64)}</span>
@@ -516,12 +615,13 @@ export default function SlotBoard({ blocks = null, onPartitionHint, canMove = ()
         })}
       </div>
 
-      {grid(null)}
+      {direct ? <div aria-hidden="true" className="pb-direct-gap" /> : grid(null)}
 
-      <div className="pb-terms is-outputs" style={cols(sinks.length)}>
+      <div className="pb-terms is-outputs" data-phone-bank={fixed ? undefined : 'out'} style={cols(sinks.length)}>
         {sinks.map((node) => {
           const ports = cardPorts(parts, node)
-          return <div key={node.id} className={`pb-term is-output ${named(node) ? 'is-named' : ''} ${sinkClass?.(node) ?? ''} ${nodeClass?.(node) ?? ''}`} data-family={parts.family(node)} data-terminal={node.id} data-view={parts.valueView?.(node)} data-picture={cardView(parts.valueView?.(node)).tileHeight ? '' : undefined} data-io={tr("输出")} role="button" tabIndex={0} aria-label={plain(nameOf(node))} onClick={() => onNode(node.id)} onKeyDown={(event) => activateCard(event, node)}>
+          const io = tr("输出")
+          return <div key={node.id} className={`pb-term is-output ${named(node) ? 'is-named' : ''} ${sinkClass?.(node) ?? ''} ${nodeClass?.(node) ?? ''}`} data-family={parts.family(node)} data-terminal={node.id} data-view={parts.valueView?.(node)} data-picture={cardView(parts.valueView?.(node)).tileHeight ? '' : undefined} data-io={plain(nameOf(node)) === io ? '' : io} role="button" tabIndex={0} aria-label={plain(nameOf(node))} onClick={() => onNode(node.id)} onKeyDown={(event) => activateCard(event, node)}>
             <span className={`pb-ins ${ports.inputs.length > 1 ? 'is-many' : ''}`}>{inputDots(node, ports)}</span>
             {(sinkBody ? sinkBody(node) : <span className="pb-thumb">{thumb?.(node, 64)}</span>)}
             {tags(new Set([node.id]))}

@@ -1,0 +1,389 @@
+/* The task banner and the dock belong to the common frame. Keep the board and
+   its working notes together even when the player folds the instructions. */
+.sg-level .sg-activity {
+  display: grid;
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sp-6);
+  color: var(--ink);
+}
+.sg-activity > :is(.bcard, .panel),
+.sg-activity .pcard > * {
+  min-width: 0;
+}
+.sg-activity > .panel:empty {
+  display: none;
+}
+.sg-level .sg-activity .pcard {
+  padding: var(--sp-5) var(--sp-6);
+  background: var(--paper);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  gap: var(--sp-4);
+  overflow-wrap: anywhere;
+}
+.sg-activity .pcard h3 {
+  font: 700 1rem/1.45 var(--sans);
+  color: var(--heading);
+}
+.sg-activity .pcard h3 small {
+  font-size: 0.82rem;
+}
+.sg-activity .pcard :is(p, .rule, .msg, .route) {
+  color: var(--body);
+  font: 500 0.93rem/1.6 var(--sans);
+}
+.sg-activity .pcard .rule {
+  color: var(--ink);
+  font-weight: 650;
+}
+.sg-activity .pcard :is(.msg.bad, .msg.good) {
+  border-left: 3px solid var(--status);
+}
+.sg-activity .pcard .msg.bad {
+  border-color: var(--fail);
+}
+.sg-activity .bnote {
+  color: var(--body);
+  text-align: center;
+  font: 550 0.93rem/1.55 var(--sans);
+  padding: var(--sp-2);
+  text-wrap: pretty;
+}
+.sg-level .sg-activity .bcard > .sg-board {
+  margin: 0;
+  padding: var(--sp-2) 0 var(--sp-3);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.sg-activity .sg-board .board-svg {
+  margin-inline: auto;
+  touch-action: manipulation;
+}
+.sg-activity .cell.sel {
+  scroll-margin-block: var(--sp-5);
+}
+.sg-activity .cell.tap:focus-visible {
+  outline: none;
+}
+.sg-activity .cell.tap:focus-visible > rect:first-child {
+  stroke: var(--accent-ink);
+  stroke-dasharray: 4 2;
+  stroke-width: 3px;
+}
+.sg-activity .cell.tap:active > rect:first-child {
+  stroke: var(--ink);
+  stroke-width: 3px;
+}
+.sg-activity .cell.tap:is(.sel, .ok, .bad) > rect:first-child {
+  stroke-width: 3px;
+}
+.sg-activity .cell.tap:is(.ok, .bad) > .val {
+  fill: var(--status);
+}
+.sg-activity .cell.tap.bad > .val {
+  fill: var(--fail);
+}
+.sg-activity .routes button.route {
+  display: flex;
+  gap: var(--sp-4);
+  align-items: center;
+  text-align: left;
+  min-height: 44px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+.sg-activity .routes button.route span {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  border-radius: var(--r-full);
+  font: 700 0.8rem var(--mono);
+  color: var(--paper);
+  background: var(--status);
+}
+.sg-activity .routes button.route[aria-pressed='true'] {
+  background: var(--good-soft);
+  border-color: var(--status);
+}
+/* Landmarks retain the same illustrated symbols, even in the quiet theme.
+   Only the map ground, roads and state colours change. */
+.sg-level {
+  --street-shadow: 0 3px var(--play-outline);
+  --street-current: var(--play-gold);
+}
+[data-theme='paper'] .sg-level {
+  --street-shadow: 0 2px 4px var(--hairline);
+  --map-path: var(--paper);
+  --map-lawn: color-mix(in srgb, var(--map-tree) 13%, var(--paper));
+  --map-grass: var(--play-mint);
+  --map-road: var(--muted);
+}
+[data-theme='night'] .sg-level {
+  --street-shadow: 0 3px var(--play-canvas);
+  --map-path: var(--play-panel);
+  --map-lawn: color-mix(in srgb, var(--map-tree) 14%, var(--play-panel));
+  --map-grass: var(--play-mint);
+  --map-road: var(--muted);
+  --street-current: color-mix(in srgb, var(--play-gold) 18%, var(--play-panel));
+}
+.sg-activity .street-map {
+  --wire: var(--map-road);
+}
+.sg-activity .street-map .board-svg {
+  background:
+    radial-gradient(ellipse at 0 15%, var(--map-lawn) 0 15%, transparent 15.5%),
+    radial-gradient(ellipse at 100% 98%, var(--map-grass) 0 20%, transparent 20.5%), var(--map-path);
+  border: var(--play-step) solid var(--play-outline);
+  box-shadow: var(--street-shadow);
+  border-radius: var(--r-lg);
+  box-sizing: border-box;
+}
+.sg-activity .street-map .cell .lb {
+  font-weight: 700;
+  font-size: var(--fs-small);
+  fill: var(--ink);
+}
+.sg-activity .street-map .cell .val {
+  font-weight: 800;
+  fill: var(--ink);
+}
+.sg-activity .street-map .edge:is(.good, .sel) {
+  stroke-width: 4.5px;
+}
+.sg-activity .street-map .cell.available > rect {
+  stroke: var(--select);
+  stroke-width: 2.25px;
+  stroke-dasharray: 6 4;
+}
+[data-theme='cartoon'] .sg-activity .street-map {
+  --cyan: var(--ink);
+}
+[data-theme] .sg-activity .street-map .cell.current > rect {
+  stroke-width: 3.5px;
+  fill: var(--street-current);
+  stroke: var(--accent-ink);
+}
+[data-theme='cartoon'] .sg-activity .street-map .cell.available > rect {
+  stroke: var(--ink);
+  stroke-dasharray: 6 4;
+}
+[data-theme] .sg-level .sg-activity .pcard,
+[data-theme] .sg-level .sg-activity .bag-bar {
+  background: var(--paper);
+  border: var(--play-step) solid var(--play-outline);
+  box-shadow: var(--street-shadow);
+}
+[data-theme] .sg-level .sg-activity .itm[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--c) 24%, var(--paper));
+  box-shadow:
+    inset 0 -4px var(--c),
+    var(--street-shadow);
+}
+.sg-level .sg-activity .itm .v {
+  color: var(--accent-ink);
+}
+/* Use the free width of the task rail, leaving the board visible above it. */
+.game .level.play-desk.sg-level:not(.sg-shared-circuit) .play-console .play-dock.wb-rail:has(.pad) {
+  max-width: none;
+  flex: 1;
+}
+.sg-level.play-desk .wb-rail .dock:has(> .pad) {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+.sg-level.play-desk .wb-rail .dock:has(> .pad) .run-dock {
+  flex: 0 1 250px;
+}
+.sg-level.play-desk .wb-rail .pad {
+  margin: 0 auto 0 0;
+  padding: 0;
+  flex: 1 1 380px;
+}
+@media (min-width: 1060px) {
+  .sg-level.play-desk .wb-rail .pad {
+    max-width: 630px;
+    grid-template-columns: minmax(90px, 1fr) minmax(336px, 3fr);
+    align-items: center;
+    gap: 14px;
+  }
+  .sg-level.play-desk .wb-rail .pad-top {
+    flex-direction: column;
+    text-align: center;
+  }
+  .sg-level.play-desk .wb-rail .keys {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) repeat(2, minmax(57px, 1.5fr));
+  }
+  .sg-level.play-desk .wb-rail .keys .del { grid-area: 1 / 6; }
+  .sg-level.play-desk .wb-rail .keys .close-pad { grid-area: 2 / 6; }
+  .sg-level.play-desk .wb-rail .keys .ok { grid-area: 1 / 7 / 3; }
+}
+.sg-level .dock .pad {
+  max-width: 560px;
+  min-width: 0;
+  padding-bottom: var(--sp-2);
+}
+.sg-level .pad .pad-top span {
+  font-size: 0.92rem;
+}
+.sg-level .pad .keys {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+.sg-level .pad .key {
+  font-family: var(--sans);
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.sg-level .pad .key:not(.wide) {
+  font-size: 1.05rem;
+}
+.sg-level .pad .key.ok {
+  background: var(--accent-ink);
+  color: var(--paper);
+}
+[data-theme] .sg-level :is(.sg-activity .itm, .sg-activity .sec-btn, .sg-activity .chip, .pad .key) {
+  border: var(--play-step) solid var(--play-outline);
+  box-shadow: var(--street-shadow);
+  font-weight: 700;
+}
+[data-theme] .sg-level .pad .key:not(.ok) {
+  background: var(--paper);
+}
+[data-theme] .sg-level .pad .key.ok {
+  background: var(--play-gold);
+  color: var(--play-on-gold);
+}
+[data-theme]
+  .sg-level
+  :is(.sg-activity .itm, .sg-activity .sec-btn, .sg-activity .chip, .pad .key):active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .sg-activity .routes button.route:hover:not(:disabled),
+  .sg-activity .chip:hover:not(:disabled),
+  .sg-level .pad .key:not(.ok):hover {
+    border-color: var(--accent-ink);
+    background: var(--hover);
+  }
+  .sg-activity .street-map .cell.tap:hover > rect {
+    stroke: var(--accent-ink);
+    stroke-width: 3px;
+  }
+}
+@media (min-width: 761px) {
+  .sg-level .sg-activity {
+    grid-template-columns: minmax(0, 1.9fr) minmax(245px, 1fr);
+    gap: var(--sp-7);
+    padding-block: var(--sp-6);
+  }
+  .sg-level .sg-activity:not(:has(.pcard)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sg-level:not(.sg-shared-circuit) .stage-pane .sg-activity > .bcard {
+    padding: 0;
+  }
+  .sg-level .sg-activity .panel {
+    padding-block: var(--sp-2);
+  }
+  .sg-level .sg-activity .street-map .board-svg {
+    width: min(100%, max(290px, calc(100dvh - 320px)));
+  }
+}
+@media (max-width: 760px) {
+  .sg-level .sg-activity > .bcard {
+    padding-top: 0;
+  }
+  .sg-activity .pack .items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sg-level .sg-activity .itm-top {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg-activity .cell.coach rect,
+  .sg-activity .edge.hot {
+    animation: none;
+  }
+}
+
+/* Keep controls beside their board, with one extra row of large targets for
+   dense seam tables. Column numbers match the full picture above them. */
+.sg-activity .bcard > .chips {
+  width: min(100%, 420px);
+  align-self: center;
+}
+.sg-activity .bcard > .msg {
+  max-width: 52ch;
+  margin-inline: auto;
+  text-wrap: pretty;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.sg-activity .bcard > .msg.bad { border-inline-start: 3px solid var(--fail); }
+.sg-activity .bcard > .msg.good { border-inline-start: 3px solid var(--status); }
+.sg-row-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(40px, 1fr));
+  justify-content: center;
+  margin: 0 auto;
+  width: 100%;
+  gap: var(--sp-3);
+}
+.sg-row-picker:has(> :last-child:nth-child(-n+3)) {
+  max-width: 264px;
+}
+.sg-row-picker button {
+  min-height: 52px;
+  border-radius: var(--r-md);
+  padding: var(--sp-2);
+  border: var(--play-step) solid var(--play-outline);
+  background: var(--play-panel);
+  box-shadow: var(--street-shadow);
+  color: var(--play-ink);
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  place-content: center;
+}
+.sg-row-picker small {
+  color: var(--muted);
+  font-size: .75rem;
+}
+.sg-row-picker b { font-size: 1.12rem; line-height: 1.25; }
+.sg-row-picker button:active { transform: translateY(2px); box-shadow: none; }
+@media (hover: hover) {
+  .sg-row-picker button:hover { color: var(--play-on-gold); background: var(--play-gold); }
+  .sg-row-picker button:hover small { color: inherit; }
+}
+.sg-activity .sg-board:not(.street-map) .cell:not(.axis) .lb { font-size: 15px; }
+.sg-activity .bcard > .seam-board .board-svg { max-height: 45dvh; }
+.sg-activity .bcard:has(.seam-board) .bnote { font-size: 1.05rem; font-weight: 750; }
+@media (min-width: 761px) {
+  .sg-level .sg-activity {
+    padding-inline: clamp(12px, 2vw, 30px);
+    padding-block: clamp(16px, 3dvh, 36px);
+    gap: clamp(12px, 1.8vw, 28px);
+  }
+  .sg-level .sg-activity > .panel {
+    position: sticky;
+    top: var(--sp-6);
+  }
+  .sg-level:not(.sg-shared-circuit) .sg-activity .bcard > .seam-board .board-svg {
+    max-height: max(260px, 48dvh);
+  }
+}
+@media (max-width: 760px) {
+  .sg-activity .sg-board:not(.street-map) .cell:not(.axis) .lb { font-size: 16px; }
+  .sg-level .sg-activity .itm-top { row-gap: var(--sp-1); }
+  .sg-level .sg-activity .sg-row-picker { margin-bottom: var(--sp-2); }
+}

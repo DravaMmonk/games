@@ -1,0 +1,101 @@
+svg.signal-art {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  pointer-events: none;
+  user-select: none;
+  --sa-line: #243f4d;
+  --sa-water: #2c84ba;
+  --sa-ice: #327ca8;
+  --sa-light: #c47915;
+}
+[data-theme='night'] svg.signal-art {
+  --sa-line: var(--play-ink);
+  --sa-water: #79badd;
+  --sa-ice: #98c4d8;
+  --sa-light: var(--play-gold);
+  filter: brightness(.88);
+}
+[data-theme='paper'] svg.signal-art {
+  --sa-water: #346ca4;
+  --sa-ice: #386799;
+  --sa-light: #ac6814;
+  filter: saturate(.77);
+}
+
+/* All transforms stay in the local drawing coordinates, including in the
+   compact tray. Static symbols are rendered in their most legible pose. */
+@keyframes sa-fall {
+  from { transform: translate(1px,-2px); opacity: .48; }
+  45% { opacity: 1; }
+  to { transform: translate(-.8px,2px); opacity: .5; }
+}
+@keyframes sa-flurry {
+  from { transform: translate(-1px,-1px) rotate(-18deg); }
+  to { transform: translate(1px,1.5px) rotate(18deg); }
+}
+@keyframes sa-blow {
+  from { transform: skewY(-5deg); }
+  to { transform: skewY(6deg); }
+}
+@keyframes sa-gust {
+  from { transform: translateX(-1.6px); opacity: .44; }
+  63% { opacity: 1; }
+  to { transform: translateX(2px); opacity: .58; }
+}
+@keyframes sa-drip {
+  0% { transform: translateY(0) scale(.95); }
+  42% { transform: translateY(1px); }
+  65% { transform: translateY(4px) scale(.9,.78); opacity: 1; }
+  73% { transform: translateY(5px) scale(1.05,.38); opacity: .18; }
+  80% { transform: translateY(0) scale(.64); opacity: .35; }
+  100% { transform: translateY(0) scale(.95); }
+}
+@keyframes sa-ripple {
+  0%, 67% { transform: scale(.6); opacity: .2; }
+  75% { opacity: 1; }
+  100% { transform: scale(1.48,1.1); opacity: 0; }
+}
+@keyframes sa-breathe {
+  from { transform: scale(.9); opacity: .7; }
+  to { transform: scale(1); }
+}
+@keyframes sa-turn {
+  to { transform: rotate(45deg); }
+}
+@keyframes sa-float {
+  from { transform: translateX(-1.5px); }
+  to { transform: translateX(1.5px); }
+}
+@keyframes sa-lift {
+  from { transform: translateY(1.2px); }
+  to { transform: translateY(-1.4px); }
+}
+@keyframes sa-bob {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(5deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .signal-art[data-moving] [class^='sa-'] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+    animation-direction: alternate;
+  }
+  .signal-art[data-moving] .sa-drop { animation-name: sa-fall; animation-duration: .78s; animation-direction: normal; animation-timing-function: linear; }
+  .signal-art[data-moving] .sa-flake { animation-name: sa-flurry; animation-duration: 1.6s; }
+  .signal-art[data-moving] :is(.sa-sock, .sa-pennant) { animation-name: sa-blow; animation-duration: .73s; transform-origin: left center; }
+  .signal-art[data-moving] .sa-gust { animation-name: sa-gust; animation-duration: 1.08s; animation-direction: normal; }
+  .signal-art[data-moving] :is(.sa-ring, .sa-drip) { animation-direction: normal; animation-duration: 1.75s; }
+  .signal-art[data-moving] .sa-ring { animation-name: sa-ripple; }
+  .signal-art[data-moving] .sa-drip { animation-name: sa-drip; }
+  .signal-art[data-moving] :is(.sa-rays, .sa-flash) { animation-name: sa-breathe; animation-duration: .9s; }
+  .signal-art[data-moving] .sa-beams { animation-name: sa-turn; animation-duration: 5s; animation-timing-function: linear; animation-direction: normal; }
+  .signal-art[data-moving] .sa-cloud { animation-name: sa-float; animation-duration: 2.6s; }
+  .signal-art[data-moving] .sa-letter { animation-name: sa-lift; animation-duration: 1.42s; }
+  .signal-art[data-moving] .sa-parasol { animation-name: sa-bob; animation-duration: 1.7s; }
+  [data-motion='off'] .signal-art[data-moving] [class^='sa-'],
+  [data-motion='reduced'] .signal-art[data-moving] [class^='sa-'] { animation: none; }
+}

@@ -56,6 +56,7 @@ export function imageCircuit(image, cards) {
     course: (game) => game.circuit,
     cards,
     play: { runLevel: (task, graph, _partOf, options) => kit.runLevel(task, graph, options), entries, show },
+    progressive: true,
     canvas: { height: 220 },
     fresh: startBoard,
     ready: (board, _task, parts) => tidyImageBoard(board, parts),

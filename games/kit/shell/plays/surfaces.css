@@ -1,0 +1,426 @@
+/* Shared materials for answer boards, movable sentence pieces and the touch keypad.
+   A pressed choice describes the player's input. Only a verdict uses the error colour. */
+:where(.is-playing, .number-pad, .rt-form) {
+  --play-edge: var(--rule);
+  --play-line: 1px;
+  --play-shadow: 0 2px 5px var(--table-shade);
+  --play-face: var(--surface);
+  --play-head: var(--rail);
+  --play-selected: var(--play-gold);
+  --play-selected-ink: var(--play-on-gold);
+  --play-depth: 0 1px 2px var(--hairline);
+  --play-key-h: 38px;
+}
+[data-theme='cartoon'] :where(.is-playing, .number-pad, .rt-form) {
+  --play-edge: var(--ink);
+  --play-line: 2px;
+  --play-shadow: 0 3px var(--ink);
+  --play-face: var(--paper);
+  --play-head: var(--toy-table);
+  --play-selected: var(--toy-button);
+  --play-selected-ink: var(--ink);
+  --play-depth: 0 2px var(--ink);
+}
+.is-playing .level-phone {
+  --play-key-h: 44px;
+}
+
+/* The same actions are available as a pair of keys, a tray or a line of choices. */
+:is(.is-playing, .rt-form)
+  :is(
+    .vt-cell,
+    .vt-mark-pick button,
+    .fr-toggles button,
+    .fr-add button,
+    .ff-choice button,
+    .ck-picks button,
+    .fo-vocab button,
+    .text-answer-choices button,
+    .lg-card,
+    .lg-shelf-item,
+    .ks-chip,
+    .bk-btn,
+    .bk-seg button
+  ),
+.number-pad button {
+  box-sizing: border-box;
+  min-height: var(--play-key-h);
+  max-width: 100%;
+  height: auto;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.3;
+  border-radius: var(--r-md);
+  color: var(--ink);
+  border: var(--play-line) solid var(--play-edge);
+  background: var(--play-face);
+  box-shadow: var(--play-depth);
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+:is(.is-playing, .rt-form)
+  :is(
+    .vt-cell,
+    .vt-mark-pick button,
+    .fr-toggles button,
+    .ff-choice button,
+    .ck-picks button,
+    .lg-card,
+    .lg-shelf-item,
+    .text-answer-choices button,
+    .bk-btn,
+    .bk-seg button
+  ):is([aria-pressed='true'], [aria-checked='true'], .is-on, .is-primary),
+.number-pad footer button:last-child {
+  background: var(--play-selected);
+  color: var(--play-selected-ink);
+  border-color: var(--play-edge);
+  box-shadow: inset 0 -3px color-mix(in srgb, var(--ink) 17%, transparent);
+}
+:is(.is-playing, .rt-form, .number-pad)
+  :is(
+    .vt-cell,
+    .vt-mark-pick button,
+    .fr-toggles button,
+    .fr-add button,
+    .ff-choice button,
+    .ck-picks button,
+    .fo-vocab button,
+    .text-answer-choices button,
+    .lg-card,
+    .lg-shelf-item,
+    .ks-chip,
+    .bk-btn,
+    .bk-seg button,
+    .number-pad button
+  ):enabled:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+:is(.is-playing, .rt-form, .number-pad)
+  :where(.vt-stage, .fo-stage, .lg-board, .bk, .text-answer-choices, .ff-choice, .number-pad-keys)
+  button:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  :is(.is-playing, .rt-form)
+    :is(
+      .ck-picks button,
+      .vt-mark-pick button,
+      .vt-cell,
+      .lg-card,
+      .lg-shelf-item,
+      .ks-chip,
+      .ff-choice button,
+      .fr-add button,
+      .fr-toggles button,
+      .text-answer-choices button,
+      .bk-btn
+    ):enabled:hover {
+    border-color: var(--accent-ink);
+    filter: brightness(0.96);
+  }
+}
+
+/* Value tables. All columns except the choices may shrink to fit a narrow screen. */
+.is-playing .vt-stage {
+  box-sizing: border-box;
+  min-width: 0;
+  width: min(100%, 44rem);
+  margin: 0 auto;
+  padding: var(--sp-7);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-6);
+}
+.is-playing .level-phone .vt-stage {
+  padding: 0;
+}
+.is-playing .vt-stage > .kit-table-scroll,
+.is-playing .vt-claim,
+.is-playing .lg-board :is(.rr, .lg-piece-row),
+.is-playing .fo-stage :is(.fr-row, .fo-item),
+.is-playing .bk :is(.bk-stage, .bk-panel:not(.is-quiet)) {
+  border: var(--play-line) solid var(--play-edge);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  box-shadow: var(--play-shadow);
+}
+.is-playing .vt-stage > .kit-table-scroll {
+  width: min(100%, 36rem);
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+.vt-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 1rem;
+}
+.is-playing .kit-table-scroll > .vt-table {
+  width: 100%;
+}
+.vt-table :is(th, td) {
+  padding: var(--sp-4) var(--sp-3);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.vt-table th {
+  color: var(--ink);
+  background: var(--play-head);
+  font-weight: 650;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--play-edge);
+}
+.vt-table th.is-value {
+  width: 45%;
+}
+.vt-table tr:not(:last-child) td {
+  border-bottom: 1px solid var(--hairline);
+}
+.vt-table .is-value {
+  border-inline-start: 1px solid var(--rule);
+}
+.vt-table tr:focus-within,
+.vt-table tr:has(button:active) {
+  background: color-mix(in srgb, var(--accent) 7%, var(--paper));
+}
+@media (hover: hover) {
+  .vt-table tbody tr:hover { background: color-mix(in srgb, var(--play-head) 35%, var(--paper)); }
+}
+.vt-table .is-wrong td {
+  background: color-mix(in srgb, var(--fail) 9%, var(--paper));
+}
+.vt-table .is-wrong td:first-child {
+  box-shadow: inset 3px 0 var(--fail);
+}
+.vt-table td > :is(.is-t, .is-f),
+.truth-reading {
+  display: inline-grid;
+  min-width: 2.5em;
+  box-sizing: border-box;
+  place-content: center;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  color: color-mix(in srgb, var(--muted) 75%, var(--ink));
+  background: color-mix(in srgb, var(--muted) 11%, var(--paper));
+  font: 700 1rem/1.35 var(--play-font);
+}
+.vt-table td > .is-t,
+.truth-reading.is-t {
+  color: var(--play-link);
+  background: color-mix(in srgb, var(--play-link) 14%, var(--paper));
+}
+.vt-answer {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-2);
+}
+.vt-pick,
+.vt-mark-pick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+.vt-pick {
+  width: clamp(7.3rem, 36vw, 11rem);
+}
+.is-playing .vt-table button.vt-cell {
+  min-height: clamp(44px, 6.5dvh, 58px);
+  padding-inline: var(--sp-3);
+  font-size: 1rem;
+}
+.is-playing .vt-table .vt-cell.is-shown {
+  min-height: auto;
+  border: 0;
+  box-shadow: none;
+  cursor: default;
+}
+.vt-answer-status {
+  color: var(--fail);
+  font-size: var(--fs-ui);
+  font-weight: 600;
+}
+.vt-claim {
+  min-width: 0;
+  padding: var(--sp-5);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+.is-playing .vt-claim.is-wrong {
+  border-color: var(--fail);
+}
+.vt-claim header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+}
+.vt-claim header b {
+  margin-inline-end: auto;
+  font-size: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.vt-claim details {
+  min-width: 0;
+}
+.vt-claim summary {
+  padding-block: var(--sp-3);
+  color: var(--muted);
+  font-size: .95rem;
+  cursor: pointer;
+}
+.vt-claim .kit-table-scroll {
+  margin-top: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.vt-mark-pick {
+  max-width: 100%;
+}
+.vt-mark-pick button {
+  padding-inline: var(--sp-5);
+}
+@media (max-width: 500px) {
+  .vt-mark-pick {
+    width: 100%;
+  }
+  .vt-claim summary {
+    padding-block: var(--sp-4);
+  }
+  .vt-table th {
+    font-size: .94rem;
+    text-wrap: balance;
+  }
+  .vt-table :is(th, td) {
+    padding-inline: var(--sp-2);
+  }
+  .vt-mark-pick button, .vt-table .vt-cell {
+    text-wrap: balance;
+  }
+  .vt-pick {
+    gap: var(--sp-3);
+  }
+}
+
+/* Formula tokens retain the author's colours. Selection and failed checks do
+   not share a colour with inactive values. */
+.is-playing .lg-board .ks-chip {
+  border-bottom-color: var(--fam, var(--play-edge));
+  box-shadow:
+    inset 0 -2px var(--fam, var(--rule)),
+    var(--play-depth);
+  min-height: 50px;
+}
+.is-playing .lg-board .ks-chip-group.is-locked .ks-chip:disabled {
+  opacity: 1;
+}
+.is-playing .lg-board .ks-pill {
+  height: auto;
+  border-radius: var(--r-md);
+  box-shadow:
+    inset 0 0 0 var(--play-line) var(--play-edge),
+    var(--play-depth);
+}
+.is-playing .lg-board .ks-pill button {
+  height: var(--play-key-h);
+  width: var(--play-key-h);
+}
+.is-playing .lg-board .lg-shelf-item {
+  min-height: 52px;
+}
+.is-playing .lg-board .lg-pieces,
+.is-playing .fo-stage .fr-rows {
+  gap: var(--sp-5);
+}
+.is-playing .fo-stage .fr-row.is-on {
+  border-color: var(--accent-ink);
+}
+.is-playing .fo-stage .fo-item.is-pass {
+  border-color: var(--status);
+}
+.is-playing .fo-stage :is(.fr-row, .fo-item).is-fail {
+  border-color: var(--fail);
+}
+.is-playing .fo-stage .fr-toggles {
+  gap: var(--sp-3);
+}
+.is-playing .fo-stage .fr-line select,
+.is-playing .text-answer input,
+.is-playing .fo-stage .fo-input,
+.is-playing .number-field {
+  min-height: var(--play-key-h);
+  font-size: 1rem;
+  border-radius: var(--r-md);
+  border: var(--play-line) solid var(--play-edge);
+  color: var(--ink);
+  background: var(--paper);
+}
+.is-playing .fo-stage :is(.fr-remove, .fr-toggles button, .ck-picks button) {
+  min-width: var(--play-key-h);
+  min-height: var(--play-key-h);
+}
+.is-playing .fo-stage .ck-picks {
+  gap: var(--sp-3);
+}
+.is-playing .fo-stage .rt-table th {
+  background: var(--play-head);
+  color: var(--ink);
+}
+.is-playing .fo-stage .rt-table .rt-row.is-on {
+  background: var(--rail);
+}
+.is-playing .fo-stage :is(.rt-tip, .rt-empty, .ks-note),
+.is-playing .bk :is(.bk-label, .bk-note, .bk-caption, .bk-stat span) {
+  font-size: var(--fs-ui);
+}
+.is-playing .bk .bk-seg {
+  gap: var(--sp-3);
+  background: none;
+}
+:is(.is-playing, .rt-form) .ff-choice.is-inline {
+  gap: var(--sp-3);
+}
+.is-playing .text-answer-choices button {
+  min-height: 48px;
+  padding: var(--sp-3) var(--sp-6);
+}
+.number-pad {
+  border: var(--play-line) solid var(--play-edge);
+}
+.number-pad .number-pad-keys button {
+  min-height: 48px;
+  font-size: var(--fs-lede);
+}
+.number-pad footer button {
+  min-height: 44px;
+}
+.number-pad footer button:disabled {
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-playing :is(.vt-cell, .vt-mark-pick button, .lg-card, .ks-chip):enabled:active {
+    transform: none;
+  }
+}
+
+/* A choice moves a little when pressed. Only a verdict marks an error. */
+@media (prefers-reduced-motion: no-preference) {
+  .is-playing :is(.vt-pick, .vt-mark-pick, .fr-toggles, .fr-add, .ck-picks, .lg-piece-cards, .lg-piece-shelf) button {
+    transition: background-color 120ms ease-out, box-shadow 120ms ease-out, transform 90ms ease-out;
+  }
+}
+.is-playing :is(.vt-pick, .vt-mark-pick, .fr-toggles, .lg-piece-cards, .ck-picks) button[aria-pressed='true'] {
+  font-weight: 800;
+}
+.is-playing :is(.vt-stage, .lg-board, .fo-stage) :is(button, select) {
+  scroll-margin-block: var(--sp-5);
+}
+.is-playing .fo-stage .fr-row:focus-within:not(.is-fail) {
+  border-color: var(--accent-ink);
+}

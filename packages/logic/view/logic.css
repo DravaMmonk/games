@@ -9,7 +9,7 @@
 [data-family='end'] { --fam: var(--accent); }
 
 /* ---- what a screen says wrong, and its verdict ---- */
-.lg-error { color: var(--fail); font-size: 11.5px; line-height: 1.45; }
+.lg-error { color: var(--fail); font-size: var(--fs-ui); line-height: 1.55; }
 .lg-error.is-missing { color: var(--faint); }
 .node-verdict { margin-left: auto; font-style: normal; font-size: 11px; color: var(--muted); }
 .lg-scroll-x { overflow-x: auto; max-width: 100%; }
@@ -94,7 +94,34 @@
 /* Formulas built from chips (formulaWork.js, on the shared strip): the sentence to say, and a colour per kind of part. */
 .fo-prompt { font-size: 20px; }
 /* The board's tray, where a sentence written in place is built (plays/SentenceBoard.jsx), and why a sentence failed. */
-.lg-tray { display: grid; gap: var(--sp-5); }
+/* Put the hint beside the editing tools. Keep each vocabulary row aligned with its own label. */
+.lg-tray { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-5); align-items: center; }
+.lg-tray > .ks-tools { grid-area: 1 / 2; margin: 0; }
+.lg-tray > .ks-note { grid-area: 1 / 1; text-wrap: pretty; }
+.lg-tray > .ks-chips { grid-column: 1 / -1; gap: var(--sp-5); }
+.lg-tray .ks-chip-label { font: 600 .875rem/1.4 var(--sans); letter-spacing: normal; }
+.lg-tray .ks-chip-group { grid-template-columns: 6em minmax(0, 1fr); align-items: center; }
+.lg-tray .ks-chip b { font-size: 1.125rem; }
+.lg-tray .ks-chip small { font: 500 .8rem/1.35 var(--sans); }
+.lg-board .ks-hole { min-height: 2.25em; font-size: .95rem; }
+.lg-board > .fo-prompt { text-wrap: pretty; line-height: 1.55; }
+.lg-board { --sent-h: var(--play-key-h); --sent-fs: 1rem; }
+.lg-board .rr-name { font: 600 .9rem/1.4 var(--sans); letter-spacing: normal; }
+.lg-board .rr-slot.is-blank:not(.is-bad) { min-width: 6em; justify-content: center; border: 1.5px dashed var(--accent-ink); color: var(--accent-ink); background: var(--paper); }
+.lg-board button.rr-slot:not(:disabled,.is-read,.is-bad):hover { background: var(--play-head); border-color: var(--play-edge); }
+.lg-board .rr-cases li, .lg-board .rr-end { font-size: .95rem; }
+.play-desktop .stage-pane.is-scroll:has(.lg-board) .wb-stage { margin-block: auto; }
+.play-phone .pl-scroll > .lg-board:last-child { margin-block: auto; }
+@media (max-width: 760px) {
+  .lg-tray .ks-chip-group { grid-template-columns: minmax(0, 1fr); }
+  .lg-tray .ks-chip-row { gap: var(--sp-3); }
+  .lg-tray .ks-chip { min-width: var(--play-key-h); justify-items: center; }
+  .lg-board > .fo-prompt { font-size: 1.125rem; }
+}
+@media (max-width: 360px) {
+  .lg-tray { gap: var(--sp-3); }
+  .lg-tray .ks-chip { padding-inline: var(--sp-3); }
+}
 .lg-board > .fo-prompt { display: block; }
 .lg-board .rr-item.is-live { flex: 1 1 auto; min-width: 0; }
 .lg-board .rr-item.is-live .ks-strip { flex: 1; padding: var(--sp-2) var(--sp-5); font-size: 22px; }
@@ -103,7 +130,7 @@
 .tree-description { display: grid; gap: var(--sp-2); font-size: var(--fs-small); line-height: 1.6; color: var(--body, var(--ink)); }
 .tree-description p { margin: 0; }
 .fo-level { --fam-pred: #3f7fb5; --fam-name: #2f918f; --fam-var: #7a6fb0; --fam-quant: #b4579a; --fam-conn: #b98516; }
-:root[data-theme='night'] .fo-level, :root[data-theme='blueprint'] .fo-level { --fam-pred: #8db3d6; --fam-name: #7fc2c2; --fam-var: #b3a9dc; --fam-quant: #c5a0cc; --fam-conn: #e0ac4f; }
+:root[data-theme='night'] .fo-level { --fam-pred: #8db3d6; --fam-name: #7fc2c2; --fam-var: #b3a9dc; --fam-quant: #c5a0cc; --fam-conn: #e0ac4f; }
 .fo-level [data-family='pred'] { --fam: var(--fam-pred); }
 .fo-level [data-family='name'] { --fam: var(--fam-name); }
 .fo-level [data-family='var'] { --fam: var(--fam-var); }
@@ -116,12 +143,12 @@
 
 /* A definition at work (plays/Unwind.jsx): the argument as a tower of blocks, the bottom block first, its top block lit;
    what each layer gives beside it. */
-.lg-unwind { margin: 0; padding: var(--sp-4) var(--sp-5); list-style: none; display: grid; grid-auto-flow: column; grid-template-rows: auto auto auto; justify-content: start; column-gap: var(--sp-5); row-gap: var(--sp-2); overflow-x: auto; border-radius: var(--r-md); background: color-mix(in srgb, var(--paper) 55%, transparent); box-shadow: inset 0 0 0 1px var(--hairline); }
+.lg-unwind { margin: 0; padding: var(--sp-4) var(--sp-5); list-style: none; display: grid; grid-auto-flow: column; grid-template-rows: auto auto auto; justify-content: safe center; column-gap: clamp(1rem, 5vw, 2.75rem); row-gap: var(--sp-3); overflow-x: auto; border-radius: var(--r-md); background: color-mix(in srgb, var(--paper) 55%, transparent); box-shadow: inset 0 0 0 1px var(--hairline); }
 .lg-unwind li { grid-row: span 3; display: grid; grid-template-rows: subgrid; justify-items: center; }
 .lg-unwind-arrow { color: var(--faint); line-height: 1; }
 .lg-tower { display: inline-flex; flex-direction: column; gap: 3px; align-self: end; }
 .lg-unwind-out .lg-tower { align-self: start; }
-.lg-block { width: 26px; height: 22px; display: grid; place-items: center; border-radius: 5px; font: 600 12px var(--mono); color: var(--muted); background: color-mix(in srgb, var(--ink) 7%, transparent); box-shadow: inset 0 0 0 1px var(--hairline); }
+.lg-block { width: 2.25rem; height: 1.7rem; display: grid; place-items: center; border-radius: var(--r-sm); font: 700 .94rem var(--mono); color: var(--muted); background: color-mix(in srgb, var(--ink) 7%, transparent); box-shadow: inset 0 0 0 1px var(--hairline); }
 .lg-block.is-base { color: var(--ink); background: color-mix(in srgb, var(--ink) 13%, transparent); }
 .lg-block.is-top { color: var(--accent-ink, var(--ink)); background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .lg-unwind-out { align-self: start; min-width: 0; max-width: 9em; display: grid; justify-items: center; gap: 2px; text-align: center; font-size: 13.5px; overflow-wrap: anywhere; }
@@ -135,7 +162,13 @@
 .lg-unwind-out.is-miss > .lg-tower:not(.is-ghost) .lg-block { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fail) 70%, transparent); }
 
 /* Building numbers from blocks (BlockKit.jsx): the shelf, then each number standing on the ground with its build. */
-.lg-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
+.lg-shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(4.75rem, 100%), 1fr)); gap: var(--sp-4); }
+.lg-board > .lg-shelf .lg-shelf-item { min-height: 4rem; min-width: 0; padding-inline: var(--sp-1); }
+.lg-shelf .lg-shelf-block { min-width: 2.5rem; font-size: 1rem; height: 2rem; color: var(--ink); }
+.lg-shelf .lg-sockets i { background: var(--rule); }
+@media (max-width: 555px) {
+  .lg-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .lg-shelf-item { min-width: 56px; min-height: 52px; padding: var(--sp-2) var(--sp-3) var(--sp-3); display: grid; place-items: center; border: 0; border-radius: var(--r-md); background: transparent; box-shadow: inset 0 0 0 1px var(--hairline); cursor: pointer; transition: background-color 160ms ease-out, box-shadow 160ms ease-out; }
 .lg-shelf-item:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .lg-shelf-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -145,16 +178,17 @@
 .lg-sockets { position: absolute; inset: auto 4px -6px; display: flex; justify-content: space-evenly; }
 .lg-sockets i { width: 9px; height: 5px; border-radius: 0 0 3px 3px; background: var(--hairline); }
 .lg-shelf-item[aria-pressed="true"] .lg-sockets i { background: var(--accent); }
-.lg-plots { margin: 0; padding: 0 var(--sp-2) var(--sp-1); list-style: none; display: flex; align-items: stretch; justify-content: safe center; gap: var(--sp-5); overflow-x: auto; }
-.lg-plot { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--sp-2); }
+.lg-plots { margin: 0; padding: var(--sp-5) var(--sp-3); list-style: none; display: flex; align-items: stretch; gap: var(--sp-3); overflow-x: auto; border-radius: var(--r-lg); background: var(--paper); border: var(--play-line) solid var(--play-edge); box-shadow: var(--play-shadow); }
+.lg-plots .lg-plot-empty { width: clamp(1.55rem, 8vw, 2.5rem); height: 1.7rem; border: 1px dashed var(--muted); }
+.lg-plots .lg-build > .lg-block { min-width: clamp(1.55rem, 8vw, 2.5rem); padding: 0 2px; }
+.lg-plot { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--sp-4); }
 .lg-plot-builds { display: flex; align-items: flex-end; gap: var(--sp-2); }
-.lg-plot b { align-self: stretch; padding-top: var(--sp-1); border-top: 2px solid var(--hairline); text-align: center; font: 600 14px var(--mono); color: var(--muted); }
-.lg-plot.is-one b { color: var(--ink); }
+.lg-plot b { align-self: stretch; padding-top: var(--sp-3); border-top: 2px solid var(--hairline); text-align: center; font: 600 1rem var(--mono); color: var(--muted); }
+.lg-plot.is-one b { color: var(--status); border-color: currentColor; }
 .lg-plot.is-many b { color: var(--fail); border-top-color: color-mix(in srgb, var(--fail) 55%, transparent); }
 .lg-plot.is-many .lg-block { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fail) 60%, transparent); }
 .lg-plot.is-many .lg-plot-builds { gap: var(--sp-3); }
 .lg-plot.is-many .lg-build + .lg-build { padding-left: var(--sp-3); border-left: 1px dashed color-mix(in srgb, var(--fail) 50%, transparent); }
-.lg-plot.is-none b { color: var(--faint); }
 .lg-plot-empty { width: 26px; height: 22px; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--hairline); opacity: 0.6; background: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, var(--ink) 6%, transparent) 4px 5px); }
 .lg-build { display: inline-flex; flex-direction: column; gap: 3px; }
 .lg-build > .lg-block { width: auto; min-width: 26px; padding: 0 4px; }
@@ -211,15 +245,29 @@
   color: color-mix(in srgb, var(--muted) 85%, var(--ink));
 }
 
-.ck-world td { vertical-align: top; }
-.ck-family { display: grid; gap: var(--sp-1); font-size: var(--fs-small); line-height: 1.5; min-width: 12em; }
-.ck-picks { min-width: 9.5em; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+/* A query has one shared sentence. Keep the answer directly under each family. */
+.ck-world { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: var(--sp-5); }
+.ck-world section { min-width: 0; display: grid; grid-template-rows: auto 1fr auto; gap: var(--sp-4); padding: var(--sp-5); background: var(--paper); border-radius: var(--r-lg); border: var(--play-line) solid var(--play-edge); box-shadow: var(--play-shadow); overflow-wrap: anywhere; }
+.ck-world section.is-on { border-color: var(--accent-ink); }
+.ck-world h3 { margin: 0; font: 750 1.05rem/1.3 var(--sans); }
+.ck-family { display: grid; align-content: start; gap: var(--sp-1); font-size: .97rem; line-height: 1.55; text-wrap: pretty; }
+.ck-picks { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.ck-world .ck-picks button { flex: 1 0 auto; font-size: 1rem; }
+.lg-board .ck .kit-table-scroll { border: var(--play-line) solid var(--play-edge); border-radius: var(--r-md); box-shadow: var(--play-shadow); background: var(--paper); }
+.lg-board .ck .rt-table th { font-weight: 650; }
+.lg-board .ck .rt-table td { height: var(--play-key-h); }
+.lg-board .ck .rt-add { min-height: var(--play-key-h); font-size: .94rem; background: var(--paper); }
+.lg-board .ck .rt-tip { font-size: .9rem; }
+.level-phone .lg-board .ck .rt-table :is(td, th) { padding-inline: var(--sp-3); }
+.level-phone .lg-board .ck th .rt-cell { white-space: normal; text-wrap: balance; }
+.level-phone .lg-board .ck .rt-row.is-selectable > td:last-child::after { content: '›'; font-size: 1.2rem; margin-left: var(--sp-2); color: var(--muted); }
+.level-phone .lg-board .ck .rt-row.is-selectable > td:last-child > .rt-cell { display: inline; }
 .ck-picks button { min-width: 36px; min-height: 34px; padding: 0 var(--sp-3); border: 0; border-radius: var(--r-md); color: var(--ink); background: var(--canvas); box-shadow: inset 0 0 0 1px var(--line); font: inherit; cursor: pointer; }
 .ck-picks button[aria-pressed='true'] { background: color-mix(in srgb, var(--accent) 22%, var(--paper)); box-shadow: inset 0 0 0 1px var(--accent); }
 @media (pointer: coarse) { .ck-picks button { min-width: 44px; min-height: 44px; } }
 
 /* Every check table on a board spans it, a declaration's cases as a world's sentences. */
-.lg-board .ck .rt-table { width: 100%; }
+.lg-board .ck .rt-table { width: 100%; font-size: .96rem; }
 
 /* A world (ui/WorldGraph.jsx), built under a check's sentences or shown where a translation is caught: things in a
    row, arrows between them, each thing's chips under it. */
@@ -303,7 +351,7 @@ button.wg-chip:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule
 
 /* The prover's run report (ui/MachineReport.jsx) links goal boxes with numbered steps. The desktop reference pane
    holds the numbered rules beside the report. */
-.cs-report > .mr { flex: 1; min-height: 0; }
+.cs-report > .mr { flex: 1; min-height: 0; --formula-size: .88rem; font-variant-numeric: tabular-nums; }
 .mr { display: flex; flex-direction: column; gap: var(--sp-2); }
 .mr-head { display: flex; align-items: flex-start; flex: none; gap: var(--sp-4); padding-block-end: var(--sp-2); border-bottom: 1px solid var(--hairline); }
 .mr-head > .view-pick { margin-inline-start: auto; gap: 0; padding: 0 var(--sp-1); }
@@ -325,19 +373,19 @@ button.wg-chip:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule
 .mr-box.is-on { border-color: var(--accent); }
 .mr-box.is-done { color: var(--status); }
 .mr-line { overflow-wrap: anywhere; white-space: pre-wrap; }
-.mr-more { font: 500 10.5px var(--sans); color: var(--faint); }
+.mr-more { font: 500 .8rem var(--sans); color: var(--muted); }
 /* A step's line: its number on the link, then the card (icon, number, name) and what it did, all on one centre line
    of a fixed height; why it failed, if it says, on the line under. Room under the line for the arrowhead. */
 .mr-step { --mr-row: 22px; position: relative; margin-inline-start: calc(14px + max(0px, (100% - var(--mr-box-width)) / 2)); padding: var(--sp-1) 0 var(--sp-3) 18px; border-left: 1px solid var(--rule); display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sp-3); row-gap: var(--sp-1); }
 .mr-step > * { min-height: var(--mr-row); display: inline-flex; align-items: center; line-height: 1; }
 .mr-step::after { content: ''; position: absolute; left: -4px; bottom: 0; border: 3.5px solid transparent; border-top: 4px solid var(--rule); border-bottom: 0; }
 .mr-num { position: absolute; left: -9px; top: calc(var(--sp-1) + var(--mr-row) / 2); transform: translateY(-50%); min-height: 0; width: 17px; height: 17px; display: grid; place-items: center; border-radius: var(--r-full); background: var(--canvas); box-shadow: inset 0 0 0 1px var(--rule); font: 600 10px var(--mono); color: var(--muted); }
-.mr-name { gap: var(--sp-2); font: 600 11.5px/1 var(--sans); color: var(--muted); }
+.mr-name { gap: var(--sp-2); font: 650 .85rem/1.25 var(--sans); color: var(--muted); }
 .mr-name .step-card { margin-right: 0; }
 .mr-note { white-space: nowrap; color: var(--accent-ink); }
 /* KaTeX's box holds room under its baseline, so centred it sits high: down to the name's baseline. */
 .mr-note .katex { position: relative; top: 0.12em; }
-.mr-why { flex-basis: 100%; min-height: 0; display: block; font: 500 11.5px/1.45 var(--sans); color: var(--fail); }
+.mr-why { flex-basis: 100%; min-height: 0; display: block; font: 600 .88rem/1.45 var(--sans); color: var(--fail); }
 .mr-wrong { font: 600 13px/1 var(--formula-face); color: var(--fail); }
 /* ⓘ after a step's marks: what the step did, in a sentence, in a small window over it. */
 .mr-info { justify-content: center; width: 22px; padding: 0; border: 0; border-radius: var(--r-full); background: none; color: var(--faint); cursor: pointer; }
@@ -517,6 +565,16 @@ button.wg-chip:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule
   .cl-sheet .lg-side { gap: var(--sp-3); padding-block: var(--sp-3); }
   .cl-sheet .lg-side-pick:not(:disabled)::after { content: ""; position: absolute; inset: -14px calc(-1 * var(--sp-2)); min-inline-size: 44px; }
 }
+.lg-proof-level .pb-sentences {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  gap: 3px;
+  font: 600 13px/1.4 var(--play-font);
+  color: var(--play-ink);
+  overflow-wrap: anywhere;
+}
+.lg-proof-level .pb-sentences .tx-line { max-width: 100%; overflow-x: auto; }
 .lg-pending { font: 500 var(--fs-ui)/1.4 var(--sans); color: var(--accent-ink); }
 @media (max-width: 560px) {
   .lg-piece-row { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "io" "shelf"; padding: var(--sp-3) var(--sp-4); }

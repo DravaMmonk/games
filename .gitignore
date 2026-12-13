@@ -21,6 +21,7 @@ parts/
 !games/kit/modules/image/engine/parts/
 !games/kit/engine/parts/
 !games/kit/shell/parts/
+!games/kit/play/parts/
 !packages/**/parts/
 !games/kit/templates/**/parts/
 sdist/

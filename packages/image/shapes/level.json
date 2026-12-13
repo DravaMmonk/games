@@ -148,6 +148,16 @@
           "after": {
             "type": "text",
             "optional": true
+          },
+          "previewCase": {
+            "type": "bool",
+            "optional": true,
+            "section": "read"
+          },
+          "showTarget": {
+            "type": "bool",
+            "optional": true,
+            "section": "read"
           }
         }
       }
@@ -166,6 +176,16 @@
       },
       "section": "course",
       "optional": true
+    },
+    "previewCase": {
+      "type": "bool",
+      "optional": true,
+      "section": "read"
+    },
+    "showTarget": {
+      "type": "bool",
+      "optional": true,
+      "section": "read"
     }
   }
 }

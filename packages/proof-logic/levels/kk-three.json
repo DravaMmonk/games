@@ -9,6 +9,7 @@
       "blind": true,
       "target": "KA ↔ ¬KA ∨ KB",
       "brief": "@level.kk-three.tasks.kk-three-1.brief",
+      "outputLabel": "@level.kk-three.tasks.kk-three-1.outputLabel",
       "hint": ["@level.kk-three.tasks.kk-three-1.hint.0"],
       "solution": ["na = qed/gNot(KA)", "o = qed/gOr(na, KB)", "e = qed/gIff(KA, o)", "out <- e"]
     },

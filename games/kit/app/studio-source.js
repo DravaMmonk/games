@@ -128,7 +128,7 @@ export function sourceTools(root, onSave = () => {}) {
           output.push(check.stdout, check.stderr)
           const tests = testFiles(resolve(dir, 'test'))
           if (tests.length) {
-            const result = await run(process.execPath, testArgs(tests), options)
+            const result = await run(process.execPath, testArgs(tests, ['--test-reporter=tap']), options)
             output.push(result.stdout, result.stderr)
           }
           return { ok: true, output: output.join('').trim() }

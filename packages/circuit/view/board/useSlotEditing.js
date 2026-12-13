@@ -1,50 +1,55 @@
+import { constrainPhoneDrag, phoneDestination, positionPart, startPhoneDrag, syncPhoneFields } from './phone-placement.js'
 import { T as catalogText } from 'kernel/words'
 import { srcNode } from "../../core/wire-source.js"
+import { socketAt } from './wire-target.js'
 import { slotPortAt } from "../../core/board/slot-ports.js"
 import { useEffect, useRef, useState } from 'react'
 import { enableDrag } from '../drag.js'
 
-import { L } from "kernel/view"
+import { cue, L } from "kernel/view"
 import { tr } from 'kernel/words'
 
-import { NO_CARD_PORT, portOnCard } from "../../core/board/card-ports.js"
-import { byId, canRemoveCard, connectWire, ends, isPart, layout, parsePort, placement, removeNode, unplugWire, wireRefusal } from "../../core/board/model.js"
+import { byId, canRemoveCard, ends, isPart, layout, parsePort, spotIn, removeNode, wireRefusal } from "../../core/board/model.js"
 import { leavesLockedRegion, lockedCards, PRESET_CARD_REFUSAL } from "../../core/board/presets.js"
 import { drawWires } from "./SlotBoard.jsx"
-import { blockAtSlot, movePhonePart, placeInPhoneSlot, transferBlockMembers } from "../../core/board/blocks.js"
-import { regionsFit } from "../../core/board/regions.js"
-import { usePickedPort } from "./usePickedPort.js"
+import { moveInto } from "../../core/board/frames.js"
+import { transferBlockMembers, withNewSlots } from "../../core/board/blocks.js"
+import { regionsFit, regionsOf } from "../../core/board/regions.js"
+import { useGraphAssembly } from "./useGraphAssembly.js"
 import { cardOrder } from "../../core/board/card-order.js"
 import { useBoardNumber } from './BoardLabel.jsx'
-import { visibleSlot } from "../../core/board/visibleSlot.js"
 
 const buzz = (pattern = 8) => navigator.vibrate?.(pattern)
 
 /**
- * How the phone board is edited, the same in every game. Wires go dot to dot: tap one dot, then another (or the
- * block itself), or drag between them; tapping a wired input unplugs it. Parts come from the tray: tap to drop into
- * the next free slot, or hold and drag into a slot; holding a placed part moves it, and dragging it back onto the
- * tray removes it. A part's sheet can also start a move (startMove): the next slot tapped takes it, and tapping another
- * part swaps the two. A frame's regions are grids of their own (model.js placement): a slot there is the same, and a
- * part dragged into one moves into the frame, or out of it onto the board. Every change can be undone and redone (useHistory).
+ * Drag by holding a part, or pick it and tap an open patch. Only the body of
+ * the field accepts parts. Each proof frame has its own coordinate system.
+ * Logical slots are still used for ordering, block membership and old saves.
  *
  * @param graph, onChange(graph), parts            the circuit and the game's description of its nodes (model.js)
- * @param create(graph, type, at, region) → { graph, id }  add a part of `type` in slot `at` of `region` (null: the
- *                                                 board itself; the game makes its nodes)
+ * @param create(graph, type, region) → { graph, id }  add a part in the field or a nested region
  * @param label(node)                              a block's own name (without its number)
- * @param openNode(id), openSlot(at, region)       the game's sheets for a block and an empty slot
+ * @param openNode(id), openSlot(region, point)       the game's sheets for a block and an empty slot
  * @param root, scroller                           refs to the element that holds the board and tray, and to the board's
  *                                                 scrolling pane (drags start inside `root` and scroll `scroller`)
  * @param history                                  the editing session's undo and redo
  * @returns state and handlers for SlotBoard (`history`: its undo and redo), Tray and Notice
  */
-const NO_VISIBLE_SLOT = catalogText("眼前没有能放这个元件的空格位。")
-const DOES_NOT_FIT = catalogText("这个元件放不进这一格。")
+const DOES_NOT_FIT = {zh:'这里放不下这个元件。',en:'This part does not fit here.'}
 
-export function useSlotEditing({ graph, onChange, parts, create, label, openNode, openSlot, root, scroller, history, canMove = () => true }) {
+export function useSlotEditing({ graph, onChange, parts, create, label, openNode, openSlot, root, scroller, history, locked = false, canMove = () => true }) {
   const boardNumber = useBoardNumber()
-  const [picking, setPicking] = usePickedPort(graph, parts)
-  const [moving, setMoving] = useState(null) // a part's id, while choosing the slot it moves to
+  const assembly = useGraphAssembly(graph, parts, {
+    locked,
+    commit: (next, op) => {
+      buzz(op === 'unplug' ? [6, 30, 6] : 8)
+      edit(next, op === 'unplug' ? catalogText("拆掉了一根线") : null)
+    },
+    reject: reason => { buzz(20); refuse(reason) },
+    move: ({ id, slot }) => movePart(id, slot.region, slot.point),
+    catalog: ({slot}) => openSlot?.(slot.region, slot.point),
+  })
+  const { port: picking, part: moving, clear: unpick, link: wire, wireToCard } = assembly
   const [toast, setToast] = useState(null) // a { zh, en } pair, read in the current language when shown
   const { sources, steps, sinks } = layout(graph, parts)
   const protectedIds = lockedCards(graph)
@@ -61,15 +66,22 @@ export function useSlotEditing({ graph, onChange, parts, create, label, openNode
     return `${boardNumber(index)} ${L(label(node))}`
   }
   const nameOf = (node) => nameIn(graph, node)
+  const refuse = reason => {
+    cue('blocked')
+    setToast(reason)
+  }
   const edit = (next, note) => {
+    if (locked) return
+    unpick()
     onChange(next)
     setToast(note ?? null)
   }
   const step = (go) => () => {
+    if (locked) return
     buzz()
     go()
     setToast(null)
-    setPicking(null)
+    unpick()
   }
   useEffect(() => {
     if (!toast) return undefined
@@ -82,95 +94,48 @@ export function useSlotEditing({ graph, onChange, parts, create, label, openNode
     const wire = picking && ends(picking, p)
     return Boolean(wire && !wireRefusal(graph, parts, wire))
   }
-  const wire = (a, b) => {
-    const next = connectWire(graph, parts, ends(a, b))
-    if (next.reason) {
-      buzz(20)
-      setToast(next.reason)
-      return false
-    }
-    buzz()
-    edit(next.graph)
-    return true
-  }
-  const onPort = (p) => {
-    const side = parsePort(p)
-    setMoving(null)
-    if (!picking) {
-      if (side.side === 'in') {
-        const next = unplugWire(graph, side.id, side.port)
-        if (next.reason) {
-          buzz(20)
-          setToast(next.reason)
-          return
-        }
-        if (next.from !== null) {
-          buzz([6, 30, 6])
-          edit(next.graph, catalogText("拆掉了一根线"))
-          return
-        }
-      }
-      buzz(4)
-      setPicking(p)
-      return
-    }
-    if (picking === p) return setPicking(null)
-    if (parsePort(picking).side === side.side) return setPicking(p)
-    if (wire(picking, p)) setPicking(null)
-  }
-  const wireToCard = (p, id) => {
-    const to = portOnCard(graph, parts, p, byId(graph, id))
-    if (to) return wire(p, to)
-    setToast(NO_CARD_PORT)
-    return false
-  }
-  const movePart = (id, at, region) => {
-    const node = byId(graph, id)
-    setMoving(null)
-    if (!node) return
-    if (wouldLeave(node, region)) return setToast(PRESET_CARD_REFUSAL)
-    const moved = movePhonePart(graph, parts, id, at, region, canMove)
-    if (!moved) return setToast(DOES_NOT_FIT)
-    if (moved.graph === graph) return
-    const name = nameOf(node)
-    const other = moved.other && nameOf(byId(graph, moved.other))
-    buzz()
-    edit(moved.graph, other
-      ? { zh: `「${name}」和「${other}」换了位置`, en: `Swapped "${name}" and "${other}"` }
-      : { zh: `把「${name}」移到了这一格`, en: `Moved "${name}" here` })
-  }
-  const startMove = (id) => {
-    if (!canMove(id) || parts.role(byId(graph, id) ?? {}) !== 'part') return
-    setPicking(null)
-    setMoving(id)
-  }
-  // While a dot is picked, tapping a block wires it too; while a part is moving, tapping another part swaps them;
-  // otherwise it opens the block's sheet.
-  const onNode = (id) => {
-    if (moving) {
-      const node = byId(graph, id)
-      const slot = placement(graph, parts, node.in ?? null).cell.get(id)
-      if (id === moving || !isPart(parts, node) || slot === undefined) return setMoving(null)
-      return movePart(moving, slot, node.in ?? null)
-    }
-    if (picking) {
-      if (wireToCard(picking, id)) setPicking(null)
-      return
-    }
+  const onPort = p => {
+    if (locked) return
+    setToast(null)
     buzz(4)
-    openNode(id)
+    assembly.tapPort(p)
   }
-  const onSlot = (at, region = null) => {
-    setPicking(null)
-    if (moving) return movePart(moving, at, region)
-    openSlot?.(at, region)
+  const movePart = (id, region, point) => {
+    const node = byId(graph, id)
+    unpick()
+    if (!node) return
+    if (wouldLeave(node, region)) return refuse(PRESET_CARD_REFUSAL)
+    let next = graph
+    if ((node.in ?? null) !== region) {
+      next = moveInto(graph, parts, id, region, ...spotIn(graph, region))
+      if (next === graph) return refuse(DOES_NOT_FIT)
+      if (next.blocks) next = transferBlockMembers(next, parts, [{ id, block: null }])
+    }
+    buzz()
+    edit(positionPart(root.current, next, id, region, point))
   }
+  const startMove = id => {
+    if (canMove(id) && isPart(parts, byId(graph, id))) assembly.selectPart(id)
+  }
+  const onNode = (id, { inspect = false } = {}) => {
+    if (locked) return
+    const node = byId(graph, id)
+    if (!node) return
+    buzz(4)
+    setToast(null)
+    if (picking) return assembly.tapPart(id)
+    if (inspect || !isPart(parts, node) || !canMove(id)) {
+      unpick()
+      return openNode(id)
+    }
+    assembly.tapPart(id)
+  }
+  const onSlot = (region, point) => assembly.tapSlot({ region, point })
 
   const resizeFrame = (id, span) => {
     history.separate()
     setToast(null)
-    setPicking(null)
-    setMoving(null)
+    unpick()
     onChange({ ...graph, nodes: graph.nodes.map((node) => {
       if (node.id !== id) return node
       const { span: _span, ...rest } = node
@@ -179,56 +144,23 @@ export function useSlotEditing({ graph, onChange, parts, create, label, openNode
   }
 
   // Placing parts. Wiring is always the player's.
-  const placeMade = (made, at, region) => {
-    const { id } = made
-    const next = graph.blocks === undefined ? made.graph : transferBlockMembers(made.graph,parts,[{id,block:blockAtSlot(graph,parts,at,region)}])
-    const name = nameIn(next, byId(next, id))
+  const place = (type, region = null, point) => {
+    const { id, graph: next } = create(graph, type, region)
+    const node = byId(next, id)
+    if (!node || !isPart(parts, node) || (node.in ?? null) !== region || !regionsFit(next, parts)) return refuse(DOES_NOT_FIT)
     buzz()
-    edit(next, { zh: `放下了「${name}」 · 从圆点拉线接上`, en: `Placed "${name}" · wire it up from the dots` })
-  }
-  const partAt = (type, slot, region) => {
-    const before = placement(graph, parts, region)
-    if (!before.free.includes(slot)) return null
-    const candidate = create(graph, type, slot, region)
-    const node = byId(candidate.graph, candidate.id)
-    if (!isPart(parts, node) || (node.in ?? null) !== region || !regionsFit(candidate.graph, parts)) return null
-    const placed = placeInPhoneSlot(candidate.graph, parts, node.id, slot, region, before, canMove)
-    return placed && { ...candidate, graph: placed }
-  }
-  const place = (type, at, region = null) => {
-    const made = partAt(type, at, region)
-    if (made) placeMade(made, at, region)
-    else setToast(DOES_NOT_FIT)
-  }
-  const placeFirstFree = (type) => {
-    const pane = scroller.current
-    const board = root.current?.querySelector('.pb-board')
-    if (!pane || !board) return
-    const bounds = pane.getBoundingClientRect()
-    const tools = board.querySelector('.pb-tools')?.getBoundingClientRect()
-    const top = Math.max(0, bounds.top, tools && tools.top <= bounds.top ? tools.bottom : bounds.top)
-    const bottom = Math.min(window.innerHeight, bounds.bottom)
-    const slots = [...board.querySelectorAll('.pb-cell > .pb-slot')].map((button) => {
-      const rect = button.getBoundingClientRect()
-      const { slot, region } = button.parentElement.dataset
-      return { slot: Number(slot), region: region || null, top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right }
+    edit(withNewSlots(positionPart(root.current, next, id, region, point, regionsOf(parts, node).length > 0), parts))
+    requestAnimationFrame(() => {
+      const tile = root.current?.querySelector('[data-part="' + CSS.escape(id) + '"]')
+      tile?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     })
-    let made
-    const target = visibleSlot(slots, { top, bottom, left: Math.max(0, bounds.left), right: Math.min(window.innerWidth, bounds.right) }, ({ slot, region }) => {
-      made = partAt(type, slot, region)
-      return Boolean(made)
-    })
-    setPicking(null)
-    setMoving(null)
-    if (target) placeMade(made, target.slot, target.region)
-    else setToast(NO_VISIBLE_SLOT)
   }
   const remove = (id) => {
-    if (protectedIds.has(id)) return setToast(PRESET_CARD_REFUSAL)
+    if (protectedIds.has(id)) return refuse(PRESET_CARD_REFUSAL)
     const node = byId(graph, id)
     if (!canRemove(node)) return
     buzz([6, 40, 6])
-    setMoving(null)
+    unpick()
     edit(removeNode(graph, parts, id), { zh: `删除了「${nameOf(node)}」`, en: `Deleted "${nameOf(node)}"` })
   }
 
@@ -236,7 +168,7 @@ export function useSlotEditing({ graph, onChange, parts, create, label, openNode
   // through a ref.
   const latest = useRef(null)
   useEffect(() => {
-    latest.current = { graph, parts, wire, place, movePart, remove, canMove, unpick: () => setPicking(null), wireToCard }
+    latest.current = { graph, parts, wire, place, movePart, remove, canMove, unpick, wireToCard, locked }
   })
   useEffect(() => {
     const el = root.current
@@ -244,36 +176,60 @@ export function useSlotEditing({ graph, onChange, parts, create, label, openNode
     const board = () => el.querySelector('.pb-board')
     const handlers = {
       scroller: scroller.current,
-      portAt: slotPortAt,
-      start: (g) => g.kind === 'port' && latest.current.unpick(),
+      hitAt: e => {
+        if (e.pointerType !== 'touch' || !e.target.closest('[data-p]')) return
+        const hit = document.elementFromPoint(e.clientX, e.clientY)
+        if (hit?.closest('.pb-name, .pb-frame-head, .pb-region-readout')) return hit
+      },
+      portAt: (element, x, y) => el.classList.contains('drag-port') ? null : slotPortAt(element, x, y),
+      socketAt: (x, y, from) => socketAt(board()?.querySelectorAll('.pb-dot[data-p]') ?? [], x, y, from, (to) => {
+        const { graph, parts } = latest.current
+        const wire = ends(from, to)
+        return wire && !wireRefusal(graph, parts, wire)
+      }),
+      start: g => {
+        if (g.kind === 'port') latest.current.unpick()
+        else startPhoneDrag(g)
+      },
+      constrain: constrainPhoneDrag,
       // drag.js has applied the part's transform before this callback; read the moved ports, including frame contents.
       move: (g) => {
         const el = board()
-        if (el) drawWires(el, latest.current.graph, latest.current.parts, g.kind === 'port' ? { from: g.id, x: g.x, y: g.y } : undefined)
+        if (el) drawWires(el, latest.current.graph, latest.current.parts, g.kind === 'port' ? { from: g.id, to: g.over?.dataset.p, x: g.x, y: g.y } : undefined)
       },
       drop: (g) => {
         const now = latest.current
+        if (now.locked) return
         const over = g.over
-        const slot = over?.dataset.slot !== undefined && over ? Number(over.dataset.slot) : null
-        const region = over?.dataset.region || null
         if (g.kind === 'port' && over) {
           if (over.dataset.p && over.dataset.p !== g.id) now.wire(g.id, over.dataset.p)
           else if (over.dataset.part) now.wireToCard(g.id, over.dataset.part)
         }
-        if (g.kind === 'tray' && slot !== null) now.place(g.id, slot, region)
-        if (g.kind === 'part' && over) {
-          if (slot !== null) now.movePart(g.id, slot, region)
-          else if (now.canMove(g.id)) now.remove(g.id)
+        if (g.kind === 'part' && over?.matches('[data-trash]')) {
+          if (now.canMove(g.id)) now.remove(g.id)
+        } else if (g.kind !== 'port') {
+          const dest = phoneDestination(g)
+          if (dest) {
+            const { point, region } = dest
+            if (g.kind === 'tray') now.place(g.id, region, point)
+            else now.movePart(g.id, region, point)
+          }
         }
-        if (board()) drawWires(board(), now.graph, now.parts)
+        handlers.end()
       },
-      end: () => board() && drawWires(board(), latest.current.graph, latest.current.parts),
+      end: () => {
+        const el = board()
+        if (!el) return
+        syncPhoneFields(el, latest.current.graph)
+        drawWires(el, latest.current.graph, latest.current.parts)
+      },
     }
-    return enableDrag(el, () => handlers)
+    return enableDrag(el, () => latest.current.locked ? null : handlers)
   }, [])
 
   // While a dot is picked, or a part is moving, the banner says what to tap next.
-  const pickNote = moving ? tr("把「{value}」移到哪一格？请点击目标格子", {value: nameOf(byId(graph, moving))}) : picking && (() => {
+  const selected = moving && byId(graph, moving)
+  const pickNote = picking && (() => {
     const p = parsePort(picking)
     const node = byId(graph, srcNode(p.id))
     const many = parts.inputs(node).length > 1
@@ -283,8 +239,15 @@ export function useSlotEditing({ graph, onChange, parts, create, label, openNode
   })()
 
   return {
-    picking, moving, startMove, unpick: () => { setPicking(null); setMoving(null) }, canLand, onPort, onNode, onSlot, nameOf,
-    place, placeFirstFree, resizeFrame, remove, canRemove, edit, toast, say: setToast, pickNote,
+    picking, moving, startMove, unpick, canLand,
+    nudge: movePart,
+    selection: selected ? {
+      name: nameOf(selected),
+      inspect: () => openNode(moving),
+      remove: canRemove(selected) ? () => remove(moving) : null,
+      clear: unpick,
+    } : null, onPort, onNode, onSlot, nameOf,
+    place, resizeFrame, remove, canRemove, edit, toast, say: setToast, pickNote,
     history: { ...history, undo: step(history.undo), redo: step(history.redo) },
     sources, steps, sinks, order: ordered,
   }

@@ -6,7 +6,7 @@ const parts = {
   role: (n) => n.role ?? 'part',
   frames: (n) => (n.type === 'frame' ? [{ name: 'body', opens: true }] : []),
 }
-const ids = (rows) => rows.map((row) => row.map((item) => item.id ?? 'via'))
+const ids = (rows) => rows.map((row) => row.map((item) => item.id))
 
 test('every part sits below what it reads, between the sources and the sinks', () => {
   const graph = {
@@ -15,18 +15,15 @@ test('every part sits below what it reads, between the sources and the sinks', (
   }
   const made = schematic(graph, parts)
   assert.deepEqual(ids(made.rows()), [['in'], ['a'], ['b'], ['out']])
-  assert.ok(made.paths.every((p) => !p.vias.length && !p.back))
 })
 
-test('a wire past a row takes a via there, shared by the wires of one output', () => {
+test('fan-out connections take no space in intermediate rows', () => {
   const graph = {
     nodes: [{ id: 'in', role: 'source' }, { id: 'a' }, { id: 'b' }, { id: 'c' }],
     wires: [{ from: 'in', to: 'a', port: 'x' }, { from: 'a', to: 'b', port: 'x' }, { from: 'in', to: 'b', port: 'y' }, { from: 'b', to: 'c', port: 'x' }, { from: 'in', to: 'c', port: 'y' }],
   }
   const made = schematic(graph, parts)
-  assert.deepEqual(ids(made.rows()).map((row) => row.sort()), [['in'], ['a', 'via'], ['b', 'via'], ['c']])
-  assert.deepEqual(made.paths.map((p) => p.vias.length), [0, 0, 1, 0, 2])
-  assert.equal(made.paths[2].vias[0], made.paths[4].vias[0])
+  assert.deepEqual(ids(made.rows()).map((row) => row.sort()), [['in'], ['a'], ['b'], ['c']])
 })
 
 test('a part that reads nothing sits just above its first reader', () => {
@@ -37,14 +34,13 @@ test('a part that reads nothing sits just above its first reader', () => {
   assert.deepEqual(ids(schematic(graph, parts).rows()).map((row) => row.sort()), [['a'], ['b', 'k'], ['c']])
 })
 
-test('a loop is laid out, its closing wire marked as running back', () => {
+test('a feedback loop places both parts once', () => {
   const graph = {
     nodes: [{ id: 'a' }, { id: 'b' }],
     wires: [{ from: 'a', to: 'b', port: 'x' }, { from: 'b', to: 'a', port: 'x' }],
   }
   const made = schematic(graph, parts)
   assert.deepEqual(ids(made.rows()), [['a'], ['b']])
-  assert.deepEqual(made.paths.map((p) => p.back), [false, true])
 })
 
 test('a region is a board of its own; a wire into it passes the rows above its reader', () => {
@@ -54,6 +50,5 @@ test('a region is a board of its own; a wire into it passes the rows above its r
   }
   const made = schematic(graph, parts)
   assert.deepEqual(ids(made.rows()), [['in'], ['f']])
-  assert.deepEqual(ids(made.rows('f/body')).map((row) => row.sort()), [['p', 'via'], ['q']])
-  assert.deepEqual(made.paths.map((p) => p.vias.length), [0, 0, 1, 0])
+  assert.deepEqual(ids(made.rows('f/body')).map((row) => row.sort()), [['p'], ['q']])
 })

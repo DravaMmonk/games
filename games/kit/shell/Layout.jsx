@@ -1,6 +1,11 @@
+import FloatingConsole from '../play/FloatingConsole.jsx'
+import { createPortal } from 'react-dom'
+import { HintDialog, PlayDock, MissionActions, LevelHint } from '../play/Frame.jsx'
+import { usePanelScroll } from '../play/usePanelScroll.js'
+import AssemblyMission, { useMissionText } from './AssemblyMission.jsx'
 import { T as catalogText } from 'kernel/words'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, ChevronDown, Lightbulb, Lock } from 'lucide-react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { Waves, ChevronDown, Lightbulb } from 'lucide-react'
 import { L, tr } from './i18n.js'
 import { Markup } from './Markup.jsx'
 import { FormulaText } from './FormulaText.jsx'
@@ -34,26 +39,50 @@ export function Level({ phone, stage, ...props }) {
   return phone ? <PhonePage {...props}>{stage}</PhonePage> : <Workbench {...props} stage={stage} scroll />
 }
 
-/**
- * A level on a phone, the same in every game: one page. The tests (their tabs) pinned at the top; in between, what
- * scrolls: task navigation, the foldable 任务 card, the play area, and what a run or check gives (`results`); at the
- * bottom the tools and the run bar, pinned. A run, a step or a check brings the results into view
- * (RunDock). `results` null or left out: nothing below the play area; `brief` null: no task card.
- */
-export function PhonePage({ rootRef, scrollRef, onScroll, className = '', brief, taskNav, tests, children, tools, results, dock }) {
-  const box = useRef(null)
-  const shown = useMemo(() => ({ show: () => requestAnimationFrame(() => box.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })) }), [])
+// Navigation and task share the top edge. The monitor and dock sit together
+// below the workspace; opening results never changes the player's board selection.
+export function PhonePage({ feedback, onShowResults, rootRef, scrollRef, onScroll, className = '', brief, taskNav, tests, children, tools, results, dock }) {
+  const own = useRef(null)
+  const scroller = scrollRef ?? own
+  const body = useRef(null)
+  const [busy, setBusy] = useState(false)
+  const panels = usePanelScroll({
+    scrollRef: scroller, enabled: true, busy, floating: true, hasTray: Boolean(tools), hasMonitor: Boolean(results || tests), hasTask: Boolean(brief || taskNav),
+  })
+  const { showMonitor } = panels
+  const shown = useMemo(() => ({
+    setBusy,
+    show() {
+      onShowResults?.()
+      showMonitor()
+      if (body.current) body.current.scrollTop = 0
+    },
+  }), [onShowResults, showMonitor])
+  const submit = dock && <div className="run-foot"><RunResults.Provider value={shown}>{dock}</RunResults.Provider></div>
+  const monitor = (results || tests) && (
+    <section className="pl-results" aria-label={tr('结果')} data-running={busy || undefined}>
+      {tests && (
+        <div className="monitor-head" onClickCapture={event => {
+          if (event.target.closest('.pb-test,.reading-stepper button') && body.current) body.current.scrollTop = 0
+        }}>
+          <Waves className="monitor-waves" size={22} aria-label={L({zh:'监视',en:'Monitor'})}/>
+          {tests}
+        </div>
+      )}
+      {results && <div ref={body} className="monitor-body">{results}</div>}
+    </section>
+  )
   return (
-    <div ref={rootRef} className={`level-phone ${className}`}>
-      {tests}
-      <div ref={scrollRef} className="pl-scroll" onScroll={onScroll}>
-        {taskNav}
-        {brief && <TaskCard>{brief}</TaskCard>}
+    <div ref={rootRef} className={`level-phone play-phone ${className}`}>
+      <div ref={scroller} className="pl-scroll" onScroll={onScroll}>
+        <AssemblyMission panels={panels} brief={brief} taskNav={taskNav}/>
         {children}
-        {results && <section ref={box} className="pl-results" aria-label={tr("结果")}>{results}</section>}
       </div>
-      {tools}
-      {dock && <footer className="run-foot"><RunResults.Provider value={shown}>{dock}</RunResults.Provider></footer>}
+      {feedback}
+      {(monitor || tools || submit) && (
+        <FloatingConsole panels={panels} tray={tools && <PlayDock className="assembly-rail">{tools}</PlayDock>}
+          monitor={monitor} busy={busy} action={submit} translate={L} />
+      )}
     </div>
   )
 }
@@ -77,38 +106,50 @@ export function TaskCard({ children }) {
  * Hints open one at a time. On phones, the surrounding page supplies the level title.
  */
 export function Brief({ game, level, sections = TASK_BOARD_SECTIONS, text, tip, hint, statement, readouts, children }) {
-  const [shown, setShown] = useState(0) // how many hints are open
+  const [shown, setShown] = useState(1)
+  const [showHint, setShowHint] = useState(false)
   const edit = useEdit()
   const mark = useMark()
-  const body = text ?? level.brief
+  const live = useMissionText()
+  const body = live('brief', text ?? level.brief)
+  hint = live('hint', hint)
+  tip = live('tip', tip)
   const many = Array.isArray(body)
   const paragraphs = (many ? body : [body]).filter(Boolean)
   const hints = (Array.isArray(hint) ? hint : [hint]).filter(Boolean)
   const hintAt = (k) => (Array.isArray(hint) ? `hint[${k}]` : 'hint')
-  // While the studio edits, every hint shows, each a field to pick.
-  const open = edit ? hints.length : shown
-  const more = shown < hints.length
+  const actions = useContext(MissionActions)
+  const phone = actions !== undefined
+  const hintAction = edit?.local ? mark(hintAt(0)) : { onClick: () => setShowHint(true) }
+  const inline = sections.includes('title') && sections.includes('hints')
+  const toggle = (!edit || edit.local) && hints.length > 0 && (
+    <button className="hint-toggle" type="button" aria-haspopup="dialog" aria-label={tr('提示')}
+      title={tr('提示')} {...hintAction}>
+      <Lightbulb size={16} aria-hidden="true" /><span>{tr('提示')}</span>
+    </button>
+  )
   return (
     <>
-      {sections.includes('title') && (
+      {actions && toggle && sections.includes('hints') && createPortal(<LevelHint label={tr('提示')} {...hintAction} />, actions)}
+      {!phone && sections.includes('title') && (
         <header className="brief-head">
           <span className="brief-id">{game.levelLabel(level)}</span>
-          <h1 {...mark('title', 'level')}><Markup text={level.title} /></h1>
+          <h1 {...mark('title', 'level')}><Markup text={live('title', level.title)} /></h1>
+          {inline && toggle}
         </header>
       )}
       {sections.includes('brief') && paragraphs.map((p, k) => <Text key={k} className="brief-text" text={p} sentences mark={mark(many ? `brief[${k}]` : 'brief')} />)}
       {sections.includes('tip') && tip && <Text className="brief-tip" text={tip} mark={mark('tip')} />}
-      {sections.includes('hints') && (hints.length > 0 || edit) && (
+      {sections.includes('hints') && edit && !edit.local && (
         <div className="hint-block">
-          {hints.slice(0, open).map((h, k) => <Text key={k} className="hint" text={h} mark={mark(hintAt(k))} />)}
-          {edit ? <AddMark at="hint" label={catalogText("提示", {}, "layout")} /> : (
-            <button className="hint-toggle" onClick={() => setShown(more ? shown + 1 : 0)} aria-expanded={shown > 0}>
-              <Lightbulb size={14} />
-              {more ? (shown ? tr("下一条提示（{shown}/{length}）", {shown: shown + 1, length: hints.length}) : tr('提示')) : tr('收起提示')}
-            </button>
-          )}
+          {hints.map((h, k) => <Text key={k} className="hint" text={h} mark={mark(hintAt(k))} />)}
+          <AddMark at="hint" label={catalogText("提示", {}, "layout")} />
         </div>
       )}
+      {!phone && sections.includes('hints') && !inline && toggle}
+      {showHint && !edit && <HintDialog hints={hints.map((h,k)=><Markup key={k} text={h} />)}
+        close={() => setShowHint(false)} count={shown} reveal={setShown}
+        labels={{title:tr('提示'),close:tr('关闭'),next:L({zh:'再看一条',en:'Next hint'}),back:L({zh:'回去试试',en:'Back to task'})}} />}
       {sections.includes('statement') && statement}
       {sections.includes('readouts') && readouts}
       {sections.includes('extras') && children}
@@ -116,46 +157,7 @@ export function Brief({ game, level, sections = TASK_BOARD_SECTIONS, text, tip, 
   )
 }
 
-export function TaskNavigation({ level }) {
-  const edit = useEdit()
-  const skip = level.skipLevel && !edit
-  const steps = level.steps && (edit || level.steps.names.length > 1)
-  if (!skip && !steps) return null
-  return (
-    <nav className="task-navigation" aria-label={tr("任务导航")}>
-      {skip && <button type="button" className="brief-skip" onClick={level.skipLevel}>{tr('跳过此关')}</button>}
-      {steps && <TaskSteps steps={level.steps} />}
-    </nav>
-  )
-}
-
-/**
- * A level's tasks in order (GameShell tasks): the one played, the ones passed, and the ones still locked behind the
- * task before them (`passed`: whether each is). Any task open can be gone back to. While the studio edits, every task is open, the one played
- * names a field (its name), and a + adds a task after the last.
- */
-function TaskSteps({ steps }) {
-  const edit = useEdit()
-  const mark = useMark()
-  return (
-    <ol className="task-steps">
-      {steps.names.map((name, k) => {
-        const done = steps.passed[k]
-        const open = edit || steps.open[k]
-        return (
-          <li key={k}>
-            <button type="button" {...(k === steps.at ? mark('step') : {})} className={`${k === steps.at ? 'is-on' : ''} ${done ? 'is-done' : ''}`} disabled={!open} aria-current={k === steps.at ? 'step' : undefined} onClick={() => k !== steps.at && steps.go(k)} title={open ? undefined : tr('请先完成前一个任务')}>
-              <i>{done ? <Check size={12} strokeWidth={2.6} /> : open ? k + 1 : <Lock size={11} strokeWidth={2.2} />}</i>
-              <span>{name ? <Markup text={name} /> : tr("任务 {k}", {k: k + 1})}{steps.optional?.[k] && ` · ${tr('可选')}`}</span>
-            </button>
-          </li>
-        )
-      })}
-      {!edit && steps.optional?.[steps.at] && !steps.passed[steps.at] && steps.at + 1 < steps.names.length && steps.open[steps.at + 1] && <li><button type="button" onClick={() => steps.skip(steps.at)}>{tr('跳过此任务')}</button></li>}
-      {edit && <li><AddMark at="tasks" scope="level" label={catalogText("任务", {}, "layout")} /></li>}
-    </ol>
-  )
-}
+export { default as TaskNavigation } from './TaskNavigation.jsx'
 
 // A play area's first block (its main visual) is pinned at the top of the phone page while the rest scrolls, but
 // only when it fits in a little over half the screen; a taller one would hide its own controls.

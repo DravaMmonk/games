@@ -43,7 +43,9 @@ test('text play follows the circuit target policy in the table and on failure', 
     offerIn: () => ({ shown: ['gNot', 'unrelated'], folded: [], types: ['gNot', 'unrelated'] }),
   }) }
   for (const [fields, showTarget, showSentence] of [
-    [{}, true, true],
+    [{}, false, true],
+    [{ showTarget: true }, true, true],
+    [{ showTarget: false }, false, true],
     [{ hideTarget: false }, true, true],
     [{ hideTarget: true }, false, true],
     [{ blind: true, hideTarget: false }, false, false],
@@ -53,7 +55,7 @@ test('text play follows the circuit target policy in the table and on failure', 
     const opened = play.open(ctx)
     assert.deepEqual(play.open({ ...ctx, game: null }, { testsOnly: true }), { tests: opened.tests })
     assert.deepEqual(opened.palette.map(({ type }) => type), ['gNot'])
-    assert.equal(opened.given.en.includes('the sentence'), showSentence)
+    assert.equal(opened.given.en.includes('out: ¬A'), showSentence)
     assert.deepEqual(opened.tests.map(({ text }) => text.en), showTarget
       ? ['A (A): T | Target: F', 'A (A): F | Target: T']
       : ['A (A): T', 'A (A): F'])

@@ -181,6 +181,12 @@
     {
       "id": "trace",
       "play": "state-graph/trace",
+      "landmarks": {
+        "H": "cottage",
+        "A": "bakery",
+        "B": "grove",
+        "T": "school"
+      },
       "cells": [
         {
           "id": "H",

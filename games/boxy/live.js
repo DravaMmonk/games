@@ -30,7 +30,7 @@ export function mountBoxy(host) {
   const stage = root.querySelector('.bx-stage');
   const cells = ['above', 'left'].map((name) => [root.querySelector(`[data-cell="${name}"]`), ANGLES[name]]);
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const theme = () => { root.dataset.theme = document.documentElement.dataset.theme === 'paper' ? 'light' : 'dark'; };
+  const theme = () => { root.dataset.theme = document.documentElement.dataset.theme === 'night' ? 'dark' : 'light'; };
   theme();
   const themes = new MutationObserver(theme);
   themes.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

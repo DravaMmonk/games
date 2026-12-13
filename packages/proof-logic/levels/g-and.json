@@ -9,6 +9,7 @@
       "kind": "logic/gates",
       "target": "Rain ∧ Wind",
       "brief": "@level.g-and.tasks.g-and.brief",
+      "outputLabel": "@level.g-and.tasks.g-and.outputLabel",
       "hint": ["@level.g-and.tasks.g-and.hint.0"],
       "solution": ["a = qed/gAnd(Rain, Wind)", "out <- a"]
     }

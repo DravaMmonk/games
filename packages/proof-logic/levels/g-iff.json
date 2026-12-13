@@ -10,6 +10,7 @@
       "target": "(Rain → Wet) ∧ (Wet → Rain)",
       "hideTarget": true,
       "brief": "@level.g-iff.tasks.g-iff.brief",
+      "outputLabel": "@level.g-iff.tasks.g-iff.outputLabel",
       "hint": ["@level.g-iff.tasks.g-iff.hint.0"],
       "solution": ["i1 = qed/gImp(Rain, Wet)", "i2 = qed/gImp(Wet, Rain)", "a = qed/gAnd(i1, i2)", "out <- a"],
       "publishes": [{ "part": "qed/gIff", "variant": "base" }]

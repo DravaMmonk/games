@@ -1,0 +1,205 @@
+/* A chapter reads the same way on the map, in the directory and in play. */
+.chapter-count {
+  display: inline-grid;
+  gap: var(--sp-2);
+  min-width: 3.4rem;
+  justify-items: center;
+  font: 650 0.8125rem/1.25 var(--play-number, var(--sans));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.chapter-track {
+  width: 100%;
+  height: 5px;
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, currentColor 20%, transparent);
+  overflow: hidden;
+}
+.chapter-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--status);
+}
+.level-map .map-chapter > header {
+  padding: 0 var(--sp-5) var(--sp-6);
+}
+.level-map .map-chapter > header::before {
+  display: none;
+}
+.level-map .map-chapter > header .chapter-index {
+  padding: var(--sp-2) var(--sp-5);
+  background: var(--play-mint);
+  border-radius: var(--r-full);
+  color: var(--ink);
+  font: 700 0.8125rem/1.45 var(--sans);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.level-map .map-chapter h2 {
+  line-height: 1.4;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.level-picker .drawer-chapter-head .chapter-count {
+  margin-inline-start: 0;
+}
+.level-map .map-chapter .chapter-count {
+  margin: var(--sp-4) auto 0;
+  width: min(100%, 14rem);
+  display: flex;
+  flex-direction: row-reverse;
+  gap: var(--sp-5);
+  align-items: center;
+}
+.level-map .map-node .map-node-number {
+  font-family: var(--play-number, var(--sans));
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+.level-map .map-tree.is-compact .map-node .map-node-number {
+  font-size: 0.6875rem;
+}
+.level-map .map-tree .map-node .map-node-title {
+  font-weight: 650;
+}
+.level-map .map-hero .map-scene {
+  justify-self: center;
+  aspect-ratio: 1.6;
+  width: min(100%, 48dvh);
+  overflow: hidden;
+  border: var(--play-step) solid var(--play-outline);
+  border-radius: var(--r-lg);
+  box-sizing: border-box;
+}
+.level-map .course-bar .course-path {
+  min-width: 0;
+}
+.level-map .map-resume,
+:root .level-map .map-hero .map-continue {
+  color: var(--play-on-key, white);
+  background: var(--play-key);
+  font-family: var(--sans);
+  border: var(--play-step) solid var(--play-outline);
+  border-radius: var(--play-curve);
+  box-shadow: var(--play-shadow);
+  cursor: pointer;
+}
+.level-map .map-resume {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding-inline: var(--sp-5);
+  font-size: 0.9rem;
+  font-weight: 750;
+  gap: var(--sp-3);
+  margin-inline-start: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.level-map .map-hero .map-continue b {
+  font-weight: 700;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.level-map .map-hero .map-continue span {
+  opacity: 1;
+}
+.level-map .map-resume:active,
+:root .level-map .map-hero .map-continue:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.level-map .map-tree .map-node.is-next .map-pad {
+  animation: none;
+  background: var(--status);
+  box-shadow: 0 0 0 2px var(--status);
+  color: var(--paper);
+}
+.level-map .map-node.is-next .map-pad:empty:before {
+  content: '';
+  margin-left: var(--sp-1);
+  border-block: 4px solid transparent;
+  border-inline-start: 6px solid currentColor;
+}
+[data-theme='cartoon'] .level-map .map-chapter > header .chapter-index {
+  background: var(--play-gold);
+  color: var(--play-on-gold);
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 2px var(--ink);
+}
+[data-theme='night'] .level-map {
+  background:
+    radial-gradient(var(--play-dot) 1px, transparent 1.4px) center / 22px 22px,
+    var(--canvas);
+}
+:is([data-theme='night'], [data-theme='paper']) .level-map .map-node.is-next {
+  background: var(--play-mint);
+  border-color: var(--status);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--status) 18%, transparent);
+}
+:is([data-theme='night'], [data-theme='paper']) .level-map .map-node.is-locked {
+  background: color-mix(in srgb, var(--paper) 58%, var(--canvas));
+}
+.level-drawer.level-picker .drawer-levels .map-node.drawer-level.is-here {
+  border-color: var(--status);
+  background: var(--picker-current);
+  box-shadow: inset 4px 0 var(--status);
+}
+.level-drawer.level-picker .drawer-levels .map-node.drawer-level.is-here > svg:last-child {
+  color: var(--status);
+  fill: currentColor;
+}
+.level-drawer.level-picker .drawer-levels .map-node.drawer-level.is-needed {
+  border-color: var(--accent-ink);
+  background: var(--picker-key);
+}
+.level-picker .drawer-levels .map-node.drawer-level.is-asked {
+  border-color: var(--fail);
+}
+.ph-sheet.course-sheet .chapter-option {
+  min-height: 56px;
+}
+.ph-sheet.course-sheet .course-series button,
+.ph-sheet.course-sheet .chapter-option {
+  font-family: var(--sans);
+}
+.course-directory .chapter-option > span:first-of-type {
+  gap: 0;
+}
+.course-directory .chapter-option > span:first-of-type b {
+  font-size: 1rem;
+}
+@media (max-width: 360px) {
+  .level-map .map-resume {
+    padding-inline: var(--sp-4);
+  }
+  .level-map .course-path > svg:first-child,
+  .course-directory .chapter-option > svg:last-child {
+    display: none;
+  }
+}
+
+/* A short window needs the title beside the scene, with enough room for either language. */
+@media (min-width: 761px) and (max-height: 640px) {
+  .level-map:not(.is-stacked) .map-hero-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 38%;
+    gap: var(--sp-5);
+  }
+  .level-map:not(.is-stacked) .map-hero-heading :is(.map-scene, .map-hero-art) {
+    grid-area: 1 / 2;
+    width: 100%;
+    min-width: 0;
+  }
+  .level-map:not(.is-stacked) .map-hero-title {
+    grid-area: 1 / 1;
+    overflow-wrap: anywhere;
+  }
+  .level-map:not(.is-stacked) .map-hero-title:only-child { grid-column: 1/-1; }
+  .level-map:not(.is-stacked) .map-hero-title h1 {
+    font-size: clamp(1.4rem, 2.6vw, 2.25rem);
+  }
+}

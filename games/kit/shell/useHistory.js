@@ -1,3 +1,4 @@
+import { cue } from './sound.js'
 import { useEffect, useReducer, useRef } from 'react'
 
 const DEPTH = 50
@@ -37,7 +38,7 @@ export function useHistory(work, onChange, scope = null, merge = MERGE_MS) {
       const automatic = adjustment?.from === current.serialized && adjustment?.to === serialized
       if (!automatic) {
         const now = Date.now()
-        if (current.separate || now - current.at > merge) current.past = [...current.past.slice(1 - DEPTH), current.work]
+        if (!merge || current.separate || now - current.at > merge) current.past = [...current.past.slice(1 - DEPTH), current.work]
         current.future = []
         current.at = current.separate ? 0 : now
         current.separate = false
@@ -51,6 +52,7 @@ export function useHistory(work, onChange, scope = null, merge = MERGE_MS) {
   const step = (from, to) => {
     const current = state.current
     if (current.scope !== scope || !current[from].length) return
+    cue('undo')
     const target = current[from].at(-1)
     current[from] = current[from].slice(0, -1)
     current[to] = [...current[to], current.work]

@@ -1,13 +1,10 @@
-# Localize content
+# 翻译 · 保持同一题的推理条件
 
-Write the locale named in the scope. Follow a field's message key to the locale files in the same course or package.
-Each locale file maps message keys directly to text. Read the field in context, including its level, what the player
-has already learned, and any terms it links. Existing locale entries can help establish intent and terminology.
+本次只处理指定的目标语言。先核对附带的范围、`./inspect`、`./vocabulary.json`、原语言内容及术语表。语言缺失或范围不明确时报告缺口，保留原文。设计依据见[语言规范](../../../design/engine-localization.md)。
 
-Use `text.set` with a field location and one locale, for example
-`{ "op": "text.set", "level": "start", "path": "title", "lang": "fr", "value": "Départ" }`.
-Use `in: "game"`, `in: "glossary"` or `in: "parts"` in place of `level` to address those fields. Applying a
-translation edit updates the corresponding locale file.
-Reference tags should name the relevant level, part or entry that the player can access at that point.
+1. 分清作品覆盖、包原文和公共界面。按概念与使用场景建立译名对照，避免同名元件产生两种解释。优先翻译目标、约束、反馈和恢复操作。
+2. 保留输入、公式、占位符、链接目标、标记、标识符和键。特别复核否定、数量、方向、先后、端点和初始条件。用译文独立推导第一拍与一个边界反例。
+3. 让短按钮保持可辨，提示逐层透露，术语在同一学习时刻出现。检查长词、换行、单位、替代文字和读屏顺序。实机不可用时注明待测。
+4. 仅使用附带命令。通过 `./op list` 查操作，工作目录内写单语言变更集。`./op --file translate.json --dry-run` 检查只触及目标语言，确认后写入。包层两次均指定 `--layer <包名>`。
 
-Preview the changeset, run the content checks and review the missing fields reported by `./gate --scope <locale>`.
+运行 `./check` 和 `./gate --scope <语言代码>`，将占位符替换为实际语言。按已翻、缺译、来源歧义和待实机验证报告。缺译可能只形成报告，主队列也不会等翻译完成。不能据此宣称该语言可发行。

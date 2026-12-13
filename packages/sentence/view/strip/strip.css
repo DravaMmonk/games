@@ -68,6 +68,7 @@
   border: 1px solid var(--line); border-radius: var(--r-md); color: var(--ink); background: var(--canvas);
   font: var(--sent-fs)/1.35 var(--sans); text-align: left; word-break: keep-all; overflow-wrap: break-word;
 }
+.ks-pick-sentence > .lucide-pencil { flex: none; margin-inline-start: 5px; }
 .ks-pick-sentence.is-empty {
   border: 1px dashed var(--rule); color: var(--muted); background: transparent; font-family: var(--sans); font-size: calc(var(--sent-fs) - 1.5px);
 }

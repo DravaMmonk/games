@@ -6,7 +6,8 @@
         "editor": "circuit",
         "judge": "cases",
         "resources": "gates",
-        "target": "shown",
+        "target": "hidden",
+        "previewCase": true,
         "tileSettings": "hidden",
         "taskBoard": [
           "title",
@@ -21,6 +22,7 @@
         "editor": "circuit",
         "judge": "once",
         "resources": "proof",
+        "previewCase": true,
         "results": "hidden",
         "output": "target",
         "tileSettings": "hidden",

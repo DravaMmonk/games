@@ -1,3 +1,6 @@
+import { MonitorStepper } from 'kernel/view'
+import { cue, partActivity } from 'kernel/view'
+import { wireEdges } from '../core/wire-source.js'
 import { T as catalogText } from 'kernel/words'
 import { settingsOf } from "../core/parts.js"
 import { defaultOf, shows } from "../core/parts/define.js"
@@ -9,15 +12,15 @@ import { portNotes } from "../core/board/card-ports.js"
 import { traySize } from "../core/board/card-size.js"
 import { fixedTray } from '../core/course.js'
 import { trayDisplay, trayGroups } from "../core/trays.js"
-import { useSetting } from 'kernel/view'
 
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useWideTextCards } from './board/useWideTextCards.js'
 import { blockPreset, blocksOf, createBlock, editBlock, withNewSlots, phoneBlockBoard, blockOfPart } from "../core/board/blocks.js"
 import CanvasEditor from "./board/CanvasEditor.jsx"
 import Notice from "./board/Notice.jsx"
+import PartSelection from "./board/PartSelection.jsx"
 import Palette from "./board/Palette.jsx"
-import BoardLabel from './board/BoardLabel.jsx'
+import PartSlot, { PartsList } from './board/PartSlot.jsx'
 import PartActions from "./board/PartActions.jsx"
 import SlotBoard from "./board/SlotBoard.jsx"
 import Tray from "./board/Tray.jsx"
@@ -27,7 +30,6 @@ import { frameId, frameTree, isOpenRegion, regionsOf } from "../core/board/regio
 import { lockedCards } from "../core/board/presets.js"
 import { useSlotEditing } from "./board/useSlotEditing.js"
 import { useCircuitEdits } from "./board/useCircuitEdits.js"
-import Glyph from "./board/Glyph.jsx"
 import { InsideBoard, PackedDetail, insideOf } from "./board/Inside.jsx"
 import PartDetailSheet from './board/PartDetailSheet.jsx'
 import { WORDS } from './words.js'
@@ -35,9 +37,9 @@ import { WORDS } from './words.js'
 import { L } from "kernel/view"
 import { tr } from 'kernel/words'
 
-import { PhonePage, Text } from 'kernel/view'
+import { PhonePage } from 'kernel/view'
 
-import { RunDock } from 'kernel/view'
+import { Dock, RunDock } from 'kernel/view'
 
 import { Markup, Sheet } from 'kernel/view'
 
@@ -103,7 +105,7 @@ export function useLevelBoard(screen, { open, fresh, clearable }) {
  *             a part…); onFail?(run) when a stepped run stops short; guard?() → true when a run may not start yet
  *   at        the test a level opens on
  */
-export function useLevelRun(screen, board, { tests, steps = null, judge = null, hidden = null, result, signature, onSolve, onFail, guard, at: first }) {
+export function useLevelRun(screen, board, { tests, prepare, steps = null, judge = null, hidden = null, result, signature, onSolve, onFail, guard, at: first }) {
   const [at, setAt] = useState(null)
   const history = useRunHistory(screen, board.circuit, signature)
   const revision = useMemo(() => ({ version: board.version, signature }), [board.version, signature])
@@ -112,15 +114,16 @@ export function useLevelRun(screen, board, { tests, steps = null, judge = null, 
     return found < 0 ? first ?? 0 : found
   }
   const solve = (s) => (onSolve ? onSolve(s) : screen.solve(s))
-  const hiddenFails = hidden?.failed ?? 0
+  const hiddenFails = () => hidden?.failed ?? 0
   const missed = (n) => (n ? hidden.words.failed(n) : '')
   const playback = usePlayback({
+    prepare,
     count: tests.length,
     stepsOf: (k) => (steps ? steps.of(k) : []),
     check: (k) => steps?.check(k) ?? '',
-    final: () => steps?.final || missed(hiddenFails),
+    final: () => steps?.final || missed(hiddenFails()),
     onSolve: () => solve(result?.()),
-    onFail,
+    onFail: last => { cue('miss'); onFail?.(last) },
     onTest: (k, restored) => { if (!restored || first === undefined) setAt(k) },
     board: revision,
     kept: steps ? history.lastRun : undefined,
@@ -128,11 +131,11 @@ export function useLevelRun(screen, board, { tests, steps = null, judge = null, 
   })
   const judged = () => {
     const v = judge()
-    return { ...v, hiddenFailed: v.pass ? hiddenFails : 0 }
+    return { ...v, hiddenFailed: v.pass ? hiddenFails() : 0 }
   }
   const { verdict, check, reset } = useCheckOnce(steps ? {} : history, judged, (v) => {
     if (v.pass && !v.hiddenFailed) solve(result?.())
-    else if (!v.pass) setAt(failureAt(v))
+    else { cue('miss'); if (!v.pass) setAt(failureAt(v)) }
   })
   // A change to what the board computes drops the verdict on it.
   const previous = useRef(revision)
@@ -149,7 +152,7 @@ export function useLevelRun(screen, board, { tests, steps = null, judge = null, 
   const live = Boolean(playback.run && !playback.run.over)
   const shownAt = Math.min(at ?? first ?? failureAt(verdict), tests.length - 1)
   const failedHidden = steps
-    ? (playback.run?.final && !steps.final ? hiddenFails : 0)
+    ? (playback.run?.final && !steps.final ? hiddenFails() : 0)
     : verdict?.hiddenFailed ?? 0
   return {
     tests,
@@ -214,7 +217,6 @@ const nothing = { values: new Map(), errors: new Map() }
  *   aboveDock        content above the desktop run controls
  *   above           on a phone, over the board
  *   below           on a phone, under the board (what a run shows as it goes, the level's own panels)
- *   follow          on a phone, { began, key }: while a run shows under the board, the page keeps to its bottom
  *   describe(node, ctx), sheet(node, ctx)   a card's detail content: description and body (default: card.body)
  *   details         offer the same detail sheet from desktop card headers
  *   addSheet?({ at, region, place, close })   the sheet for an empty slot (default: the parts, each with what it does)
@@ -226,7 +228,7 @@ const nothing = { values: new Map(), errors: new Map() }
  *   tabs            false: the tests are picked in the results, not in tabs
  *   scope           names the board for undo (a level's stage; default the level)
  */
-export default function CircuitLevel({ screen, board, run, stages = null, parts, trayNames, trayControl, trayActions = [], trayParts, trayPanel = null, defined = null, items = [], folded = [], types, create, defaults = () => ({}), view = nothing, card: faces = {}, canvas = {}, brief, taskNav, results, resultsFitRef, resultsTitle, resultsAside, aboveDock, above, below, follow, describe, sheet, terminalDetail, terminalTitle, details = false, addSheet, packed, words, meta, pad, tabs = true, tileSettings = true, scope, className = '', rootRef, onCardOrder }) {
+export default function CircuitLevel({ screen, board, run, stages = null, parts, trayNames, trayControl, trayActions = [], trayParts, trayPanel = null, defined = null, items = [], folded = [], types, create, defaults = () => ({}), view = nothing, card: faces = {}, canvas = {}, brief, taskNav, results, resultsFitRef, resultsTitle, resultsAside, aboveDock, above, below, describe, sheet, terminalDetail, terminalTitle, details = false, addSheet, packed, words, meta, pad, keypad, tabs = true, tileSettings = true, scope, className = '', rootRef, onCardOrder }) {
   const { game, level, phone } = screen
   const stored = board.circuit
   const ownRoot = useRef(null)
@@ -313,16 +315,27 @@ export default function CircuitLevel({ screen, board, run, stages = null, parts,
   const into = isOpenRegion(circuit, parts, target) ? target : null
   // The card a tray click just made: the canvas sets it in the first room along the rows (an undone removal is not one).
   const [placing, setPlacing] = useState(null)
-  const add = (type) => {
-    const made = make(circuit, type, { region: into })
-    if (made.id) setPlacing({ id: made.id })
+  const add = (type, drop) => {
+    const made = make(circuit, type, { region: drop ? drop.region : into })
+    if (made.id) setPlacing({ id: made.id, drop })
     change(withNewSlots(made.graph, parts))
   }
   const protectedIds = lockedCards(circuit)
   const onClear = circuit.nodes.some((n) => canRemoveCard(parts, n, protectedIds)) || board.clearable?.(circuit) ? board.clear : null
 
-  const dock = pad !== undefined ? pad : <RunDock meta={meta} {...run.dock(words ?? { go: L(WORDS.run), done: L(WORDS.passed) })} />
-  const testTabs = tabs && <TestTabs tests={run.tests} states={run.states} index={run.at} first={run.first} onSelect={run.select} phone={phone} />
+  const locked = Boolean(run.run && !run.run.over)
+  const activity = partActivity(wireEdges(circuit.wires), {
+    running: locked,
+    active: lit,
+    passed: run.passed,
+    errorAt: (id) => (settingError?.stored === stored && settingError.id === id) ||
+      ((locked || run.over) && (view?.errors?.has?.(id) || (id === lit && (step?.error || step?.value?.error)))),
+  })
+  const Controls = keypad ? Dock : RunDock
+  const dock = pad !== undefined ? pad : <Controls pad={keypad} meta={meta} {...run.dock(words ?? { go: L(WORDS.run), done: L(WORDS.passed) })} />
+  const testTabs = tabs ? <TestTabs tests={run.tests} states={run.states} index={run.at} first={run.first} onSelect={run.select} phone={phone} />
+    : results && run.tests.length > 1 && <MonitorStepper count={run.tests.length} current={run.at}
+      choose={run.select} disabled={locked} previous={L({zh:'上一组',en:'Previous case'})} next={L({zh:'下一组',en:'Next case'})} />
 
   if (phone) {
     const cards = (trayNames === undefined && game.course ? fixedTray(game.course, source) : types ?? [])
@@ -331,6 +344,7 @@ export default function CircuitLevel({ screen, board, run, stages = null, parts,
     const phoneCard = {
       ...card,
       nodeClass: playbackClass(card.nodeClass),
+      activity,
       tileExtra: (node, ...args) => (tileSettings || isDefined(node) ? card.tileExtra?.(node, ...args) : undefined),
     }
     const needsSetting = (node) => {
@@ -343,36 +357,43 @@ export default function CircuitLevel({ screen, board, run, stages = null, parts,
     }
     // A card is editable when a setting it shows is the player's to change: not fixed, and a choice among more than one.
     const choosesOne = (setting) => setting.control === 'select' || setting.control === 'buttons' || (setting.control === 'list' && setting.single)
-    const editable = (node) => {
+    const configuration = (node) => {
       const def = defined?.of(node.type)
-      if (!def) return Boolean(card.configurable?.(node, ctx))
-      return visibleSettings(def, node.params ?? {}, defined, node, ctx).some(([setting]) => {
+      if (!def) return card.configurable?.(node, ctx) ? {} : null
+      const settings = visibleSettings(def, node.params ?? {}, defined, node, ctx).filter(([setting]) => {
         if (setting.fixed || isFixed(node, setting.key)) return false
         if (!choosesOne(setting) || !setting.options) return true
         const allowed = defined.allowed?.(def.type, setting.key)
         return setting.options.filter((option) => option.value !== undefined && (!allowed || allowed.includes(option.value))).length > 1
       })
+      if (!settings.length) return null
+      // A configured input is public even if this level hides results until submission.
+      const summary = defined.controls?.summary?.(settings.map(([setting]) => ({
+        setting, value: node.params?.[setting.key] ?? defaultOf(setting),
+      })))
+      return { summary, idle: ctx.view?.idle }
     }
     return (
-      <PhoneLevel {...{ blocks: blockView, editable, screen, board: displayedBoard, parts, ctx, card: phoneCard, needsSetting, inside, all, shown: items, foldedPanel, trayItems, terminalBody, terminalTitle, trayFolded: display.folded, trayControl, types, make, describeOf, sheet: detailOf, addSheet, size, above, below, follow, results: (resultsTitle || resultsAside) && results ? <><header className="wb-pane-head"><span>{resultsTitle}</span>{resultsAside}</header>{results}</> : results, onClear, root, history, className, onCardOrder }} brief={brief} taskNav={taskNav} tests={testTabs} dock={dock} />
+      <PhoneLevel key={level.id + "/" + (board.key ?? "")} {...{ locked, blocks: blockView, configuration, screen, board: displayedBoard, parts, ctx, card: phoneCard, needsSetting, inside, all, shown: items, foldedPanel, trayItems, terminalBody, terminalTitle, trayFolded: display.folded, trayControl, types, make, describeOf, sheet: detailOf, addSheet, size, above, below, results: (resultsTitle || resultsAside) && results ? <><header className="wb-pane-head"><span>{resultsTitle}</span>{resultsAside}</header>{results}</> : results, onClear, root, history, className, onCardOrder }} brief={brief} taskNav={taskNav} tests={testTabs} dock={dock} />
     )
   }
   const detailNode = circuit.nodes.find((node) => node.id === detail)
   return <>
-    <Workbench
+    <Workbench bottomTools
       rootRef={root}
       className={`cl-level ${className}`}
       brief={brief}
       taskNav={taskNav}
-      tools={(trayControl || trayItems.length > 0 || all.length > 0 || edit) && <>{(trayControl || trayItems.length > 0 || all.length > 0) && <Palette compact start={trayControl} items={trayItems} folded={display.folded} onAdd={add} panel={foldedPanel} />}<PickMark at="adds" scope="level" label={catalogText("带来的元件")} /></>}
+      tools={(trayControl || trayItems.length > 0 || all.length > 0 || edit) && <>{(trayControl || trayItems.length > 0 || all.length > 0) && <Palette locked={locked} compact start={trayControl} items={trayItems} folded={display.folded} onAdd={add} panel={foldedPanel} />}<PickMark at="adds" scope="level" label={catalogText("带来的元件")} /></>}
       stage={
         <div className="cl-stage">
-          <div className="cl-board">
+          <div className="cl-board" inert={locked}>
             <CanvasEditor
               blocks={blockView}
               key={`${level.id}:${board.key ?? ''}`}
               history={history}
               graph={circuit}
+              activity={activity}
               onCardOrder={onCardOrder}
               onChange={change}
               parts={parts}
@@ -387,7 +408,10 @@ export default function CircuitLevel({ screen, board, run, stages = null, parts,
               {...portNotes(card, ctx)}
               onTarget={setTarget}
               placing={placing}
-              inspect={(node) => (details || isDefined(node) || !isPart(parts, node) || isPacked(node, top)) ? () => setDetail(node.id) : null}
+              onTrayDrop={add}
+              vacant={all.length ? at => <PartSlot items={trayItems} folded={display.folded} panel={foldedPanel}
+                vacancy={at} place={type=>add(type, {at,region:null})} /> : null}
+              inspect={(node) => (details || isDefined(node) || !isPart(parts, node) || isPacked(node, top) || describe) ? () => setDetail(node.id) : null}
               onClear={onClear}
               types={types}
             />
@@ -421,10 +445,10 @@ function blockActions(circuit, parts, change) {
   }
 }
 
-// The level on a phone: the shared slot board, the tests pinned at the top, the results below the board, the tray and the run
+// The level on a phone: the shared free-placement field, a pinned test monitor, tray and run
 // bar; a sheet for a card (what it is, its settings and value, the board inside a packed part, move and delete) and
-// for an empty slot.
-function PhoneLevel({ blocks, editable, screen, board, parts: givenParts, ctx, card, needsSetting, inside, all, shown, foldedPanel, trayItems, trayFolded, trayControl, terminalBody, terminalTitle, types, make, describeOf, sheet: sheetBody, addSheet, size, above, below, follow, results, onClear, root, history, className, brief, taskNav, tests, dock, onCardOrder }) {
+// for an open spot.
+function PhoneLevel({ locked, blocks, configuration, screen, board, parts: givenParts, ctx, card, needsSetting, inside, all, shown, foldedPanel, trayItems, trayFolded, trayControl, terminalBody, terminalTitle, types, make, describeOf, sheet: sheetBody, addSheet, size, above, below, results, onClear, root, history, className, brief, taskNav, tests, dock, onCardOrder }) {
   const { circuit: sourceCircuit, change } = board
   const boardRef = useRef(null)
   const availableWidth = useElementSize(boardRef)?.width || Infinity
@@ -432,40 +456,23 @@ function PhoneLevel({ blocks, editable, screen, board, parts: givenParts, ctx, c
   const geometry = { ...givenParts, availableWidth, traySize: size }
   const parts = { ...geometry, wideTextCards }
   const circuit = useMemo(() => phoneBlockBoard(withNewSlots(sourceCircuit, geometry), parts), [sourceCircuit, geometry, parts])
-  const [manualBlocks] = useSetting('manualBlocks')
-  const canMove = (id) => manualBlocks || !blockOfPart(circuit,id)?.startsWith('course:')
-  const [sheet, setSheet] = useState(null) // { node } or { slot, region }
+  const [sheet, setSheet] = useState(null) // { node } or { region, point }
   const [partitionHint, setPartitionHint] = useState(null)
   const scroller = useRef(null)
   const editing = useSlotEditing({
     graph: circuit,
-    canMove,
+    locked,
     onChange: change,
     parts,
-    create: (graph, type, at, region) => make(graph, type, { slot: at, region }),
+    create: (graph, type, region) => make(graph, type, { region }),
     label: parts.label,
     openNode: (id) => setSheet({ node: id }),
-    openSlot: (at, region) => all.length > 0 && setSheet({ slot: at, region }),
+    openSlot: (region, point) => all.length > 0 && setSheet({ region, point }),
     root,
     scroller,
     history,
   })
   useLayoutEffect(() => { onCardOrder?.(editing.order) }, [onCardOrder, editing.order])
-  // While a run shows under the board, the page sits at its bottom (no scrolling to watch), until the player scrolls away.
-  const pinned = useRef(false)
-  const was = useRef(false)
-  useLayoutEffect(() => {
-    const el = scroller.current
-    if (!el || !follow) return
-    if (!follow.began) { pinned.current = false; return }
-    if (!was.current) pinned.current = true
-    if (pinned.current) el.scrollTop = el.scrollHeight
-  }, [follow?.began, follow?.key])
-  useLayoutEffect(() => { was.current = Boolean(follow?.began) })
-  const onScroll = () => {
-    const el = scroller.current
-    if (follow?.began && el) pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 4
-  }
   const close = () => setSheet(null)
   const node = sheet?.node && circuit.nodes.find((n) => n.id === sheet.node)
   const role = node && parts.role(node)
@@ -476,7 +483,7 @@ function PhoneLevel({ blocks, editable, screen, board, parts: givenParts, ctx, c
   const body = node && sheetBody(node, ctx)
   const terminal = node && role !== 'part' && terminalBody(node, circuit, close)
   let resize
-  if (node && canMove(node.id) && regionsOf(parts, node).length) {
+  if (node && regionsOf(parts, node).length) {
     const { cols, span } = placement(circuit, parts, node.in ?? null)
     const width = span.get(node.id)?.[0]
     if (width && cols > 1) {
@@ -487,15 +494,24 @@ function PhoneLevel({ blocks, editable, screen, board, parts: givenParts, ctx, c
       }
     }
   }
-  const place = (type) => { editing.place(type, sheet.slot, sheet.region); close() }
+  const place = (type) => { editing.place(type, sheet.region, sheet.point); close() }
+  // Do not let a previous placement or wiring prompt crowd the verification result.
+  const onShowResults = () => {
+    editing.say(null)
+    editing.unpick()
+  }
+  const feedback = <>
+    {editing.selection && <PartSelection {...editing.selection} />}
+    <Notice editing={editing} prompt={partitionHint} />
+  </>
   return (
-    <PhonePage rootRef={root} scrollRef={scroller} onScroll={follow ? onScroll : undefined} className={`cl-phone ${className}`} brief={brief} taskNav={taskNav} tests={tests} tools={<Tray start={trayControl} items={trayItems} folded={trayFolded} onPick={editing.placeFirstFree} panel={foldedPanel} />} results={results} dock={dock}>
+    <PhonePage onShowResults={onShowResults} feedback={feedback} rootRef={root} scrollRef={scroller} className={`cl-phone ${className}`} brief={brief} taskNav={taskNav} tests={tests} tools={(trayControl || trayItems.length || trayFolded?.length) ? <Tray locked={locked} start={trayControl} items={trayItems} folded={trayFolded} onPick={type => editing.place(type)} panel={foldedPanel} /> : null} results={results} dock={dock}>
       {above}
       <SlotBoard
         boardRef={boardRef}
+        direct={!all.length && !circuit.nodes.some(node => isPart(parts, node))}
         blocks={{ ...blocks, ...blockActions(circuit, parts, change) }}
         onPartitionHint={setPartitionHint}
-        canMove={canMove}
         graph={circuit}
         parts={parts}
         nameOf={editing.nameOf}
@@ -503,26 +519,30 @@ function PhoneLevel({ blocks, editable, screen, board, parts: givenParts, ctx, c
         tileExtra={card.tileExtra && ((n) => card.tileExtra(n, ctx))}
         sinkBody={(n) => (card.sinkBody ?? card.body)?.(n, ctx)}
         sinkClass={card.sinkClass && ((n) => card.sinkClass(n, ctx))}
+        activity={card.activity}
         nodeClass={card.nodeClass && ((n) => card.nodeClass(n, ctx))}
         regionLabel={card.phoneRegionLabel}
         needsSetting={needsSetting}
-        editable={editable}
+        configuration={configuration}
         {...portNotes(card, ctx)}
+        locked={locked}
+        cancel={editing.unpick}
+        order={editing.order}
         picking={editing.picking}
         moving={editing.moving}
         canLand={editing.canLand}
         onPort={editing.onPort}
         onNode={editing.onNode}
         onSlot={editing.onSlot}
+        onNudge={editing.nudge}
         history={editing.history}
         onClear={onClear}
         onChange={change}
         types={types}
       />
       {below}
-      <Notice editing={editing} prompt={partitionHint} />
       {node && (desc || body || terminal || packedHere || removable || resize) && (
-        <PartDetailSheet parts={parts} node={node} title={(role !== 'part' && terminalTitle?.(node)) || editing.nameOf(node)} onClose={close} footer={(packedHere || role === 'part' || removable) && <PartActions resize={resize} onEdit={edit ? () => { close(); edit() } : null} onMove={role === 'part' && canMove(node.id) ? () => { editing.startMove(node.id); close() } : null} onRemove={removable ? () => { editing.remove(node.id); close() } : null} />}>
+        <PartDetailSheet parts={parts} node={node} title={(role !== 'part' && terminalTitle?.(node)) || editing.nameOf(node)} onClose={close} footer={(packedHere || role === 'part' || removable) && <PartActions resize={resize} onEdit={edit ? () => { close(); edit() } : null} onMove={role === 'part' ? () => { editing.startMove(node.id); close() } : null} onRemove={removable ? () => { editing.remove(node.id); close() } : null} />}>
           <div className="cl-sheet">
             {desc}
             {body}
@@ -531,16 +551,9 @@ function PhoneLevel({ blocks, editable, screen, board, parts: givenParts, ctx, c
           </div>
         </PartDetailSheet>
       )}
-      {sheet?.slot !== undefined && (addSheet ? addSheet({ at: sheet.slot, region: sheet.region, place, close }) : (
-        <Sheet title={tr('放在这一格')} onClose={close}>
-          {foldedPanel ? foldedPanel(place, shown) : <div className="cl-add">
-            {all.map((item) => (
-              <button key={item.type} type="button" data-family={item.family} className={item.packed ? 'is-packed' : ''} onClick={() => place(item.type)}>
-                <b>{item.icon && <i className="family-chip"><Glyph icon={item.icon} size={12} /></i>}<BoardLabel label={L(item.label)} />{item.fresh && <em className="pb-new">{tr('新')}</em>}</b>
-                {item.desc && <Text as="small" text={item.desc} />}
-              </button>
-            ))}
-          </div>}
+      {sheet?.point && (addSheet ? addSheet({ at: sheet.point, region: sheet.region, place, close }) : (
+        <Sheet title={L({ zh: '全部元件', en: 'All parts' })} className="cell-catalog" onClose={close}>
+          <PartsList all={all} visible={shown} add={place} panel={foldedPanel}/>
         </Sheet>
       ))}
     </PhonePage>

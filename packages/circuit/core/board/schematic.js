@@ -2,16 +2,9 @@ import { splitSource } from "../wire-source.js"
 import { layoutOrder } from "./layout.js"
 import { frameId, frameTree, regionAddress, regionsOf } from "./regions.js"
 
-// A board set out to be read, not edited (Schematic.jsx): each scope (the board itself, or a frame's region:
-// frames.js) is rows from top to bottom, every part below everything it reads, the board's sources its first row and
-// its sinks its last. A wire that runs past whole rows gets a via in each row it passes, so it is drawn between the
-// parts there and never across one; the wires of one output share their vias.
-//
-//   schematic(graph, parts) → { rows(scope) → [[{ id } | { via }]], paths: [{ wire, vias: [via], back }] }
-//
-// `scope` is null for the board, '<frame>/<region>' for a region. A path's vias are in the order the wire meets them;
-// `back` marks a wire that runs upward (a loop through a part that holds its value), which has none.
-
+// Read-only chips share the same direct leads as the editable board.
+// Order each scope from sources through its parts to the sinks. Leads
+// crossing a row do not occupy extra columns.
 const mean = (values) => values.reduce((a, b) => a + b, 0) / values.length
 
 export function schematic(graph, parts) {
@@ -64,36 +57,21 @@ export function schematic(graph, parts) {
     return made
   }
 
-  const paths = graph.wires.map((wire, k) => {
-    const vias = []
-    let back = false
-    for (const { scope, a, b } of legs[k]) {
-      const { rows, rowOf, links } = plan(scope)
-      const [from, to] = [a === undefined ? -1 : rowOf.get(a), b === undefined ? rows.length : rowOf.get(b)]
-      if (to <= from) back = true
-      const run = a === undefined ? [] : [a]
-      for (let r = from + 1; r < to; r++) {
-        const via = `${scope ?? ''}|${wire.from}|${r}`
-        if (!rows[r].some((item) => item.via === via)) rows[r].push({ via })
-        vias.push(via)
-        run.push(via)
-      }
-      if (b !== undefined && to > from) run.push(b)
-      for (let i = 1; i < run.length; i++) links.push([run[i - 1], run[i]])
-    }
-    return { wire, vias, back }
-  })
+  for (const { scope, a, b } of legs.flat()) {
+    if (a === undefined || b === undefined) continue
+    const { rowOf, links } = plan(scope)
+    if (rowOf.get(a) < rowOf.get(b)) links.push([a, b])
+  }
 
   // Fewer crossings: each row in the order of what it is wired to in the row above, then below, then above again.
   for (const { rows, links } of plans.values()) {
-    const key = (item) => item.via ?? item.id
     const at = new Map()
-    const place = (row) => row.forEach((item, k) => at.set(key(item), (k + 0.5) / row.length))
+    const place = (row) => row.forEach((item, k) => at.set(item.id, (k + 0.5) / row.length))
     rows.forEach(place)
     const settle = (row, side) => {
       const want = new Map(row.map((item) => {
-        const near = links.filter((l) => l[side] === key(item)).map((l) => at.get(l[1 - side]))
-        return [item, near.length ? mean(near) : at.get(key(item))]
+        const near = links.filter((l) => l[side] === item.id).map((l) => at.get(l[1 - side]))
+        return [item, near.length ? mean(near) : at.get(item.id)]
       }))
       row.sort((p, q) => want.get(p) - want.get(q))
       place(row)
@@ -103,5 +81,5 @@ export function schematic(graph, parts) {
     for (let k = 1; k < rows.length; k++) settle(rows[k], 1)
   }
 
-  return { rows: (scope = null) => plan(scope).rows, paths }
+  return { rows: (scope = null) => plan(scope).rows }
 }

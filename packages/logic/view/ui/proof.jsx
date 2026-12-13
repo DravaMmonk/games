@@ -5,6 +5,8 @@
 // sentences: its sentences are built in the language of the level's own (choices.js), its choices worked out by the
 // domain's resources on the test on view.
 import { T } from 'kernel/words'
+import { L } from 'kernel/view'
+import { CIRCUIT_WORDS } from 'circuit/view'
 import { TreeButton } from 'sentence/view'
 import { parse, replaceAtoms } from '../../core/formula.js'
 import { choicesOf } from '../../core/choices.js'
@@ -45,10 +47,20 @@ export const proofScreen = {
       return <OccurrenceChoice {...props} value={selected} fixed={fixed} text={proofMarkedTextOf(task, test)} />
     }
     return {
+      // Use the same substitution as the picker. No proof has to run to show a chosen sentence.
+      summary: fields => {
+        const sentences = fields.filter(({ setting, value }) => setting.control === 'tree' && (!setting.optional || value))
+        if (!sentences.length) return null
+        return <span className="formula-row pb-sentences">
+          {sentences.map(({ setting, value }) => value
+            ? <Formula key={setting.key} text={build.text(value)} />
+            : <span key={setting.key}>{L(CIRCUIT_WORDS.notConfigured)}</span>)}
+        </span>
+      },
       select: occurrences,
       list: occurrences,
-      tree: ({ setting, value, onChange, readOnly, id }) => (
-        <TreeButton value={value ?? ''} onChange={onChange} build={build} title={setting.label ?? setting.key}
+      tree: ({ setting, value, onChange, readOnly, roomy, id }) => (
+        <TreeButton showEdit={!roomy} value={value ?? ''} onChange={onChange} build={build} title={setting.label ?? setting.key}
           placeholder={setting.optional ? '—' : T('拼一句')} scope={id} disabled={readOnly} clearable={Boolean(setting.optional)} />
       ),
     }

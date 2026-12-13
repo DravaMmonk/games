@@ -30,10 +30,5 @@ export function AppleChannels({ ctx }) {
 }
 
 export function AppleDecision({ ctx }) {
-  return (
-    <div className="bk-stack">
-      {ctx.revealed && !ctx.pass && <p className="apple-feedback" role="status">{tr('再比较一下：看 R 在这只苹果的三个通道之和中占多少，再改变光照试试。')}</p>}
-      <button type="button" className="bk-btn is-primary" disabled={ctx.values.pick === null} onClick={ctx.check}>{tr('检查选择')}</button>
-    </div>
-  )
+  return ctx.revealed && !ctx.pass ? <p className="apple-feedback" role="status">{tr('再比较一下：看 R 在这只苹果的三个通道之和中占多少，再改变光照试试。')}</p> : null
 }

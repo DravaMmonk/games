@@ -1,0 +1,39 @@
+/* Only the parts scroll. The spare slot and the action stay in reach, and
+   the edge fades show which way a player can swipe. */
+.assembly-tray-scroll {
+  --fade-l: 0px;
+  --fade-r: 0px;
+  overscroll-behavior-inline: contain;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--fade-l),
+    black calc(100% - var(--fade-r)),
+    transparent
+  );
+}
+.assembly-tray-scroll.more-left {
+  --fade-l: 14px;
+}
+.assembly-tray-scroll.more-right {
+  --fade-r: 14px;
+}
+.cl-level .wb-toolbar .palette > .palette-track {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  gap: inherit;
+  min-width: 0;
+  padding: 3px 2px 5px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+}
+.cl-level .wb-toolbar .palette > .palette-track > * {
+  flex: none;
+  scroll-snap-align: start;
+  scroll-margin-inline: 12px;
+}
+.cl-level .wb-toolbar .palette > .palette-track:empty {
+  display: none;
+}

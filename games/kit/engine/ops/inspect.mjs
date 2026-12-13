@@ -1,6 +1,5 @@
 /* global process */
 import { TOOLS } from './tools.js'
-
 const args = process.argv.slice(2)
 const target = args[0] === '--package' ? { package: args.splice(0, 2)[1] } : { game: args.shift() }
 const [selector] = args

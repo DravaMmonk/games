@@ -4,16 +4,18 @@
   --wire-colour: color-mix(in srgb, var(--fam, var(--ink)) 75%, var(--rule));
   --wire-backdrop: var(--canvas);
 }
-.kw-halo, .kw-line, .kw-gap, .kw-hit { fill: none; stroke-linecap: round; }
+.kw-halo, .kw-line, .kw-gap { fill: none; stroke-linecap: round; }
 .kw-halo { stroke: var(--wire-backdrop); stroke-width: var(--circuit-wire-casing); opacity: .85; }
 .kw-line { stroke: var(--wire-colour); stroke-width: var(--wire-width); }
 .kw[data-wire-pattern='dashed'] :is(.kw-line, .kw-halo) { stroke-dasharray: var(--circuit-wire-dashes); }
 .kw[data-wire-pattern='double'] { --wire-width: var(--circuit-wire-double); }
 .kw-gap { stroke: var(--wire-backdrop); stroke-width: var(--circuit-wire-gap); }
 .kw.is-live, .kw.is-draft { --wire-colour: var(--accent); }
-.kw.is-selected .kw-halo { stroke: color-mix(in srgb, var(--accent) 30%, var(--wire-backdrop)); }
-.kw.is-selected .kw-line { stroke: var(--accent); }
-.kw-hit { stroke: transparent; stroke-width: 16px; pointer-events: stroke; cursor: pointer; }
-@media (hover: hover) and (pointer: fine) { .board-wires .kw:hover .kw-line { stroke: var(--accent); } }
+/* The overlay also spans input cards, frames and lifted parts. Keep it in
+   the board's stacking context, below tools, and transparent to all input. */
+.board-wires, .pb-wires, .sk-wires, .kw { pointer-events: none; }
+.board-wires, .sk-wires { z-index: 3; }
+.pb-board, .sk-board { isolation: isolate; }
+.pb-board .pb-wires { z-index: 6; }
 .pb-wires .kw, .sk-wires .kw { --wire-backdrop: var(--paper); }
 .sk-wires .kw:not([data-wire-pattern='double']) { --wire-width: var(--circuit-wire-preview); }

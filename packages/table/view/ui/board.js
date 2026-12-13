@@ -2,7 +2,7 @@
 // the editor's shape (../model/board.js). Its desktop anchors start the canvas layout, and the parts description
 // adds names and colours to the shared wiring rules.
 
-import { sourceOf, srcNode } from 'circuit'
+import { srcNode } from 'circuit'
 import { CARDS, isCard, isGiven } from '../../core/model/parts.js';
 import { roleOf } from '../../core/model/board.js';
 import { placement } from 'circuit'
@@ -51,6 +51,14 @@ export function robotWiring(model, terms) {
   const glyph = m => (m?.family === 'here' && ICONS[m.icon] ? `<svg class="glyph" viewBox="0 0 48 32" aria-hidden="true">${ICONS[m.icon]}</svg>` : undefined);
   return {
     ...rules,
+    portAppearance(_node, _input, _output, type) {
+      // Only this board mixes tests, quantities and whole segments.
+      if (type === 'kernel/boolean' || type === 'table/boolean-input') return { shape: 'diamond', wire: 'dashed' }
+      if (type === 'table/numbers') return { shape: 'bar', wire: 'double' }
+      if (type === 'table/booleans') return { shape: 'bevel', wire: 'double' }
+      if (type === 'table/category') return { shape: 'tag' }
+      if (type === 'kernel/any') return { shape: 'any' }
+    },
     valueView: node => (isCard(node.type) ? 'sensor' : 'value'),
     outputs: node => rules.outputs(node)?.map(port => {
       const sensor = terms.sensors[port.key];
@@ -64,7 +72,6 @@ export function experimentParts(model, b, task, view) {
   const u = robotTerms(task);
   const rules = view.board.wiring(task, view);
   const custom = node => view.workshopPart?.(node.type);
-  const io = { sensors: u.sensors, outs: u.outs, workshop: view.workshop };
   const label = node => {
     if (isCard(node.type)) return CARDS[node.type].name;
     if (node.type === 'tap') return u.sensors[node.params.sensor].label;
@@ -78,15 +85,6 @@ export function experimentParts(model, b, task, view) {
     if (isGiven(node.type)) return `var(--w${Math.max(0, given.findIndex(n => n.id === node.id)) % HUES})`;
     return `var(--n${Math.max(0, b.nodes.filter(n => !isGiven(n.type)).findIndex(n => n.id === node.id)) % HUES})`;
   };
-  const look = (node, port, key = null) => {
-    if (port === null) {
-      if (node.type === 'out') return '';
-      const t = model.srcType(b, io, sourceOf(node.id, key));
-      return t.endsWith('s') ? 'list' : t;
-    }
-    const t = model.sinkType(b, io, node.id, port);
-    return t.startsWith('kernel/boolean') || t === 'table/boolean-input' ? 'bool' : t.endsWith('any') ? 'any' : 'num';
-  };
   const byId = (graph, id) => graph.nodes.find(n => n.id === id);
   return {
     ...rules,
@@ -97,7 +95,6 @@ export function experimentParts(model, b, task, view) {
     icon: node => (node.type === 'tap' ? String(u.sensors[node.params.sensor].short) : node.type === 'port' ? String(u.ports?.[node.id]?.short ?? '') : node.type === 'out' ? '→' : lookIcon(node.type)),
     cardStyle: node => ({ '--fam': colour(node) }),
     wireStyle: (wire, graph) => ({ '--fam': colour(byId(graph, srcNode(wire.from))) }),
-    portClass: (node, port, key) => `look-${look(node, port, key ?? null)}`,
     packed: node => Boolean(rules.packed?.(node) || model.def(node.type)?.built),
   };
 }

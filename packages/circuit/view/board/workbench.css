@@ -1,0 +1,600 @@
+/* The player workbench. The frame colour and glyph are carried from the
+   tray to the installed part. Examples, diagrams and the author property
+   inspector keep their own scale. */
+:is(.cl-level, .cl-phone) {
+  --port-from: #9b5c08;
+  --port-to: #157467;
+  --port-caption: var(--plain);
+  --tool-shadow: inset 0 0 0 1.4px color-mix(in srgb, var(--ink) 68%, transparent), 0 2px 0 var(--rule);
+  --part-shadow: 0 2.5px var(--play-outline), inset 0 -3px #00000012;
+  --panel-wash: color-mix(in srgb, var(--play-gold) 32%, var(--paper));
+}
+[data-theme='paper'] :is(.cl-level, .cl-phone) {
+  --port-from: var(--accent-ink);
+  --port-to: var(--status);
+  --tool-shadow: inset 0 0 0 1px var(--rule), 0 2px 0 var(--hairline);
+  --part-shadow: 0 2px 0 var(--hairline);
+}
+[data-theme='night'] :is(.cl-level, .cl-phone) {
+  --port-from: var(--play-gold);
+  --port-to: var(--play-key-top);
+  --port-caption: var(--play-on-gold);
+  --tool-shadow: inset 0 0 0 1.4px var(--play-outline), 0 2px 0 var(--play-canvas);
+  --part-shadow: 0 3px 0 var(--play-canvas), inset 0 -3px var(--play-hair);
+  --panel-wash: color-mix(in srgb, var(--play-gold) 12%, var(--paper));
+}
+:is(.cl-phone, .cl-level) :is(.node, .pb-term, .pb-tile, .board-zoom, .pb-tools, .pb-tray, .wb-toolbar) {
+  --mono: var(--play-number, var(--sans));
+  font-variant-numeric: tabular-nums;
+}
+:is(.cl-phone, .cl-level) :is(.pb-board, .kit-board) .kw {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:is(.cl-level, .cl-phone) :is(.node-head, .pb-board .pb-name, .palette-item .palette-text > span, .pb-part b) {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+:is(.cl-level, .cl-phone) .waiting-for-check {
+  display: inline-flex;
+  gap: var(--sp-3);
+  align-items: center;
+  line-height: 1.4;
+  font-size: 0.875rem;
+}
+.cl-level .kit-board[data-canvas] .board-grid {
+  background-size: 23px 23px;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--rule) 59%, transparent) 1px, transparent 1.25px);
+}
+:is(.cl-level, .cl-phone) :is(.board-corner .slots-toggle, .pb-tools .slots-toggle) {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.cl-level .kit-board[data-canvas] .board-zoom button svg {
+  width: 16px;
+  height: 16px;
+}
+.cl-level .kit-board[data-canvas] .board-zoom output {
+  font-size: 0.8rem;
+}
+.cl-phone .pb-board .pb-tools .pb-steps button svg {
+  width: 18px;
+  height: 18px;
+}
+.cl-phone .pb-board .pb-tools .slots-toggle {
+  white-space: nowrap;
+}
+.cl-phone .pb-tools .slots .slots-toggle span {
+  font-size: 0.84rem;
+}
+.cl-phone .pb-board .pb-grid {
+  --pb-column-gap: var(--sp-5);
+  --chip-width: min(100%, clamp(118px, 34vw, 144px));
+}
+/* Keep the slot address and drop area. Let the face grow for long names,
+   pictures, configuration fields and additional ports. */
+.cl-phone .pb-cell:not(.is-body-folded) > :is(.pb-tile[data-compact], .pb-slot) {
+  justify-self: center;
+  align-self: center;
+  width: fit-content;
+  max-width: 100%;
+  min-width: var(--chip-width);
+}
+.cl-phone .pb-board .pb-cell .pb-tile[data-compact] {
+  padding-block: 9px;
+  align-content: center;
+  gap: 1px;
+}
+.cl-phone .pb-board .pb-cell .pb-tile[data-compact] > .pb-thumb {
+  text-align: center;
+  line-height: 1.25;
+}
+.cl-phone .pb-board .pb-terms > .pb-term[data-io]:not(.is-named, [data-picture]) {
+  padding-block: 11px;
+  gap: 2px;
+}
+.cl-phone .pb-slot > svg {
+  width: 22px;
+  height: 22px;
+}
+.cl-phone .pb-board .pb-tile:not(.is-body-folded) > .pb-name {
+  color: var(--ink);
+  line-height: 1.4;
+  max-width: 100%;
+}
+.cl-phone .pb-board .pb-tile > .pb-name svg {
+  vertical-align: -2px;
+  width: 15px;
+  height: 15px;
+}
+.cl-phone .pb-board .pb-tile:not(.is-body-folded) {
+  padding-inline: var(--sp-4);
+}
+.cl-phone .pb-board .pb-cell .pb-tile:not([data-picture]) > .pb-name:only-of-type {
+  align-self: center;
+}
+.cl-phone .pb-board :is(.pb-term, .pb-tile) {
+  isolation: auto;
+}
+.cl-phone .pb-board :is(.pb-tile:not(.is-body-folded), .pb-term) {
+  border-radius: var(--r-md);
+}
+.cl-level .board-corner .slots-toggle:hover,
+.cl-phone .pb-board .pb-cell button.pb-slot:active,
+.cl-phone .pb-tools button:not(:disabled):active {
+  background: var(--hover);
+}
+.cl-phone .pb-board[data-moving] .pb-cell button.pb-slot,
+.cl-phone .pb-board .pb-cell button.pb-slot.over {
+  background: color-mix(in srgb, var(--select) 20%, var(--paper));
+  border-color: var(--accent-ink);
+}
+:is(.cl-level, .cl-phone) :is(.pb-tray, .wb-toolbar) .family-chip {
+  height: 26px;
+  width: 26px;
+  border-radius: var(--r-sm);
+}
+:is(.cl-level, .cl-phone) :is(.pb-tray, .wb-toolbar) .family-chip svg {
+  width: 17px;
+  height: 17px;
+}
+.cl-level .wb-toolbar .palette.is-compact .palette-item {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--sp-3) var(--sp-5);
+  gap: var(--sp-4);
+}
+.cl-level .wb-toolbar .palette .palette-item.catalog-slot,
+.cl-phone .pb-tray .pb-part.catalog-slot {
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  background: var(--paper);
+  box-shadow: -4px 0 0 var(--paper);
+}
+.cl-level .wb-toolbar .palette .palette-item.catalog-slot:hover {
+  background: color-mix(in srgb, var(--select) 20%, var(--paper));
+  color: var(--ink);
+  border-style: dashed;
+}
+.cl-phone .assembly-rail .pb-tray-parts {
+  padding-block: var(--sp-4) var(--sp-5);
+  gap: var(--sp-4);
+}
+.cl-phone .assembly-rail .pb-tray-parts .pb-part {
+  font-size: 0.9rem;
+}
+[data-theme] .cl-level .kit-board[data-canvas] > :is(.board-zoom, .board-corner .slots-toggle),
+[data-theme] .cl-phone .pb-board .pb-tools :is(.pb-steps, .slots-toggle, .pb-wiremode, .pb-partition) {
+  border-radius: var(--r-md);
+  box-shadow: var(--tool-shadow);
+}
+[data-theme] .cl-phone .pb-board:not([data-wires='all']) .pb-tools .pb-wiremode {
+  color: var(--play-on-gold);
+  background: var(--play-gold);
+  box-shadow:
+    inset 0 0 0 1.5px var(--play-outline),
+    var(--part-shadow);
+}
+[data-theme] .cl-level .kit-board .node.is-part:not(.is-frame)::before {
+  display: none;
+}
+[data-theme] .cl-level .node.is-part:not(.is-frame) > .node-head {
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  padding-block: var(--sp-2);
+  align-items: center;
+}
+[data-theme] .cl-level .kit-board .node.is-source,
+[data-theme] .cl-phone .pb-board .pb-term[data-io]:not(.is-output) {
+  --io: var(--port-from);
+}
+[data-theme] .cl-level .kit-board .node.is-sink:not(.is-target-fail, .is-target-pass),
+[data-theme] .cl-phone .pb-board .pb-term.is-output[data-io]:not(.is-target-fail, .is-target-pass) {
+  --io: var(--port-to);
+}
+[data-theme] :is(.cl-level, .cl-phone) :is(.node, .pb-term)[data-io] {
+  outline: none;
+}
+:is(.cl-level, .cl-phone) :is(.node, .pb-term)[data-io]:is(.is-target-pass, .is-target-fail) {
+  outline: 2px solid var(--io);
+  background: color-mix(in srgb, var(--io) 12%, var(--paper));
+}
+[data-theme] :is(.cl-level, .cl-phone) :is(.node, .pb-term)[data-io]::before {
+  display: none;
+}
+[data-theme] :is(.cl-level, .cl-phone) :is(.node, .pb-term)[data-io]::after {
+  border-radius: var(--r-sm);
+  font: 700 0.77rem/1.5 var(--sans);
+  color: var(--port-caption);
+  letter-spacing: 0.035em;
+  padding: 1px var(--sp-4);
+  background: var(--io);
+}
+[data-theme] .cl-level .node[data-io]::after {
+  top: -14px;
+}
+[data-theme] .cl-phone .pb-board .pb-term .pb-name {
+  color: var(--ink);
+  font-weight: 600;
+}
+[data-theme] .cl-phone .pb-board .pb-term[data-io]::after {
+  left: auto;
+  right: 9px;
+}
+[data-theme] .cl-phone .pb-board .pb-term:not(.is-output)[data-io]::after {
+  left: 9px;
+  right: auto;
+}
+[data-theme] .cl-level .kit-board .node.lift,
+[data-theme] .cl-phone .pb-board .pb-tile.lift {
+  box-shadow:
+    0 0 0 2px var(--accent-ink),
+    0 14px 14px -4px #18334144;
+}
+.cl-level .node-head .family-chip:has(.part-art) {
+  width: 23px;
+  height: 23px;
+  align-self: center;
+}
+.catalog-part-desc > .part-art { float: inline-start; margin: 0 12px 6px 0; }
+.catalog-part-desc { display: flow-root; }
+.catalog-item .family-chip:has(.part-art) { width: 28px; height: 28px; }
+.ph-sheet .cl-part-book svg.part-art { width: 28px; height: 28px; }
+/* On a blank board the same catalogue also lives in the first empty space. */
+.cl-level .board-layer .board-slot {
+  position: absolute;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  width: 144px;
+  min-height: 82px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+  border: 1.5px dashed color-mix(in srgb, var(--muted) 68%, transparent);
+  border-radius: var(--r-lg);
+  color: var(--muted);
+  font: 500 0.91rem/1.4 var(--sans);
+  cursor: pointer;
+}
+.cl-level .board-layer .board-slot:is(:hover, :focus-visible, [aria-expanded='true']),
+.cl-level .kit-board.over .board-slot {
+  background: color-mix(in srgb, var(--select) 20%, var(--paper));
+  border-color: var(--accent-ink);
+  color: var(--ink);
+}
+.cl-phone .pb-board .pb-terms > .pb-term[data-io] > .pb-name {
+  font-size: 0.89rem;
+  line-height: 1.45;
+}
+/* Keep the last few words of a multiline output with the rest of the statement. */
+.cl-phone .pb-term.is-output > .pb-name,
+.cl-level .node.is-sink .node-title {
+  text-wrap: balance;
+}
+/* Some CJK fallback fonts give English apostrophes and quotes a full character. */
+:lang(en) :is(.pb-term > .pb-name, .node[data-io] .node-title, .signal-name, .signal-head) {
+  font-variant-east-asian: proportional-width;
+}
+.cl-phone .pb-board .pb-terms > .pb-term[data-io]:not(.is-output) {
+  padding-top: var(--sp-6);
+}
+.cl-phone .pb-board .pb-terms > .pb-term[data-io].is-output {
+  padding-bottom: var(--sp-6);
+}
+.cl-phone .pb-board .pb-terms > .pb-term[data-io] {
+  --pb-io-overhang: 12px;
+}
+.cl-level .kit-board .node[data-io] .node-head {
+  padding-top: var(--sp-5);
+  padding-inline: var(--sp-5);
+  min-height: 42px;
+}
+[data-theme] .cl-level .kit-board .node[data-io] .family-chip {
+  display: none;
+}
+.cl-level .node .node-port-label:first-child:last-child:empty {
+  display: none;
+}
+.cl-phone .pb-board .pb-tile:not(.is-body-folded) > .pb-name {
+  text-align: center;
+}
+.cl-phone .pb-board .pb-cell .pb-tile > .pb-name {
+  padding-inline: var(--sp-5);
+}
+.cl-phone .pb-board .pb-tile:is(.is-selected, .is-focus, .is-step),
+.cl-phone .pb-board .pb-term:is(.is-selected, .is-step) {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+}
+.cl-phone .pb-board .pb-tile.is-step-fail,
+.cl-phone .pb-board .pb-term.is-step-fail,
+.cl-level .kit-board .node.is-step-fail {
+  outline: 2px solid var(--fail);
+  outline-offset: 3px;
+}
+.cl-level .kit-board .node.is-step:not(.is-step-fail) {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+}
+
+/* Inputs share the truth-table tokens. The marker tracks the selected row;
+   check and cross only appear in the final column after validation. */
+.cs-cases {
+  grid-template-columns: minmax(0, 1fr);
+  font-family: var(--play-font);
+  font-variant-numeric: tabular-nums;
+}
+.cs-cases .kit-table-scroll {
+  width: min(100%, 35rem);
+  margin-inline: auto;
+  background: var(--play-panel);
+  border: 1px solid var(--play-hair);
+  border-radius: var(--r-md);
+}
+.cs-cases .rt-table {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+  color: var(--play-ink);
+  font: 700 1rem/1.3 var(--play-font);
+}
+.cs-cases .rt-table :is(th, td) {
+  min-width: 3.4rem;
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: none;
+}
+.cs-cases .rt-table th {
+  height: 2.1rem;
+  background: var(--play-canvas);
+  font-size: .91rem;
+  font-weight: 700;
+  color: var(--play-ink);
+  text-wrap: balance;
+}
+.cs-cases .rt-table td {
+  border-top: 1px solid var(--play-hair);
+  height: 2.2rem;
+}
+.cs-cases .rt-table .case-target,
+.cs-cases .rt-table:not(:has(.case-target)) .case-output {
+  border-inline-start: 1px solid var(--play-hair);
+}
+.cs-cases .rt-table th:is(.case-target, .case-output) {
+  background: var(--play-mint);
+}
+.cs-cases .rt-row.is-on {
+  --marker: var(--accent-ink);
+  background: color-mix(in srgb, var(--play-gold) 25%, var(--play-panel));
+}
+.cs-cases .rt-row.is-on td:first-child {
+  box-shadow: inset 3px 0 var(--marker);
+}
+.cs-cases .rt-row.is-on.is-fail {
+  --marker: var(--fail);
+  background: color-mix(in srgb, var(--fail) 10%, var(--play-panel));
+}
+.cs-cases .rt-row.is-on.is-pass {
+  --marker: var(--status);
+  background: var(--play-mint);
+}
+.cs-cases .rt-row:focus-visible {
+  outline: 2px solid var(--play-link);
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .cs-cases .rt-row:not(.is-on):hover {
+    background: color-mix(in srgb, var(--play-gold) 13%, var(--play-panel));
+  }
+}
+.cl-phone .cs-cases .rt-table td {
+  height: 2.5rem;
+}
+.cs-cases .truth-reading {
+  min-width: 2.25em;
+  padding-block: 2px;
+  font-size: .97rem;
+}
+.cs-cases :is(.case-result, .case-pending) {
+  display: inline-flex;
+  vertical-align: middle;
+  gap: var(--sp-2);
+  align-items: center;
+}
+.cs-cases .case-pending {
+  color: var(--muted);
+}
+.cs-cases .case-result svg {
+  flex: none;
+}
+.cs-cases .case-result.is-pass {
+  color: var(--status);
+}
+.cs-cases .case-result.is-fail {
+  color: var(--fail);
+}
+.cs-cases .rv-verdict {
+  max-width: 35rem;
+  margin-inline: auto;
+  text-wrap: pretty;
+}
+/* On wide workbenches the verdict fits beside the readings. Narrow ones wrap below. */
+.cl-level .cs-cases:has(.rv-verdict) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-6);
+}
+.cl-level .cs-cases .rt {
+  width: 100%;
+  flex: 1 1 26rem;
+  max-width: 35rem;
+  margin-inline: auto;
+}
+.cl-level .cs-cases .rv-verdict {
+  flex: 1 1 11rem;
+  max-width: 15rem;
+}
+@media (max-width: 360px) {
+  .cs-cases .rt-table :is(th, td) {
+    min-width: 3rem;
+    padding-inline: var(--sp-2);
+  }
+}
+.cl-level .wb-results .rv .rv-rows:has(.is-picture-input) {
+  gap: var(--sp-7);
+  justify-content: safe center;
+}
+:is(.cl-level, .cl-phone) .rv .rv-rows:has(.is-picture-input) .rv-row {
+  border-inline-start: 0;
+  padding-inline-start: 0;
+}
+:is(.cl-level, .cl-phone) .rv .rv-rows:has(.is-picture-input) .rv-row[data-fail] h4 {
+  color: var(--fail);
+}
+:is(.cl-level, .cl-phone) .rv .rv-rows:has(.is-picture-input) .rv-pair {
+  gap: var(--sp-6);
+}
+.cl-phone .pl-results .rv .rv-rows:has(.is-picture-input) {
+  justify-content: space-around;
+  align-items: start;
+}
+/* Put equally sized input and goal images side by side until verification
+   adds the actual image. Then the comparison gets a row to itself. */
+.cl-phone .pl-results .rv .rv-rows:has(.is-picture-input) .rv-row:has(.gv-inspector:only-child) {
+  flex: 0 1 calc((100% - var(--sp-6)) / 2);
+  width: auto;
+}
+.cl-phone .pl-results .rv .rv-rows:has(.is-picture-input) .rv-pair {
+  gap: var(--sp-4);
+}
+.cl-phone .pl-results .rv .rv-rows:has(.is-picture-input) .rv-pair:has(.gv-inspector:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 360px) {
+  .cl-phone .pb-tools .slots-toggle {
+    font-size: 0.8rem;
+  }
+  .cl-phone .pb-tools .slots-toggle span {
+    font-size: 0.8rem;
+  }
+  .cl-phone .assembly-rail .run-foot .run-go {
+    font-size: 0.87rem;
+  }
+}
+
+/* Read a single connection without changing its type, state or pattern. */
+:is(.cl-level, .cl-phone) .kw[data-tracing] .kw-halo {
+  stroke: color-mix(in srgb, var(--accent) 38%, var(--paper));
+  stroke-width: calc(var(--circuit-wire-casing) + 3px);
+}
+:is(.cl-level, .cl-phone) .kw[data-tracing] .kw-line {
+  stroke: var(--accent-ink);
+  stroke-width: calc(var(--wire-width) + 1px);
+}
+:is(.cl-level, .cl-phone)
+  :is(.board-wires, .pb-wires):has([data-tracing])
+  .kw:not([data-tracing], .is-live, .is-selected, .is-draft) {
+  opacity: 0.38;
+}
+.cl-level .kit-board .port[data-tracing]::before {
+  background: var(--accent-ink);
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px var(--accent-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cl-level .kw:not(.is-draft),
+  .cl-phone .kw:not(.is-draft) {
+    transition: opacity 120ms ease-out;
+  }
+}
+
+/* The title already names the role on generic Input / Output terminals. */
+:is(.node, .pb-term)[data-io='']::after {
+  display: none;
+}
+
+.cl-phone .assembly-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.cl-phone .pb-tools .pb-wiremode > span { display: none; }
+.cl-phone .pb-board .pb-cell [data-part] { scroll-margin-block: 68px 22px; }
+.cl-phone .pb-board .pb-cell .pb-tile > .pb-name:has(.assembly-face) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-inline: 4px;
+  max-width: 100%;
+}
+.cl-phone .pb-board .pb-cell .pb-name .assembly-face .pb-glyph {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.15;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.cl-phone .pb-board .pb-cell .pb-name .assembly-face .pb-glyph svg {
+  margin: 0;
+  width: 26px;
+  height: 26px;
+}
+.cl-phone .pb-board .pb-tools .assembly-actions { margin: auto; }
+.cl-phone .pb-board .pb-tools .assembly-actions svg { width: 19px; height: 19px; }
+.cl-phone .pb-board .pb-cell [aria-pressed=true] {
+  outline: 3px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+.cl-phone .pb-board[data-moving] .pb-cell > .pb-slot {
+  color: var(--accent-ink);
+  border-color: currentColor;
+  background: var(--select);
+}
+
+
+/* In play, only the two terminal banks use rows. Free pieces have their own
+   measured footprint, including the contents of a nested proof frame. */
+.cl-phone .pb-board .pb-grid[data-phone-field] {
+  display: block;
+  min-height: 60px;
+  overflow-anchor: none;
+}
+.cl-phone [data-phone-field] > .pb-cell {
+  display: block;
+  position: absolute;
+  width: var(--piece-width);
+  max-width: 100%;
+}
+.cl-phone [data-phone-field] > .pb-cell:has(> [data-compact]) {
+  width: max-content;
+  min-width: min(var(--piece-width), var(--chip-width));
+  max-width: var(--piece-width);
+}
+.cl-phone [data-phone-field] > .pb-cell:not(.is-body-folded) > .pb-tile[data-compact] {
+  width: 100%;
+  min-width: 0;
+}
+.cl-phone [data-phone-field] > .pb-cell > .pb-frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pb-row-gap);
+}
+.cl-phone [data-phone-field] > .pb-cell:has(> .lift) { z-index: 5; }
+.cl-phone [data-phone-field] > .pb-cell:has(> .lift),
+.cl-phone [data-phone-field] .lift * { pointer-events: none; }
+.cl-phone [data-phone-field] > .pb-block-head { position: absolute; width: 100%; margin: 0; }
+.cl-phone [data-phone-field] > .pb-block-end { display: none; }
+.cl-phone [data-phone-field] .pb-tile.armed,
+.cl-phone [data-phone-field] .pb-frame.armed { transform: none; }
+
+.cl-phone [data-phone-field] > .pb-cell.is-frame {
+  width: min(var(--piece-width), 93%);
+}

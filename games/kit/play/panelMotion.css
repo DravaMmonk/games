@@ -1,0 +1,323 @@
+/* The brief is the first item in the native scrollport. Nothing changes
+   its height, the viewport, or its padding as the player pans. */
+.game [data-panel-scroll] {
+  position: relative;
+  overflow-anchor: none;
+  overscroll-behavior-y: none;
+  --panel-pad: 0px;
+  --pb-sticky-top: calc(0px - var(--panel-pad));
+}
+.game .play-phone > .pl-scroll[data-panel-scroll] {
+  --panel-pad: var(--sp-5);
+}
+.game [data-panel-scroll] > .play-mission {
+  flex: none;
+  margin: calc(0px - var(--panel-pad)) calc(0px - var(--panel-pad)) 0;
+  z-index: 8;
+}
+/* Keep residual inertia from fighting the landing. The scrollport retains
+   its geometry and a new touch releases the lock before native panning. */
+.game [data-panel-scroll][data-task-snap] {
+  overflow-y: hidden;
+}
+/* Only pinned tasks and non-page motion (e.g. edge dragging a part)
+   need a sticky brief. The tools follow the same edge. */
+.game [data-panel-scroll][data-hold-task] {
+  --pb-sticky-top: calc(var(--task-range) - var(--panel-pad));
+  scroll-padding-top: calc(var(--task-range) + 58px);
+}
+.game [data-panel-scroll][data-hold-task] > .play-mission {
+  position: sticky;
+  top: calc(0px - var(--panel-pad));
+}
+.game [data-panel-scroll]:not([data-pan-task]) > .play-mission[aria-hidden] {
+  visibility: hidden;
+}
+/* Even a board with a single part can scroll by exactly one brief.
+   Selection tools own ::after and may appear without changing this floor. */
+.game [data-panel-scroll]:not(:has(> [data-pinned]))::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 1px;
+  height: var(--task-range, 0px);
+  pointer-events: none;
+}
+
+/* One anchored row, with the same wash across the row and the brief.
+   The gear has its own trailing slot and never moves with the pin. */
+.game:has(> .phone-level-bar) {
+  --bar-h: calc(env(safe-area-inset-top) + 54px);
+  --level-sky: #b9efe9;
+  --level-wash: linear-gradient(90deg, var(--play-paper), color-mix(in srgb, var(--play-panel) 34%, var(--level-sky)));
+}
+.game[data-art='detach'] { --level-sky: #e6ddf8; }
+.game[data-art='pipeline'] { --level-sky: #bce6ff; }
+.game[data-art='grid'] { --level-sky: #b8edda; }
+[data-theme='paper'] .game:has(> .phone-level-bar) { --level-sky: var(--play-mint); }
+[data-theme='night'] .game:has(> .phone-level-bar) { --level-sky: #142326; }
+.game.is-playing > header.play-header.phone-level-bar {
+  --tool: clamp(37px, 10.5vw, 43px);
+  position: relative;
+  z-index: 8;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: var(--bar-h);
+  min-height: 0;
+  padding: env(safe-area-inset-top) max(8px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+  box-sizing: border-box;
+  border: 0;
+  box-shadow: none;
+  background: var(--level-wash);
+  color: var(--play-ink);
+}
+/* The opaque brief covers this divider as it slides into view. */
+.game .play-phone > .pl-scroll[data-panel-scroll] {
+  box-shadow: inset 0 var(--play-step) var(--play-outline);
+}
+.game .phone-level-bar .level-identity {
+  margin: 0 auto 0 0;
+  min-width: 0;
+  flex: 0 1 auto;
+  order: -3;
+  line-height: 1.2;
+}
+.game .phone-level-bar .level-developer { display: contents; }
+.game .phone-level-bar button:is(.level-map-key,.level-settings,.level-edit,.kit-btn),
+.game .phone-level-bar .level-developer button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tool);
+  height: 42px;
+  min-width: 0;
+  min-height: 0;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--play-curve);
+  background: transparent;
+  box-shadow: none;
+  color: var(--play-ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.game .phone-level-bar button.level-map-key {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: 6px;
+  font: 800 clamp(17px, 4.8vw, 20px)/1.3 var(--play-font);
+  white-space: nowrap;
+  text-align: start;
+}
+.phone-level-bar .level-emblem {
+  flex: none;
+  width: clamp(30px, 9vw, 39px);
+  height: 36px;
+  display: grid;
+  place-items: center;
+}
+.game .phone-level-bar .level-emblem :is(span, svg, img) {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 36px;
+}
+.game .phone-level-bar .level-number {
+  padding: 4px 8px;
+  flex: none;
+  border-radius: 8px;
+  color: var(--play-paper);
+  background: var(--play-ink);
+  font: 800 14px/1.2 var(--play-number);
+}
+.game .phone-level-bar .level-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.game .phone-level-bar .level-map-key > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-left: -3px;
+  stroke-width: 2.6;
+}
+.phone-level-bar .level-map-key[aria-expanded='true'] > svg { transform: rotate(180deg); }
+.game .phone-level-bar .wiki-button > span { display: none; }
+.game .phone-level-bar .level-settings { order: 4; }
+
+.game .phone-level-bar button:is(:active,[aria-pressed='true'],[aria-expanded='true']) {
+  background: color-mix(in srgb, var(--play-key) 14%, transparent);
+}
+@media (max-width: 389px) {
+  .game .phone-level-bar button.level-map-key { gap: 4px; }
+  .game .phone-level-bar .level-number { padding-inline: 6px; }
+  .game .phone-level-bar [data-long] .level-map-key { font-size: 17px; }
+}
+@media (max-width: 374px) {
+  .game .phone-level-bar [data-long] .level-emblem { display: none; }
+}
+@media (max-width: 430px) {
+  .game .phone-level-bar:has(.level-developer) .level-emblem { display: none; }
+  .game .phone-level-bar:has(.level-developer) .level-map-key { gap: 4px; font-size: 17px; }
+}
+
+.level-resources:empty { display: none; }
+.level-resources { display: flex; gap: 8px; }
+.level-resources .kit-btn.is-label {
+  flex: 1;
+  justify-content: center;
+  border-radius: var(--play-curve);
+  background: var(--work-tint);
+  min-height: 42px;
+}
+.level-resources .kit-btn.is-label span { display: inline; }
+
+/* The actions stay inside the task. A one-step brief uses the space to
+   their left, while multi-step tasks keep a clear row for navigation. */
+.game.is-playing .play-phone > .pl-scroll > .play-mission {
+  --action-size: 40px;
+  --art-space: clamp(92px, 27vw, 138px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  background: var(--level-wash);
+  min-height: 60px;
+  max-height: min(35dvh, 280px);
+  border-bottom: var(--work-edge);
+  box-sizing: border-box;
+}
+.game.is-playing .play-phone > .pl-scroll > .play-mission .mission-copy {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: none;
+  padding: 6px 14px 12px;
+}
+.game .play-phone .mission-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  gap: 6px;
+  padding: 1px 10px 0 12px;
+  z-index: 1;
+}
+.game .play-phone .mission-tools:has(.mission-actions:only-child) {
+  position: absolute;
+  inset: 2px 10px auto auto;
+  padding: 0;
+}
+.game .play-phone .mission-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 0 1px;
+  margin-left: auto;
+  background: color-mix(in srgb, var(--play-panel) 83%, transparent);
+  border-radius: 15px;
+  box-shadow: inset 0 0 0 1px var(--work-line), 0 2px 0 var(--work-line);
+}
+.game .play-phone .mission-actions button {
+  width: var(--action-size);
+  height: var(--action-size);
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--play-ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.game .mission-actions .task-pin > svg { transform: rotate(28deg); }
+.game .mission-actions .task-pin[aria-pressed='true'] > svg {
+  transform: none;
+  fill: var(--play-gold);
+}
+.game .play-phone .mission-actions button:active,
+.game .play-phone .mission-actions button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--play-key) 14%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game[data-motion='full'] .mission-actions .task-pin svg { transition: transform .16s ease; }
+}
+.game .mission-tools .task-path {
+  margin: 0;
+  min-width: 0;
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+.game .mission-tools .task-trigger {
+  flex: 0 1 auto;
+  padding: 0 8px;
+  min-height: var(--action-size);
+  gap: 6px;
+  background: color-mix(in srgb, var(--play-panel) 83%, transparent);
+  box-shadow: inset 0 0 0 1px var(--work-line), 0 2px 0 var(--work-line);
+  border-radius: 14px;
+}
+.game .mission-tools .task-trigger .task-position {
+  padding: 0 7px;
+  gap: 3px;
+  background: var(--play-mint);
+  box-shadow: none;
+}
+.game .mission-tools .task-path :is(.task-edit, .task-skip) {
+  min-width: 36px;
+  flex: none;
+  padding: 0 4px;
+}
+.game .mission-tools .task-skip { font-size: 0; gap: 0; justify-content: center; }
+.game .mission-tools .task-path .task-trigger > small { display: none; }
+.game .mission-tools .task-name { font-size: 14px; }
+.game .play-phone .play-mission .brief .brief-text { margin-right: 0; }
+.game .play-phone .play-mission .brief :is(.brief-text, .brief-tip) {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.game.is-playing .play-phone > .pl-scroll > .play-mission:has(.mission-actions:only-child) .mission-copy {
+  margin-block: auto;
+  padding-block: 9px 12px;
+  padding-right: calc(var(--action-size) * 2 + 22px);
+}
+.game.is-playing .play-phone > .pl-scroll > .play-mission:has(.mission-actions:only-child):not(:has(.level-hint)) .mission-copy {
+  padding-right: calc(var(--action-size) + 22px);
+}
+/* Give the vignette its own space. Omit it for dense or very shallow briefs. */
+.game .play-phone .assembly-mission[data-scene] .mission-illustration { display: none; }
+@media (min-height: 530px) {
+  .game.is-playing .play-phone > .pl-scroll > .play-mission[data-illustrated]:has(.brief-text):not(:has(.brief-tip,.hint-block,.task-statement)) {
+    min-height: calc(var(--action-size) + 52px);
+    .mission-illustration {
+      display: block;
+      height: min(52px, 100% - var(--action-size) - 4px);
+      width: var(--art-space);
+    }
+    .mission-copy { padding-right: var(--art-space); }
+  }
+}
+@media (max-width: 365px) {
+  .game .mission-tools .task-trigger { gap: 3px; padding-inline: 5px; }
+  .game .mission-tools .task-trigger:only-child .task-name { max-width: 26vw; }
+  .game .mission-tools .task-trigger:not(:only-child) .task-name { display: none; }
+}
+@media (max-height: 529px) {
+  .game.is-playing .play-phone > .pl-scroll > .play-mission {
+    max-height: max(96px, 30dvh);
+    --action-size: 36px;
+  }
+}

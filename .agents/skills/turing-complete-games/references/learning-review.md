@@ -1,40 +1,17 @@
-# Learning design review
+# 学习审阅单
 
-These prompts help an agent evaluate a course, task or experiment in context. They are not a fixed checklist or
-acceptance gate: select the evidence and level of detail appropriate to the learning goal and user request. Engine
-contracts and automated checks are documented separately in `games/design/README.md`.
+用于单关、章节或机器的独立审阅。先屏蔽作者答案和解释，只用玩家有权看到的信息推演。对照[检查与试玩](../../../../games/design/rules-and-checks.md)选择实际验证方式。
 
-## Routes and concepts
+| 观察时刻 | 要问的问题 | 应当留下的证据 |
+| --- | --- | --- |
+| 开局 | 目标、可动对象、初态和限制是否清楚 | 玩家第一句预测或第一次操作 |
+| 第一次错 | 哪个具体观察足以排除合理误解 | 最小输入、预期、实际与首个分歧 |
+| 求助 | 场景自身已经暗示了什么 | 使用哪一层提示后作出了哪个判断 |
+| 通过 | 规则会不会拒绝等价解 | 两种合法构造和一个应失败的构造 |
+| 复用 | 玩家取回的是否为自己的实现 | 调用、展开与修订后的下游表现 |
+| 迁移 | 换一个条件后原解何处应变 | 新预测、理由与独立改法 |
+| 双端 | 关键动作是否依赖悬停、精确拖动或颜色 | 键鼠、触控与键盘分别实测或标待测 |
 
-Map actual dependencies between knowledge, representations, tools and tasks. Consider whether a serial route,
-parallel routes or optional exploration gives learners the right progression. The current `parallel` implementation
-is an AND join. For each significant step, consider what is already known, what is new, what can be observed or
-tried, what support is available and how the idea transfers to another case.
+## 报告一项发现
 
-## Guidance and synthesis
-
-Explain the situation, assumptions, relevant referents and success criteria as needed. Hints can direct attention to
-an observation, comparison or intermediate step. A passing explanation can name and explain the relationship, its
-reason and its limits without assuming the player followed the reference solution. Glossary links offer useful
-reference material but do not replace a visible observation or reasoning support.
-
-## Experiments and displays
-
-Ask what meaningful choice or inference the activity gives the player, which intervention supplies evidence and
-what a different case would reveal. A slider, a choice, or submit-only checking may be useful in context; none by
-itself guarantees learning. Check that named objects, units, scales, comparisons and feedback correspond to the
-model. Inspect desktop and phone flows when visual presentation or interaction matters.
-
-## Evidence and tools
-
-`npm run pipeline -- <game> pedagogy` reports machine-observable candidates; a clean exit does not establish
-teaching quality. `npm run pipeline -- <game> terminology --json` checks the existing registry and reports literal
-matches for review. Explain findings with the affected task and evidence; route an absent display or model capability
-to the owning package for implementation.
-
-For a complex task, an optional worksheet records: task, prior knowledge, new meaning or representation,
-observable action, support available before use and a transfer case. When an existing pipeline asks for findings,
-its labels remain useful shorthand: `route-serialisation` (unjustified dependency), `concept-jump` (missing
-foundation), `guidance-gap` (insufficient visible support), `principle-synthesis` (missing or overbroad conclusion),
-`bench-puzzle` (weak decision or evidence), and `display-semantics` (unclear or misleading display). Choose labels
-and severity from the actual learning impact; they are not automatic failures based solely on form.
+记录 `关卡及版本 / 影响人群 / 复现步骤 / 观察与预期 / 教学影响 / 最小修正 / 复测`。优先报告错判、无解、作品丢失和操作不可达，再报告知识跳跃、暗示失效与重复劳动。主观偏好单列。没有证据时给出验证方法。流水线返回格式见[审阅步骤](../../../../games/kit/pipeline/steps/review.md)。

@@ -1,5 +1,4 @@
-// Running a table board: on one cell (the shared engine, ../../../engine/circuit.js, over the board as it is), over a
-// whole test (the shared machine walk, ../../../engine/machine.js), and the signal types that say which wire fits.
+// Run a table board for one cell or a whole test, using shared circuit evaluation and signal types.
 // All of it is over a course's parts (parts.js partsOf): modelOf(parts) is the course's board model.
 
 import { splitSource } from 'circuit'

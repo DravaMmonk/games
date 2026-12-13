@@ -1,3 +1,4 @@
+import { boardBounds, scrollBoardBy } from './assembly/viewport.js'
 // Circuit kit: pointer dragging for a component board, shared by every game's circuit editor (packages/circuit).
 // Framework-free; each app marks its DOM with data attributes and supplies handlers.
 //
@@ -6,14 +7,14 @@
 //   [data-p="id"]      a port: dragging it pulls a wire, and it is a target for wires
 //   [data-tray="kind"] a palette item: dragging it brings a new part onto the board
 //   [data-canvas]      where a new part can be dropped      [data-trash]  where a dragged part is removed
-//   [data-slot="n"]    a cell of a slot board: a part or a palette item dropped there lands in that cell
+//   [data-phone-field] the space between the input and output banks, or inside a proof frame
 //
 // While a part moves it is translated (in its own, unscaled pixels) and never animated, so it stays under the
 // pointer; the app commits the new position on drop. Touch drags start after a short hold, so a quick swipe still
 // scrolls. A finished drag swallows the click that would follow it.
 import { trackPointer } from 'kernel/view'
 
-const HOLD = 170, SLOP = 6, EDGE = 56, DWELL = 18; // DWELL: frames in an edge strip before it scrolls
+const HOLD = 170, SLOP = 6, EDGE = 56, DWELL = 300;
 const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch { /* no haptics */ } };
 
 // A drop can render before the browser dispatches its click. Suppress that gesture's click until the next press.
@@ -63,8 +64,8 @@ export function dragOffset(el) {
  * pointerdown; `scroller` names the pane to auto-scroll when it is not an ancestor of what is dragged (a board above a
  * docked palette).
  * g = { kind: 'part' | 'port' | 'tray', id, el, x, y, dx, dy, over }: x, y are client coordinates; dx, dy how far a
- * part moved in its own pixels; `over` the element under the pointer that can take the drop — a cell [data-slot]
- * or [data-trash] for a part, a cell or [data-canvas] for a tray item, a port [data-p] or a part [data-part] for
+ * part moved in its own pixels; `over` the element under the pointer that can take the drop — a [data-phone-field]
+ * or [data-trash] for a part, a field or [data-canvas] for a tray item, a port [data-p] or a part [data-part] for
  * a wire. Returns a function that disables dragging again.
  */
 export function enableDrag(root, handlers) {
@@ -74,15 +75,15 @@ export function enableDrag(root, handlers) {
     const port = pickedPort || el.closest('[data-p]'), handle = el.closest('[data-drag]'), tray = el.closest('[data-tray]');
     if (port) return { kind: 'port', id: port.dataset.p, el: port };
     const part = cardAt(el);
-    if (part && handle?.closest('[data-part]') === part) return { kind: 'part', id: part.dataset.part, el: part };
+    if (part && part.closest('[data-phone-field]') === el.closest('[data-phone-field]') && handle?.closest('[data-part]') === part) return { kind: 'part', id: part.dataset.part, el: part };
     if (tray) return { kind: 'tray', id: tray.dataset.tray, el: tray };
     return null;
   };
   const overAt = (x, y) => {
     const el = document.elementFromPoint(x, y);
     if (!el) return null;
-    if (g.kind === 'port') return g.h.portAt?.(el, x, y) || el.closest('[data-p]') || el.closest('[data-part]');
-    return el.closest('[data-slot]') || el.closest(g.kind === 'part' ? '[data-trash]' : '[data-canvas]');
+    if (g.kind === 'port') return g.h.portAt?.(el, x, y) || g.h.socketAt?.(x,y,g.id) || el.closest('[data-p]') || el.closest('[data-part]');
+    return el.closest('[data-phone-field]') || el.closest(g.kind === 'part' ? '[data-trash]' : '[data-canvas]');
   };
 
   function start() {
@@ -110,6 +111,7 @@ export function enableDrag(root, handlers) {
     if (over !== g.over) { if (g.over) g.over.classList.remove('over'); if (over) over.classList.add('over'); g.over = over; }
     g.dx = (g.x - g.x0) / g.sc;
     g.dy = (g.y - g.y0 + g.scroller.scrollTop - g.st0) / g.sc;
+    g.h.constrain?.(g, preview);
     if (!preview) return;
     g.offset?.(g.dx, g.dy);
     if (g.ghost) g.ghost.style.transform = `translate(${g.x - 40}px, ${g.y - 26}px)`;
@@ -123,13 +125,19 @@ export function enableDrag(root, handlers) {
    */
   function tick() {
     if (!g || !g.on) return;
-    const r = g.scroller.getBoundingClientRect(), top = Math.max(r.top, 0), bottom = Math.min(r.bottom, innerHeight);
+    const r = boardBounds(g.scroller), top = Math.max(r.top, 0), bottom = Math.min(r.bottom, innerHeight);
     const dy = g.y > top && g.y < top + EDGE ? -9 : g.y < bottom && g.y > bottom - EDGE ? 9 : 0;
-    g.dwell = dy ? (g.dwell || 0) + 1 : 0;
-    if (dy && g.dwell > DWELL) {
-      // A translated part can extend overflow; only scroll through the real drop targets present at drag start.
-      const next = Math.max(0, Math.min(g.scrollMax, g.scroller.scrollTop + dy));
-      if (next !== g.scroller.scrollTop) { g.scroller.scrollTop = next; update(); }
+    const now = performance.now();
+    if (g.field) {
+      // Delay until the finger settles, including on high-refresh screens.
+      if (g.edge !== dy || Math.abs(g.y - g.edgeY) > SLOP) {
+        g.edge = dy;
+        g.edgeY = g.y;
+        g.since = now;
+      }
+    } else g.dwell = dy ? (g.dwell || 0) + 1 : 0;
+    if (dy && (g.field ? now - g.since >= DWELL : g.dwell > 18)) {
+      if (scrollBoardBy(g.scroller, dy)) update();
     }
     g.frame = requestAnimationFrame(tick);
   }
@@ -172,10 +180,13 @@ export function enableDrag(root, handlers) {
   const onDown = e => {
     const h = handlers();
     if (g || e.button > 0 || !h) return;
-    const t = target(e.target, h.portAt?.(e.target, e.clientX, e.clientY));
+    // A touch browser may retarget a press on artwork to a neighbouring
+    // button outside its bounds. The touched face still owns the drag.
+    const hit = h.hitAt?.(e) ?? e.target;
+    const t = target(hit, h.portAt?.(hit, e.clientX, e.clientY));
     if (!t || !root.contains(t.el)) return;
     const touch = e.pointerType !== 'mouse', scroller = h.scroller || scrollParent(t.el);
-    g = { ...t, h, scroller, pointerId: e.pointerId, sc: scaleOf(t.el), scrollMax: Math.max(0, scroller.scrollHeight - scroller.clientHeight), dx: 0, dy: 0, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, st0: scroller.scrollTop, armed: !touch, on: false, over: null };
+    g = { ...t, h, scroller, pointerId: e.pointerId, sc: scaleOf(t.el), dx: 0, dy: 0, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, st0: scroller.scrollTop, armed: !touch, on: false, over: null };
     if (!touch && t.kind !== 'tray') e.preventDefault();
     if (touch) g.timer = setTimeout(() => { if (g && !g.on) { g.armed = true; root.classList.add('armed'); g.el.classList.add('armed'); buzz(6); } }, HOLD);
     g.cancel = trackPointer(e.pointerId, { move: onMove, finish, escape: true });

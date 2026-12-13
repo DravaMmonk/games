@@ -1,0 +1,51 @@
+/* Transform only the visible marker. The pointer target, the socket's
+   centre and the hover / selection transform are independent of its type. */
+[data-port-shape='diamond'] {
+  --pin-radius: 2px;
+  --pin-angle: 45deg;
+  --pin-scale: .9;
+}
+[data-port-shape='square'] { --pin-radius: 2px; }
+[data-port-shape='arch'] { --pin-radius: 50% 50% 2px 2px; }
+[data-port-shape='notch'] { --pin-radius: 2px 50%; }
+[data-port-shape='tag'] { --pin-radius: 50% 50% 50% 2px; }
+[data-port-shape='pill'] { --pin-scale: .8 1.16; }
+[data-port-shape='bar'] {
+  --pin-radius: 2px;
+  --pin-scale: 1.16 .74;
+}
+[data-port-shape='bevel'] {
+  --pin-radius: 55% 15%;
+  --pin-scale: 1.14 .8;
+}
+
+.port[data-port-shape]::before,
+.pb-dot[data-port-shape] > i,
+.sk-pin[data-port-shape]::before {
+  border-radius: var(--pin-radius, 50%);
+  rotate: var(--pin-angle, 0deg);
+  scale: var(--pin-scale, 1);
+}
+.port[data-port-shape='any']::before,
+.pb-dot[data-port-shape='any'] > i,
+.sk-pin[data-port-shape='any']::before {
+  outline: 1.5px dashed var(--fam, var(--ink));
+  outline-offset: 2px;
+}
+/* The input's unwired ring is a sibling on desktop and a nested mark
+   on phones. Only the sibling needs a separate rotation and scale. */
+.port-in[data-port-shape] > i {
+  rotate: var(--pin-angle, 0deg);
+  scale: var(--pin-scale, 1);
+}
+:is(.port-in,.pb-dot)[data-port-shape] {
+  --port-mark-radius: var(--pin-radius, 50%);
+}
+.sk-pin[data-port-shape]::before {
+  content: '';
+  position: absolute;
+  inset: -4.5px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--fam, var(--ink));
+  pointer-events: none;
+}

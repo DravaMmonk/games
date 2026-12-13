@@ -10,18 +10,34 @@ import { packed, runBoard } from 'circuit'
 import { OUTPUTS, circuitBoard } from 'circuit'
 import { boardView } from 'circuit'
 import { workNodes } from 'circuit'
-import { runOutputTests } from 'kernel'
+import { resolveSignalWords, runOutputTests, sideOf } from 'kernel'
 import { FORMULA_TEXT, parse } from './formula.js'
 import { say } from './notation.js'
 import { lettersOf, rowsOf, valueOn } from './truth.js'
 import { T } from 'kernel/words'
 
+// Prefer the learner's sentence, including on puzzles where displaying the
+// equivalent target formula would give the wiring away.
+export function outputStatement(task) {
+  const words = task.notation?.words ?? {}
+  const label = (lang) => {
+    const text = sideOf(task.outputLabel, lang)
+    if (typeof text !== 'string' || !text.trim()) return null
+    return resolveSignalWords(text, (id) => Object.hasOwn(words, id) ? sideOf(words[id], lang) : id)
+  }
+  const zh = label('zh')
+  const en = label('en')
+  if (zh || en) return { zh: zh ?? en, en: en ?? zh }
+  return task.blind ? null : say(parse(task.target), task.notation)
+}
+
 /** A truth circuit's board: a card for each letter of the target on the left, the sentence's output on the right. */
 export const GATE_BOARD = circuitBoard({
+  defaultPortType: 'kernel/boolean',
   text: FORMULA_TEXT,
   cards: [
     { type: 'letter', side: 'left', of: (task) => rowsFor(task).letters.map((name) => ({ name, label: say(parse(name), task.notation) })) },
-    { ...OUTPUTS, of: () => [{ name: 'out', label: T('这句话') }] },
+    { ...OUTPUTS, of: (task) => [{ name: 'out', label: outputStatement(task) ?? task.step ?? task.title ?? T('输出') }] },
   ],
   right: 760,
   gap: 120,

@@ -10,6 +10,7 @@
       "kind": "logic/gates",
       "target": "Rain → Wet",
       "brief": "@level.g-imp.tasks.g-imp.brief",
+      "outputLabel": "@level.g-imp.tasks.g-imp.outputLabel",
       "hint": ["@level.g-imp.tasks.g-imp.hint.0"],
       "solution": ["n = qed/gNot(Rain)", "o = qed/gOr(n, Wet)", "out <- o"],
       "publishes": [{ "part": "qed/gImp", "variant": "base" }]
@@ -21,6 +22,7 @@
       "target": "Wet → Rain",
       "budget": 1,
       "brief": "@level.g-imp.tasks.g-imp-2.brief",
+      "outputLabel": "@level.g-imp.tasks.g-imp-2.outputLabel",
       "hint": ["@level.g-imp.tasks.g-imp-2.hint.0"],
       "solution": ["i = qed/gImp(Wet, Rain)", "out <- i"]
     }

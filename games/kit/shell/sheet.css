@@ -38,3 +38,35 @@
   .ph-sheet, .ph-scrim { animation: none; }
 }
 
+
+/* A sheet uses the same header and dismissal affordance as a play dialog.
+   Its flexible body alone scrolls, even with a long author-defined title. */
+:root .ph-sheet {
+  background: var(--play-panel, var(--paper));
+  color: var(--play-ink, var(--ink));
+  font-family: var(--play-font, var(--sans));
+  overflow: hidden;
+}
+.ph-sheet .ph-sheet-head, .ph-sheet .ph-handle {
+  background: var(--play-mint, var(--rail));
+}
+.ph-sheet .ph-sheet-head {
+  border-bottom: var(--play-step, 1px) solid var(--play-outline, var(--rule));
+}
+.ph-sheet .ph-sheet-head h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 750;
+  line-height: 1.35;
+}
+.ph-sheet .ph-icon {
+  color: inherit;
+  cursor: pointer;
+  flex: none;
+}
+.ph-sheet .ph-icon:enabled:is(:hover, :focus-visible) {
+  background: var(--play-paper, var(--paper));
+}
+.ph-sheet .ph-sheet-body {
+  padding-block-start: var(--sp-5);
+}

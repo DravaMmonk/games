@@ -7,7 +7,7 @@ export const WORDS = {
   wanted: T("目标"),
   // The run key: a board run step by step is run, one checked at once is checked; once passed, it says so.
   run: T('运行'),
-  check: T('检查'),
+  check: {zh:'提交验证',en:'Submit'},
   passed: T("通过"),
   sample: T('样张'),
   conclusion: T("结论"),

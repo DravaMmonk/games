@@ -33,7 +33,7 @@ export default function TrayMenu({ entry, className, compact, phoneHost, renderP
       </button>
       {anchor && (phone
         ? createPortal(<div id={id} ref={panel} className="tray-menu-row" role="group" aria-label={plain(entry.label)}>{entry.children.map(renderPart)}</div>, phoneHost.current)
-        : <Popover anchor={anchor} title={plain(entry.label)} placement="below" className="tray-menu-pop" onClose={close}>
+        : <Popover anchor={anchor} title={plain(entry.label)} className="tray-menu-pop" onClose={close}>
           <div id={id} className={`palette ${compact ? 'is-compact' : ''}`}>{entry.children.map(renderPart)}</div>
         </Popover>)}
     </div>

@@ -13,7 +13,7 @@ const ICONS = {
 const svg = (name, size = 16) => `<svg class="kit-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 
 // Each theme shown by its own page colour, ink and accent (tokens.css).
-const SWATCH = { paper: ['#f3f1eb', '#282824', '#c98f22'], night: ['#141413', '#e6e4dc', '#e0b45a'], blueprint: ['#15314e', '#eaf3fb', '#f4d27a'] };
+const SWATCH = { cartoon: ['#fff7e6','#233e50','#ffbc36'], paper: ['#f4f6f8', '#1e2936', '#3164ad'], night: ['#000000', '#c4c9c8', '#d8b270'] };
 const swatch = id => { const [bg, ink, accent] = SWATCH[id] || SWATCH.paper; return `<i class="kit-swatch" style="--sw-bg:${bg};--sw-ink:${ink};--sw-accent:${accent}" aria-hidden="true"></i>`; };
 
 const MENUS = {

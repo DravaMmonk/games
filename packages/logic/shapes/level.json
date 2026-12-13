@@ -725,6 +725,16 @@
               "briefNote": {
                 "type": "text",
                 "optional": true
+              },
+              "previewCase": {
+                "type": "bool",
+                "optional": true,
+                "section": "read"
+              },
+              "showTarget": {
+                "type": "bool",
+                "optional": true,
+                "section": "read"
               }
             }
           },
@@ -1016,6 +1026,11 @@
                 "lang": "logic/formula",
                 "about": "@shape.level.fields.tasks.of.cases.logic-gates.fields.target.about"
               },
+              "outputLabel": {
+                "type": "text",
+                "about": "@shape.level.fields.tasks.of.cases.logic-gates.fields.outputLabel.about",
+                "optional": true
+              },
               "hideTarget": {
                 "type": "bool",
                 "optional": true
@@ -1042,6 +1057,16 @@
                 "type": "board",
                 "about": "@shape.level.fields.tasks.of.cases.logic-gates.fields.naive.about",
                 "optional": true
+              },
+              "previewCase": {
+                "type": "bool",
+                "optional": true,
+                "section": "read"
+              },
+              "showTarget": {
+                "type": "bool",
+                "optional": true,
+                "section": "read"
               }
             }
           },
@@ -2720,6 +2745,16 @@
                   "type": "str"
                 },
                 "optional": true
+              },
+              "previewCase": {
+                "type": "bool",
+                "optional": true,
+                "section": "read"
+              },
+              "showTarget": {
+                "type": "bool",
+                "optional": true,
+                "section": "read"
               }
             }
           },
@@ -3134,6 +3169,16 @@
       "min": 1,
       "section": "tasks",
       "about": "@shape.level.fields.tasks.about"
+    },
+    "previewCase": {
+      "type": "bool",
+      "optional": true,
+      "section": "read"
+    },
+    "showTarget": {
+      "type": "bool",
+      "optional": true,
+      "section": "read"
     }
   }
 }

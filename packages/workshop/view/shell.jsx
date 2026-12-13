@@ -10,7 +10,7 @@ function workshopTrayNames(game) {
 }
 
 export function useWorkshopShell({ game, progress, level, author, solved, phone, theme }) {
-  const [bench, setBench] = useState(() => !level && !author ? new URLSearchParams(window.location.search).get('workshop') : null)
+  const [bench, setBench] = useState(() => !level && !author ? new URLSearchParams(window.location.search).get(useWorkshopShell.route) : null)
   const open = (tray = '') => {
     setBench(tray)
     const url = new URL(window.location.href)
@@ -48,3 +48,6 @@ export function useWorkshopShell({ game, progress, level, author, solved, phone,
     mapActions: workshop && <button className="kit-btn is-label" onClick={() => open()}><CircuitBoard size={15} /><span>{tr("元件工坊")}</span></button>,
   }
 }
+
+// Deep links into a package's own play area take precedence over resuming a level.
+useWorkshopShell.route = 'workshop'

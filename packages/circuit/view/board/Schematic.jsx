@@ -8,7 +8,8 @@ import { cardPorts } from "../../core/board/card-ports.js"
 import { schematic } from "../../core/board/schematic.js"
 import { inPort, outPort } from "../../core/board/model.js"
 import { regionAddress } from "../../core/board/regions.js"
-import { wireMarkup, wirePattern } from './wire-appearance.js'
+import { wirePath } from '../../core/wires.js'
+import { appearanceAt, wireMarkup, wirePattern } from './wire-appearance.js'
 
 // A board to read, the same on a desktop and a phone: small chips in rows from top to bottom (schematic.js), each a
 // part's name over what it holds, thin wires between their edges. Nothing on it is edited: no ports to press, no
@@ -21,41 +22,22 @@ function spot(el, root) {
     x += at.offsetLeft
     y += at.offsetTop
   }
-  return { x, y, w: el.offsetWidth, h: el.offsetHeight }
+  return { x, y }
 }
 
 // A part's settings as one line: their values alone, in the order the part lists them.
 const settingsOf = (node) => Object.values(node.params ?? {}).filter((v) => ['string', 'number'].includes(typeof v) && v !== '').join(' · ')
 
-const f = (n) => n.toFixed(1)
-// Between two points one above the other: leaving and arriving straight down.
-const fall = ([ax, ay], [bx, by]) => `C${f(ax)},${f((ay + by) / 2)} ${f(bx)},${f((ay + by) / 2)} ${f(bx)},${f(by)}`
-// A wire that climbs (a loop) swings out to the side of the chips it joins.
-const climb = ([ax, ay], [bx, by]) => {
-  const side = (bx >= ax ? 1 : -1) * 44
-  return `C${f(ax + side)},${f(ay + 28)} ${f(bx + side)},${f(by - 28)} ${f(bx)},${f(by)}`
-}
-
-function draw(root, graph, parts, paths) {
+function draw(root, graph, parts) {
   const svg = root.querySelector(':scope > .sk-wires')
   const find = (attr, value) => root.querySelector(`[${attr}="${CSS.escape(value)}"]`)
   const nodeOf = (id) => graph.nodes.find((n) => n.id === id)
   let markup = ''
-  for (const { wire, vias, back } of paths) {
+  for (const wire of graph.wires) {
     const [from, to] = [find('data-p', outPort(wire.from)), find('data-p', inPort(wire.to, wire.port))]
     if (!from || !to) continue
-    const [a, b] = [spot(from, root), spot(to, root)]
-    let last = [a.x, a.y]
-    let d = `M${f(a.x)},${f(a.y)}`
-    for (const via of back ? [] : vias) {
-      const el = find('data-via', via)
-      if (!el) continue
-      const v = spot(el, root)
-      d += `${fall(last, [v.x + v.w / 2, v.y])} V${f(v.y + v.h)}`
-      last = [v.x + v.w / 2, v.y + v.h]
-    }
-    d += (back ? climb : fall)(last, [b.x, b.y])
-    markup += wireMarkup(d, wirePattern(parts, nodeOf, wire), { family: parts.family(nodeOf(srcNode(wire.from)) ?? {}), style: parts.wireStyle?.(wire, graph), casing: false })
+    const d = wirePath(spot(from, root), spot(to, root), { vertical: true })
+    markup += wireMarkup(d, wirePattern(parts, nodeOf, wire, graph), { family: parts.family(nodeOf(srcNode(wire.from)) ?? {}), style: parts.wireStyle?.(wire, graph), casing: false })
   }
   svg.setAttribute('width', root.offsetWidth)
   svg.setAttribute('height', root.offsetHeight)
@@ -76,7 +58,7 @@ export default function Schematic({ graph, parts, value, param, outNote, regionN
   const made = useMemo(() => schematic(graph, parts), [graph, parts])
   useLayoutEffect(() => {
     const el = root.current
-    const paint = () => draw(el, graph, parts, made.paths)
+    const paint = () => draw(el, graph, parts)
     paint()
     const observer = new ResizeObserver(paint)
     observer.observe(el)
@@ -84,10 +66,11 @@ export default function Schematic({ graph, parts, value, param, outNote, regionN
   })
 
   const byId = (id) => graph.nodes.find((n) => n.id === id)
-  const anchor = (p) => <i className="sk-pin" data-p={p} />
+  const nodeOf = (id) => graph.nodes.find(node => node.id === id)
+  const anchor = (p) => <i className="sk-pin" data-p={p} data-port-shape={appearanceAt(parts, nodeOf, p, graph).shape} />
   const icon = (node) => {
     const i = parts.icon?.(node)
-    return i ? <i className={`pb-glyph ${parts.packed?.(node) ? 'family-chip' : ''}`}><Glyph icon={i} size={11} strokeWidth={2} /></i> : null
+    return parts.role(node) === 'part' || i ? <i className="pb-glyph"><Glyph part={parts.role(node) === 'part' ? node.type : null} icon={i} size={18} /></i> : null
   }
   // Inputs along the top edge in the part's own order, named only where the game names them.
   const ins = (node, ports) => {
@@ -116,9 +99,9 @@ export default function Schematic({ graph, parts, value, param, outNote, regionN
     'data-family': parts.family(node),
     style: parts.cardStyle?.(node),
     ...(onOpen && (parts.role(node) !== 'part' || parts.packed?.(node)) ? {
-      role: 'button', tabIndex: 0, onClick: () => onOpen(node.id),
+      role: 'button', tabIndex: 0, onClick: (event) => { event.stopPropagation(); onOpen(node.id) },
       onKeyDown: (event) => {
-        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpen(node.id) }
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); onOpen(node.id) }
       },
     } : {}),
   })
@@ -171,7 +154,6 @@ export default function Schematic({ graph, parts, value, param, outNote, regionN
         {made.rows(scope).map((row, k) => (
           <div key={k} className="sk-row">
             {row.map((item) => {
-              if (item.via) return <i key={item.via} className="sk-via" data-via={item.via} />
               const node = byId(item.id)
               const ports = cardPorts(parts, node)
               return ports.regions.length ? frame(node, ports) : chip(node, ports)

@@ -167,11 +167,18 @@ export function defineParts(file, ops, code = {}) {
 
 /** The ports of a defined part, including the regions its current settings open. */
 export function definitionPorts(def, ops) {
-  const names = holesOf(def).map((port) => port.name)
-  const outputs = outletsOf(def).map((port) => port.name)
-  if (!regionsOf(def).length) return { inputs: names, ...(outputs.length && { outputs: () => outputs }) }
+  const inputs = holesOf(def), outlets = outletsOf(def)
+  const names = inputs.map((port) => port.name)
+  const outputs = outlets.map((port) => port.name)
+  const types = {
+    inputTypes: Object.fromEntries(inputs.map((port) => [port.name, port.type])),
+    outputType: def.outputType,
+    outputTypes: Object.fromEntries(outlets.map((port) => [port.name, port.type])),
+  }
+  if (!regionsOf(def).length) return { ...types, inputs: names, ...(outputs.length && { outputs: () => outputs }) }
   const shown = (node) => activeRegions(def, node, ops)
   return {
+    ...types,
     inputs: (node) => [...names, ...shown(node).map((region) => region.name)],
     frames: (node) => shown(node).map((region) => ({ name: region.name, opens: Boolean(region.opens) })),
     outputs: outputs.length ? () => outputs : (node) => [null, ...shown(node).filter((region) => region.opens).map((region) => region.name)],
@@ -186,12 +193,7 @@ export function compileParts(parts, ops, code = {}) {
   const defs = Object.fromEntries(Object.entries(parts).filter(([, def]) => circuitPrimitive(def)).map(([type, def]) => [type, indexPart(def, type)]))
   const defined = Object.fromEntries(Object.entries(defs).map(([type, def]) => {
     const trees = operationTrees(def, ops)
-    const ports = {
-      ...definitionPorts(def, ops),
-      inputTypes: Object.fromEntries(holesOf(def).map((port) => [port.name, port.type])),
-      outputType: def.outputType,
-      outputTypes: Object.fromEntries(outletsOf(def).map((port) => [port.name, port.type])),
-    }
+    const ports = definitionPorts(def, ops)
     // An optional input left unwired reads 「—」 (undefined) and never makes the part give 「—」 by itself.
     const optional = new Set(holesOf(def).filter((p) => p.optional).map((p) => p.name))
     // An operation can specialize the compiled part, for example to act as an output sink.

@@ -5,7 +5,11 @@ export { T } from '../shell/i18n.js'
 export { VIEWS } from '../engine/views.js'
 export { valueText } from '../engine/views.js'
 
-export { runTestGroups } from '../engine/tests.js'
+export { cue } from '../shell/sound.js'
+export { PartArt, usePartSymbol } from '../play/parts/PartArt.jsx'
+export { hasPartArt, artKeyFor } from '../play/parts/catalog.js'
+export { partActivity } from '../play/parts/activity.js'
+export { runTestGroups, splitTests } from '../engine/tests.js'
 export { TEST_WORDS } from '../engine/tests.js'
 export { rowsOf } from '../engine/views.js'
 export { failureText } from '../engine/failure-text.js'
@@ -29,6 +33,7 @@ export { workSignature } from '../engine/stamp.js'
 // Public view tools.
 export { defineGame, GameShell, Text, Brief, Level, Field, ChoiceField, tr, L, useLang } from '../shell/index.js'
 export { TaskStatements } from '../shell/Layout.jsx'
+export { CircuitMenu, CircuitToggle, CircuitTransfer } from '../shell/index.js'
 export { default as RunDock } from '../shell/RunDock.jsx'
 export { useElementSize } from '../views/useElementSize.js'
 export { useSetting } from '../shell/useSetting.js'
@@ -139,3 +144,9 @@ export { default as ClearButton } from '../shell/ClearButton.jsx'
 export { fileMark } from '../shell/edit.js'
 
 export { tagByRef } from '../studio/public.jsx'
+
+export {usePlayOptions} from '../play/options.jsx'
+
+export {SignalHead,SignalValue,signalText} from '../play/signals/Signal.jsx'
+
+export { MonitorStepper } from '../play/Monitor.jsx'

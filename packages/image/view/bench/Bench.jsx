@@ -1,6 +1,6 @@
 import { T as catalogText } from 'kernel/words'
 import { createElement, use, useEffect, useMemo, useRef, useState } from 'react'
-import { callOf } from 'kernel/view'
+import { callOf, L } from 'kernel/view'
 import { benchRun, openKnobs, startValues } from './../../core/bench.js'
 import { PHONE, useMedia } from 'kernel/view'
 import { PickMark } from 'kernel/view'
@@ -17,8 +17,8 @@ import './bench.css'
 const BLOCK_KEYS = ['panel', 'stack', 'row']
 const isBlock = (b) => b && typeof b === 'object' && BLOCK_KEYS.some((k) => k in b)
 
-export default function Bench({ resource: { bench, model, displays }, onSolve, theme }) {
-  const items = displays ? use(displays) : {}
+export default function Bench({ resource: { bench, model, displays }, renderPlay, toast, theme }) {
+  const items = displays?.then ? use(displays) : (displays ?? {})
   const phone = useMedia(PHONE)
   const stages = bench.stages ?? null
   const cases = bench.cases ?? null
@@ -34,7 +34,6 @@ export default function Bench({ resource: { bench, model, displays }, onSolve, t
   // A bench judged on submit keeps, per stage, the setting last checked: the result shows while the knobs stay there.
   const submit = bench.check === 'submit'
   const [checkedAt, setCheckedAt] = useState(() => (stages ?? [null]).map(() => null))
-  const solved = useRef(false)
 
   const stage = stages?.[stageIndex] ?? null
   const at = stages ? stageIndex : 0
@@ -45,18 +44,27 @@ export default function Bench({ resource: { bench, model, displays }, onSolve, t
   const { views, verdicts } = run
   const revealed = !submit || checkedAt[at] === v
   const pass = revealed && run.pass
-  const check = () => setCheckedAt((all) => all.map((x, i) => (i === at ? v : x)))
-
-  // A stage is passed the first time its goal holds; the bench is solved once every stage is, or its goal holds.
-  useEffect(() => {
-    if (!pass) return
-    const now = stages ? passed.map((done, i) => done || i === stageIndex) : null
-    if (stages && !passed[stageIndex]) setPassed(now)
-    if ((stages ? now.every(Boolean) : true) && !solved.current) {
-      solved.current = true
-      onSolve()
+  // Re-evaluate the current stage on submission. Changing a previously
+  // checked setting invalidates that stage, including after navigating back.
+  const check = () => {
+    if (running) {
+      toast(L({ zh: '等这一轮结束再验证。', en: 'Wait for this run to finish.' }))
+      return null
     }
-  }, [pass, stages, passed, stageIndex, onSolve])
+    setCheckedAt(all => all.map((x, i) => i === at ? v : x))
+    if (!run.pass) {
+      toast(L({ zh: '还没达到目标，再调整一下。', en: 'Try adjusting the settings to meet the goal.' }))
+      return false
+    }
+    if (!stages) return true
+    const done = passed.map((ok, i) => ok || i === at)
+    setPassed(done)
+    const next = done.indexOf(false)
+    if (next < 0) return true
+    setStageIndex(next)
+    setReached(Math.max(reached, next))
+    return null
+  }
 
   // A repeating action runs its act every `every` ms; the model may also ask for an act after a while (a clock).
   const latest = useRef(v)
@@ -78,10 +86,9 @@ export default function Bench({ resource: { bench, model, displays }, onSolve, t
 
   const set = (name, value) => {
     const change = typeof name === 'object' ? name : { [name]: value }
-    setValues((all) => {
-      if (Object.entries(change).every(([key, next]) => Object.is(all[at][key], next))) return all
-      return all.map((old, i) => (i === at ? { ...old, ...change } : old))
-    })
+    if (Object.entries(change).every(([key, next]) => Object.is(v[key], next))) return
+    if (passed[at]) setPassed(all => all.map((ok, i) => ok && i !== at))
+    setValues(all => all.map((old, i) => i === at ? { ...old, ...change } : old))
   }
   const start = starts[at]
   const act = (action, arg = action.arg) => {
@@ -89,15 +96,10 @@ export default function Bench({ resource: { bench, model, displays }, onSolve, t
     if (action.repeat) return setRunning({ action, left: action.repeat })
     setProcess((p) => model.act(p, action.act, v, arg))
   }
-  const next = () => {
-    setStageIndex(stageIndex + 1)
-    setReached(Math.max(reached, stageIndex + 1))
-  }
-
   const view = views[caseIndex] ?? views[0]
   const c = {
-    bench, model, phone, theme, stages, stage, stageIndex, setStageIndex, reached, passed, next, cases, caseIndex, setCase: setCaseIndex,
-    values: v, start, set, open, process, view, q: { ...v, ...view }, views, verdicts, pass, act, busy: Boolean(running), ui, revealed, check,
+    bench, model, phone, theme, stages, stage, stageIndex, setStageIndex, reached, passed, cases, caseIndex, setCase: setCaseIndex,
+    values: v, start, set, open, process, view, q: { ...v, ...view }, views, verdicts, pass, act, busy: Boolean(running), ui, revealed,
     setUi: (change) => setUiState((old) => ({ ...old, ...change })),
   }
   const shown = (b) => {
@@ -110,7 +112,7 @@ export default function Bench({ resource: { bench, model, displays }, onSolve, t
   const { head, main, side, foot, split } = bench.layout
   const hasSide = (side ?? []).some(shown)
   const card = <section className="bk-stage bk-stack bench-main">{render(main)}</section>
-  return (
+  return renderPlay(
     <>
       {bench.setup && <PickMark at="bench.setup" label={catalogText("实验设置")} />}
       <PickMark at="bench.layout" label={catalogText("实验布局")} />
@@ -124,7 +126,8 @@ export default function Bench({ resource: { bench, model, displays }, onSolve, t
         ) : card}
         {foot?.some(shown) && <div className="bk-stack">{render(foot)}</div>}
       </div>
-    </>
+    </>,
+    { ready: pass && !running, check },
   )
 }
 

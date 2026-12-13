@@ -10,7 +10,7 @@
 //                                                           (files, or directories walked whole)
 //   measure(kit) → { key: counts }   the kit's own sheets (key `kit`), each shared part of the interface (`shell`,
 //                                    `views`), with package styles owned by their providers. Studio has its own denser scale.
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -18,7 +18,7 @@ const SIZE = /font(?:-size)?\s*:[^;{}]*?\d+(?:\.\d+)?px/g
 const COLOUR = /#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?(?:[0-9a-fA-F]{2})?\b|rgba?\(/g
 const SPACING = /(?<![-\w])(?:(?:padding|margin|scroll-padding|scroll-margin)(?:-[a-z-]+)?|gap|row-gap|column-gap)\s*:\s*([^;{}]+)/g
 const RADIUS = /(?<![-\w])border(?:-[a-z]+)*-radius\s*:\s*([^;{}]+)/g
-const SHARED = ['shell', 'views']
+const SHARED = ['shell', 'views', 'play']
 
 function files(path) {
   if (!statSync(path).isDirectory()) return [path]
@@ -56,7 +56,14 @@ export function measure(kit) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  for (const [key, counts] of Object.entries(measure(resolve(import.meta.dirname, '..')))) {
+  const kit = resolve(import.meta.dirname, '..')
+  const report = measure(kit)
+  const packages = resolve(kit, '../../packages')
+  for (const name of readdirSync(packages)) {
+    const view = resolve(packages, name, 'view')
+    if (existsSync(view)) report[name + '/view'] = rawStyles(view)
+  }
+  for (const [key, counts] of Object.entries(report)) {
     console.log(`${key.padEnd(18)}${Object.entries(counts).map(([k, n]) => `${k} ${String(n).padStart(4)}`).join('   ')}`)
   }
 }

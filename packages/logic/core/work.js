@@ -320,7 +320,10 @@ export function* prepareLogicWorks(content) {
   const { lemmas, facts, gates, machines } = built
   // The levels as the course reads them: each with the part it builds, and each task with the equation it proves.
   const levels = content.levels.map((l) => ({ ...l, ...(built.builds.has(l.id) ? { builds: built.builds.get(l.id) } : {}), tasks: l.tasks.map((t) => (built.proves.has(t.id) ? { ...t, fact: built.proves.get(t.id) } : t)) }))
-  const words = content.standalone ? wordsOf(Object.keys(wordSets), wordSets) : wordSets[content.words] ?? {}
+  const defaults = content.standalone ? wordsOf(Object.keys(wordSets), wordSets) : wordSets[content.words] ?? {}
+  // The symbol stays the same in formulas and saved wires when its course label changes.
+  const words = { ...defaults }
+  for (const [symbol, item] of Object.entries(content.playOptions?.signals ?? {})) words[symbol] = item.label
   const tasksOf = new Map(levels.map((l) => [l.id, readTasks(l, wordSets, content.taskPositions)]))
   // What reading the content finds wrong with it beyond its schema (validate.js reports it).
   for (const l of levels) if (l.tasks.length > 1 && l.tasks.some((t) => !t.step)) wrong.push(`${l.id}: a level of several tasks names each (step)`)

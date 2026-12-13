@@ -8,6 +8,14 @@
       },
       "optional": true
     },
+    "landmarks": {
+      "type": "map",
+      "of": {
+        "type": "str"
+      },
+      "optional": true,
+      "section": "read"
+    },
     "cells": {
       "type": "list",
       "of": {

@@ -6,7 +6,7 @@ import { reportedFailure } from 'kernel'
 import { failureOf } from 'kernel'
 import { playFor } from 'kernel'
 import { parse } from './formula.js'
-import { checkGates, rowsFor } from './gates.js'
+import { checkGates, outputStatement, rowsFor } from './gates.js'
 import { gatesPlayFor, plays } from './plays.js'
 import { say } from './notation.js'
 import { runProof } from './proof.js'
@@ -41,7 +41,8 @@ const gates = circuitPlay({
   given: ({ level: { source: L } }) => {
     const { letters } = rowsFor(L)
     const words = (lang) => letters.map((l) => `${l}: ${lang === 'en' ? 'input' : '输入'} “${pick(say(parse(l), L.notation), lang)}”`).join('\n')
-    const sentence = (lang) => (L.blind ? '' : `\nout: ${lang === 'en' ? 'the sentence' : '这句话'} ${pick(say(parse(L.target), L.notation), lang)}`)
+    const output = outputStatement(L)
+    const sentence = (lang) => output ? '\nout: ' + pick(output, lang) : ''
     const budget = (lang) => (L.budget !== undefined ? `\n${lang === 'en' ? `At most ${L.budget} gates.` : `最多 ${L.budget} 个门。`}` : '')
     return Object.fromEntries(['zh', 'en'].map(lang => [lang, words(lang) + sentence(lang) + budget(lang)]))
   },
@@ -58,7 +59,7 @@ const gates = circuitPlay({
     const over = checked.runs.every((r) => r.pass) && checked.constraint
     return {
       tests,
-      says: over ? [checked.constraint] : checked.pass ? [T('每一行都正确：这块电路算出了这句话的完整真值表。')] : [],
+      says: over ? [checked.constraint] : checked.pass ? [T('全部通过，电路在每组输入下都给出了正确的真值。')] : [],
       pass: checked.pass,
       result: checked.pass ? completionResult(checked.score) : null,
     }

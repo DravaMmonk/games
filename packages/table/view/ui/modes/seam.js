@@ -1,14 +1,14 @@
 // Cut the seam: walk the cheapest seam back up the seam table by hand, cut it, then let the machine carve more, and
 // compare the carved picture with one squeezed to the same width.
+import { rejectMove } from './feedback.js'
 import { useEffect, useState } from 'react'
 import { E } from '../../../core/model/scene.js'
 import { seamTable, seamPath, shade } from '../../../core/model/picture.js'
 import { tr } from '../../../core/lang.js'
 import { boardDrawing } from '../scene.js'
 import { sceneSVG } from '../svg.js'
-import { usePlayback } from 'kernel/view'
-import { reduced } from 'kernel/view'
-import { buzz, useLater, useVerdict } from 'kernel/view'
+import { usePlayback, L as label } from 'kernel/view'
+import { buzz, useVerdict } from 'kernel/view'
 
 const rc = (id) => id.split(',').map(Number)
 /** The picture with one pixel of each row taken out, along `path` ([r, c] a row). */
@@ -36,18 +36,13 @@ function cutting({ img, cuts, firstSeam }, count) {
   return { steps, end: { img, cuts, firstSeam } }
 }
 
-export default function useSeam({ level, solve, fail, revealBoard }) {
+export default function useSeam({ level, solve, fail, toast, revealBoard }) {
   const L = level.source
   const [work, setWork] = useState(() => ({ img: L.img, cuts: 0 }))
   const [handPath, setPath] = useState([])
   const [msg, setMsg] = useState(null) // { cls, body() }
   const [batch, setBatch] = useState(null)
   const verdict = useVerdict({ hints: L.hints, solve, fail })
-  const later = useLater()
-  const applyCuts = (next) => {
-    setWork(next)
-    if (next.cuts >= L.cuts) later(() => verdict.pass(next), reduced() ? 0 : 900)
-  }
   const playback = usePlayback({
     count: 1,
     board: batch,
@@ -55,7 +50,7 @@ export default function useSeam({ level, solve, fail, revealBoard }) {
     check: () => '',
     immediate: true,
     onSolve: () => {
-      applyCuts(batch.end)
+      setWork(batch.end)
       setBatch(null)
     },
   })
@@ -91,7 +86,7 @@ export default function useSeam({ level, solve, fail, revealBoard }) {
       if (f[r][c] !== min) {
         const v = f[r][c]
         setMsg({ cls: 'bad', body: () => tr("这一格是 <b>{v}</b>，最底一行最小的是 <b>{min}</b>。缝要花的能量越少越好。", {v, min}) })
-        buzz(20)
+        rejectMove()
         return
       }
       setPath([[r, c]])
@@ -103,7 +98,7 @@ export default function useSeam({ level, solve, fail, revealBoard }) {
     if (f[r][c] !== need) {
       const a = f[r][c], b = e[r0][c0], cur = f[r0][c0]
       setMsg({ cls: 'bad', body: () => tr("{a} + {b} = <b>{a2}</b>，不等于当前格子的 <b>{cur}</b>。缝不是从这里来的。", {a, b, a2: a + b, cur}) })
-      buzz(20)
+      rejectMove()
       return
     }
     const next = [...path, [r, c]]
@@ -112,7 +107,7 @@ export default function useSeam({ level, solve, fail, revealBoard }) {
     buzz(8)
   }
   const cutIt = () => {
-    applyCuts({ img: cutOut(img, path), cuts: cuts + 1, firstSeam: path })
+    setWork({ img: cutOut(img, path), cuts: cuts + 1, firstSeam: path })
     setPath([])
     setMsg({ cls: 'good', body: () => tr("剪掉了！图片窄了一列。") })
     buzz(15)
@@ -132,20 +127,34 @@ export default function useSeam({ level, solve, fail, revealBoard }) {
 
   const note = auto
     ? cuts >= L.cuts ? tr("剪了 {cuts} 条缝，图片从 {length} 列变成了 {W} 列。", {cuts, length: L.img[0].length, W}) : tr("已经剪了 {cuts} 条缝，图片现在 {W} 列宽。", {cuts, W, value: cuts === 1 ? '' : 's'})
-    : !path.length ? tr("上面是图片，下面是缝表：每格是「从顶行到这里，最省的缝要花多少能量」。正在看的格子角上，会标出这个像素自己的能量。先点最底一行里最小的那一格。")
-      : !top ? tr("再往上一行：三个虚线框里，哪一格的数 + 当前格子的能量，正好等于当前格子的数？")
+    : !path.length ? label({ zh: '从底行选出最小的数', en: 'Choose the smallest total in the bottom row' })
+      : !top ? label({
+        zh: `向上一行，找出 ? + ${e[now[0]][now[1]]} = ${f[now[0]][now[1]]}`,
+        en: `One row up, find ? + ${e[now[0]][now[1]]} = ${f[now[0]][now[1]]}`,
+      })
         : tr("这条缝找到了，图片上标红的就是它。点「剪掉」。")
+  const goal = {
+    ready: work.cuts >= L.cuts,
+    onPass: () => verdict.pass(work),
+    onMiss: () => toast(label({ zh: '先按目标宽度剪完图片。', en: 'Finish cutting to the target width first.' })),
+  }
   const dock = running
     ? { meta: tr("剪了 <b>{cuts}</b> 条", {cuts}), go: { label: tr("跳过动画"), busy: true, onClick: playback.play } }
     : auto
       ? cuts >= L.cuts
         ? { meta: tr("剪完了") }
-        : { meta: tr("剪了 <b>{cuts}</b> / {cuts2} 条", {cuts, cuts2: L.cuts}), secondary: { label: tr("再剪一条"), onClick: () => carve(1) }, go: { label: tr("剪到够"), icon: 'skip', onClick: () => carve(L.cuts - cuts) } }
+        : { meta: tr("剪了 <b>{cuts}</b> / {cuts2} 条", {cuts, cuts2: L.cuts}), controls: [{ key: 'one', label: tr("再剪一条"), icon: 'cut', onClick: () => carve(1) }], secondary: { label: tr("剪到够"), icon: 'skip', onClick: () => carve(L.cuts - cuts) } }
       : top
-        ? { meta: tr("找到了一条缝"), go: { label: tr("剪掉"), onClick: cutIt } }
-        : { meta: tr("已经倒推了 <b>{value}</b> 行", {value: Math.max(0, path.length - 1)}), secondary: path.length ? { label: tr("重新找"), onClick: () => { setPath([]); setMsg(null) } } : null }
+        ? { meta: tr("找到了一条缝"), secondary: { label: tr("剪掉"), icon: 'cut', onClick: cutIt } }
+        : { meta: tr("已经倒推了 <b>{value}</b> 行", {value: Math.max(0, path.length - 1)}), secondary: path.length ? { label: tr("重新找"), icon: 'reset', onClick: () => { setPath([]); setMsg(null) } } : null }
   return {
-    drawing: boardDrawing({ cells, edges }, { label: tr("棋盘"), minScale: 0.5, maxScale: 1 }, onCell),
+    drawing: boardDrawing({ cells, edges }, { label: tr("棋盘"), maxScale: 1 }, onCell, 'sg-board seam-board'),
+    // Only the selectable row needs full-size targets, even on a wide photograph.
+    row: opts.map(id => {
+      const [r, c] = rc(id)
+      return { id, column: c + 1, value: f[r][c], label: tr("第 {r} 行第 {c} 列", {r: r + 1, c: c + 1}), pick: () => onCell(id) }
+    }),
+    feedback: msg,
     note,
     comparison: cuts >= L.cuts ? {
       title: tr("同样窄 {cuts} 列", {cuts}),
@@ -159,9 +168,11 @@ export default function useSeam({ level, solve, fail, revealBoard }) {
     cards: [{
       title: tr("剪缝", {}, "seam"),
       badge: tr("{cuts} / {cuts2} 条", {cuts, cuts2: L.cuts}),
-      body: auto ? tr("规则你已经会了：后面的缝交给机器去找、去剪。") : tr("第一条缝你来找：从最底一行最小的格子出发，每次看它是从上面哪一格走来的，一行一行往上倒推。"),
-      feedback: msg,
+      body: auto ? tr("规则你已经会了：后面的缝交给机器去找、去剪。") : label({
+        zh: '表中每格是从顶行走到这里所需的最少能量。角上的加数是这一格自己的能量。',
+        en: 'Each cell shows the cheapest path from the top. The corner shows the cost of that pixel.',
+      }),
     }],
-    dock,
+    dock: running ? dock : { ...dock, goal },
   }
 }

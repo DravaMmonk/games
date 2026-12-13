@@ -201,3 +201,12 @@ test('an imported replacement keeps the frame required by a locked card inside',
   assert.equal(graph.nodes.find((node) => node.id === 'm').in, 'f/body')
   assert.match(read('f = not(Rain)', saved, parts, TYPES).errors[0].en, /type and region are fixed/)
 })
+
+test('optional phone positions travel with player exports, including inside a proof frame', () => {
+  const phone = { x: .6, y: 71 }
+  const placed = { ...board, nodes: board.nodes.map(n => n.id === 'm' ? { ...n, phone } : n) }
+  const text = print(placed, parts, { includePhone: true })
+  const { graph } = read(text, { nodes: given, wires: [] }, parts, TYPES)
+  assert.deepEqual(graph.nodes.find(n => n.id === 'm').phone, phone)
+  assert.equal(print(placed, parts), print(board, parts))
+})

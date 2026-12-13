@@ -16,25 +16,20 @@ import { boardDrawing } from './scene.js'
 import { robotDrawing, robotWindow } from './robotDrawing.js'
 import { missingRobotOutput, robotHint, tutorialFailure } from '../../core/model/verdict.js'
 import { probeValues, wireStateOf } from './circuitRun.js'
-import { buzz, typing, useToast, useVerdict } from 'kernel/view'
+import { L, buzz, typing, useToast, useVerdict } from 'kernel/view'
 import { useWorkspaceKeys } from 'kernel/view'
 import { T } from 'kernel/words'
 
 const empty = { typed: {}, robot: null, selected: null, input: '', focus: null, bench: false }
 
-function sandbox(model, world, task, test, circuit, state, workshopParts) {
+function scratchpad(world, task, test, state) {
   const cell = state.robot || world.sample(test, task)
   const keys = world.keys(test, cell)
   const shown = new Map(world.base?.(test, task) ?? [])
   for (const [key, value] of Object.entries(state.typed)) shown.set(key, value)
-  const { reads, empty, get } = recordReads(shown)
+  // Player hypotheses on the grid are independent from the optional case preview.
+  const { reads, empty } = recordReads(shown)
   const probe = {}
-  try {
-    const { out } = model.evaluate(circuit, (id, layer) => world.read(test, cell, id, get, task, layer), world.outs.map(([key]) => key), probe, undefined, workshopParts)
-    for (const [id, key] of Object.entries(keys)) shown.set(key, out[id])
-  } catch {
-    // A partial circuit still shows what it reached on the selected cell.
-  }
   return { cell, at: Object.values(keys), shown, reads, empty, probe, typed: new Set(Object.keys(state.typed)), sel: state.selected }
 }
 
@@ -56,7 +51,7 @@ function observe(view, box) {
   }
 }
 
-function noteOf(task, world, view, k) {
+function noteOf(world, view) {
   if (!view) return ''
   const step = view.res.steps[view.focus ?? view.k - 1]
   const where = world.where(step.cell)
@@ -67,11 +62,11 @@ function noteOf(task, world, view, k) {
   const scans = rounds ? tr("扫了 {rounds} 轮，最后一轮一格也没变。", {rounds, value: rounds === 1 ? '' : 's'}) : ''
   return scans + (view.pass
     ? tr("答案 {value}，正确。", {value: signal(value)})
-    : tr("机器算出 {value}，应该是 {value2}。", {value: signal(value), value2: signal(task.expected[k])}))
+    : L({ zh: '机器算出 ' + signal(value) + '，未通过。', en: 'The machine returned ' + signal(value) + '. Incorrect.' }))
 }
 
 /** The robot's world, drawing and card controls. Editing, tests and playback belong to the circuit screen. */
-export function useRobotWorld({ screen, task, test, run, report, at, ended, circuit, change, version, held, workshopParts }) {
+export function useRobotWorld({ screen, task, test, run, report, preview, at, ended, circuit, change, version, held, workshopParts }) {
   const { game, level, solve, fail, progress } = screen
   const { model } = game.table
   const world = worldOf(task)
@@ -87,7 +82,17 @@ export function useRobotWorld({ screen, task, test, run, report, at, ended, circ
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const view = !run.run ? null : visible(report, at, ended, state)
   const live = Boolean(run.run && !run.run.over)
-  const box = view ? null : sandbox(model, world, task, test, circuit, state, workshopParts)
+  const box = view ? null : scratchpad(world, task, test, state)
+  const estimate = preview?.estimate
+  // Keep the scratchpad interactive. While it is untouched, show the values
+  // from the robot's last visit to the focused cell, without grading them.
+  if (box && estimate && !box.typed.size && !state.selected) {
+    const index = lastIndexMatching(estimate.steps, (step) => step.at.some((key) => box.at.includes(key)))
+    if (index >= 0) {
+      box.probe = estimate.steps[index].probe
+      box.shown = estimate.table
+    }
+  }
   const read = (id, cell, values, layer) => world.read(test, cell, id, (key) => values.get(key) ?? null, task, layer)
   const observation = observe(view, box)
   const { cell, shown, probe } = observation
@@ -163,7 +168,11 @@ export function useRobotWorld({ screen, task, test, run, report, at, ended, circ
     tip: guideAt(task.guide, circuit) ?? ([task.ask, task.tip].filter(Boolean).join(' ') || null),
     value: { values, errors: new Map() },
     drawing: boardDrawing(scene, { label: tr("棋盘"), ...(task.boardOpt || { minScale: 0.7, maxScale: 1.25 }) }, onCell),
-    note: noteOf(task, world, view, run.at),
+    note: [
+      task.showTarget && L({ zh: '目标', en: 'Target' }) + ' ' + signal(task.expected[run.at]),
+      estimate && L({ zh: '结果', en: 'Result' }) + ' ' + signal(estimate.error ? undefined : estimate.value),
+      noteOf(world, view),
+    ].filter(Boolean).join(' · '),
     after,
     returnAction: view?.end && !live ? { label: T("回到棋盘测试"), onClick: () => put({ bench: true, focus: null }) } : null,
     cardDrawing: (node, readOnly) => isCard(node.type) ? robotDrawing(ui, node.type, readOnly ? null : toggle) : null,

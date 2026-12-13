@@ -1,0 +1,28 @@
+/* The two banks are part of the document, outside the movable space. */
+.game [data-phone-bank] {
+  --bank-tone: var(--play-gold);
+  position: relative;
+  isolation: isolate;
+}
+.game [data-phone-bank='out'] { --bank-tone: var(--play-mint); }
+.game [data-phone-bank]:not(:empty)::before {
+  content: '';
+  position: absolute;
+  inset: -14px 0;
+  border-radius: 19px;
+  border: 1px solid color-mix(in srgb, var(--play-ink) 14%, transparent);
+  background: color-mix(in srgb, var(--bank-tone) 10%, transparent);
+  z-index: -1;
+  pointer-events: none;
+}
+.game [data-phone-field] {
+  display: block;
+  min-width: 0;
+  position: relative;
+  pointer-events: auto;
+}
+.game [data-phone-field][data-carry] { cursor: crosshair; }
+.game [data-phone-field]:focus-visible {
+  outline: 2px dashed var(--play-ink);
+  outline-offset: 3px;
+}

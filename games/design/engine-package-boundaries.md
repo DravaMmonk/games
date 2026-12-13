@@ -1,49 +1,33 @@
-### 6.3 内核与包的边界
+# 扩展包 · 把专题能力接到公共引擎
 
-检查、基线和文字试玩只加载 `core/index.js`；游戏与 Studio 同时加载 `core/index.js`、`view/index.jsx`。两边各导出 `register(kernel)`，按直接依赖拓扑登记。包通过 `<包>` 导出核心，通过 `<包>/view` 导出界面；内核分别导出 `kernel`、`kernel/view`。
+**目标规范。** 对“想教什么”的改动落在内容里。只有引擎还无法表达“怎样计算、怎样操作或怎样检查”时才扩展能力。把一个专题换成另一个专题，公共壳层不必识别两个专题的名字。
 
-- 包只实现登记协议，通过内核公开 API 和直接 `uses` 的公开接口组合。
-- `core/` 只引用本核心、内核无界面 API 和依赖的核心导出；`view/` 可引用本核心、内核界面 API 与依赖视图导出。作品格式由核心定义。
-- import 边界按 AST 检查静态导入、re-export、动态导入和 require。核心禁用 JSX、CSS、界面库、Node I/O 及计算导入路径。
-- 判定保持确定性，同一作品和输入得到同一结果，随机来自传入种子。
-- 数据经操作集、MCP、Studio 修改；代码经提交和审查修改。
-- 带代码的包提供 Node 核心契约、视图配对及跨包组装契约。参考解、naive 解和玩家作品使用同一份运行与判定报告。 玩法包通过 `failureReason` 提供具体失败文案，内核负责统一读取和渲染。发送给工具的失败数据保留原有结构。
+| 决定放在哪里 | 应负责 | 验收办法 |
+| --- | --- | --- |
+| 内核与公共壳 | 身份、装配、运行协议、进度、编辑操作、公共布局 | 不安装某专题时仍能载入另一专题 |
+| 领域计算 | 原子、预设、状态转换、比较和错误位置 | 无浏览器即可跑固定用例 |
+| 领域视图 | 画出值、采集玩家意图、提供可访问描述 | 换成表格或键盘路径后同解同判 |
+| 内容包 | 可复用关卡、词条、工具定义和测试 | 不改执行代码即可换一批问题 |
+| 作品 | 选择包和路线，定义作品自己的表述 | 改一部作品的章节不牵动另一部 |
 
-| 包种类 | 入口公开接口 |
-|---|---|
-| 库包 `lib` | 提供可复用的算法、数据结构和底层能力实现。 |
-| 功能包 `feature` | 提供可独立使用的功能，以及所需的扩展点、数据读写和界面组件。 |
-| 拓展包 `ext` | 依托一个或多个已有功能包，为特定场景提供机制、对象或界面，通过公开接口和登记协议接入。 |
-| 课程包 `course` | 提供专题教学内容、关卡与课程专用世界、场景、模型或图示。入口用于登记。 |
+## 现有入口
 
-入口逐项转出共用接口，接口旁注明用途。依赖包优先在 JSON 中按全名选用已登记的能力，算法组合和界面复用可通过入口导入。全工作区 `npm run check` 会提醒公开入口里缺少其他包生产代码消费者的名字。尚无消费者的有意扩展点在本包的 `package.json` 中用 `extensionPoints.core` 或 `extensionPoints.view` 的字符串数组列出，名称采用入口实际导出的拼写。平台调用的 `register` 自动豁免。
+`packages/<id>/package.json` 的 `kind` 可选 `feature`、`ext`、`course`、`lib`。可分别参考 [circuit](../../packages/circuit/package.json)、[tick](../../packages/tick/package.json)、[state-graph](../../packages/state-graph/package.json) 和 [numlib](../../packages/numlib/package.json)。类别是用途提示。具体导入和对象权限以声明及校验为准。
 
-**零内容验收。** `site/` 执行 `npm run test:zero`。首次需 `npx playwright install chromium`。脚本创建临时内容根，通过 `GAMES_ROOT` 运行全部内核测试文件和空工作区 `check`，无头 Chromium 打开空 Studio；随后仅安装文字玩法代码和测试现写的一关，检查包、打开无游戏的包工作区，再检查游戏并在桌面与手机尺寸作答通关。测试结束关闭服务器和浏览器、删除临时目录。真实内容由每个包和游戏的独立 `check` 验证。
+```sh
+npm run new-package -- my-topic --kind course --empty
+npm run check -- --package my-topic
+```
 
-### 6.3.1 包插件协议
+上例会创建新目录、清单、初始语言目录和锁。`--from <包>` 可复制已有包，复制前检查许可和所有跨包引用。只需另编课程时用[新作品流程](author-workflow.md)。
 
-`packages/<包>/core/index.js` 和 `view/index.jsx` 均导出 `register(kernel)`，按直接 `uses` 的拓扑顺序登记。检查、基线与 `play_task`（`game` 或 `package`、`level`、可选 `task`、`work`）只加载包的核心；游戏与 Studio 的 Vite 入口同时加载两份。公开导出使用 `kernel`（`kit/engine/index.js`）、`kernel/view`（`kit/app/view.jsx`），依赖包用 `<包>` 与 `<包>/view`，禁止深入依赖内部路径。
+- **入口。** 包内 `core/index.js` 和 `view/index.jsx` 提供公共导出。`uses` 声明依赖。通过包名或 `包名/view` 使用已声明的公共入口。包内相对路径不能越界读取其他包的私有实现。
+- **计算端。** 使用 `kernel` 和必要的 `kernel/words`。核心不读 JSX、CSS、浏览器布局或视图状态。公共入口见[内核](../kit/engine/index.js)。
+- **界面端。** 可用 `kernel/view`、本包计算与声明过的依赖视图。可用的库和本地声明例外见[导入检查](../kit/engine/plugin-boundaries.js)。文字走目录，避免写在判定器里。
+- **运行协议。** 对提供运行时的实现，核对 [contract.js](../kit/engine/contract.js) 中的 `vocabulary`、`prepare`、`spec`、`validate` 与 `play.open / play.attempt`。从 [tick 核心](../../packages/tick/core/index.js) 追到[视图入口](../../packages/tick/view/index.jsx)，观察如何让检查与实玩共享计算。
 
-- 核心可调 `object(kind, fullName, value = {})`（登记代码持有的任意对象类型实例）、`play(name, { initial, read, write, normalize, run, judge })`、`kind(name, { type, read })`、`state(name, derive)`、`check(name, check)`、`agent(name, { observe, act })`、`tag(fullName, member)`。标签读者登记本包的 `<包>/<名>` 与单个成员类型；其它登记名字必须是本包的 `<包>/<名>`；每张协议表内重名报错。`kernel.meanings(type, value, context)` 调用该类型登记的含义；`judge` 返回 `{ pass, result? }`，`evaluatePlay(kernel, task, work, context)` 统一读取、规范化、运行、判定、保存。
-- 视图可调 `play(name, { component, preview, modes?, icon? })`、`editor(name, { type, ...editor })`、`display(name, display)`。核心与视图的玩法名配对；孤立视图报错，游戏实际用到只有核心的玩法时报错。主区组件接收 `{ task, work, onChange, state, context, phone }`，内核负责保存、检验与通关。Studio 可直接读取 `kernel.tables.playView` 的预览、编辑模式和玩法图标，以及 `editor`、`display` 表。
-- `kinds/<名>.json` 的对象声明是 `{ folder, schema, declares, overrides, references?, relations?, text?, studio? }`。`schema` 使用 `S` 的 JSON 结构；`references` 列出允许引用它的对象类型；`relations` 将关系名映射为 `{ from, to }` 对象类型；合并方式由字段类型决定；`text` 列出文案字段路径（列表元素用 `*`）；`studio` 是 `{ name, icon, group? }`。对象类型全名 `<包>/<名>`，实例全名 `<包>/<对象名>`。实例标签在 `tags/<对象类型全名>/<名>.json`，覆盖沿声明目录写入 `overrides/<命名空间>/`。
-- 字段扩展用 `{ extends: 关卡、任务或已声明对象类型, fields: { 字段: schema } }`，不能重定义已有字段。内核类型与保留目录不能用包声明替换。`kind.put/set/remove` 编辑定义，`object.put/set/remove` 用 `{ kind, name, data? }` 编辑声明实例；代码目录不属于操作集。
-- 代码读取的标签归读者所有。内核登记 `kernel/studio-left`，成员类型为 `kind`；`kernel` 是保留命名空间，不能用作包名。包用 `kernel.tag("包/名字", "成员类型")` 登记，登记表 `kernel.tables.tag` 使用相同的复合键。登记只授权标签身份和成员类型，标签内容由声明或覆盖贡献创建。自己声明写 `tags/<成员类型>/<名>.json`，贡献给读者或依赖标签写 `overrides/<命名空间>/tags/<成员类型>/<名>.json`。所有对象类型的目标都必须由所属包声明或由代码登记；标签还须匹配成员类型。不存在的目标统一由存在性检查报告。标签文案键使用 `@tag.<名>.title`、`@tag.<名>.desc`，托盘继续使用 `@tray.`。新对象复制任意已有对象或从 schema 起步；精选起点可用普通标签。Studio 的左栏、标签选择与地址均保留成员类型。
-- `plugin-boundaries.js` 用 AST 同时检查静态 import、re-export、动态 import 和 require，拒绝计算出的导入路径。核心只能引用公开无界面接口与本核心，禁止界面库、JSX、CSS、Node I/O；视图可读本核心。`npm run check` 加载代码前检查，`lint:kit` 使用同一规则覆盖包代码。`lint:kit` 同时检查内核的反向边界，包路径和包身份从安装清单识别。核心判定应保持确定性，只使用传入种子，不访问时间、文件或网络。
+## 交付新能力
 
-`capabilities/<kind>.json` 提供 `name`、`studio.label`、可选的 `studio.order`、`items` 和 `implementation`。包用 `{ "extends": "<kind>", "items": { ... } }` 给自身或直接依赖的能力种类贡献项，项名仍归贡献包。内核提供通用的 `valueType`、`language` 和 `play`。当前各包的能力和种类由目标的 `vocabulary` 返回。
+先给出一个现有机制无法表达的输入和预期，再写最小计算、边界用例、失败诊断、回放和两种输入方式。确定性计算只读取声明的参数、状态和可复现随机源。提供一个最小使用示例和一项已知限制。依次验证包、消费者、[迁移基线](../kit/engine/baseline.md)和桌面、触控实玩。
 
-JSON 声明名字、字段、类型、默认值和对作者有用的双语说明。纯数据项直接使用，需要代码的项由种类的 `implementation.side` 指定入口，核心可以要求指定方法。用 `kernel.implement(kind, name, value)` 挂上行为。实现的名字须已声明，要求实现的名字须在对应入口登记，同类的重复登记会报错。要求无界面检查验证的视图能力在视图入口用字面量登记种类和全名。玩法可以在能力声明中列名，也可以用 `kinds/` 中的 `play` 字段随任务字段一起声明。
-
-对象类型的含义由 `kind` 登记提供，内核依 schema 读取、覆盖、展开引用和检查字段。关系声明指定端点类型。发布的名称和行为以包声明与公开入口为准。
-
-- 内容生命周期包括 `vocabulary`、`names`、`identities`、`indexes`、`matches`、`assemble`、`source`、`override`、`validate` 和 `stamp`。派生字段由 `derived` 列明，`source` 给出派生注册表对应的源对象，写回时只序列化声明。`configuration` 为扩展字段声明所属配置文件。内核无需理解元件和发放字段。
-- 课程含义通过 `dependencies`、`plan`、`supplies`、`readWorks`、`taskModule`、`runtimeIds` 和 `scope` 参与通用课程组装。`state` 返回包的派生状态，`check` 判定作品，`play` 负责作品读写、运行和盲玩。运行时通过包的作品读者与课程投影适配。内核进度只推进任务和关卡。
-- 玩法在判定通过后可附上 `completionResult(values)`，统一为 `{ values: { <指标名>: 有限数值 } }`。界面提交与文字试玩沿用这份成绩；测试详情、作品及通过判定使用各自的协议。没有指标的任务只记录通过。
-- 对象编辑器提供专用页面和即时草稿，Studio 外壳负责选择和渲染。包通过 `studio.projections` 提供文件投影、导航、文案目标和 JSON 编辑规则。通用编辑器负责读取 schema、验证输入与派发操作。包通过 `search` 和 `referencesForTool` 向搜索与引用工具提供自己的对象。引用选择器、链接校验和芯片标题读取同一个已登记的候选目录。创作适配使用 `workspace`、`operations`、`selector`、`textTarget`、`sourceArguments`、`search`、`tools`、`dependencyGraph` 和 `renderWork`，共享操作集保持通用对象 CRUD。类型 schema 和文案定位由包提供。
-- 外壳通过游戏的 `shell`、`settings`、`mapBadges`、`referenceName`、`describeObservation`、`composeModules` 接口挂载包行为，引用显示器由 `display` 登记元数据定义。专用呈现和交互归提供该功能的包。`Workbench`、`Library`、运行控件、存档上下文和输入交互是共享布局部件。
-- 浏览器重建声明与 schema 时保留包的代码登记身份，存在性检查与 Node 共用公开身份投影。
-- 基线观察由含义对象的 `baselineCourse`、`baselineStructure`、`baselineRecords`、`baselineReports` 提供，继续比较完整作品、顺序、结果和轨迹。引擎工具保存通用快照与差异算法。
-
-包的测试在 `packages/<包>/test/`。内核测试使用现写的小内容；需要组合包协议的测试显式安装机制夹具。包的示例数据由包自己的测试目录持有，经普通解析器安装到临时工作区。历史基线按 `engine/baseline.md` 比较完整作品、顺序、结果和轨迹，迁移验收只运行 `compare`。旧名映射随历史快照提供，也可以用 `--migration <file>` 选定，对照报告以分块方式写出。
-
+**信任边界。** JSON 内容验证、导入限制和代码审查承担不同职责。导入规则不能隔离恶意代码。社区上传默认按纯数据审核，拒绝执行任意脚本。运行第三方代码前需独立评审、隔离运行及资源限制。尚无可靠隔离时，只装经信任的实现。发行细则见[社区与发行](release-community.md)。

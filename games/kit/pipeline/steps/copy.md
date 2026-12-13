@@ -1,16 +1,10 @@
-# Step 4 · Copy
+# 文案 · 让玩家知道下一步能试什么
 
-Refine the player-facing text and glossary through the operation set, in the language the game is written in (its
-translations are another step's work: `translate`). This step changes copy,
-not tests, boards or course structure. Read `games/design/README.md` §§1 and 4, the blueprint, levels, glossary, game data
-and relevant part descriptions.
+负责范围内的题面、反馈、术语和词条。用 `./inspect` 查看装配结果，读蓝图和对应任务的输入、目标、正常例与反例。按[语言规范](../../../design/engine-localization.md)检查每句话出现的时机。
 
-Write naturally and accurately for the intended learner. Provide the context, assumptions, terms, goals and support
-that each task needs. Explanations and examples may be used when they help understanding. Pass text should capture
-the principle and its scope without assuming the player used a particular reference solution. Review terminology,
-links and prerequisites; a glossary link is useful reference material, not a substitute for the
-reasoning or visual evidence needed to play.
+1. 开局给一句可执行的委托，补必要的初态、边界和限制。删除重复区块名称、口号和复述按钮功能的描述。保留单位、可访问名称与不可逆操作的后果。
+2. 在第一个分歧处说清位置与现象。提示依次指向观察点、可比较的差异和可以尝试的动作。先让场景说话。题名、初始工具名和插图替代文本也要检查是否泄题。
+3. 通过时把玩家的构造和正式术语连在一起。词条提供准确解释、边界例、关联关卡和可查来源。术语第一次必需时即可查到。
+4. 从题面独立推算首尾样例。若文案与判定冲突，指出具体输入和两种结论，交回关卡或蓝图阶段。不要为迎合实现擅自改教学规则。
 
-Use `text.set`, `level.patch`, `game.set` and glossary operations through `./op --file <file>`; `--dry-run` previews
-changes. `./terminology`, `./check` and `./gate` validate the registry, links and content structure. Review wording
-and the choice of links against the handbook. Report limitations or issues owned by earlier steps.
+用 `./op list` 查文字操作，分清共享包与作品覆盖。仅用附带命令，文件放在工作目录。每次 `./op --file copy.json --dry-run` 复核后再写，包层须在两次命令中指明 `--layer <包名>`。运行 `./terminology`、`./pedagogy`、`./check` 和 `./gate`。报告关键改写、术语与链接、歧义和仍需小屏实测的文字。

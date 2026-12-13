@@ -15,6 +15,14 @@
     "optimization": "^0.0.0"
   },
   "title": "@game.title",
+  "playOptions": {
+    "art": { "qed/merge": "mergeRule" },
+    "signals": {
+      "Rain": { "label": "@qed/course.wordSets.everyday.Rain", "state": "truth", "icon": "rain" },
+      "Wind": { "label": "@qed/course.wordSets.everyday.Wind", "state": "truth", "icon": "wind" },
+      "Wet": { "label": "@qed/course.wordSets.everyday.Wet", "state": "truth", "icon": "wet" }
+    }
+  },
   "author": "DravaMmonk",
   "lede": "@game.lede",
   "chapters": [

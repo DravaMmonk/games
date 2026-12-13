@@ -10,6 +10,7 @@
       "target": "(KA ↔ ¬KB) ∧ (KB ↔ ¬KC) ∧ (KC ↔ ¬KA ∧ ¬KB)",
       "blind": true,
       "brief": "@level.e-three.tasks.e-three.brief",
+      "outputLabel": "@level.e-three.tasks.e-three.outputLabel",
       "hint": ["@level.e-three.tasks.e-three.hint.0", "@level.e-three.tasks.e-three.hint.1"],
       "solution": [
         "na = qed/gNot(KA)",

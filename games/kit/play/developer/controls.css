@@ -1,0 +1,48 @@
+button.dev-switch {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  gap: 9px;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: inherit;
+  cursor: pointer;
+  min-height: 46px;
+  padding: 3px 0;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.4;
+}
+button.dev-switch i {
+  display: flex;
+  width: 42px;
+  height: 25px;
+  padding: 3px;
+  box-sizing: border-box;
+  margin-inline-start: auto;
+  background: color-mix(in srgb, currentColor 29%, transparent);
+  border-radius: 30px;
+}
+button.dev-switch i::before {
+  content: "";
+  background: white;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #11253340;
+}
+button.dev-switch[aria-checked=true] i { background: #188175; justify-content: end; }
+button.dev-switch:focus-visible { outline: 2px solid currentColor; }
+[data-theme='night'] button.dev-switch i { background: var(--play-hair); }
+[data-theme='night'] button.dev-switch i::before { background: var(--play-muted); }
+[data-theme='night'] button.dev-switch[aria-checked=true] i { background: var(--play-gold); }
+[data-theme='night'] button.dev-switch[aria-checked=true] i::before { background: var(--play-on-gold); }
+
+.dev-circuit-options {
+  display: grid;
+  gap: 6px;
+  margin-block: 10px;
+}
+.dev-circuit-options button.dev-switch { width: 100%; justify-content: space-between; }

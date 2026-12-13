@@ -1,24 +1,126 @@
-.pixel-probe { margin: 0; min-height: 18px; color: var(--muted); font-family: var(--mono); font-size: var(--fs-label); }
-.pixel-probe b { color: var(--ink); font-weight: 500; }
-
-/* ---- probe level ---- */
-.probe { padding: var(--sp-8); display: grid; align-content: start; gap: var(--sp-8); }
-.probe-inputs { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
-.probe-choice { padding: var(--sp-4); display: grid; gap: var(--sp-3); justify-items: center; border: 0; border-radius: var(--r-md); color: var(--muted); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); font-size: var(--fs-label); cursor: pointer; transition: box-shadow 160ms ease, transform 160ms ease; }
-.probe-choice:hover { transform: translateY(-1px); }
-.probe-choice.is-active { box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); }
-.probe-machine { display: grid; grid-template-columns: minmax(0, 176px) auto minmax(0, 176px); align-items: center; justify-content: start; gap: var(--sp-7); }
+.probe {
+  width: min(100%, 780px);
+  margin: auto;
+  padding: clamp(12px, 2.5vw, 32px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(12px, 2.8dvh, 24px);
+  color: var(--ink);
+  text-align: center;
+}
+.probe-inputs, .probe-answers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(21%, 108px), 1fr));
+  gap: var(--sp-4);
+}
+.probe :is(.probe-choice, .probe-answers button) {
+  cursor: pointer;
+  border: var(--play-step) solid var(--play-outline);
+  border-radius: var(--r-md);
+  background: var(--play-panel);
+  box-shadow: var(--play-shadow);
+  color: var(--play-ink);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.probe-choice {
+  padding: var(--sp-4) var(--sp-2);
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--sp-3);
+  font-size: .94rem;
+}
+.probe-choice canvas { max-width: 100%; height: auto; }
+.probe .probe-choice.is-active {
+  background: var(--play-gold);
+  color: var(--play-on-gold);
+}
+.probe-machine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  justify-self: center;
+  width: min(100%, max(480px, 70dvh + 100px));
+  gap: var(--sp-4);
+}
 .probe-machine figure { margin: 0; }
-.probe-machine .gv-image { border-radius: var(--r-sm); box-shadow: 0 0 0 1px var(--line); }
-.probe-machine figcaption { margin-top: var(--sp-3); color: var(--muted); font-family: var(--mono); font-size: var(--fs-label); }
-.probe-box { width: 120px; height: 92px; display: grid; place-items: center; border-radius: var(--r-md); color: var(--paper); background: linear-gradient(160deg, var(--ink), color-mix(in srgb, var(--ink) 80%, var(--accent))); box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--ink) 55%, transparent); font-family: var(--mono); font-size: var(--fs-body); letter-spacing: .2em; }
-.probe-question p { margin: 0 0 var(--sp-5); font-family: var(--sans); font-size: var(--fs-h4); }
-.probe-answers { display: flex; gap: var(--sp-4); }
-.probe-answers button { width: 56px; height: 48px; font-size: var(--fs-h4); }
-.probe-question .probe-feedback { min-height: 22px; color: var(--fail); font-family: var(--sans); font-size: var(--fs-ui); }
-
+.probe-machine .gv-image {
+  width: 100%;
+  border-radius: var(--r-md);
+  outline: var(--play-step) solid var(--play-outline);
+}
+.probe-machine figcaption { margin-top: var(--sp-4); font-weight: 700; }
+.probe-box {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  color: var(--play-outline);
+  padding-bottom: 1.8rem;
+}
+.probe-box svg:nth-child(2) {
+  width: clamp(36px, 6vw, 62px);
+  height: auto;
+  padding: clamp(5px, 1.2vw, 12px);
+  background: var(--play-mint);
+  border: var(--play-step) solid var(--play-outline);
+  border-radius: var(--r-md);
+  box-shadow: var(--play-shadow);
+  color: var(--play-ink);
+}
+.pixel-probe, .probe-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  font-size: .94rem;
+  line-height: 1.45;
+  margin: 0;
+}
+.pixel-probe {
+  margin-top: calc(-1 * var(--sp-4));
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.probe-question {
+  background: var(--play-panel);
+  border: var(--play-step) solid var(--play-outline);
+  box-shadow: var(--play-shadow);
+  border-radius: var(--r-lg);
+  padding: var(--sp-6);
+}
+.probe-question > p:first-child { margin: 0 0 var(--sp-5); font: 750 1.15rem/1.45 var(--play-font); }
+.probe .probe-answers button { min-height: 48px; font-size: 1.25rem; padding: var(--sp-3); background: var(--work-tint); }
+.probe .probe-answers button[aria-invalid] { color: var(--fail); border-color: currentColor; background: var(--play-panel); }
+.probe-feedback { color: var(--fail); margin-top: var(--sp-6); }
+.probe-feedback:empty { display: none; }
+.probe p svg { flex: none; }
+@media (hover:hover) {
+  .probe :is(.probe-choice, .probe-answers button):hover { border-color: var(--play-link); transform: translateY(-1px); }
+}
+.probe :is(.probe-choice, .probe-answers button):active { transform: translateY(2px); box-shadow: none; }
 @media (max-width: 760px) {
-  .probe { padding: var(--sp-6) var(--sp-6); gap: var(--sp-7); }
-  .probe-machine { gap: var(--sp-5); }
-  .probe-box { width: 72px; height: 64px; font-size: var(--fs-ui); }
+  .probe { gap: var(--sp-6); padding: var(--sp-2) 0 var(--sp-5); }
+  .probe-machine { width: min(100%, 480px); gap: var(--sp-3); }
+  .probe-box svg:first-child, .probe-box svg:last-child { display: none; }
+  .probe-box svg:nth-child(2) { padding: var(--sp-2); }
+  .probe-choice { font-size: .88rem; padding: var(--sp-3) var(--sp-2); }
+  .probe-question { padding: var(--sp-5); }
+  .probe-question > p:first-child { font-size: 1rem; }
+}
+
+@media (max-width: 760px) and (max-height: 690px) {
+  .probe { gap: var(--sp-5); }
+  .probe-choice canvas { width: 36px; }
+  .probe-question { padding: var(--sp-4); }
+  .probe .probe-answers button { min-height: 42px; }
+  .probe-feedback { margin-top: var(--sp-4); }
+}
+
+.probe .probe-answers button[aria-pressed="true"]:not([aria-invalid="true"]) {
+  border-color: var(--play-ink);
+  background: var(--play-mint);
+  color: var(--play-ink);
+  box-shadow: inset 0 0 0 1px var(--play-ink);
 }

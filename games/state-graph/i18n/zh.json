@@ -14,7 +14,7 @@
   "course.eras.stack.chapter.desc": "记录更多影响结果的信息",
   "course.eras.stack.chapter.title": "状态不够用",
   "game.description": "状态之图 State Graph：零基础动态规划解谜游戏。Dynamic programming puzzles for complete beginners.",
-  "game.lede": "不需要任何编程或算法基础。从手数路线开始，学会把一个大问题拆成一张表，一格一格地填出来；最后能亲手拼出数路线、比文字、装背包的电路板，并且明白它们为什么这么快。",
+  "game.lede": "帮机器人数路线、装背包，把大问题拆成小格子。",
   "game.title": "状态之图",
   "game.topic": "动态规划",
   "glossary.entries.brief.body.0": "第一次进入一关时，会先打开几页<b>引言</b>，讲清这一关的新问题和新东西。想再看一遍，点顶栏的「引言」；在电脑上可以用 ← 和 → 翻页。",

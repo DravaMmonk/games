@@ -1,20 +1,9 @@
-import { T } from './shell/i18n.js'
-// The games and Studio share a theme preference. The HTML sets it before first paint.
+import { T, L } from './shell/i18n.js'
+import { appearances, normalizeTheme } from './play/appearance.js'
+export { applyTheme, readTheme } from './play/appearance.js'
 
-import { L } from './shell/i18n.js';
-
-export const THEMES = [['paper', T("浅色")], ['night', T("深色")], ['blueprint', T("蓝图")]];
-const KEY = 'games.theme';
-
-export const currentTheme = () => document.documentElement.dataset.theme || 'paper';
-export const nextTheme = t => THEMES[(THEMES.findIndex(([id]) => id === t) + 1) % THEMES.length][0];
-/** The theme's name in the current language. */
-export const themeLabel = t => { const [, label] = THEMES.find(([id]) => id === t) || THEMES[0]; return L(label); };
-
-/** Apply a theme, remember it, and tint the browser bar to match the page. */
-export function applyTheme(t) {
-  document.documentElement.dataset.theme = t;
-  try { localStorage.setItem(KEY, t); } catch { /* the theme still applies for this visit */ }
-  const bar = document.querySelector('meta[name="theme-color"]');
-  if (bar) bar.content = getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim();
-}
+const labels = { cartoon: T('卡通'), paper: T('简约'), night: T('夜间') }
+export const THEMES = appearances.map((id) => [id, labels[id]])
+export const currentTheme = () => normalizeTheme(document.documentElement.dataset.theme)
+export const nextTheme = (value) => appearances[(appearances.indexOf(normalizeTheme(value)) + 1) % appearances.length]
+export const themeLabel = (value) => L(labels[normalizeTheme(value)])

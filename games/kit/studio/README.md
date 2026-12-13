@@ -1,58 +1,34 @@
-# Package editors
+# 工作室操作 · 预览、检查、写入
 
-Studio loads the `PACKAGES` loaders from `virtual:studio-domains` and calls
-`registerPlugins(entries, { view: true })` before mounting either workspace or
-preview. Package views register one owner per full object type:
+**现有入口。** 在 `site/` 安装依赖后运行 `npm run studio`，打开 `http://127.0.0.1:5274/studio.html`。这里会修改本地内容文件。首次练习可先按[作者实作](../../design/author-workflow.md)创建自己的作品。
 
-```js
-kernel.editor('example:scene', {
-  type: 'example/scene',
-  component: SceneEditor,
-  list: SceneList,
-})
-```
+## 先选对工作区
 
-`component` receives `{ kind, full, content, namespace, vocabulary, pending,
-onEdit, onOps, onPick, onSelect, onOpen }`. Operations go through the shell's
-changeset callbacks. `onPick(path)` opens the shared schema inspector. Objects
-without an editor use `ObjectSummary`; lists without a registered `list` use
-`GroupedList`. A list receives the shared list props (items, labels, selection,
-grouping and creation callbacks); it may derive its own order and row renderer.
+| 工作区 | 适用任务 | 可直接打开的示例路径 |
+| --- | --- | --- |
+| 构建 | 在包中制作关卡、任务、元件与词条，查看关联和来源 | `/studio.html?space=build&package=tick` |
+| 编排 | 选择作品依赖、组织章节、排列路线与地图 | `/studio.html?space=arrange&game=state-graph` |
+| 文案 | 按语言检查包或作品的文字、术语与覆盖 | `/studio.html?space=copy&package=tick` |
 
-Optional editor slots:
+在上栏确认当前对象。左栏选项目和条目，中间查看内容，右栏检查字段。不同类型有不同的编辑器。切换工作区可能放弃待定操作，先应用或明确丢弃。
 
-- `page`: an isolated preview frame mounted by the existing component selection route.
-- `preview`: the component rendered inside the isolated preview frame.
-- `fields`: schema view hints mapped to field controls. Controls receive
-  `{ field, onSet, ctx, label }`.
-- `name`, `groupings`, `relations`: list labels, grouping choices and new relation
-  choices. `group` supplies a collection's `name`, `createLabel` and `initial()`.
-- `stages`, `onPage`: shared stage display and edit-message handling used by the
-  circuit provider. The shell passes callbacks; the provider interprets the data.
+## 走一遍编辑循环
 
-Core `kind` registrations may expose `studio` metadata: assembled file `schemas`,
-check `rules`, `member(content, type, name)`, `owners(content)`, relation endpoint
-`relations`, and collection descriptors (`accepts`, `members`, `types`). The
-shell uses these hooks without importing providers. Vocabulary projection uses
-the existing `vocabulary` and `validationVocabulary` meaning hooks.
+1. **查看。** 在构建工作区打开 `tick` 的 `1-2`，找到两组输入、寄存器初值和目标。先在预览中核对首拍。这里只读观察共用包。
+2. **编排。** 打开自己的 `river-walk`，查看 `main` 章和 `state-graph/trace`。移动地图位置后确认仍能识别先修方向。调整展示时避免误改课程顺序。
+3. **改写。** 在文案区选择作品层，查找“沿河的单行道”。核对来源和语言。若当前选中的是共享包，应先切换到目标作品。修改后观察长标题换行和英语文本。
+4. **审查。** 等待新检查完成，查看待定操作和文件差异。若出现问题，回到相关字段，撤销改动或修正。一次只处理一个明确意图。
+5. **写入。** 应用后重新打开作品，运行 `npm run check -- --game river-walk --authoring`。再用玩家页面试玩。发布和写入在不同步骤完成。
 
-Package views import shared controls and operations from `kernel/view`: named
-exports, or the `studio` namespace. The namespace includes selectors, text fields,
-source markers, generic fields and rows, list controls and sorting, names,
-`objectOp`, `objectOverrideOps`, and `listPatch`/`setPatch`/`edgesPatch`. Prefer live
-named imports for values used during module initialization because view entries
-can participate in ESM cycles. Package editors may import their own `core/` and
-`view/` files; existing package boundary checks still apply.
+待定操作的撤销、重做可用 Ctrl/⌘ + Z、Ctrl/⌘ + Shift + Z。Alt + [ 控制左栏。命令面板可用时按 Ctrl/⌘ + K。已写入的更改先查看操作日志和可撤销项。发生磁盘版本冲突时先保留草稿与差异，重新读取最新内容后再应用需要的部分。
 
-Logic registers the symbol editor under `logic/symbol`. Its stage chain uses circuit's
-public view export. Declared types use the generic object route (`object=<type> <name>`),
-and may register a `listKey`; only level and entry have built-in lists. An isolated
-page route can register `{ type, selector, file, root }` and its preview component;
-the shell transports an object message without interpreting the object's type.
+## 找不到结果时
 
-Copy rows for every declared type come from its schema and folder. They use the
-kernel's `{ kind, name }` text selector, so neither copy scopes nor text operations
-need a provider-specific branch. Override file paths also use the declaration.
+| 现象 | 从哪里查 |
+| --- | --- |
+| 项目列表空或服务不可用 | 确认使用工作室模式、端口可用，查看终端加载错误 |
+| 关卡在包里能打开，作品里看不到 | 核对作品选包、章节成员、先修和工具来源 |
+| 预览文字不变 | 核对语言、覆盖来源、待定操作与最新预览状态 |
+| 一次修改牵动多部作品 | 检查是否在共享包编辑，应只改本作时改用允许的覆盖 |
 
-Provider name exports keep the same reference keys in package and game workspaces,
-so text chips and their reference checks resolve identically.
+现有实现见[工作区切换](Studio.jsx)、[待定操作](useChangeset.js)和[本地服务](../app/studio.js)。下一阶段设计见[作者界面](../../design/engine-studio.md)。

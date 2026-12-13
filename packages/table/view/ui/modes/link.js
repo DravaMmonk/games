@@ -1,11 +1,11 @@
 // Link equal letters of two strings without crossing lines: the most lines is their longest common subsequence.
+import { rejectMove } from './feedback.js'
 import { useState } from 'react'
 import { lcsLen } from '../../../core/model/algo.js'
 import { E } from '../../../core/model/scene.js'
 import { tr } from '../../../core/lang.js'
 import { boardDrawing } from '../scene.js'
-import { reduced } from 'kernel/view'
-import { buzz, useLater, useVerdict } from 'kernel/view'
+import { buzz, useLater, useVerdict, L as text } from 'kernel/view'
 
 export default function useLink({ level, saved, save, solve, fail, toast }) {
   const L = level.source
@@ -32,6 +32,7 @@ export default function useLink({ level, saved, save, solve, fail, toast }) {
   }
   const withLinks = (list) => links.map((x, k) => (k === ti ? list : x))
 
+  const pending = L.tests.findIndex((_, k) => !solvedIn(links, k))
   const onCell = (id) => {
     const side = id[0], idx = +id.slice(1)
     setFlash(null)
@@ -50,12 +51,12 @@ export default function useLink({ level, saved, save, solve, fail, toast }) {
     setSel(null)
     if (t.a[i] !== t.b[j]) {
       toast(tr("「{value}」和「{value2}」不一样，不能连", {value: t.a[i], value2: t.b[j]}))
-      buzz(20)
+      rejectMove()
       return
     }
     if (mine.some((l) => l[0] === i || l[1] === j)) {
       toast(tr("每个字最多连一根线。先点它，拆掉原来的线"))
-      buzz(20)
+      rejectMove()
       return
     }
     const cross = mine.filter((l) => (l[0] - i) * (l[1] - j) < 0)
@@ -63,7 +64,7 @@ export default function useLink({ level, saved, save, solve, fail, toast }) {
       const shown = { links: cross, try: [i, j] }
       setFlash(shown)
       toast(tr("线不能交叉"))
-      buzz([20, 40, 20])
+      rejectMove()
       later(() => setFlash((f) => (f === shown ? null : f)), 1200)
       return
     }
@@ -71,10 +72,7 @@ export default function useLink({ level, saved, save, solve, fail, toast }) {
     keep(all)
     buzz(8)
     if (!solvedIn(all, ti)) return
-    if (L.tests.every((_, k) => solvedIn(all, k))) {
-      later(() => verdict.pass({ links: all }), reduced() ? 0 : 500)
-      return
-    }
+    if (L.tests.every((_, k) => solvedIn(all, k))) return
     toast(tr("第 {ti} 题完成", {ti: ti + 1}))
     const nx = L.tests.findIndex((_, k) => !solvedIn(all, k))
     later(() => selectTest(nx), 900)
@@ -118,6 +116,11 @@ export default function useLink({ level, saved, save, solve, fail, toast }) {
       action: hint ? null : { label: tr("看提示"), run: () => setHint(true) },
     }],
     dock: {
+      goal: {
+        ready: pending < 0,
+        onPass: () => verdict.pass({ links }),
+        onMiss: () => { selectTest(pending); toast(text({ zh: '还有题目未连够目标根数。', en: 'Reach the target number of links in each case.' })) },
+      },
       meta: tr("已连 <b>{length}</b> 根 · 目标 <b>{value}</b> 根", {length: mine.length, value: target(ti)}),
       secondary: mine.length ? { label: tr("清空这题"), icon: 'trash', onClick: () => { keep(withLinks([])); setSel(null) } } : null,
     },

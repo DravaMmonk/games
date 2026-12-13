@@ -374,6 +374,11 @@ const leaves = (s, out = new Set()) => {
   return out
 }
 
+function displaySwitch(schema) {
+  if (schema.type === 'either') return schema.of.length > 0 && schema.of.every(displaySwitch)
+  return schema.type === 'bool' && schema.section === 'read'
+}
+
 /**
  * Where a field of a level goes in its form (SECTIONS): its schema's `section`, else read off its shape — a board is an
  * answer; a field naming a level is the course's; words alone (and the figures beside them) are what the player
@@ -381,6 +386,9 @@ const leaves = (s, out = new Set()) => {
  */
 export function sectionOf(schema) {
   if (schema.section) return schema.section
+  // A union of presentation-only switches is still a display preference.
+  // Changing it must not invalidate the saved topology or the player's work.
+  if (schema.type === 'either' && displaySwitch(schema)) return 'read'
   const types = leaves(schema)
   if (types.has('board')) return 'answers'
   if (holdsLevels(schema)) return 'course'

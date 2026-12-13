@@ -1,0 +1,346 @@
+/* All play types share the same frame. The course supplies its emblem, art and central activity. */
+.game.is-playing {
+  --bar-h: 68px;
+  --paper: var(--play-panel);
+  --canvas: var(--play-canvas);
+  --ink: var(--play-ink);
+}
+.game.is-playing .kit-bar.game-bar {
+  display: flex;
+  padding-inline: var(--play-gutter);
+  column-gap: var(--sp-5);
+  background: var(--play-paper);
+  border-bottom: var(--play-step) solid var(--play-outline);
+  position: relative;
+  min-width: 0;
+  height: 100%;
+}
+.game.is-playing .game-bar .kit-actions {
+  margin-left: 0;
+  flex: none;
+}
+.play-spacer {
+  flex: 1;
+  min-width: 0;
+}
+.game.is-playing .play-header .kit-btn {
+  color: var(--ink);
+  min-height: 42px;
+}
+.game.is-playing .play-header .kit-btn svg {
+  width: 20px;
+  height: 20px;
+}
+.game.is-playing .play-header .kit-btn.is-label > span {
+  font-size: 0.9rem;
+}
+@media (max-width: 1180px) {
+  .game-bar .play-stops {
+    display: none;
+  }
+}
+@media (max-width: 940px) {
+  .game.is-playing {
+    --bar-h: 58px;
+  }
+  .game.is-playing .play-header .kit-btn.is-label > span {
+    display: none;
+  }
+  .game.is-playing .game-bar.kit-bar {
+    gap: var(--sp-3);
+    padding-inline: var(--sp-5);
+  }
+}
+@media (max-width: 760px) {
+  .game.is-playing {
+    --bar-h: calc(54px + env(safe-area-inset-top));
+  }
+  .game.is-playing .game-bar.kit-bar {
+    gap: var(--sp-1);
+    padding-inline: var(--sp-4);
+    padding-top: env(safe-area-inset-top);
+  }
+  .game.is-playing .play-header .kit-btn {
+    width: var(--play-tap);
+    min-width: var(--play-tap);
+    padding: 0;
+  }
+}
+.level.play-desktop .play-mission:not(.is-folded) {
+  align-items: center;
+  min-height: clamp(112px, 16dvh, 168px);
+}
+.level.play-desktop .play-mission .mission-copy {
+  padding-inline: var(--play-gutter) var(--sp-10);
+}
+.level.play-desktop .play-mission .task-body {
+  gap: var(--sp-4);
+}
+.level.play-desktop .play-mission .brief-head h1 {
+  font-size: 1.64rem;
+  font-weight: 800;
+}
+.level.play-desktop .play-mission .brief-text {
+  font-size: 1.08rem;
+  line-height: 1.58;
+}
+.play-desktop .play-mission:not(.is-folded) .mission-illustration {
+  height: 100%;
+  max-height: 180px;
+}
+.play-mission .mission-copy .brief-head {
+  padding-right: var(--sp-9);
+}
+.play-mission.is-folded .mission-fold {
+  top: 50%;
+  transform: translateY(-50%);
+  margin-block: 0;
+}
+.play-phone .play-mission .mission-fold {
+  top: 0;
+  right: var(--sp-2);
+}
+.play-phone .play-mission.is-folded .mission-fold {
+  top: 46%;
+  margin-block: 0;
+}
+.play-phone .play-mission .mission-copy {
+  padding-right: var(--sp-5);
+}
+.play-phone .play-mission .mission-copy .brief-text {
+  line-height: 1.5;
+  font-size: 0.98rem;
+}
+.play-phone .play-mission:not(.is-folded) {
+  min-height: 102px;
+}
+.play-phone .pl-scroll > .vt-stage:last-child {
+  margin-block: auto;
+  padding-block: var(--sp-5);
+}
+.play-desktop .stage-pane.is-scroll:has(.vt-stage) .wb-stage {
+  margin-block: auto;
+}
+.play-desktop .stage-pane.is-scroll:has(.vt-stage) {
+  padding-block: var(--sp-5);
+}
+.play-desktop .play-dock.wb-rail {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  padding: var(--sp-4) var(--play-gutter) var(--sp-5);
+}
+.play-desktop .play-dock.wb-rail .run-foot {
+  min-width: 0;
+  margin-left: auto;
+  flex: none;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.play-desktop .play-dock.wb-rail .run-foot:only-child {
+  flex: 1;
+  width: 100%;
+}
+.play-desktop .play-dock .run-go {
+  min-height: 50px;
+  min-width: clamp(150px, 14vw, 224px);
+  font-size: 1.1rem;
+  margin-left: auto;
+}
+.play-phone .play-dock .run-foot:only-child {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding-inline: var(--sp-4);
+}
+.play-phone .play-dock .run-foot:only-child .run-dock {
+  gap: var(--sp-4);
+}
+.play-phone .play-dock .run-go {
+  margin-left: auto;
+}
+.play-phone .play-dock .run-foot:only-child .run-go {
+  min-height: 46px;
+}
+.play-history {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex: none;
+  border: 1.5px solid var(--play-outline);
+  border-radius: var(--play-curve);
+  background: var(--play-panel);
+  box-shadow: 0 2px 0 var(--play-hair);
+}
+.play-history button {
+  padding: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  border-radius: var(--play-curve);
+  background: none;
+  border: 0;
+  color: var(--ink);
+  cursor: pointer;
+}
+.play-history button:enabled:hover {
+  background: var(--hover);
+}
+.play-history button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.run-dock:has(.play-history) .run-meta {
+  flex: 1;
+  min-width: 0;
+}
+.play-phone .run-dock:has(.play-history) .run-meta {
+  text-align: center;
+  display: block;
+}
+.answer-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  font: 650 0.9rem/1.4 var(--sans);
+  white-space: nowrap;
+  color: var(--body);
+}
+.answer-meter {
+  display: flex;
+  width: 76px;
+  gap: var(--sp-2);
+}
+.answer-meter i {
+  flex: 1;
+  height: 7px;
+  background: linear-gradient(to right, var(--play-key) var(--portion, 0%), var(--play-hair) var(--portion, 0%));
+  border-radius: var(--r-full);
+}
+.answer-meter i[data-filled] {
+  background: var(--play-key);
+}
+.play-phone .answer-count {
+  flex-direction: column-reverse;
+  gap: var(--sp-2);
+  color: var(--play-ink);
+  max-width: 100%;
+}
+.play-phone .answer-number > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.play-phone .answer-meter {
+  width: min(72px, 20vw);
+}
+.play-phone .play-history button {
+  min-height: 44px;
+}
+.play-history button:enabled:active {
+  background: var(--play-mint);
+}
+:root .game p.verdict[role='status'] {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  line-height: 1.55;
+  border-radius: var(--play-curve);
+  background: color-mix(in srgb, currentColor 7%, var(--play-panel));
+}
+.verdict > svg {
+  flex: none;
+  margin-block-start: 0.1em;
+}
+.verdict > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .answer-meter i[data-filled], .verdict > svg {
+    animation: play-mark-in 160ms ease-out;
+  }
+}
+@keyframes play-mark-in {
+  from { opacity: 0.65; transform: scale(.82); }
+}
+@media (max-width: 360px) {
+  .play-history button { width: 42px; }
+  .answer-count { font-size: 0.85rem; }
+}
+@media (max-height: 620px) and (min-width: 761px) {
+  .level.play-desktop .play-mission:not(.is-folded) {
+    min-height: 0;
+  }
+  .game.is-playing {
+    --bar-h: 50px;
+  }
+  .level.play-desktop .play-mission .brief-head h1 {
+    font-size: 1.25rem;
+  }
+}
+[data-theme='cartoon'] .is-playing .stage-pane.is-scroll,
+[data-theme='cartoon'] .is-playing .pl-scroll {
+  background:
+    radial-gradient(circle, var(--play-dot) 1.2px, transparent 1.45px) center/22px 22px,
+    var(--play-canvas);
+}
+[data-theme='cartoon'] .is-playing .play-mission[data-scene] .brief-id {
+  background: var(--play-ink);
+  color: var(--play-panel);
+}
+[data-theme='cartoon'] .is-playing .play-mission[data-scene] .brief-head h1 {
+  color: var(--play-ink);
+}
+.play-desktop .wb-strip .wb-strip-body:has(.wb-results:only-child) .wb-results {
+  width: 100%;
+  max-width: none;
+}
+.play-phone .pl-results .monitor-head {
+  display: flex;
+  align-items: center;
+}
+.game :is(.play-dock, .play-header) :focus-visible {
+  outline: 3px solid var(--play-key);
+  outline-offset: 3px;
+}
+
+/* The course illustration stays anchored when the lighting changes. */
+[data-theme='paper'] .play-mission[data-scene] {
+  background: linear-gradient(105deg, var(--paper) 18%, color-mix(in srgb, var(--sky) 50%, var(--paper)));
+  border-bottom: 1px solid var(--line);
+}
+[data-theme='night'] .play-mission[data-scene] {
+  background: var(--play-paper);
+  border-bottom: var(--play-step) solid var(--play-outline);
+}
+[data-theme='night'] .play-mission[data-scene] .brief-id {
+  background: var(--play-gold);
+  color: var(--play-on-gold);
+}
+[data-theme='night'] .is-playing :is(.stage-pane.is-scroll, .pl-scroll) {
+  background:
+    radial-gradient(circle, var(--play-dot) 1px, transparent 1.35px) center/22px 22px,
+    var(--play-canvas);
+}
+[data-theme='night'] .is-playing .play-history {
+  box-shadow: var(--play-shadow);
+}
+[data-theme='night'] .is-playing .play-action.is-busy {
+  color: var(--play-on-gold);
+}
+:is(.is-playing, .is-mapping)
+  :is(.brief-id, .answer-count, .drawer-count, .intro-kicker, .task-position, .play-history, .map-index) {
+  font-family: var(--play-number);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.015em;
+}
+.play-mission .brief :is(.brief-head, .hint-toggle, .brief-text) {
+  font-family: var(--play-font);
+}

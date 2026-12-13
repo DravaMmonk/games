@@ -1,6 +1,6 @@
 import { sameJson } from 'kernel/view'
 
-import { ArrowRight, Check, Circle, RotateCcw, X } from 'lucide-react'
+import { Check, Circle, RotateCcw, X } from 'lucide-react'
 import { formatValue, knobKind, needText, rowValue } from '../../core/bench.js'
 
 import { GridPicture } from 'kernel/view'
@@ -76,14 +76,7 @@ function Verdict({ params, ctx }) {
     return <p className={`bk-verdict bench-say ${say.tone ? `is-${say.tone}` : ''} ${params.center ? 'is-center' : ''}`} aria-live="polite"><Rich text={phone && say.phone ? say.phone : say.text} /></p>
   }
   const text = pass ? stage?.win ?? bench.win ?? q.win : stage?.status ?? bench.status ?? q.status
-  const verdict = <p className={`bk-verdict ${pass ? 'is-pass' : ''}`} aria-live="polite">{pass && <Check size={15} />}<Rich text={text} /></p>
-  if (!ctx.stages) return verdict
-  return (
-    <div className="bench-next">
-      {verdict}
-      {ctx.passed[ctx.stageIndex] && ctx.stageIndex < ctx.stages.length - 1 && <button type="button" className="bk-btn is-primary" onClick={ctx.next}>{tr('下一步')} <ArrowRight size={15} /></button>}
-    </div>
-  )
+  return <p className={`bk-verdict ${pass ? 'is-pass' : ''}`} aria-live="polite">{pass && <Check size={15} />}<Rich text={text} /></p>
 }
 
 function Goals({ params, ctx }) {
@@ -102,7 +95,6 @@ function Goals({ params, ctx }) {
             </li>
           ))}
         </ul>
-        <button type="button" className="bk-btn is-primary" onClick={ctx.check}>{tr('检查这个设置')}</button>
       </div>
     )
   }

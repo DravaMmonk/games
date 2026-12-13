@@ -1,0 +1,258 @@
+/* A single scrollable level list above the workbench. The directory sheet
+   opens one layer higher and leaves this list and its scroll position intact. */
+.level-shell > .drawer-scrim {
+  position: fixed;
+  z-index: 45;
+  inset: 0;
+  background: var(--scrim);
+  backdrop-filter: blur(3px);
+}
+.level-drawer.level-picker {
+  --picker-head: var(--play-mint);
+  --picker-key: color-mix(in srgb, var(--play-gold) 32%, var(--paper));
+  --picker-row: var(--canvas);
+  --picker-current: color-mix(in srgb, var(--status) 10%, var(--paper));
+  --picker-edge: var(--play-outline);
+  --picker-line: 1px;
+  --picker-gutter: clamp(var(--sp-5), 4vw, var(--sp-7));
+  position: fixed;
+  z-index: 46;
+  inset: max(var(--sp-5), env(safe-area-inset-top)) 0 max(var(--sp-6), env(safe-area-inset-bottom));
+  margin: auto;
+  box-sizing: border-box;
+  width: min(30rem, 94vw);
+  height: fit-content;
+  max-height: min(89dvh, 100dvh - var(--sp-8) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--picker-line) solid var(--picker-edge);
+  border-radius: var(--r-lg);
+  box-shadow: var(--lift);
+  animation: none;
+}
+[data-theme='cartoon'] .level-picker {
+  --picker-key: var(--toy-table);
+  --picker-row: color-mix(in srgb, var(--rail) 43%, var(--paper));
+  --picker-current: color-mix(in srgb, var(--status) 16%, var(--paper));
+  --picker-edge: var(--ink);
+  --picker-line: 2px;
+  border-width: 3px;
+  box-shadow: 0 6px var(--ink);
+}
+.level-drawer.level-picker .drawer-head {
+  flex: none;
+  display: block;
+  height: auto;
+  padding: 0;
+  border: 0;
+  font-size: var(--fs-small);
+}
+.level-picker :is(.drawer-title, .drawer-path, .drawer-overview, .drawer-count, .drawer-chapter-head) {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+.level-picker button {
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.level-picker button:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 1px;
+}
+.level-picker .drawer-title {
+  background: var(--picker-head);
+  border-bottom: var(--picker-line) solid var(--picker-edge);
+  padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--picker-gutter);
+}
+.level-picker .drawer-title h2 {
+  margin: 0 auto 0 0;
+  font-size: 1.22rem;
+  line-height: 1.25;
+  color: inherit;
+}
+.level-picker .drawer-overview, .level-picker .drawer-close {
+  min-height: 42px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  padding: 0 var(--sp-3);
+}
+.level-picker .drawer-close {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  flex: none;
+}
+.level-picker .drawer-path {
+  padding: var(--sp-5) var(--picker-gutter);
+  gap: var(--sp-5);
+}
+.level-picker .drawer-path .course-path {flex: 1; min-width: 0}
+.level-picker .drawer-count {
+  flex: none;
+  margin-inline-start: auto;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  gap: var(--sp-2);
+}
+.level-picker .drawer-count svg {color: var(--status)}
+.level-picker .drawer-progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  background-color: var(--rail);
+  color: var(--status);
+}
+.drawer-progress::-webkit-progress-bar {background-color: var(--rail)}
+.drawer-progress::-webkit-progress-value {background-color: var(--status)}
+.drawer-progress::-moz-progress-bar {background-color: var(--status)}
+.level-picker .drawer-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--sp-4) var(--picker-gutter) var(--sp-6);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+.level-picker .drawer-chapter + .drawer-chapter {
+  margin-top: 0;
+  border-top: 1px solid var(--hairline);
+}
+.level-picker .drawer-chapter-head {
+  width: 100%;
+  min-height: 54px;
+  background: transparent;
+  border: 0;
+  padding: var(--sp-3) var(--sp-2);
+  font-size: var(--fs-small);
+  text-align: start;
+  border-radius: var(--r-md);
+}
+.level-picker .drawer-chapter-index {
+  min-width: 2em;
+  min-height: 2em;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: var(--canvas);
+  font: 750 var(--fs-ui)/1.3 var(--play-number, var(--sans));
+  font-variant-numeric: tabular-nums;
+  border-radius: 50%;
+}
+.level-picker .is-current .drawer-chapter-index {
+  background: var(--picker-key);
+  color: var(--ink);
+}
+.level-picker .drawer-chapter-title {
+  margin-inline-end: auto;
+  font-size: 1rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.level-picker .drawer-chapter-head svg {flex: none; color: var(--muted)}
+.level-picker .is-cleared .drawer-chapter-head svg:first-of-type {color: var(--status)}
+.level-picker .drawer-chevron {transition: transform .15s ease}
+.level-picker .drawer-chapter-head[aria-expanded='false'] .drawer-chevron {transform: rotate(-90deg)}
+.level-picker .drawer-levels {
+  display: grid;
+  gap: var(--sp-3);
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0 0 var(--sp-5);
+}
+.level-picker .drawer-levels .map-node.drawer-level {
+  position: static;
+  width: 100%;
+  min-height: 48px;
+  padding: var(--sp-4) var(--sp-5);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  color: var(--ink);
+  background: var(--picker-row);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: none;
+  font-size: 1rem;
+  line-height: 1.35;
+  text-align: start;
+}
+.level-picker .drawer-level-number {
+  min-width: 3.25em;
+  font: 700 var(--fs-small)/1.3 var(--play-number, var(--sans));
+  font-variant-numeric: tabular-nums;
+}
+.level-picker .drawer-level-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+.level-picker .drawer-level :is(svg, small) {flex: none}
+.level-picker .drawer-levels .drawer-level.is-locked {color: var(--muted); cursor: help}
+.level-picker .drawer-levels .drawer-level.is-solved > svg:last-child {color: var(--status)}
+.level-picker .drawer-levels .drawer-level.is-here {
+  border-color: var(--status);
+  background: var(--picker-current);
+}
+.level-picker .drawer-levels .drawer-level.is-asked {border-color: var(--fail)}
+.level-picker .drawer-levels .drawer-level.is-needed {border-color: var(--accent-ink); background: var(--picker-key)}
+.level-drawer.level-picker .map-needed {
+  position: static;
+  flex: none;
+  width: auto;
+  max-height: 25dvh;
+  overflow: auto;
+  transform: none;
+  border-radius: 0;
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+  box-shadow: none;
+}
+.level-picker .map-needed-close {min-width: 36px; min-height: 36px}
+@media (hover:hover) {
+  .level-picker :is(.drawer-chapter-head, .drawer-close, .drawer-overview):hover {background: var(--hover)}
+  .level-picker .drawer-levels .drawer-level:not(.is-locked):hover {border-color: var(--picker-edge)}
+}
+@media (max-width: 360px) {
+  .level-picker .drawer-title {gap: var(--sp-2)}
+  .level-picker .drawer-title h2 {font-size: 1rem}
+  .level-picker .drawer-path {gap: var(--sp-3)}
+  .level-picker .drawer-path .course-path > svg:first-child {display: none}
+  .level-picker .drawer-count {font-size: var(--fs-ui)}
+}
+@media (max-height: 460px) {
+  .level-picker .drawer-title, .level-picker .drawer-path {padding-block: var(--sp-1)}
+}
+@media (prefers-reduced-motion: reduce) {
+  .level-picker .drawer-chevron {transition: none}
+}
+
+/* Align the chooser with touch sheets and keep its list reachable above the home indicator. */
+@media (max-width: 760px) {
+  .level-drawer.level-picker {
+    width: 100%;
+    max-height: min(92dvh, 100dvh - env(safe-area-inset-top));
+    inset: auto 0 0;
+    border-bottom: 0;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    box-shadow: 0 -4px 24px #10283426;
+  }
+  .level-picker .drawer-list {
+    padding-bottom: max(var(--sp-6), env(safe-area-inset-bottom));
+  }
+  .level-picker .drawer-title { padding-block: var(--sp-2); }
+  .level-picker .drawer-path { padding-block: var(--sp-4); }
+}

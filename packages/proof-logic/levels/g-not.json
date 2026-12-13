@@ -14,6 +14,7 @@
       "kind": "logic/gates",
       "target": "¬¬Rain",
       "brief": "@level.g-not.tasks.g-not.brief",
+      "outputLabel": "@level.g-not.tasks.g-not.outputLabel",
       "hint": ["@level.g-not.tasks.g-not.hint.0"],
       "solution": ["n1 = qed/gNot(Rain)", "n2 = qed/gNot(n1)", "out <- n2"]
     }

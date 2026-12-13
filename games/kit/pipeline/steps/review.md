@@ -1,21 +1,28 @@
-# Step 5 · Review
+# 独立审阅 · 只读并返回发现
 
-Review the course as a learner using the supplied blueprint, game data, levels, glossary and relevant domain
-implementation. This step reports findings; it does not change content. Read `games/design/README.md` §§1–4 and 8, and
-use `.agents/skills/turing-complete-games/references/learning-review.md` when useful. `./deps`, `./check`,
-`./pedagogy` and `./terminology --json` provide evidence but do not establish pedagogical quality on their own.
+先用 `./inspect` 看题面、初态和可观察信息，自己预测一组边界输入，再对照参考构造、蓝图与来源。保持只读。可运行附带的 `./check`、`./deps`、`./pedagogy`、`./terminology`。不能直接试玩时，明确哪些判断来自静态推演。
 
-Assess the actual learning goals, dependencies, conceptual load, available guidance and evidence, interactions,
-representative tests, alternative solutions, copy and accuracy of displays. Scale the review to the
-course: do not treat a particular number of concepts, levels, links or control types as inherently correct or wrong.
-Identify concrete learning harm and its owner; distinguish a judgment call from an issue that blocks use. Note what
-was not visually or interactively verified, and route missing capabilities to the domain step.
+- 寻找未声明规则、先修缺口、预设泄题、错解漏判与合法另解误拒。给出最短输入、预期和实际差异。
+- 检查每一关的知识转折、场景暗示、失败后可做的实验、封装和迁移。连续两关若原样搬用参考解，指出哪一步没有发生新的判断。
+- 对照[双端交互](../../../design/engine-ui.md)评估小屏遮挡、精确拖动依赖、键盘不可达和冗余文案。没有实测证据时将待验证项列为观察，不能宣称已通过。
+- 复核旧意见和已改内容。每项只交给能够解决根因的一个阶段。`owner` 从 `blueprint`、`domain`、`levels`、`copy`、`translate` 选。`fix` 为布尔值，阻断问题用 `true`，复核建议用 `false`。不要自行标为已解决。
 
-Return findings as one JSON block and nothing after it:
+## 返回格式
+
+最终只返回一个合法 JSON 对象。`findings` 是数组。没有发现时返回 `{"findings":[]}`。以下为格式示例，不得作为真实结果照抄。
 
 ```json
-{ "findings": [{ "at": "<level id | game | glossary:<id> | blueprint>", "owner": "blueprint | domain | levels | copy", "rule": "<relevant concern or check>", "fix": true, "says": "<evidence, impact and suggested repair>" }] }
+{
+  "findings": [
+    {
+      "rule": "first-tick",
+      "at": "example/first.tasks[0]",
+      "owner": "levels",
+      "fix": true,
+      "says": "题面规定回声延迟一拍。首拍击鼓应在第二拍听到回声，当前预期为 0。补首拍测试并重算。"
+    }
+  ]
+}
 ```
 
-Use `fix: true` for a demonstrated issue requiring repair before review; `fix: false` for a judgment to leave to the
-person. Existing machine gates remain in force separately and may enforce stricter criteria than this guidance.
+每项保留对象路径、可核查证据、影响与复测办法。未能读取必要材料时报告具体阻塞项，避免空数组被当作验收通过。

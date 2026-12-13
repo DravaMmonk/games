@@ -32,7 +32,7 @@ function Plot({ n, builds }) {
 }
 
 export default function BlockKit({ screen, resource, play }) {
-  const { work: kit, verdict, check, change } = useCheckedWork(screen, { read: resource.initial, write: resource.keep }, inspectWork(play, resource.judge), resource.completion)
+  const { work: kit, verdict, check, change, edits } = useCheckedWork(screen, { read: resource.initial, write: resource.keep }, inspectWork(play, resource.judge), resource.completion)
   const toggle = (name) => change(kit.includes(name) ? kit.filter((n) => n !== name) : resource.shelf.filter((b) => b.name === name || kit.includes(b.name)).map((b) => b.name))
   const stage = (
     <div className={`lg-board ${play.stage}`}>
@@ -47,6 +47,6 @@ export default function BlockKit({ screen, resource, play }) {
     </div>
   )
   const results = verdict && <Verdict pass={verdict.pass} failure={verdict.failure}>{L(resource.passed)}</Verdict>
-  const dock = <RunDock go={checkAction(check, Boolean(verdict?.pass))} />
+  const dock = <RunDock edits={edits} go={checkAction(check, Boolean(verdict?.pass))} />
   return <PlayLayout screen={screen} play={play} tests={null} stage={stage} results={results} dock={dock} />
 }

@@ -1,9 +1,9 @@
 // Pack the backpack by hand, with two greedy shortcuts to try.
+import { rejectMove } from './feedback.js'
 import { useState } from 'react'
 import { knapBest } from '../../../core/model/algo.js'
 import { L as text } from 'kernel/view'
 import { T, tr } from '../../../core/lang.js'
-import { reduced } from 'kernel/view'
 import { buzz, useLater, useVerdict } from 'kernel/view'
 
 const GREEDY = { val: T("最贵的先放"), ratio: T("最划算的先放") }
@@ -27,6 +27,7 @@ export default function usePack({ level, saved, save, solve, fail, toast }) {
     setTi(k)
     setMsg(null)
   }
+  const pending = L.tests.findIndex((_, k) => !solvedIn(bags, k))
   /** A new packing of this test: kept, counted as tried, and judged. */
   const settle = (next) => {
     const all = bags.map((b, k) => (k === ti ? next : b))
@@ -35,10 +36,7 @@ export default function usePack({ level, saved, save, solve, fail, toast }) {
     const work = { bags: all }
     save(work)
     if (!solvedIn(all, ti)) return
-    if (L.tests.every((_, k) => solvedIn(all, k))) {
-      later(() => verdict.pass(work), reduced() ? 0 : 600)
-      return
-    }
+    if (L.tests.every((_, k) => solvedIn(all, k))) return
     toast(tr("第 {ti} 题完成，达到了目标价值", {ti: ti + 1}))
     const nx = L.tests.findIndex((_, k) => !solvedIn(all, k))
     later(() => pick(nx), 1000)
@@ -53,7 +51,7 @@ export default function usePack({ level, saved, save, solve, fail, toast }) {
     const left = t.W - used
     if (t.items[k].w > left) {
       toast(tr("装不下：{value}重 {w} kg，背包只剩 {left} kg", {value: text(t.items[k].n), w: t.items[k].w, left}))
-      buzz([20, 40, 20])
+      rejectMove()
       return
     }
     setMsg(null)
@@ -114,8 +112,13 @@ export default function usePack({ level, saved, save, solve, fail, toast }) {
       body: tr("{n} 件物品，每件都有带和不带两种选择，一共 <b>{value}</b> 种装法。物品每多一件，装法就翻一倍。", {n, value: 2 ** n}),
     }],
     dock: {
+      goal: {
+        ready: pending < 0,
+        onPass: () => verdict.pass({ bags }),
+        onMiss: () => { pick(pending); toast(text({ zh: '还有背包未达到目标价值。', en: 'Reach the target value for each pack.' })) },
+      },
       meta: tr("价值 <b>{value}</b> · 目标 <b>{goal}</b>", {value, goal}),
-      secondary: bag.length ? { label: tr("倒空背包"), onClick: () => { const all = bags.map((b, k) => (k === ti ? [] : b)); setBags(all); setMsg(null); save({ bags: all }) } } : null,
+      secondary: bag.length ? { label: tr("倒空背包"), icon: 'trash', onClick: () => { const all = bags.map((b, k) => (k === ti ? [] : b)); setBags(all); setMsg(null); save({ bags: all }) } } : null,
     },
   }
 }

@@ -36,7 +36,7 @@
   "course.eras.9.chapter.label": "分割",
   "course.eras.9.chapter.title": "每个像素是什么",
   "game.description": "视觉完备 Vision Complete：用图像处理元件接线解谜。A computer vision puzzle game built around wiring image-processing circuits.",
-  "game.lede": "从把图像挪一格开始。亲手接线实现模糊、寻找边缘和角点，再从两张图像估计深度。",
+  "game.lede": "从移动一个像素开始，教机器辨认轮廓和远近。",
   "game.title": "视觉完备",
   "game.topic": "计算机视觉",
   "glossary.entries.game.body.0": "在《视觉完备》中，你用元件搭出图像处理电路。每关给出输入和期望输出，通过所有测试即可过关。",

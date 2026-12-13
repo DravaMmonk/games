@@ -1,5 +1,10 @@
-import { EyeOff } from 'lucide-react'
-import { useLayoutEffect, useRef } from 'react'
+import { MonitorToggle } from '../play/Monitor.jsx'
+import { PlayDock, PlayConsole } from '../play/Frame.jsx'
+import AssemblyMission from './AssemblyMission.jsx'
+import { usePanelScroll } from '../play/usePanelScroll.js'
+import { RunResults } from './RunDock.jsx'
+import { Waves, EyeOff } from 'lucide-react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { L, tr } from './i18n.js'
 import { usePointerSession } from '../views/usePointerSession.js'
 
@@ -7,7 +12,7 @@ import { usePointerSession } from '../views/usePointerSession.js'
 /**
  * A level on a desktop, the same in every game and every kind of level.
  *
- *   left       task navigation and the task board (brief)
+ *   task       across the top for every play
  *   middle     what the level is played on (stage): a board that fills it, or one that scrolls (`scroll`: a
  *              table, a sentence, rows to fill in); over a board, the tools as one row of icons
  *   strip      a header with the tests and how they stand (tests, status), when the level has them; then the results
@@ -19,22 +24,30 @@ import { usePointerSession } from '../views/usePointerSession.js'
  * to a result that keeps its natural height while the pane scrolls. Dragging the top edge sets a height for the
  * current visit, and double-clicking restores automatic sizing.
  */
-export default function Workbench({ rootRef: given, className = '', brief, taskNav, tools, stage, scroll = false, tests, status, results, resultsFitRef, resultsTitle, resultsAside, aboveDock, dock }) {
+export default function Workbench({ rootRef: given, className = '', brief, taskNav, tools, bottomTools = false, stage, scroll = false, tests, status, results, resultsFitRef, resultsTitle, resultsAside, aboveDock, dock }) {
   const own = useRef(null)
   const rootRef = given ?? own
-  const pane = results !== undefined
-  const hasHeader = Boolean(tests || status)
+  const pane = Boolean(results)
+  const hasHeader = Boolean(tests || status || pane)
   const hasPaneHeader = Boolean(resultsTitle || resultsAside)
-  const hasDock = Boolean(dock)
+  const rail = Boolean(dock)
+  const toolbar = tools && <div className="play-shelf wb-toolbar" aria-label={tr("工具")}>{tools}</div>
   const hasDockPanel = Boolean(aboveDock)
-  const hasStrip = pane || hasHeader || hasDock
+  const hasStrip = pane || hasHeader || hasDockPanel
   const stripRef = useRef(null)
+  const canFold = pane && !hasDockPanel
+  const [busy, setBusy] = useState(false)
+  const stageRef = useRef(null)
+  const panels = usePanelScroll({ scrollRef:stageRef, enabled:false, busy, hasMonitor:canFold, hasTask:Boolean(brief || taskNav) })
+  const stowed = canFold && panels.monitorFolded
+  const bodyId = useId()
+  const foldLabel = stowed ? L({zh:'展开监视区',en:'Expand monitor'}) : L({zh:'收起监视区',en:'Collapse monitor'})
+  const showResults = panels.showMonitor
   useLayoutEffect(() => {
-    if (!hasStrip) return
+    if (!hasStrip || stowed) return
     const strip = stripRef.current
     const body = strip.querySelector('.wb-strip-body')
     const head = strip.querySelector('.wb-strip-head')
-    const dock = strip.querySelector('.run-foot')
     const panel = strip.querySelector('.wb-above-dock')
     const content = resultsFitRef?.current
     const paneHead = content && strip.querySelector('.wb-pane-head')
@@ -44,52 +57,59 @@ export default function Workbench({ rootRef: given, className = '', brief, taskN
       return parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)
     }
     const updateSize = () => {
-      const trim = padding(body) + parseFloat(getComputedStyle(strip).borderTopWidth)
+      const sideBySide = getComputedStyle(strip).display === 'grid'
+      const trim = padding(strip) + parseFloat(getComputedStyle(strip).borderTopWidth)
       const panelRoom = panel ? parseFloat(getComputedStyle(panel).minHeight) + parseFloat(getComputedStyle(panel.parentElement).rowGap) : 0
-      const outer = height(head) + trim
-      const minimum = outer + height(dock) + panelRoom
-      const fit = content && Math.ceil(outer + height(content) + padding(content.parentElement) + height(paneHead))
+      const outer = view => trim + (sideBySide ? Math.max(height(head), view) : height(head) + view)
+      const minimum = outer(padding(body) + panelRoom)
+      const fit = content && Math.ceil(outer(padding(body) + height(content) + padding(content.parentElement) + height(paneHead)))
       strip.style.setProperty('--world-min', `${minimum}px`)
       if (content) strip.style.setProperty('--world-fit', `${fit}px`)
     }
     updateSize()
     const observer = new ResizeObserver(updateSize)
-    for (const element of [head, dock, content, paneHead]) if (element) observer.observe(element)
+    for (const element of [head, content, paneHead]) if (element) observer.observe(element)
     return () => {
       observer.disconnect()
       strip.style.removeProperty('--world-fit')
     }
-  }, [hasStrip, hasHeader, hasPaneHeader, hasDock, hasDockPanel, resultsFitRef])
+  }, [hasStrip, hasHeader, hasPaneHeader, hasDockPanel, resultsFitRef, stowed])
   return (
-    <div ref={rootRef} className={`level ${className}`}>
-      <aside className="brief">{taskNav}{brief}</aside>
-      <div className={`stage-pane ${scroll ? 'is-scroll' : 'is-board'}`}>
-        {tools && <div className="wb-toolbar" aria-label={tr("工具")}>{tools}</div>}
+    <div ref={rootRef} className={`level play-desktop play-desk ${className}${bottomTools ? " has-parts-rail" : ""}`}>
+      <AssemblyMission panels={panels} brief={brief} taskNav={taskNav} />
+      {toolbar}
+      <div ref={stageRef} className={`stage-pane ${scroll ? 'is-scroll' : 'is-board'}`}>
         <div className="wb-stage">{stage}</div>
       </div>
+      {(hasStrip || rail) && <PlayConsole busy={busy} folded={stowed}>
       {hasStrip && (
-        <section ref={stripRef} className="wb-strip">
-          {pane && <WorldHandle />}
+        <section ref={stripRef} className={'wb-strip' + (stowed ? ' is-stowed' : '')}>
+          {pane && !stowed && <WorldHandle />}
           {hasHeader && (
             <header className="wb-strip-head">
-              <div className="wb-tests">{tests}</div>
+              {canFold ? <MonitorToggle className="monitor-fold" target={bodyId} folded={stowed}
+                title={L({zh:'监视',en:'Monitor'})} label={foldLabel} disabled={busy} onFold={panels.setMonitorFolded} />
+                : !resultsTitle && <strong className="monitor-label"><Waves size={21} />{L({zh:'监视',en:'Monitor'})}</strong>}
+              <div className="wb-tests" onClickCapture={stowed ? showResults : undefined}>{tests}</div>
               {status}
+
             </header>
           )}
-          <div className="wb-strip-body">
+          <div className="wb-strip-body" id={bodyId} hidden={stowed}>
             {pane && (
               <section className="wb-pane wb-results">
                 {hasPaneHeader && <header className="wb-pane-head"><span>{resultsTitle}</span>{resultsAside}</header>}
                 <div className="wb-pane-body">{results}</div>
               </section>
             )}
-            {dock && <div className="wb-actions">
+            {hasDockPanel && <div className="wb-actions">
               {aboveDock && <div className="wb-pane wb-above-dock" tabIndex={0}>{aboveDock}</div>}
-              <footer className="run-foot">{dock}</footer>
             </div>}
           </div>
         </section>
       )}
+      {rail && <PlayDock className="wb-rail">{dock && <div className="run-foot"><RunResults.Provider value={{show:showResults, setBusy}}>{dock}</RunResults.Provider></div>}</PlayDock>}
+      </PlayConsole>}
     </div>
   )
 }
@@ -127,7 +147,7 @@ function WorldHandle() {
   }, [])
   const size = (height) => {
     const strip = handle.current.parentElement
-    const workspace = strip.parentElement.getBoundingClientRect().height
+    const workspace = strip.closest('.play-desktop').getBoundingClientRect().height
     if (!workspace) return
     setShare(strip, Math.max(0, height / workspace * 100))
     setShare(strip, strip.getBoundingClientRect().height / workspace * 100)
@@ -138,7 +158,7 @@ function WorldHandle() {
     event.currentTarget.focus({ preventScroll: true })
     const strip = handle.current.parentElement
     const bottom = strip.getBoundingClientRect().bottom
-    const workspace = strip.parentElement.getBoundingClientRect().height
+    const workspace = strip.closest('.play-desktop').getBoundingClientRect().height
     if (!workspace) return
     const original = strip.style.getPropertyValue('--world-h')
     let share

@@ -52,3 +52,13 @@ test('a late duplicate uses the requested slot and a deleted identifier stays re
   assert.deepEqual(slotsOf(addSlot(gone, 'a'), 'a').list.map(({ no }) => no), [1, 2, 4])
 })
 
+
+test('a validated import becomes a separate saved board, leaving the previous board intact', () => {
+  const imported = { nodes: [2], wires: [] }
+  const next = addSlot(start, 'a', { imported })
+  imported.nodes.push(3)
+  assert.deepEqual(next.data.a, { nodes: [2], wires: [] })
+  const back = openSlot(next, 'a', 0)
+  assert.deepEqual(back.data.a, start.data.a)
+  assert.deepEqual(openSlot(back, 'a', 1).data.a, next.data.a)
+})

@@ -4,6 +4,7 @@ import process from 'node:process'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { gameApp } from '../games/kit/app/vite.js'
+import { writePortableRuntime } from '../games/kit/app/portable.mjs'
 
 // `GAME=<id> npm run build:game` writes dist-games/<id>/ with relative paths, under the standalone games hub.
 // Every game's page is game.html and its entry games/kit/app; the game itself is games/<id>.
@@ -22,9 +23,11 @@ export default defineConfig({
     gameApp({ game }),
     {
       name: 'game-as-index',
-      closeBundle() {
+      async closeBundle() {
         // Also runs after a failed build, which writes no page; the build's own error is the one to read then.
-        if (existsSync(resolve(outDir, 'game.html'))) renameSync(resolve(outDir, 'game.html'), resolve(outDir, 'index.html'))
+        if (!existsSync(resolve(outDir, 'game.html'))) return
+        renameSync(resolve(outDir, 'game.html'), resolve(outDir, 'index.html'))
+        await writePortableRuntime(outDir)
       },
     },
   ],

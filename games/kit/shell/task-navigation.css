@@ -1,0 +1,228 @@
+/* Keep one task switch between the heading and its instructions. */
+.task-navigation.task-path {
+  order: -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  color: var(--play-ink);
+}
+:is(.task-path,.task-dialog) :is(.task-trigger, .task-edit, .task-choice, .task-skip) {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  font: 650 0.92rem/1.4 var(--play-font);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  cursor: pointer;
+  touch-action: manipulation;
+  text-align: start;
+  color: inherit;
+}
+.task-path .task-trigger {
+  padding-left: 0;
+  flex: 0 1 auto;
+}
+:is(.task-path,.task-dialog) .task-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.task-trigger .task-name {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+:is(.task-path,.task-dialog) button > svg,
+:is(.task-path,.task-dialog) button > small {
+  flex: none;
+}
+:is(.task-path,.task-dialog) button > small {
+  font: 600 0.75rem/1.5 var(--play-font);
+  background: var(--play-mint);
+  border-radius: var(--r-sm);
+  padding-inline: var(--sp-2);
+}
+:is(.task-path,.task-dialog) :is(.task-seal, .task-position) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 26px;
+  min-height: 26px;
+  padding-inline: var(--sp-2);
+  border-radius: var(--r-full);
+  background: var(--play-mint);
+  font: 800 0.81rem/1.25 var(--play-number);
+  font-variant-numeric: tabular-nums;
+}
+.task-path .task-position {
+  gap: var(--sp-2);
+  padding: 0 var(--sp-4);
+  background: color-mix(in srgb, var(--play-panel) 78%, transparent);
+  box-shadow: inset 0 0 0 1px var(--work-line);
+}
+.task-position > span {
+  opacity: 0.55;
+}
+.task-path .task-edit {
+  justify-content: center;
+  min-width: 36px;
+  color: var(--play-link);
+}
+.task-path:has(.task-edit) .task-trigger {
+  max-width: calc(100% - 40px);
+}
+.task-path .task-skip {
+  font-size: 0.82rem;
+  color: var(--play-link);
+}
+.task-path .edit-add {
+  margin: 0;
+}
+.task-dialog .task-list {
+  list-style: none;
+  display: grid;
+  gap: var(--sp-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.task-list .task-choice {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--sp-4);
+  gap: var(--sp-5);
+  font-size: 0.98rem;
+}
+.task-list .task-choice > svg {
+  margin-left: auto;
+}
+.task-list .task-choice[aria-current] {
+  background: var(--play-mint);
+  box-shadow: inset 0 0 0 1.5px var(--play-outline);
+}
+.task-list .task-choice[aria-current] .task-seal {
+  background: var(--play-gold);
+  color: var(--play-on-gold);
+}
+.task-list .task-choice[data-done] > svg,
+.task-path .task-position[data-done] {
+  color: var(--play-link);
+}
+.task-list .task-choice[data-blocked] {
+  cursor: not-allowed;
+  color: color-mix(in srgb, var(--play-ink) 74%, var(--play-paper));
+}
+.task-list .task-choice[data-blocked] .task-seal {
+  background: transparent;
+}
+.task-list .task-blocked {
+  padding: 0 var(--sp-4) var(--sp-4);
+  text-align: center;
+  font: 600 0.875rem/1.5 var(--play-font);
+  color: var(--fail);
+}
+:is(.task-path,.task-dialog) button:focus-visible {
+  outline: 2px solid var(--play-link);
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  :is(.task-path,.task-dialog) button:not([data-blocked]):hover {
+    background: var(--play-mint);
+  }
+}
+.play-phone .task-path:not(:has(.task-skip)) {
+  margin-block: -4px;
+}
+.play-phone .task-path :is(.task-edit, .task-trigger, .task-skip) {
+  min-height: 38px;
+}
+
+/* Narrow desktop sidebars can spare a second title line. */
+.play-desk .task-trigger .task-name {
+  white-space: normal;
+  text-wrap: balance;
+}
+@container mission (max-width: 222px) {
+  .play-desk .task-path,
+  .play-desk .task-path .task-trigger {
+    gap: 3px;
+  }
+  .play-desk .task-path .task-trigger {
+    padding-right: 0;
+    font-size: 0.875rem;
+  }
+  .play-desk .task-path:has(.task-edit) .task-trigger {
+    max-width: calc(100% - 35px);
+  }
+  .play-desk .task-path .task-position {
+    gap: 2px;
+    padding: 0 3px;
+    font-size: 0.75rem;
+  }
+  .play-desk .task-path .task-trigger > svg {
+    width: 14px;
+  }
+  .play-desk .task-path .task-edit {
+    padding: 0;
+    min-width: 32px;
+  }
+}
+
+.play-desk .assembly-mission.is-folded .brief-id {
+  flex: none;
+}
+.play-desk .assembly-mission.is-folded .task-trigger :is(.task-name, small),
+.play-desk .assembly-mission.is-folded .task-path > :is(.task-skip, .task-edit, .edit-add) {
+  display: none;
+}
+.play-desk .assembly-mission.is-folded .task-trigger {
+  max-width: none;
+}
+
+/* The collapsed sidebar still shows the level and lets players jump steps.
+   Only the switch intercepts clicks on the full-height unfold handle. */
+.game .level.play-desk > .assembly-mission.is-folded > .mission-copy {
+  display: block;
+  pointer-events: none;
+  z-index: 3;
+  padding: 12px 0 0;
+  overflow: hidden;
+}
+.play-desk .assembly-mission.is-folded .task-body {
+  align-items: center;
+  gap: 4px;
+}
+.play-desk .assembly-mission.is-folded .brief-head h1 {
+  display: none;
+}
+.game .play-desk .assembly-mission.is-folded .brief-head .brief-id {
+  font-size: 0.75rem;
+  padding-inline: 4px;
+  min-width: 0;
+}
+.play-desk .assembly-mission.is-folded .task-navigation {
+  pointer-events: auto;
+}
+.play-desk .assembly-mission.is-folded .task-trigger {
+  flex-direction: column;
+  width: 40px;
+  gap: 1px;
+  padding: 3px 0;
+}
+.play-desk .assembly-mission.is-folded .task-position {
+  padding-inline: 2px;
+  min-height: 23px;
+  gap: 1px;
+  font-size: 0.74rem;
+}
+.play-desk .assembly-mission.is-folded .task-position > svg {
+  display: none;
+}

@@ -24,7 +24,7 @@ export function testEnv(overrides = {}) {
 
 /** Keep the child process diagnostics when a package's test gate fails. */
 export function packageTestFailure(files, { cwd, env, options } = {}) {
-  const run = spawnSync(process.execPath, testArgs(files, options), {
+  const run = spawnSync(process.execPath, testArgs(files, options ?? ['--test-reporter=tap']), {
     cwd, env: testEnv(env), encoding: 'utf8', maxBuffer: 64 << 20,
   })
   if (run.status === 0) return null

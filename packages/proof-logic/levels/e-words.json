@@ -28,6 +28,7 @@
       "step": "@level.e-words.tasks.g-always-2.step",
       "target": "(Rain → Wet) ∧ (Rain ∧ ¬Wet)",
       "brief": "@level.e-words.tasks.g-always-2.brief",
+      "outputLabel": "@level.e-words.tasks.g-always-2.outputLabel",
       "hint": ["@level.e-words.tasks.g-always-2.hint.0"],
       "translationFrom": "e-words-translate",
       "blind": true,

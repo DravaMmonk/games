@@ -52,6 +52,8 @@ const localPaths = (studio) => ({
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   cacheDir: mode === 'studio' ? 'node_modules/.vite-studio' : 'node_modules/.vite',
+  // The hub is served by middleware, outside Vite's HTML entry scan.
+  optimizeDeps: { include: ['react-dom/client', 'lucide-react', 'dompurify', 'katex', 'marked', 'marked-katex-extension'] },
   // The shared game shell lives outside this project (games/kit/shell); resolve its React from here.
   resolve: { dedupe: ['react', 'react-dom', 'lucide-react', 'katex'] },
   plugins: [react(), localPaths(mode === 'studio'), gameApp(), studioApp()],

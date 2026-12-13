@@ -1,31 +1,13 @@
-# Step 2 · Domain (engineer)
+# 领域能力 · 补齐真正缺少的行为
 
-An engineer or engineering agent handles mechanism code and public declarations in the owning `packages/<package>/`.
-Shared platform changes belong in `games/kit/`.
+**工程人员执行。** 该阶段不接受自动内容代理代写。先读[包边界](../../../design/engine-package-boundaries.md)、[引擎语义](../../../design/engine.md)和目标作品的 `blueprint.json`。逐项处理开放请求。
 
-## Input
+## 每个请求交付什么
 
-The blueprint's `requests` with `status: 'open'`, and its `mechanisms`. A new topic's domain starts from the scaffold
-(`npm run new -- package <name> --kind feature --empty`, games/design/README.md 6.3) before this step.
+1. 复现受阻关位，给出输入、初态、期望、现有能力和最小缺口。若已有能力能组合表达，用实例证明并回告蓝图作者。
+2. 判定归属。单题调整交内容层，专题计算与显示交包，只有多专题确实共享的执行或编辑能力才进入内核。固定计算公开输入输出和边界，保留玩家应做的决策。
+3. 为新增行为定义类型、版本、参数、失败位置、资源约束、比较和重放。分别验证正常、边界、非法、复位和多实例。明确存档与旧组件的兼容策略。
+4. 核对无界面计算、作者预览、玩家实玩和读屏语义。为键鼠、单指和键盘分别给最短操作路径，不能让某端缺少必要步骤。
+5. 在 `site/` 执行相关包和作品的 `npm run check -- --authoring --package <包>`、`npm run check -- --authoring --game <作品>`、`npm run lint:kit` 与 `npm test`。有旧行为的改动还应[比较迁移基线](../../engine/baseline.md)。
 
-## Do
-
-For each open request, use the shared [package contracts](../../../design/engine-package-boundaries.md) and the owning
-package's declarations. Add the required capability, schema, behavior, view and contract coverage. Then set
-the request's status through the operation set (`blueprint.set`): `done`, or `declined` with a `note` saying why and
-what the course does instead (the blueprint changes to match, and its gate stays clean).
-
-Read `games/design/README.md` §4.3 and inspect the current domain behavior before resolving a request. For non-assembly
-interactions, specify named referents, quantities, units, coordinate conventions, a controlled intervention and
-observable feedback. Separate discovery evidence from withheld assessment results: a clue must not depend on a ray,
-measurement or comparison hidden at that moment. Stable scales and explicit schematics must preserve the intended
-geometric reasoning. A working model is not visual acceptance; desktop/phone labels, contrast and interaction need
-screenshots and actual inspection. Record missing capabilities as open domain work instead of treating explanatory
-copy as an implementation.
-
-Content stays data: nothing in this step writes a level.
-
-## Gate
-
-`npm run pipeline -- <game> gate domain`: no request open, the domain contract holds for the domain and the game
-(`kit/engine/contract.js`), the game passes `npm run check`, and the domain's unit tests pass.
+通过作品层的蓝图操作更新请求。`done` 附实现和测试，`declined` 说明理由与改编方案并交回蓝图作者，未解决仍为 `open`。运行 `npm run pipeline -- <作品> gate domain` 会记录门检。交付依赖、受影响作品、实际结果和仍需人工复核之处。

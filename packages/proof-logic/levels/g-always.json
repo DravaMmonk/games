@@ -11,6 +11,7 @@
       "target": "(Rain → Wet) ∨ (Wet → Rain)",
       "hideTarget": true,
       "brief": "@level.g-always.tasks.g-always-1.brief",
+      "outputLabel": "@level.g-always.tasks.g-always-1.outputLabel",
       "hint": ["@level.g-always.tasks.g-always-1.hint.0"],
       "solution": ["i1 = qed/gImp(Rain, Wet)", "i2 = qed/gImp(Wet, Rain)", "o = qed/gOr(i1, i2)", "out <- o"],
       "publishes": [{ "part": "qed/gTrue", "variant": "base" }]

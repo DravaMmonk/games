@@ -14,7 +14,8 @@ import { inheritedBoard } from 'circuit';
 import { deepFreeze } from 'kernel';
 import { taskLevels } from 'kernel'
 import { readWorks, publicationEvents } from 'circuit'
-import { eraLevels, levelLabels } from 'kernel'
+import { levelLabels } from 'kernel'
+import { tableChapters } from './chapters.js'
 import { offer, reach } from 'circuit'
 import { courseLayout } from 'kernel';
 import { T, hydrate, lazy, tr } from './lang.js';
@@ -148,14 +149,7 @@ export function* prepareTableWorks(content) {
   };
 
   const LABELS = levelLabels(eras);
-  /** The map's chapters, one per era: named after its robot (or the era's own title where there is none). */
-  const CHAPTERS = eras.map((era, e) => ({
-    era: era.id,
-    kicker: lazy(() => tr("第 {e} 代", {e})),
-    name: era.machine ? robotOf(era.machine).name : era.chapter.title,
-    desc: era.chapter.desc,
-    levels: eraLevels(era),
-  }));
+  const CHAPTERS = tableChapters(eras);
 
   const plan = courseLayout(content);
   const given = new Map(levels.map(L => [L.id, L]));

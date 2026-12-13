@@ -1,0 +1,561 @@
+/* The workbench has four surfaces. Only the board moves under the
+   pointer. The controls around it never depend on board coordinates. */
+.game {
+  --work-side: clamp(246px, 23vw, 342px);
+  --work-line: color-mix(in srgb, var(--play-ink) 24%, var(--play-paper));
+  --work-tint: color-mix(in srgb, var(--play-mint) 42%, var(--play-panel));
+  --work-gap: clamp(12px, 1.4vw, 24px);
+  --work-edge: var(--play-step) solid var(--play-outline);
+}
+.game .play-header .course-switch {
+  font: 800 clamp(17px, 1.5vw, 23px) / 1.3 var(--play-font);
+  min-width: 0;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--play-ink);
+  background: none;
+  border: 0;
+  padding: 1px 5px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.play-header .course-switch strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: 0.012em;
+  max-width: min(17vw, 14em);
+}
+.course-seal > span {
+  width: 100%;
+  height: 100%;
+}
+.course-seal,
+.course-seal > span,
+.course-location {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.game .play-header .course-seal {
+  width: 47px;
+  height: 42px;
+  flex: none;
+}
+.game .play-header .course-seal :is(svg, img) {
+  width: 100%;
+  height: auto;
+  max-height: 42px;
+  object-fit: contain;
+}
+.game .play-header .course-location {
+  flex: none;
+  font: 700 14px/1.3 var(--play-font);
+  gap: 6px;
+  color: var(--play-link);
+  padding: 6px 9px;
+  border-radius: 11px;
+  background: var(--work-tint);
+}
+.game .play-header .course-location > svg:last-child {
+  width: 14px;
+  height: 14px;
+}
+.game .course-switch[aria-expanded='true'] .course-location > svg:last-child {
+  transform: rotate(180deg);
+}
+.game .course-switch:is(:hover, :focus-visible, [aria-expanded='true']) {
+  background: var(--work-tint);
+}
+.game .course-switch[aria-expanded='true'] .course-location {
+  background: var(--play-panel);
+}
+.game .play-header:has(.course-switch) .skin-picker {
+  display: none;
+}
+.game .play-header:has(.course-switch) {
+  padding-inline: var(--work-gap);
+  gap: 10px;
+  border-bottom: var(--work-edge);
+  background: var(--play-paper);
+}
+.game .play-header .play-stops {
+  gap: 16px;
+}
+.game .play-header .play-stops button {
+  font-size: 14px;
+  font-weight: 800;
+}
+.game .play-header .play-stops .here {
+  font-size: 17px;
+}
+.settings-home {
+  display: block;
+  color: var(--play-link);
+  font-weight: 750;
+  text-align: center;
+  padding: 10px;
+}
+.game .play-console {
+  display: flex;
+  position: relative;
+  min-width: 0;
+  flex: none;
+  align-items: stretch;
+  background: var(--play-panel);
+  color: var(--play-ink);
+  border-top: var(--work-edge);
+}
+.game .play-console > :is(.play-dock, .wb-strip, .pl-results) {
+  border-top: 0;
+  box-shadow: none;
+  min-width: 0;
+}
+.game .play-console[data-busy] {
+  border-color: var(--play-link);
+}
+.game .play-console :is(.wb-strip-head, .monitor-head) {
+  border: 0;
+}
+.game .play-console :is(.wb-strip-head, .monitor-head) .monitor-fold {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  min-height: 0;
+  background: transparent;
+  border: 0;
+  color: var(--play-ink);
+  box-shadow: none;
+  border-radius: 50%;
+}
+.game .play-console .monitor-fold:enabled:is(:hover, :focus-visible) {
+  background: var(--work-tint);
+}
+.game .play-console .panel-toggle:disabled {
+  opacity: 0.46;
+}
+.game .play-console .panel-toggle[aria-expanded='false'] > svg:last-child {
+  transform: rotate(180deg);
+}
+.game .play-console .play-action {
+  white-space: nowrap;
+}
+.game .play-console .play-action svg {
+  flex: none;
+}
+@media (max-width: 1180px) {
+  .game .play-header .play-stops {
+    display: none;
+  }
+}
+/* Desktop. A fixed mission column is a sibling of the tray, movable canvas
+   and lower instrument strip. A puzzle without a tray spends no space on it. */
+.game .level.play-desk {
+  display: grid;
+  grid-template-columns: var(--work-side) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'task tray' 'task workspace' 'task instruments';
+  gap: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.game .level.play-desk > .stage-pane {
+  grid-area: workspace;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+  isolation: isolate;
+}
+.game .play-desk > .play-shelf {
+  grid-area: tray;
+  min-width: 0;
+  position: relative;
+  padding: 5px var(--work-gap) 7px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-bottom: 1px solid var(--work-line);
+  z-index: 7;
+  background: var(--play-paper);
+  --part-size: 49px;
+}
+.game .play-desk > .play-shelf:empty {
+  display: none;
+}
+.game .play-desk > .play-shelf .palette {
+  min-width: 0;
+  flex: 1;
+  max-width: 100%;
+  padding: 3px 2px 5px;
+}
+.game .play-desk > .play-shelf .palette .catalog-slot {
+  background: var(--play-paper);
+}
+.game .play-desk > .play-console {
+  grid-area: instruments;
+  min-width: 0;
+  align-items: stretch;
+  flex-direction: row;
+  min-height: 72px;
+  isolation: isolate;
+}
+.game .play-desk > .play-console > .wb-strip {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  background: none;
+}
+.game .level.play-desk .play-console .play-dock.wb-rail {
+  flex: 0 1 auto;
+  max-width: min(41%, 400px);
+  min-width: 0;
+  background: none;
+  position: relative;
+  bottom: auto;
+  align-items: flex-end;
+  padding: 11px var(--work-gap) 16px;
+  gap: 10px;
+  border: 0;
+  box-shadow: none;
+  margin-left: auto;
+}
+.game .play-desk .play-console .wb-rail:only-child {
+  max-width: none;
+  flex: 1;
+}
+.game .play-desk .play-console .run-dock {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.game .play-desk .play-console .wb-rail .run-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.game .play-desk .play-console .wb-rail .run-meta:empty {
+  display: none;
+}
+.game .play-desk .play-console .run-go {
+  min-width: clamp(138px, 12vw, 192px);
+  min-height: 46px;
+  width: auto;
+  font-size: 17px;
+  margin-left: auto;
+  flex: none;
+}
+.game .play-desk .wb-strip-head {
+  padding-block: 6px;
+  gap: 10px;
+  min-width: 0;
+}
+.game .play-desk .wb-tests {
+  min-width: 0;
+  flex: 1;
+}
+.game .play-desk .wb-strip.is-stowed {
+  align-self: center;
+}
+.game .play-desk .wb-resize {
+  z-index: 10;
+}
+.game .play-desk .wb-strip-body .wb-pane {
+  min-width: 0;
+}
+.game .level.play-desk > .play-mission {
+  grid-area: task;
+  display: flex;
+  position: relative;
+  align-items: stretch;
+  justify-content: flex-start;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  max-height: none;
+  height: 100%;
+  border: 0;
+  border-right: var(--work-edge);
+  overflow: hidden;
+  background: linear-gradient(170deg, var(--play-paper) 26%, var(--work-tint));
+  gap: 0;
+}
+.game .level.play-desk > .play-mission .mission-copy {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  container: mission / inline-size;
+  padding: clamp(14px, 2.8vh, 26px) max(var(--work-gap), 26px) 20px var(--work-gap);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  flex: 1 1 auto;
+  display: block;
+  order: 0;
+}
+.game .level.play-desk > .play-mission .mission-illustration {
+  order: 1;
+  flex: 0 0 auto;
+  display: block;
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: min(17vh, 148px);
+  max-height: none;
+  z-index: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 32%);
+}
+.game .level.play-desk > .play-mission .mission-landscape {
+  width: auto;
+  min-width: 100%;
+  height: 100%;
+  max-width: none;
+  mask-image: none;
+}
+.game .level.play-desk > .play-mission .mission-illustration {
+  height: min(19vh, clamp(92px, 10vw, 138px));
+}
+.game .level.play-desk .play-console > .wb-strip {
+  border-top: 0;
+}
+.game .level.play-desk .play-console .play-dock.wb-rail:only-child {
+  max-width: 100%;
+}
+.game .play-desk .play-console .wb-rail .run-foot:only-child {
+  width: auto;
+}
+.game .level.play-desk .wb-strip .wb-strip-body {
+  padding-block: 0 12px;
+}
+.game .play-header .course-seal > span > svg {
+  width: 100%;
+  max-width: none;
+}
+.game .play-desk .play-mission .brief-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 0;
+  margin: 0 0 4px;
+  min-height: 34px;
+}
+.game .level.play-desk .play-mission .brief-text {
+  font: 550 16px/1.72 var(--play-font);
+  max-width: 100%;
+  color: var(--play-ink);
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+.game .play-desk .play-mission .brief-head h1 {
+  font: 850 clamp(20px, 1.5vw, 26px) / 1.32 var(--play-font);
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.game .play-desk > .play-mission .hint-toggle {
+  padding: 5px 10px;
+  min-height: 36px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+  font-size: 14px;
+  background: var(--play-panel);
+}
+@container mission (max-width: 222px) {
+  .game .play-desk .play-mission .brief-head {
+    gap: 6px;
+  }
+  .game .play-desk > .play-mission .hint-toggle {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+    margin-inline-start: auto;
+  }
+  .game .play-desk > .play-mission .hint-toggle span {
+    display: none;
+  }
+  .game .level.play-desk .play-mission .brief-text {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+}
+.game .play-desk > .play-mission .mission-fold {
+  position: absolute;
+  z-index: 2;
+  inset: 50% 0 auto auto;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  margin: 0;
+  background: var(--play-panel);
+  border: 1px solid var(--work-line);
+  border-right: 0;
+  border-radius: 14px 0 0 14px;
+  box-shadow: none;
+  width: 23px;
+  height: 60px;
+  transform: translateY(-50%);
+}
+.game .play-desk > .play-mission .mission-fold:is(:hover, :focus-visible) {
+  background: var(--play-gold);
+  color: var(--play-on-gold);
+  border-color: currentColor;
+}
+.game .play-desk > .play-mission .mission-fold svg {
+  transform: rotate(90deg);
+}
+.game .play-desk:has(> .is-folded) {
+  --work-side: 44px;
+}
+.game .play-desk > .play-mission.is-folded > :not(.mission-fold) {
+  display: none;
+}
+.game .play-desk > .play-mission.is-folded .mission-fold {
+  height: 100%;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+}
+.game .play-desk > .play-mission.is-folded .mission-fold svg {
+  transform: rotate(-90deg);
+}
+@media (max-width: 1080px) {
+  .game {
+    --work-side: clamp(202px, 24vw, 254px);
+  }
+  .game .play-desk .play-console .run-dock .run-ctl:has(svg) > span {
+    display: none;
+  }
+}
+
+/* In portrait the header and the mission share one continuous surface;
+   the lower fold and the tray use a single inset and the same divider. */
+.game:has(.play-phone) {
+  --cap: color-mix(in srgb, var(--play-paper) 90%, var(--play-mint));
+}
+.game.is-playing:has(.play-phone) .play-header:has(.course-switch) {
+  background: var(--cap);
+  border-bottom: 0;
+  box-shadow: none;
+  gap: 2px;
+  padding-inline: 10px;
+}
+.game:has(.play-phone) .course-switch {
+  padding: 0;
+  gap: 6px;
+  flex: 0 1 auto;
+}
+.game:has(.play-phone) .course-switch .course-location {
+  padding: 0;
+  gap: 1px;
+  color: var(--play-ink);
+  background: none;
+  opacity: 0.85;
+}
+.game:has(.play-phone) .play-header .course-location > :not(:last-child) {
+  display: none;
+}
+.game:has(.play-phone) .play-header .course-switch .course-seal {
+  width: 36px;
+  height: 38px;
+}
+.game:has(.play-phone) .play-header .course-switch strong {
+  max-width: 37vw;
+  font-size: 18px;
+  min-width: 0;
+}
+.game .play-phone .play-console {
+  flex-direction: column;
+  isolation: isolate;
+  border-radius: 17px 17px 0 0;
+  box-shadow: 0 -3px 14px color-mix(in srgb, var(--play-ink) 8%, transparent);
+  background: var(--play-paper);
+}
+.game .play-phone .play-console > .pl-results,
+.game .play-phone .play-console > .pl-results .monitor-head {
+  background: transparent;
+  border: 0;
+}
+.game .play-phone .play-console > .pl-results .monitor-body {
+  background: var(--play-panel);
+  border-radius: 12px;
+}
+.game .play-phone .play-console > .pl-results .monitor-head {
+  padding: 3px 9px 2px 14px;
+  gap: 8px;
+}
+.game .play-phone .play-console .monitor-body:not([hidden]) {
+  padding: 8px 12px;
+}
+.game .play-console .play-dock:is(.assembly-rail, .dock):not(.verify-dock) {
+  background: var(--play-paper);
+  border: 0;
+  box-shadow: none;
+}
+.game .play-console .assembly-rail .pb-tray {
+  background: transparent;
+  border: 0;
+}
+.game .play-console .assembly-rail .run-dock :is(.run-go, .run-sec, .run-ctl):has(svg) > span {
+  display: none;
+}
+.game .play-console .assembly-rail .run-go {
+  min-width: 50px;
+}
+.game .play-console .assembly-rail .run-go:only-child {
+  flex-shrink: 0;
+}
+@media (max-width: 370px) {
+  .game.is-playing:has(.play-phone) .play-header:has(.course-switch) {
+    padding-inline: 5px;
+  }
+}
+[data-motion='off'] :is(.play-action, .panel-toggle, .play-stops button) {
+  transition: none;
+  animation: none;
+}
+[data-theme='paper'] .game {
+  --work-tint: var(--play-canvas);
+}
+[data-theme='paper'] .game .play-console {
+  border-radius: 10px 10px 0 0;
+}
+
+/* With no parts or results body the tabs and the single primary action
+   fit on one line. A run or an expanded result restores the full deck. */
+.game
+  .play-phone
+  .play-console:has(> .pl-results .pb-tests):has(> .play-dock .run-go):not(
+    :has(.monitor-body:not([hidden]), .pb-tray, .run-dock > :not(.run-meta, .run-go), .run-meta:not(:empty))
+  ) {
+  flex-direction: row;
+  align-items: center;
+  padding-block: 6px calc(8px + env(safe-area-inset-bottom));
+  gap: 3px;
+  & > .pl-results {
+    flex: 1 1 0;
+  }
+  & > .play-dock {
+    width: 76px;
+    flex: none;
+    min-height: 0;
+    padding: 0;
+  }
+}
+.game .play-phone .play-console .play-dock .run-foot:only-child .run-dock {
+  min-width: 0;
+}

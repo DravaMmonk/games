@@ -8,6 +8,7 @@
       "target": "KA ↔ (¬KA ∨ ¬KB)",
       "blind": true,
       "brief": "@level.e-one.tasks.e-one.brief",
+      "outputLabel": "@level.e-one.tasks.e-one.outputLabel",
       "hint": ["@level.e-one.tasks.e-one.hint.0", "@level.e-one.tasks.e-one.hint.1"],
       "solution": [
         "na = qed/gNot(KA)",

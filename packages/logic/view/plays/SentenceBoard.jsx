@@ -19,6 +19,7 @@ function TextLines({ lines }) {
 export default function SentenceBoard({ screen, resource, play }) {
   const { level: entry } = screen
   const { work: tree, verdict, check, change } = useCheckedWork(screen, {
+    undo: false, // TreeEditor owns structural undo and its keyboard shortcuts.
     read: (saved) => saved?.tree ?? resource.initial ?? null,
     write: (tree) => ({ tree }),
   }, inspectWork(play, resource.judge))

@@ -1,18 +1,16 @@
-# Step 3 · Level specs
+# 关卡制作 · 用反例推动拼装
 
-Turn the supplied blueprint's slots into playable level data using the domain vocabulary and operation set. This
-step writes levels and course data, not domain code or the blueprint. Read `games/design/README.md` §§1–4 and 5, the
-blueprint, vocabulary and a relevant starter or existing level; use `./op list` to inspect available operations.
+负责指定关位的任务、测试、参考构造、工具供给和路线。依次查 `./inspect`、`./eras`、`./vocabulary.json` 与已通过的蓝图。以[关卡卡片](../../../design/writing-levels.md)编写，在当前玩法的模式内表达。
 
-Design tasks and tests around what the learner can see, do and infer. Choose the appropriate scaffolding and
-representative cases, including boundaries and plausible misunderstandings when useful. Check that valid alternative
-solutions can satisfy the actual specification. Evaluate benches and other interactions by the evidence and decision
-they provide, rather than their form. If a blueprint assumption or domain capability prevents a sound task, report
-it to the appropriate earlier step.
+## 对每一关
 
-Use `level.add`, `level.set`, `game.set` and related operations via `./op --file <file>` (`--dry-run` previews a
-changeset). Where starting from a scaffold, update its course and content together; `./eras` provides the blueprint's
-course structure. Each changeset is checked as a whole. Run `./check`, `./deps` where useful, and `./gate`.
-The existing gate checks content, blueprint conformance and pedagogy lint; it may enforce stricter mechanical
-criteria than the handbook's advisory guidance. Report failures, relevant REPORT findings and any substantive
-mismatch with the intended design. Summarise the levels, learning evidence and unresolved limitations.
+- 写出玩家开局就能观察到的问题。核对输入域、初态、可动对象、固定预设、硬限制和判定。只给必需工具，不能把求解过程预装在新元件里。
+- 构造一个自然错解，找最短反例。先让直觉成立，再只改一个关键条件。补边界、重置和迁移样例。用另一种正确思路检查判定是否过窄。
+- 先用位置、重复和对比给线索，再准备按需提示。收到第一处失败时，玩家应能提出下一次实验。测试、提示和参考构造都遵循同一规则。
+- 遵守关位和任务身份。核对获得工具的时刻、封装接口和下游使用。顺序不同的合法路线都应能到达汇合点。区分包的工具可用性和作品实际授予。
+
+## 操作与报告
+
+仅使用附带命令。`./op list` 查参数。把包变更与作品编排分开，包操作使用明确的 `--layer <包名>`，作品操作使用默认层。每个变更集先 `./op --file levels.json --dry-run`，确认目标、覆盖和差异后再写入，包层预演和写入都带同一层参数。遇到不支持的能力或不可写目标，保留复现材料交对应阶段处理。
+
+用 `./deps`、`./check`、`./pedagogy` 和 `./gate` 检验。报告关位、要学的判断、区分错解的输入、可复用组件、下一次用途、检查与未验证项。机器检查不能证明提示一定好用。

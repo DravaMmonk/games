@@ -10,9 +10,9 @@ export default function Rows({ screen, resource, play }) {
   const [selected, select] = useState(null)
   const first = usePreferredTest(resource.tabs)
   const at = selected ?? first ?? 0
-  const { work, verdict, check, change } = useCheckedWork(screen, { read: resource.initial, write: resource.keep }, inspectWork(play, (rows) => resource.judge(rows, at)), resource.completion)
+  const { work, verdict, check, change, edits } = useCheckedWork(screen, { read: resource.initial, write: resource.keep }, inspectWork(play, (rows) => resource.judge(rows, at)), resource.completion)
   const results = verdict && <Verdict pass={verdict.pass} failure={verdict.failure}>{L(resource.passed)}</Verdict>
-  const dock = <RunDock go={checkAction(check, Boolean(verdict?.pass))} />
+  const dock = <RunDock edits={edits} go={checkAction(check, Boolean(verdict?.pass))} />
   const stage = (
     <BoardStage className={play.stage} say={resource.prompt} rows={resource.rows(work, change, `${entry.id}:${entry.source.task}`, at)} lines={resource.lines && resource.lines(work, L, at)} trace={resource.trace && resource.trace(work, at)} />
   )

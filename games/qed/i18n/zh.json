@@ -44,7 +44,7 @@
   "course.eras.tactics.chapter.desc": "探索搜索路线与自动证明",
   "course.eras.tactics.chapter.title": "搜索与自动证明",
   "game.description": "证明完毕 Q.E.D.：把形式化证明做成一套解谜关卡。Formal proof as a set of puzzle levels.",
-  "game.lede": "无需逻辑学基础。从真值表出发，将推理规则连接成证明，逐步学习假设、分类讨论、量词与归纳，并搭建能够处理证明目标的证明器。",
+  "game.lede": "从真值表出发，把推理规则接成一台证明器。",
   "game.title": "证明完毕",
   "game.topic": "形式化证明",
   "glossary.entries.map.body.0": "关卡按章排列。纸笔练习之后，每章向同一台证明器加入一个模块，已获得的能力会按课程安排保留。完成一关后，满足前置条件的关卡解锁；地图中的专题与挑战是可选支线。",

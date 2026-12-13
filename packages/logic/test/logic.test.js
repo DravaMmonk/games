@@ -11,7 +11,7 @@ import { failureText } from '../../../games/kit/engine/failure-text.js'
 import { checkDeclaration, linesOf, premiseChips, problemsOf, readRuleRows } from '../core/ruleLines.js'
 import { bin, parse, same, show, subst, substMany, tvar } from '../core/formula.js'
 import { render } from '../core/notation.js'
-import { didText, machineGeneralNotation, machineReadout, stepExplained } from '../core/circuit-readouts.js'
+import { didText, machineGeneralNotation, machineReadout, proofReadout, stepExplained } from '../core/circuit-readouts.js'
 import { countermodel, countermodelSearch, holds } from '../core/models.js'
 import { BACKWARD_POSITIONS, MACHINE_BOARD, REWRITE_CHOICES, RULE_CHOICES, boardRules, builtMachine, defaultBoundRule, directCardsOf, inputsOfLevel, machineConfigurationCases, machinePositionCases, runMachine } from '../core/machine.js'
 import { compileParts } from 'circuit'
@@ -832,6 +832,18 @@ test('a rewrite card defaults to a unique match in a given and reports that targ
   assert.equal(report.runs[0].values.get('change').did.op, 'rwHyps')
   board.nodes.find(node => node.id === 'change').params.at = 'goal-0'
   assert.equal(runMachine(task, board).pass, false)
+})
+
+test('public inputs supply givens without running a solution', () => {
+  const task = { notation: {}, want: 'logic/proved' }
+  const proof = { premises: { p: 'A' }, goal: 'A' }
+  const machine = { hyps: ['A'], goal: 'A' }
+  for (const [play, test, port] of [[proofReadout, proof, 'p'], [machineReadout, machine, 'in']]) {
+    const [input, target] = play.entries({ task, test })
+    const source = play.publicInputs(task, test)[port]
+    assert.deepEqual(source.formula ?? source, input.given)
+    assert.equal(target.got, undefined)
+  }
 })
 
 test('a machine case uses the same symbolic letters in its input and expected result', () => {

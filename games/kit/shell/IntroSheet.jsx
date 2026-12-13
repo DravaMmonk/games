@@ -19,7 +19,7 @@ export default function IntroSheet({ game, level, pages, marks = [], step, theme
   const last = page === pages.length - 1
 
   const overlay = useOverlay(onClose, {
-    active: pages.length > 0,
+    active: pages.length > 0, modal: true, focus: '.intro-next',
     onKey(event) {
       if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return false
       if (event.key === 'ArrowRight') setPage((p) => Math.min(pages.length - 1, p + 1))

@@ -1,4 +1,5 @@
-import { robotReport } from '../../core/model/verdict.js'
+import { worldOf } from '../../core/model/task-world.js'
+import { robotReport, missingRobotOutput } from '../../core/model/verdict.js'
 
 /** A cell's probes use circuit source ids, so the shared editor can read them directly. */
 export function probeValues(probe) {
@@ -13,6 +14,13 @@ export const wireStateOf = (values) => (wire) => {
 }
 
 export function robotRun(model, task, board, options) {
+  if (options?.previewTest) {
+    if (missingRobotOutput(task, board)) return { runs: [] }
+    const estimate = model.runCircuit(worldOf(task), options.previewTest, board, {
+      ...task, traced: false, workshopParts: options.workshopParts,
+    })
+    return { runs: [{ estimate, ticks: [] }] }
+  }
   const report = robotReport(model.runCircuit, task, board, options)
   return {
     ...report,

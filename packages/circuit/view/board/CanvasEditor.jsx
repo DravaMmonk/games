@@ -1,7 +1,10 @@
+import PartSelection from './PartSelection.jsx'
+import { useWireTrace } from './useWireTrace.js'
 import { sourceOf, srcNode } from "../../core/wire-source.js"
-import { sameJson } from 'kernel/view'
+import { cue, sameJson } from 'kernel/view'
 
-import { cardWidth } from "../../core/board/card-size.js"
+import { cardPorts, namesPorts } from "../../core/board/card-ports.js"
+import { canvasWidth } from "../../core/board/card-size.js"
 import { useElementSize } from 'kernel/view'
 
 import { usePointerSession } from 'kernel/view'
@@ -25,35 +28,35 @@ import { ClearButton } from 'kernel/view'
 import { labelledConnections, sourceLabel, blockOwners, wireKey } from "../../core/board/connections.js"
 import { layoutAt, pipelineLayout, reflowLayout } from "../../core/board/layout.js"
 import SaveSlots from "./SaveSlots.jsx"
-import { ChevronDown, ChevronRight, Maximize, Group, Minus, Plus, Redo2, Trash2, Undo2, X } from 'lucide-react'
+import { ChevronDown, ChevronRight, Maximize, Group, Minus, Plus, Redo2, Undo2 } from 'lucide-react'
 import { cardAt } from '../drag.js'
 import { enableDrag } from '../drag.js'
 
-import { curve as kitCurve } from '../../core/wires.js'
+import { wirePath } from '../../core/wires.js'
+import { socketAt as nearestSocket } from './wire-target.js'
 import { pointIn } from '../coordinates.js'
 
 import { L } from "kernel/view"
 import { tr } from 'kernel/words'
 
 import Glyph from "./Glyph.jsx"
-import { cardPorts, namesPorts, NO_CARD_PORT, portOnCard } from "../../core/board/card-ports.js"
 import { moveInto } from "../../core/board/frames.js"
 import { isOpenRegion, regionAddress, regionsOf } from "../../core/board/regions.js"
-import { canRemoveCard, clearSpot, rowSpot, connectWire, ends, inPort, isPart, outPort, parsePort, removeNode, unplugWire, wireRefusal } from "../../core/board/model.js"
+import { canRemoveCard, clearSpot, rowSpot, ends, inPort, isPart, outPort, parsePort, removeNode, wireRefusal } from "../../core/board/model.js"
 import { canvasCardOrder } from "../../core/board/card-order.js"
-import { leavesLockedRegion, lockedCards, lockedRefusal, PRESET_CARD_REFUSAL } from "../../core/board/presets.js"
+import { leavesLockedRegion, lockedCards, PRESET_CARD_REFUSAL } from "../../core/board/presets.js"
 import { useCircuitEdits } from "./useCircuitEdits.js"
 import { historyKey } from 'kernel/view'
 
-import { usePickedPort } from "./usePickedPort.js"
+import { useGraphAssembly } from "./useGraphAssembly.js"
 import { appearanceAt, DEFAULT_WIRE_PATTERN, wirePattern } from './wire-appearance.js'
 import { alignTerminals, spaceNodes } from "../../core/board/spacing.js"
 
 // The desktop circuit board, the same in every game: parts are cards, wires run from a card's output (a dot on its
 // right) to another card's input (a dot on its left). Drag a card by its header to move it; drag from an output dot
 // to an input dot, or onto a card, to wire it, or click one dot and then another (or the card), as on the phone;
-// click a wired input to take its wire off and carry it to another input. A card can open its own details; the ×
-// removes it. Drag the background to pan, pinch or ⌘/Ctrl-scroll to zoom, and use the corner buttons to zoom or fit.
+// click a wired input to disconnect it. Selecting a part reveals its actions at the foot of the board.
+// Drag the background to pan, pinch or ⌘/Ctrl-scroll to zoom, and use the corner buttons to zoom or fit.
 // every edit can be undone and redone there too, or with ⌘/Ctrl-Z, ⇧⌘/Ctrl-Z and Ctrl-Y. A wire the game refuses
 // (parts.refuse) is not made, and its reason shows at the top of the board for a moment.
 //
@@ -73,7 +76,7 @@ const ownIn = (layer, selector) => [...(layer?.querySelectorAll(selector) ?? [])
 // A region's least size, and the room kept round the cards in it.
 const REGION = { w: 240, h: 120, pad: 24 }
 const clampZoom = (z) => Math.min(1.5, Math.max(0.1, Math.round(z * 100) / 100))
-const curve = (a, b) => kitCurve(a, b, 'x', 48)
+const curve = ([x, y], [tx, ty]) => wirePath({ x, y }, { x: tx, y: ty })
 const atPosition = (node, positions) => {
   const at = positions?.get(node.id)
   return at && (at.x !== node.x || at.y !== node.y) ? { ...node, ...at } : node
@@ -119,12 +122,13 @@ function DraftWire({ ref, anchor, fromOutput, pattern }) {
  * choose: a circuit too big for the board at it starts at its top left, and the rest is a pan away. An editable board
  * receives both its change callback and its history. A display without them only pans, zooms and fits.
  */
-export default function CanvasEditor({ blocks = null, graph, onChange, history, parts, body, head, caption, outNote, cardClass, wireState, height = 230, corner, types, refit = false, minFit = 0, regionNote, resultNote, onTarget, onClear, inspect, onCardOrder, placing = null }) {
+export default function CanvasEditor({ blocks = null, graph, activity, onChange, history, parts, body, head, caption, outNote, cardClass, wireState, height = 230, corner, types, refit = false, minFit = 0, regionNote, resultNote, onTarget, onClear, inspect, onCardOrder, placing = null, onTrayDrop, vacant }) {
   const boardNumber = useBoardNumber()
   const plain = usePlainProse()
   const [connectionLabels] = useSetting('connectionLabels')
   const readOnly = !onChange
   const surface = useRef(null)
+  useWireTrace(surface, !readOnly)
   const layer = useRef(null)
   const grid = useRef(null)
   const readout = useRef(null)
@@ -153,16 +157,21 @@ export default function CanvasEditor({ blocks = null, graph, onChange, history, 
   const committed=useRef(false)
   const { track: trackSelection, cancel: cancelSelection } = usePointerSession()
   const lastModes=useRef(new Map())
-  const [selected, setSelected] = useState(null) // { node: id } or { wire }
+  const [selected, setSelected] = useState(null) // { node: id }
   const [dragFrom, setDragFrom] = useState(null)
   const [dropBlock, setDropBlock] = useState(null)
   const [dropInto, setDropInto] = useState(null) // the region a dragged card would go into, lit while it hovers
-  const [picking, setPicking] = usePickedPort(graph, parts)
+  const assembly = useGraphAssembly(graph, parts, {
+    locked: readOnly,
+    commit: next => { setRefused(null); onChange(next) },
+    reject: reason => setRefused(reason),
+  })
+  const picking = assembly.port
   const draftPointer = useRef(null)
   // A new pick (or none) starts without a pointer, so the draft wire waits for the pointer to move instead of reaching
   // for where the last pick's pointer was.
-  const pick = (dot) => {
-    setPicking(dot)
+  const dropPick = () => {
+    assembly.clear()
     draftPointer.current?.(null)
   }
   // Where the dots and cards are drawn (in the layer's own pixels), measured after each render: { ports, sizes }.
@@ -177,7 +186,11 @@ export default function CanvasEditor({ blocks = null, graph, onChange, history, 
     onTarget?.(target)
   }, [target, chosen])
   // Why the last wire tried was refused (parts.refuse), shown on the board for a moment, as the phone board does.
-  const [refused, setRefused] = useState(null)
+  const [refused, showRefusal] = useState(null)
+  const setRefused = reason => {
+    if (reason) cue('blocked')
+    showRefusal(reason)
+  }
   useEffect(() => {
     if (!refused) return undefined
     const timer = setTimeout(() => setRefused(null), 4200)
@@ -186,10 +199,10 @@ export default function CanvasEditor({ blocks = null, graph, onChange, history, 
   const pointers = useRef(new Map())
   const byId = new Map(graph.nodes.map((n) => [n.id, n]))
   const findNode = (id) => byId.get(id)
-  const appearanceOf = (port) => appearanceAt(parts, findNode, port)
+  const appearanceOf = (port) => appearanceAt(parts, findNode, port, graph)
   const size = useElementSize(surface)
   const available = size?.width || Infinity
-  const widthOf = (node) => node.hiddenBlock ? node.w : cardWidth(parts, node, available)
+  const widthOf = (node) => node.hiddenBlock ? node.w : canvasWidth(parts, node, available)
   // Frames are drawn first, under the plain cards: a frame's backdrop sits below the wires (so those inside it show),
   // so a card drawn before a frame would have the frame's contents over it and its backdrop under it.
   const layered = (nodes) => [...nodes.filter((n) => regionsOf(parts, n).length), ...nodes.filter((n) => !regionsOf(parts, n).length)]
@@ -258,6 +271,7 @@ export default function CanvasEditor({ blocks = null, graph, onChange, history, 
   })
   const at = (p) => geo.ports[p] ?? null
 
+
   // Measure every dot and card once the board is drawn; a change draws again (a card moved, a frame grown).
   useLayoutEffect(() => {
     const root = layer.current
@@ -309,7 +323,8 @@ export default function CanvasEditor({ blocks = null, graph, onChange, history, 
     const fitted = Math.min(maxZoom, (box.width - pad * 2) / (x1 - x0), (box.height - pad * 2) / (y1 - y0))
     const zoom = clampZoom(Math.max(minFit, fitted))
     const spare = box.width - (x1 - x0) * zoom
-    setView({ x: Math.max(pad, spare / 2) - x0 * zoom, y: pad - y0 * zoom, zoom })
+    const above = onTrayDrop ? Math.max(pad, (box.height - (y1 - y0) * zoom) / 2) : pad
+    setView({ x: Math.max(pad, spare / 2) - x0 * zoom, y: above - y0 * zoom, zoom })
   }
   // A card just added (a new part, a removal undone) that lands over another card where it sits (the board, or a
   // region) moves to the nearest spot clear of them all, as they are drawn: a frame is far bigger than a card.
@@ -350,7 +365,12 @@ export default function CanvasEditor({ blocks = null, graph, onChange, history, 
     const fresh = placing?.id === node.id && consumed.current !== placing
     if (fresh) consumed.current = placing
     let spot
-    if (fresh && sources.length) {
+    if (fresh && placing.drop) {
+      // The grabbed point is the card centre. Shift only when another card occupies that spot.
+      const { at, region } = placing.drop
+      const point = at.map((v,i)=>Math.round(region ? Math.max(0, v-size[i]/2) : v-size[i]/2))
+      spot = clearSpot(beside, size, point, 12, 1, Infinity) ?? point
+    } else if (fresh && sources.length) {
       // The band's own bounds keep it clear of the inputs and outputs, so they are not boxes in its way.
       const tight = gapOf('--board-gap-x') || 24
       const terminal = new Set([...sources, ...sinks])
@@ -367,8 +387,9 @@ export default function CanvasEditor({ blocks = null, graph, onChange, history, 
       spot = clearSpot(beside, size, [candidate.x, candidate.y], 16, toward, sources.length ? limit : Infinity) ?? (want && (want[0] !== node.x || want[1] !== node.y) ? want : null)
     }
     if (!spot) return
+    // Measured placement completes the insertion. Undo should remove the part in one step.
     moving.current = true
-    onChange({ ...graph, nodes: graph.nodes.map((n) => (n.id === node.id ? { ...n, x: spot[0], y: spot[1] } : n)) }, { keep: true })
+    onChange({ ...graph, nodes: graph.nodes.map((n) => (n.id === node.id ? { ...n, x: spot[0], y: spot[1] } : n)) }, { keep: true, automatic: true })
   })
 
   // Fit once the board first has a real size.
@@ -416,14 +437,10 @@ export default function CanvasEditor({ blocks = null, graph, onChange, history, 
     }
   })
 
-  const selectedWire = selected?.wire
-  const selectionRefusal = selectedWire
-    ? lockedRefusal(graph, selectedWire.to, selectedWire.port)
-    : protectedIds.has(selected?.node) ? PRESET_CARD_REFUSAL : null
+  const selectionRefusal = protectedIds.has(selected?.node) ? PRESET_CARD_REFUSAL : null
   const removeSelected = () => {
     if (!selected) return
     if (selectionRefusal) setRefused(selectionRefusal)
-    else if (selectedWire) onChange(unplugWire(graph, selectedWire.to, selectedWire.port).graph)
     else if (selected.node && removable(byId.get(selected.node))) onChange(removeNode(graph, parts, selected.node))
     setSelected(null)
   }
@@ -435,7 +452,7 @@ export default function CanvasEditor({ blocks = null, graph, onChange, history, 
     const key = event.key.toLowerCase()
     if(key==='escape'&&partitioning){cancelSelection();setPartitioning(false);setSelectionRect(null);return}
     if (historyKey(event, history)) return
-    if (event.key === 'Escape' && picking) return pick(null)
+    if (event.key === 'Escape' && picking) return dropPick()
     if (!selected) return
     if (event.key === 'Escape') return setSelected(null)
     if (event.key !== 'Delete' && event.key !== 'Backspace') return
@@ -451,7 +468,7 @@ export default function CanvasEditor({ blocks = null, graph, onChange, history, 
     })
 
   const beginPartition = (event) => {
-    if (event.button > 0 || !event.isPrimary || event.target.closest('.block-header,.board-zoom,.board-corner')) return
+    if (event.button > 0 || !event.isPrimary || event.target.closest('.block-header,.board-zoom,.board-corner,.assembly-selection')) return
     event.preventDefault()
     event.stopPropagation()
     const start = pointIn(layer.current, event.clientX, event.clientY)
@@ -480,7 +497,7 @@ export default function CanvasEditor({ blocks = null, graph, onChange, history, 
     const field = event.target.closest('.frame-field')
     if (event.button > 0 || (card && !card.contains(field)) || event.target.closest('.kw, button, input, select, label, .board-zoom')) return
     setSelected(null)
-    pick(null)
+    dropPick()
     setTarget(field?.dataset.region ?? null)
     event.currentTarget.setPointerCapture(event.pointerId)
     pointers.current.set(event.pointerId, [event.clientX, event.clientY])
@@ -523,50 +540,22 @@ export default function CanvasEditor({ blocks = null, graph, onChange, history, 
     return () => node.removeEventListener('wheel', onWheel)
   }, [])
 
-  const addWire = (wire) => {
-    const next = connectWire(graph, parts, wire)
-    setRefused(next.reason ?? null)
-    if (next.reason) return false
-    onChange(next.graph)
-    return true
-  }
-  const wireToCard = (from, id) => {
-    const to = portOnCard(graph, parts, from, byId.get(id))
-    if (to) return addWire(ends(from, to))
-    setRefused(NO_CARD_PORT)
-    return false
-  }
-  const connectTo = (source, over) => {
-    const from = outPort(source)
+  const connectTo = (from, over) => {
     const target = over?.dataset.p
-    if (target && parsePort(target).side === 'in') addWire(ends(from, target))
-    else if (over?.dataset.part) wireToCard(from, over.dataset.part)
+    if (target) assembly.link(from, target)
+    else if (over?.dataset.part) assembly.wireToCard(from, over.dataset.part)
   }
-  // With nothing picked, clicking a wired input takes its wire off that input and leaves it in hand, still on its
-  // output: click another input (or a card) to plug it in there, or anywhere else to drop it. Any other dot is picked.
   const clickPort = (p) => {
-    const at = parsePort(p)
-    if (!picking && at.side === 'in') {
-      const next = unplugWire(graph, at.id, at.port)
-      if (next.reason) return setRefused(next.reason)
-      if (next.from !== null) {
-        setRefused(null)
-        onChange(next.graph)
-        return pick(outPort(next.from))
-      }
-    }
-    if (!picking || picking === p) return pick(picking === p ? null : p)
-    const wire = ends(picking, p)
-    if (!wire) pick(p)
-    else if (addWire(wire)) pick(null)
+    setSelected(null)
+    draftPointer.current?.(null)
+    assembly.tapPort(p)
   }
-  const clickCard = (id) => {
-    if (wireToCard(picking, id)) pick(null)
-  }
+  const clickCard = id => assembly.tapPart(id)
   const portClass = (p) => {
-    if (!picking) return ''
-    if (p === picking) return 'is-picked'
-    const wire = ends(picking, p)
+    const anchor = dragFrom ?? picking
+    if (!anchor) return ''
+    if (p === anchor) return 'is-picked'
+    const wire = ends(anchor, p)
     return wire && !wireRefusal(graph, parts, wire) ? 'is-target' : ''
   }
 
@@ -611,15 +600,21 @@ export default function CanvasEditor({ blocks = null, graph, onChange, history, 
     setTarget(region)
   }
 
-  // Wires are pulled from outputs; a drag that starts on an input does nothing.
+  // Drag either way. A nearby socket of the opposite kind catches the loose end.
   const handlers = useRef(null)
   useLayoutEffect(() => {
     handlers.current = {
+      socketAt(x,y,from) {
+        return nearestSocket(ownIn(layer.current, '[data-p]'), x, y, from, (to) => {
+          const wire = ends(from, to)
+          return wire && !wireRefusal(graph, parts, wire)
+        })
+      },
       start(g) {
         if (g.kind === 'part') choose(byId.get(g.id))
         if (g.kind === 'port') {
-          pick(null)
-          if (parsePort(g.id).side === 'out') setDragFrom(g.id)
+          dropPick()
+          setDragFrom(g.id)
         }
       },
       move(g) {
@@ -630,8 +625,9 @@ export default function CanvasEditor({ blocks = null, graph, onChange, history, 
           setDropInto(leavesLockedRegion(protectedIds, byId.get(g.id), region) ? null : region)
           setDropBlock(blockAt(g))
         }
-        if (g.kind === 'port' && parsePort(g.id).side === 'out') {
-          draftPointer.current?.(pointIn(layer.current, g.x, g.y))
+        if (g.kind === 'port') {
+          const to = g.over?.dataset.p
+          draftPointer.current?.(to ? at(to) : pointIn(layer.current, g.x, g.y))
         }
       },
       drop(g) {
@@ -639,11 +635,22 @@ export default function CanvasEditor({ blocks = null, graph, onChange, history, 
         draftPointer.current?.(null)
         setDropInto(null)
         setDropBlock(null)
+        if(g.kind === 'tray' && g.over===surface.current){
+          const field=fieldAt(g)
+          const at=pointIn(layer.current,g.x,g.y)
+          const rect=field?.getBoundingClientRect()
+          const origin=rect ? pointIn(layer.current,rect.left,rect.top) : [0,0]
+          onTrayDrop?.(g.id,{at:at.map((v,i)=>v-origin[i]),region:field?.dataset.region??null})
+        }
         if (g.kind === 'part') {
-          place(g)
+          const node=byId.get(g.id)
+          if (g.over?.hasAttribute('data-trash') && node && removable(node)) {
+            setSelected(null)
+            onChange(removeNode(graph, parts, node.id))
+          } else place(g)
           redraw()
         }
-        if (g.kind === 'port' && parsePort(g.id).side === 'out') connectTo(parsePort(g.id).id, g.over)
+        if (g.kind === 'port') connectTo(g.id, g.over)
       },
       end() {
         setDragFrom(null)
@@ -654,22 +661,31 @@ export default function CanvasEditor({ blocks = null, graph, onChange, history, 
       },
     }
   })
-  useEffect(() => enableDrag(surface.current, () => handlers.current), [])
+  useEffect(() => {
+    const stop=enableDrag(surface.current, () => handlers.current)
+    const rail=onTrayDrop && surface.current.closest('.cl-level')?.querySelector('.wb-toolbar')
+    const drop=rail ? enableDrag(rail,()=>handlers.current) : null
+    return ()=>{stop();drop?.()}
+  }, [Boolean(onTrayDrop)])
 
   // A card, and for a frame its regions with the cards inside them.
   function card(node) {
     const role = parts.role(node)
-    const openDetail = inspect?.(node)
+    const io = role === 'source' ? tr("输入", {}, "canvas-editor") : role === 'sink' ? tr("输出") : undefined
+    const selectable = !readOnly && isPart(parts, node)
+    const activate = picking ? () => clickCard(node.id)
+      : selectable ? () => selected?.node === node.id ? setSelected(null) : choose(node)
+      : inspect?.(node)
     const folded = foldedNodes.has(node.id)
     const { inputs: ports, outputs, regions } = cardPorts(parts, node)
     const named = namesPorts(parts, node, (label) => String(L(label)))
     const plainOutput = outputs.length === 1 && outputs[0].key === null && !named
     const icon = parts.icon?.(node)
     const wired = (src) => graph.wires.some((w) => w.from === src)
-    const outDot = (src, extra = '') => <i className={`port port-out ${wired(src) ? 'is-wired' : ''} ${portClass(outPort(src))} ${extra}`} data-p={outPort(src)} data-port-shape={appearanceOf(outPort(src)).shape} title={tr('点击后再点击另一个元件的输入口，也可以直接拖动连接')} onClick={() => clickPort(outPort(src))}><i /></i>
+    const outDot = (src, extra = '') => <i role="button" tabIndex={readOnly?-1:0} aria-label={plain(parts.label(node))+' · '+L({zh:'输出',en:'Output'})} onKeyDown={e=>{if(!readOnly && ['Enter',' '].includes(e.key)){e.preventDefault();clickPort(outPort(src))}}} className={`port port-out ${wired(src) ? 'is-wired' : ''} ${portClass(outPort(src))} ${extra}`} data-p={outPort(src)} data-port-shape={appearanceOf(outPort(src)).shape} title={tr('点击后再点击另一个元件的输入口，也可以直接拖动连接')} onClick={() => clickPort(outPort(src))}><i /></i>
     const inDot = (port, extra = '') => {
       const wired = graph.wires.some((w) => w.to === node.id && w.port === port)
-      return <i className={`port port-in ${wired ? 'is-wired' : ''} ${portClass(inPort(node.id, port))} ${extra}`} data-p={inPort(node.id, port)} data-port-shape={appearanceOf(inPort(node.id, port)).shape} title={wired && !picking ? tr('点击取下这根连线，再点击其他输入口重新连接') : undefined} onClick={() => clickPort(inPort(node.id, port))}><i /></i>
+      return <i role="button" tabIndex={readOnly?-1:0} aria-label={plain(parts.label(node))+' · '+L({zh:'输入',en:'Input'})+' '+port} onKeyDown={e=>{if(!readOnly && ['Enter',' '].includes(e.key)){e.preventDefault();clickPort(inPort(node.id,port))}}} className={`port port-in ${wired ? 'is-wired' : ''} ${portClass(inPort(node.id, port))} ${extra}`} data-p={inPort(node.id, port)} data-port-shape={appearanceOf(inPort(node.id, port)).shape} title={wired && !picking ? L({zh:'点击断开',en:'Disconnect'}) : undefined} onClick={() => clickPort(inPort(node.id, port))}><i /></i>
     }
     return (
       <div
@@ -677,42 +693,41 @@ export default function CanvasEditor({ blocks = null, graph, onChange, history, 
         data-node={node.id}
         data-part={node.id}
         data-family={parts.family(node)}
-        data-io={role === 'source' ? tr("输入", {}, "canvas-editor") : role === 'sink' ? tr("输出") : undefined}
+        data-assembly-part={role === 'part' && !folded ? (regions.length ? 'frame' : 'gate') : undefined}
+        data-io={io && plain(parts.label(node)) === io ? '' : io}
         className={`node is-${role} ${parts.packed?.(node) ? 'is-packed' : ''} ${regions.length ? 'is-frame' : ''} ${node.fold ? 'is-folded' : ''} ${folded ? 'is-body-folded' : ''} ${selected?.node === node.id ? 'is-selected' : ''} ${cardClass?.(node) ?? ''}`}
-        role={openDetail ? 'button' : undefined}
-        tabIndex={openDetail ? 0 : undefined}
-        aria-label={openDetail ? tr("查看 {value} 的详情", {value: plain(parts.label(node))}) : undefined}
-        onKeyDown={openDetail && ((event) => {
+        role={activate ? 'button' : undefined}
+        tabIndex={activate ? 0 : undefined}
+        aria-pressed={selectable ? selected?.node === node.id : undefined}
+        aria-label={activate ? plain(parts.label(node)) : undefined}
+        onKeyDown={activate && ((event) => {
           if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
           event.preventDefault()
-          openDetail()
+          activate()
         })}
-        onClick={(picking || openDetail) ? (event) => {
+        onClick={activate && ((event) => {
           if (cardAt(event.target) !== event.currentTarget || event.target.closest('.frame-regions')?.closest('[data-part]') === event.currentTarget) return
-          if (picking) clickCard(node.id)
-          else openDetail()
-        } : undefined}
+          activate()
+        })}
         style={{ left: node.x, top: node.y, minWidth: widthOf(node), ...parts.cardStyle?.(node) }}
       >
         {regions.length > 0 && <div className="frame-back" />}
-        <div className="node-head" data-drag onPointerDown={() => choose(node)}>
+        <div className="node-head" data-drag>
           <div className="node-heading">
             {regions.length > 0 && (
               <button className="frame-fold" aria-label={node.fold ? tr('展开') : tr("折叠")} aria-expanded={!node.fold} onPointerDown={(e) => e.stopPropagation()} onClick={() => onChange({ ...graph, nodes: graph.nodes.map((n) => (n.id === node.id ? { ...n, fold: !n.fold } : n)) }, { keep: true })}>
                 {node.fold ? <ChevronRight size={13} /> : <ChevronDown size={13} />}
               </button>
             )}
-            {icon && <i className="family-chip"><Glyph icon={icon} size={12} /></i>}
+            {(role === 'part' || icon) && <i className="family-chip">
+              <Glyph part={role === 'part' ? node.type : null} icon={icon}
+                state={activity?.(node.id, selected?.node === node.id)} size={role === 'part' ? 24 : 12} />
+            </i>}
             {isPart(parts, node) && order.includes(node.id) && <span className="node-num"><BoardLabel label={boardNumber(order.indexOf(node.id))} /></span>}
             <span className="node-title"><BoardLabel label={L(parts.label(node))} /></span>
           </div>
           <div className="node-actions">
             {head?.(node)}
-            {removable(node) && (
-              <button className="node-delete" aria-label={tr('删除元件')} onPointerDown={(e) => e.stopPropagation()} onClick={() => onChange(removeNode(graph, parts, node.id))}>
-                <X size={12} />
-              </button>
-            )}
           </div>
         </div>
         {/* Port rails flank the body so settings and values start beside the first port row. */}
@@ -803,76 +818,91 @@ export default function CanvasEditor({ blocks = null, graph, onChange, history, 
   const wireTags = (wire, a, b) => {
     const name = sourceLabel(wire, graph, parts)
     const length = Math.min(220, Math.max(76, [...name].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 11 : 6.5), 20)))
-    return <g key={wireKey(wire)} className={`wire-tags ${linkedSource === wire.from ? 'is-linked' : ''}`}>
-      {[...(graph.wires.find((w) => w.from === wire.from && labels.has(wireKey(w))) === wire ? [[a, 'to', 12]] : []), [b, 'from', -length - 12]].map(([p, toward, dx]) => <g key={toward} role="button" tabIndex={0} aria-label={tr("沿 {name} 跳转", {name})} data-wire-tag={wireKey(wire)} onPointerDown={(e) => e.stopPropagation()} onClick={() => jump(wire, toward)} onKeyDown={(e) => e.key === 'Enter' && jump(wire, toward)}>
-        <path d={`M${p[0]},${p[1]}h${toward === 'to' ? 12 : -12}`} /><rect x={p[0] + dx} y={p[1] - 10} width={length} height={20} rx={4} /><text x={p[0] + dx + 6} y={p[1] + 4}>{name}</text><title>{name}</title>
-      </g>)}
-    </g>
+    const first = graph.wires.find((w) => w.from === wire.from && labels.has(wireKey(w))) === wire
+    const tag = ([x, y], toward, dx) => (
+      <button type="button" data-wire-tag={wireKey(wire)}
+        style={{ left: x + dx, top: y - 11, width: length }}
+        aria-label={tr("沿 {name} 跳转", {name})} title={name}
+        onPointerDown={(event) => event.stopPropagation()} onClick={() => jump(wire, toward)}>{name}</button>
+    )
+    return <div key={wireKey(wire)} className={`wire-tags ${linkedSource === wire.from ? 'is-linked' : ''}`}>
+      {first && tag(a, 'to', 12)}
+      {tag(b, 'from', -length - 12)}
+    </div>
   }
   const centre = () => {
     const box = surface.current.getBoundingClientRect()
     return [box.width / 2, box.height / 2]
   }
   const selectedNode = selected?.node ? byId.get(selected.node) : null
-  const canDelete = !selectionRefusal && (Boolean(selectedWire) || removable(selectedNode))
+  const canDelete = !selectionRefusal && removable(selectedNode)
 
   const draftPort = dragFrom ?? picking
+  // An authored first step may already have wires or machinery. Offer a
+  // placement target only in a clear, empty space between the terminals.
+  const freeSlot = () => {
+    if (!vacant || draftPort || partitioning || graph.wires.length || hiddenUnits.length) return null
+    const sources = top.filter(n=>parts.role(n)==='source')
+    const sinks = top.filter(n=>parts.role(n)==='sink')
+    if (!sources.length || !sinks.length || top.length!==sources.length+sinks.length) return null
+    const left = Math.max(...sources.map(n=>n.x+sizeOf(n)[0]))
+    const right = Math.min(...sinks.map(n=>n.x))
+    if (right-left<188) return null
+    const y = top.reduce((sum,n)=>sum+n.y+sizeOf(n)[1]/2,0)/top.length
+    return vacant([(left+right)/2, y])
+  }
 
   return (
-    <div className={`kit-board ${picking ? 'is-picking' : ''} ${readOnly ? 'is-readonly' : ''}`} ref={surface} onPointerDownCapture={partitioning ? beginPartition : undefined}
+    <div data-canvas={onTrayDrop ? "" : undefined} className={`kit-board ${picking ? 'is-picking' : ''} ${readOnly ? 'is-readonly' : ''}`} ref={surface} onPointerDownCapture={partitioning ? beginPartition : undefined}
       onPointerDown={beginPan} onPointerMove={movePointer} onPointerUp={endPan} onPointerCancel={endPan} onLostPointerCapture={endPan}>
       <div className="board-grid" ref={grid} />
       <div className="board-layer" ref={layer}>
         {groups.map(stageFrame)}
-        <svg className="board-wires" width="4000" height="3000">
+        <svg className="board-wires" pointerEvents="none" aria-hidden="true" width="4000" height="3000">
           {graph.wires.map((wire) => {
             const [a, b] = [at(outPort(wire.from)), at(inPort(wire.to, wire.port))]
             const from = byId.get(srcNode(wire.from))
             if (!a || !b || !from) return null
             if (labels.has(wireKey(wire))) return null
             const d = curve(a, b)
-            const active = selected?.wire?.to === wire.to && selected?.wire?.port === wire.port
             const state = wireState?.(wire)
-            const appearance = wirePattern(parts, findNode, wire)
+            const appearance = wirePattern(parts, findNode, wire, graph)
             return (
               <g
                 key={`${wire.to}.${wire.port}`}
-                className={`kw ${active ? 'is-selected' : ''} ${state === 'live' ? 'is-live' : ''}`}
+                className={`kw ${state === 'live' ? 'is-live' : ''}`}
+                data-lead-from={outPort(wire.from)}
+                data-lead-to={inPort(wire.to, wire.port)}
                 data-wire-pattern={appearance}
                 data-family={parts.family(from)}
                 style={parts.wireStyle?.(wire, graph)}
-                onPointerDown={(e) => {
-                  e.stopPropagation()
-                  setSelected({ wire })
-                }}
               >
                 <path className="kw-halo" d={d} />
                 <path className="kw-line" d={d} />
                 {appearance === 'double' && <path className="kw-gap" d={d} />}
-                <path className="kw-hit" d={d} />
               </g>
             )
           })}
           <DraftWire ref={draftPointer} anchor={draftPort && at(draftPort)} fromOutput={draftPort && parsePort(draftPort).side === 'out'}
             pattern={draftPort ? appearanceOf(draftPort).wire ?? DEFAULT_WIRE_PATTERN : DEFAULT_WIRE_PATTERN} />
         </svg>
+        {freeSlot()}
         {visible.map(card)}
         {selectionRect&&<div className="block-selection" style={{left:Math.min(selectionRect[0][0],selectionRect[1][0]),top:Math.min(selectionRect[0][1],selectionRect[1][1]),width:Math.abs(selectionRect[1][0]-selectionRect[0][0]),height:Math.abs(selectionRect[1][1]-selectionRect[0][1])}} />}
-        {labels.size > 0 && <svg className="board-wires board-labels" width="4000" height="3000">{graph.wires.filter((w) => labels.has(wireKey(w))).map((w) => {
+        {labels.size > 0 && <div className="board-labels">{graph.wires.filter((w) => labels.has(wireKey(w))).map((w) => {
           const a = at(outPort(w.from)), b = at(inPort(w.to, w.port))
           return a && b ? wireTags(w, a, b) : null
-        })}</svg>}
+        })}</div>}
       </div>
 
-      {canDelete && (
-        <button className="board-delete" onPointerDown={(e) => e.stopPropagation()} onClick={removeSelected}>
-          <Trash2 size={14} /> {selected.wire ? tr('删除连线') : tr('删除元件')}
-        </button>
+      {!readOnly && !draftPort && !partitioning && selectedNode && isPart(parts, selectedNode) && (
+        <PartSelection name={plain(parts.label(selectedNode))} inspect={inspect?.(selectedNode)}
+          remove={canDelete ? removeSelected : null} clear={() => setSelected(null)} />
       )}
       {refused && <p className="board-refusal" role="status">{L(refused)}</p>}
       {!readOnly && (
         <div className="board-corner" onPointerDown={(e) => e.stopPropagation()}>
-          <SaveSlots board={{ graph, parts, change: onChange, types }} />
+          <SaveSlots board={{ graph, parts, types }} />
           {corner}
         </div>
       )}

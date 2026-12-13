@@ -10,6 +10,7 @@
       "kind": "logic/gates",
       "target": "Rain ∨ Wet",
       "brief": "@level.g-or.tasks.g-or.brief",
+      "outputLabel": "@level.g-or.tasks.g-or.outputLabel",
       "hint": ["@level.g-or.tasks.g-or.hint.0"],
       "solution": [
         "n1 = qed/gNot(Rain)",
@@ -27,6 +28,7 @@
       "target": "Rain ∨ Wind",
       "budget": 1,
       "brief": "@level.g-or.tasks.g-or-2.brief",
+      "outputLabel": "@level.g-or.tasks.g-or-2.outputLabel",
       "solution": ["o = qed/gOr(Rain, Wind)", "out <- o"]
     }
   ]

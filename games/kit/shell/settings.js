@@ -51,6 +51,6 @@ defineSetting({
   group: 'display',
   label: catalogText("自动步进速度"),
   kind: 'choice',
-  default: 1,
-  options: [0.5, 1, 2].map((value) => ({ value, label: `${value}×` })),
+  default: game => game?.playOptions?.speed ?? 1,
+  options: [0.5, 1, 1.5, 2].map((value) => ({ value, label: `${value}×` })),
 })

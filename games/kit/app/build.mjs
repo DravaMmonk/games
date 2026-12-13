@@ -25,6 +25,13 @@ async function build(name, config, env = {}) {
   }
 }
 
+if (process.argv.includes('--single')) {
+  const id = process.env.GAME
+  if (!id) throw new Error('Set GAME to a game id')
+  await build(id, 'vite.game.config.js', { GAME: id })
+  process.exit(0)
+}
+
 // The hub build clears the output before any games are written; the games' folders are their own, so they build at once.
 if (existsSync(resolve(gameDirectory(), 'index.html'))) await build('hub', 'vite.games.config.js')
 const queue = contentTargets([], undefined, { game: true }).map(({ id }) => id)

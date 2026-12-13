@@ -1,0 +1,310 @@
+/* The active drawer sets the same inset for viewing and reaching the last port. */
+.game .play-phone:has(> .float-console) {
+  position: relative;
+}
+.game .pl-scroll:has(~ .float-console) {
+  padding-bottom: calc(var(--console-inset, 0px) + 12px);
+  scroll-padding-bottom: calc(var(--console-inset, 0px) + 12px);
+  /* A card passing behind the keys should not read as part of the controls. */
+  --fade-edge: calc(100% - env(safe-area-inset-bottom) - clamp(60px, 11dvh, 82px));
+  mask-image: linear-gradient(black var(--fade-edge), rgb(0 0 0 / .12) calc(var(--fade-edge) + 36px));
+}
+.game .pl-scroll:has(~ .float-console):has(+ .assembly-selection) {
+  scroll-padding-bottom: calc(var(--console-inset, 0px) + 64px);
+}
+.game :is(.play-phone.cl-phone, .pl-scroll:has(.pb-board)) {
+  background-color: var(--play-canvas);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--play-ink) 13%, transparent) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+.game .play-phone > .play-console.float-console {
+  position: absolute;
+  inset: auto 0 0;
+  pointer-events: none;
+  --key-size: 50px;
+  --monitor-limit: clamp(104px, 40dvh, 420px);
+  --float-gap: 10px;
+  --float-shadow: 0 3px 0 var(--play-outline), 0 6px 13px -5px #13293342;
+  --float-edge: var(--play-step) solid var(--play-outline);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0 max(12px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  z-index: 5;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  gap: 0;
+}
+[data-theme='paper'] .game .play-console.float-console[data-motion] {
+  --float-shadow: 0 2px 0 var(--play-hair), 0 4px 10px #23384c0d;
+}
+.float-deck {
+  position: relative;
+  flex: none;
+  height: var(--deck-height, 0px);
+  min-width: 0;
+}
+.float-card {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  border: var(--float-edge);
+  border-radius: 18px;
+  background: var(--play-panel);
+  color: var(--play-ink);
+  box-shadow: var(--float-shadow);
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(10px) scale(.965);
+  transform-origin: left bottom;
+}
+.float-card.monitor-card {
+  width: 100%;
+  transform-origin: right bottom;
+}
+.float-card[data-open] {
+  visibility: visible;
+  pointer-events: auto;
+  opacity: 1;
+  transform: none;
+}
+.float-card dialog[open] { visibility: visible; }
+.game .play-console .play-dock.float-keys {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--float-gap);
+  min-height: var(--key-size);
+  margin-top: 12px;
+}
+.float-console .float-keys button { pointer-events: auto; }
+.game .float-console .float-keys button.tray-key { margin-right: auto; }
+.game .float-keys :is(.run-foot,.run-dock) {
+  display: flex;
+  align-items: center;
+  flex: none;
+  width: auto;
+  padding: 0;
+  gap: var(--float-gap);
+  background: none;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+}
+/* Hand exercises and circuit boards share one row. The flag remains
+   the last, fixed-size control even when a progress readout changes. */
+.game .play-phone .float-keys :is(.run-foot, .dock, .run-dock) {
+  display: contents;
+}
+.game .float-keys .play-history { margin-inline-end: auto; }
+.game .float-keys .monitor-key { order: 1; }
+.game .float-keys button.play-action { order: 2; margin: 0; }
+.game .float-keys .run-meta:not(:empty) {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-inline-end: auto;
+  padding: 7px 10px;
+  background: var(--play-panel);
+  border: 1px solid var(--play-hair);
+  border-radius: 14px;
+  font: 600 13px/1.35 var(--play-font);
+  color: var(--play-ink);
+  overflow-wrap: anywhere;
+}
+.game .float-keys .run-dock:has(.play-history) .run-meta:empty { display: none; }
+.game .float-keys .run-dock:has(.play-history) .run-meta:not(:empty) {
+  flex: 1 1 0;
+  padding-inline: 5px;
+}
+.game .float-console:has(.float-keys .pad) :is(.float-deck,.tray-key,.monitor-key) {
+  display: none;
+}
+.game .float-keys:has(.pad) { flex-wrap: wrap; }
+.game .float-keys .dock .pad {
+  order: -1;
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  max-height: min(42dvh, 300px);
+  overflow: auto;
+  pointer-events: auto;
+  background: var(--play-panel);
+  padding: 8px;
+  border: var(--float-edge);
+  border-radius: 15px;
+  box-shadow: var(--float-shadow);
+}
+.game .float-keys :is(.run-meta:empty, button:has(> svg) > span) { display: none; }
+.game .play-console .float-keys :is(.float-key, .run-ctl, .run-sec) {
+  display: inline-grid;
+  place-items: center;
+  appearance: none;
+  margin: 0;
+  color: var(--play-ink);
+  background: var(--play-panel);
+  border: var(--float-edge);
+  box-shadow: var(--float-shadow), inset 0 -3px var(--play-hair);
+  cursor: pointer;
+}
+:root .game .float-console .float-keys button:is(.float-key, .play-action, .run-ctl, .run-sec) {
+  box-sizing: border-box;
+  width: var(--key-size);
+  height: var(--key-size);
+  border-radius: 16px;
+  flex: none;
+  padding: 0 0 2px;
+  min-width: 0;
+  min-height: 0;
+  touch-action: manipulation;
+}
+:root .game .float-console .float-keys button.play-action { width: calc(var(--key-size) + 10px); }
+.game .float-keys button:not(.play-history button) > svg { width: 23px; height: 23px; }
+.game .float-keys .tray-key[aria-expanded='true'] {
+  background: var(--play-gold);
+  color: var(--play-on-gold);
+}
+.game .float-keys .monitor-key[aria-expanded='true'] { background: var(--play-mint); }
+.game .float-keys .float-key:disabled { opacity: .52; }
+.game .float-console[data-busy] .monitor-key { display: none; }
+.game .float-console[data-busy] .tray-key { visibility: hidden; }
+.game .float-console .float-card .play-dock:is(.assembly-rail,.dock) {
+  position: static;
+  display: flex;
+  border: none;
+  gap: 0;
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.game .float-console .tray-card {
+  width: max-content;
+  overflow: clip;
+  padding: 0 7px;
+  background: var(--play-dock);
+}
+.game .float-console .tray-card :is(.pb-tray-wrap,.pb-tray) {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 auto;
+  gap: 2px;
+  border: none;
+  background: transparent;
+}
+.game .float-console .tray-card .pb-tray { padding: 0; }
+.game .float-console .tray-card .pb-tray-parts {
+  padding: 9px 3px 12px;
+  gap: 9px;
+  align-items: center;
+  min-height: 0;
+  scrollbar-width: none;
+}
+.game .float-console .tray-card .assembly-tray-scroll button[data-assembly-part='tray'],
+.game .float-console .tray-card button[data-tray-slot] {
+  min-height: clamp(58px, 8dvh, 70px);
+  height: auto;
+  margin: 0;
+  flex: none;
+  border-radius: 13px;
+  gap: 1px;
+}
+.game .float-console .tray-card .assembly-tray-scroll button[data-assembly-part='tray'] {
+  min-width: clamp(60px, 17vw, 80px);
+  padding: 3px 8px 6px;
+}
+.game .float-console .tray-card .assembly-icon > svg { width: 34px; height: 30px; }
+.game .float-console .tray-card button[data-tray-slot] {
+  min-width: 45px;
+  width: 45px;
+  align-self: center;
+  background: var(--play-panel);
+  border: 2px dashed color-mix(in srgb, var(--play-ink) 66%, transparent);
+  box-shadow: none;
+}
+.game .float-console .tray-card .tray-menu-row {
+  position: static;
+  padding: 6px 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+.game .float-console .monitor-card > .pl-results {
+  display: flex;
+  flex-flow: column nowrap;
+  /* Even with a long pinned task, leave the toolbar and selection available. */
+  max-height: min(var(--monitor-limit), max(86px, calc(var(--work-height, 100dvh) - var(--key-size) - 88px - var(--selection-space, 0px) - env(safe-area-inset-bottom))));
+  gap: 0;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+.game .float-console .monitor-card .monitor-head {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  min-width: 0;
+  min-height: 48px;
+  gap: 6px;
+  margin: 0;
+  width: 100%;
+  padding: 5px 8px;
+  background: transparent;
+  border-radius: 16px 16px 0 0;
+  border: 0;
+  box-sizing: border-box;
+}
+.game .float-console .monitor-card .monitor-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 0 0 16px 16px;
+  box-sizing: border-box;
+  align-items: flex-start;
+  scrollbar-width: thin;
+}
+.game .float-console .monitor-card .monitor-body:not([hidden]) { padding: 4px 9px 8px; }
+.game .float-console .monitor-card .reading-strip .names { background: var(--play-panel); }
+.game .float-console .monitor-card .monitor-head:has(.reading-stepper) { justify-content: space-between; }
+.game .float-console .monitor-card .monitor-head:has(.pb-tests) > .monitor-waves { display: none; }
+.game .float-console .monitor-card .monitor-head:empty { display: none; }
+.game .assembly-selection ~ .float-console { --selection-space: 58px; }
+
+@media (max-height: 650px) {
+  .game.is-playing .play-console.float-console[data-motion] { --key-size: 44px; --float-gap: 7px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .game .play-console .play-dock.float-keys { margin-top: 9px; }
+  .game .float-console .tray-card .pb-tray-parts { padding-block: 5px 8px; }
+  .game .float-console .tray-card .assembly-tray-scroll button[data-assembly-part='tray'],
+  .game .float-console .tray-card button[data-tray-slot] { min-height: 50px; }
+  .game .float-console.play-console[data-motion] { --monitor-limit: max(88px, 35dvh); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .float-console[data-motion='full'] .float-deck { transition: height .21s cubic-bezier(.22,.76,.28,1); }
+  .float-console[data-motion='full'] .float-card {
+    transition: transform .16s ease-out, opacity .13s ease-out, visibility .16s;
+  }
+  .float-console[data-motion='full'] .float-deck[data-active] .float-card:not([data-open]) { transition: none; }
+  .float-console[data-motion='full'] .float-keys button {
+    transition: background-color .15s ease-out, transform .12s ease-out, box-shadow .12s ease-out;
+  }
+  .float-console[data-motion='full'] .float-keys button:active { transform: translateY(2px) scale(.97); }
+  .float-console[data-motion='full'] .float-keys .run-ctl { animation: controls-appear .2s ease-out; }
+}
+@keyframes controls-appear {
+  from { opacity: 0; transform: translateY(7px); }
+}

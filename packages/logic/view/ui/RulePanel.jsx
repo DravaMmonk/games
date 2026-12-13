@@ -37,7 +37,7 @@ const sourceName = (item, card) => {
 
 const Name = ({ item, label, fresh }) => (
   <span className="lg-panel-name">
-    {item.icon && <i className="family-chip"><Glyph icon={item.icon} size={13} /></i>}
+    <i className="family-chip"><Glyph part={item.type} icon={item.icon} size={21} /></i>
     <NotationLabel label={label} />
     {fresh && <em className="pb-new">{tr('新')}</em>}
   </span>

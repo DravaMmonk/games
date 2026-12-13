@@ -1,5 +1,5 @@
 import { srcKey, srcNode, wireEdges } from "../wire-source.js"
-import { curve } from '../wires.js'
+import { sampleWire } from '../wires.js'
 
 
 import { dependencyOrder, indexEdges } from 'kernel'
@@ -141,41 +141,10 @@ export function pipelineLayout(graph, blocks, { sizeOf, roleOf, portY = () => 48
   const inside = (u, id) => { const p = u.inner.positions.get(id); return { x: p.x + (u.block ? pad : 0), y: p.y + (u.block ? head + pad : 0) } }
   const out = (w) => portY(sourceId(w), srcKey(w.from), 'out')
   const into = (w) => portY(w.to, w.port, 'in')
-  // Where a wire runs between two columns it does not touch: the heights it passes at, from the plan before (its
-  // ends as they stood), as the canvas draws it (wires.js curve, level out of a card and level into one).
-  const passing = (before, x0, x1) => (before ? graph.wires : []).flatMap((w) => {
-    const [a, b] = [before.nodes.get(sourceId(w)), before.nodes.get(w.to)]
-    if (!a || !b) return []
-    const [ax, ay, bx, by] = [a.x + sizeOf(byId.get(sourceId(w))).w, a.y + out(w), b.x, b.y + into(w)]
-    if (!(ax < x0 && bx > x1)) return []
-    const k = Math.max(24, (bx - ax) / 2), ys = []
-    for (let t = 0; t <= 1; t += 1 / 32) {
-      const x = (1 - t) ** 3 * ax + 3 * (1 - t) ** 2 * t * (ax + k) + 3 * (1 - t) * t ** 2 * (bx - k) + t ** 3 * bx
-      if (x >= x0 - gutter / 2 && x <= x1 + gutter / 2) ys.push((1 - t) ** 3 * ay + 3 * (1 - t) ** 2 * t * ay + 3 * (1 - t) * t ** 2 * by + t ** 3 * by)
-    }
-    return ys.length ? [[Math.min(...ys) - gapY, Math.max(...ys) + gapY]] : []
-  })
-  /** The first top at or under `y` where a card `h` tall stands clear of every wire passing (`bars`: [from, to]). */
-  const clear = (y, h, bars) => {
-    for (let tries = 0; tries < 40; tries++) {
-      const bar = bars.find(([from, to]) => y < to && from < y + h)
-      if (!bar) break
-      y = bar[1]
-    }
-    return y
-  }
-  /** The parts laid out with their columns wrapping past `available`: { nodes, placed, span, bottom }. With a plan
-   * `before`, the level's cards on the left stay where it put them and every part stands clear of the wires that
-   * pass its column: a wire from a card already placed, taken to run level from it, and the wires of the plan before
-   * as they ran. */
+  // Align cards with their neighbours without reserving extra rows for
+  // crossing leads. Only cards and groups consume layout space.
   const lay = (available, before) => {
-    const nodes = new Map(before ? sources.map((n) => [n.id, before.nodes.get(n.id)]) : []), placed = [], barred = new Map()
-    // A wire out of a card placed, to a card in a column further on: it leaves level.
-    const leaving = (x0, column) => (before ? graph.wires : []).flatMap((w) => {
-      const at = nodes.get(sourceId(w))
-      if (!at || nodes.has(w.to) || column.some((u) => u.inner.positions.has(w.to)) || at.x + sizeOf(byId.get(sourceId(w))).w >= x0) return []
-      return [[at.y + out(w) - gapY, at.y + out(w) + gapY]]
-    })
+    const nodes = new Map(before ? sources.map((n) => [n.id, before.nodes.get(n.id)]) : []), placed = []
     // The top a unit would take for the wires reaching it to run level, from what is placed (or, for the level's cards
     // on the left, where they stood before, or roughly down their column).
     const wanted = (u) => {
@@ -191,13 +160,12 @@ export function pipelineLayout(graph, blocks, { sizeOf, roleOf, portY = () => 48
     for (const column of columns.filter(Boolean)) {
       const w = Math.max(...column.map((u) => u.w))
       if (x > left && x + w > left + available) { x = left; top = bottom + gapY + title }
-      const bars = [...leaving(x, column), ...passing(before, x, x + w)]
       const tops = new Map(column.map((u) => [u.id, wanted(u)]))
       let y = top - gapY
       for (const u of [...column].sort((a, b) => (tops.get(a.id) ?? Infinity) - (tops.get(b.id) ?? Infinity))) {
-        const at = { id: u.id, unit: u, x, y: clear(Math.max(y + gapY, top, tops.get(u.id) ?? top), u.h, bars), w: u.w, h: u.h }
+        const at = { id: u.id, unit: u, x, y: Math.max(y + gapY, top, tops.get(u.id) ?? top), w: u.w, h: u.h }
         y = at.y + u.h
-        placed.push(at); barred.set(u.id, bars)
+        placed.push(at)
         for (const id of u.inner.positions.keys()) nodes.set(id, { x: at.x + inside(u, id).x, y: at.y + inside(u, id).y })
       }
       bottom = Math.max(bottom, y)
@@ -209,7 +177,7 @@ export function pipelineLayout(graph, blocks, { sizeOf, roleOf, portY = () => 48
       const fed = graph.wires.filter((w) => u.inner.positions.has(sourceId(w)) && nodes.has(w.to) && !u.inner.positions.has(w.to)).map((w) => nodes.get(w.to).y + into(w) - out(w))
       if (!fed.length) continue
       const y = Math.max(title, mean(fed))
-      if (clear(y, at.h, barred.get(u.id)) !== y || placed.some((o) => o !== at && o.x === at.x && y < o.y + o.h + gapY && o.y < y + at.h + gapY)) continue
+      if (placed.some((o) => o !== at && o.x === at.x && y < o.y + o.h + gapY && o.y < y + at.h + gapY)) continue
       for (const id of u.inner.positions.keys()) nodes.set(id, { ...nodes.get(id), y: nodes.get(id).y + y - at.y })
       at.y = y
     }
@@ -233,14 +201,12 @@ export function pipelineLayout(graph, blocks, { sizeOf, roleOf, portY = () => 48
     if (!before) stack(sources, 0, false)
     stack(sinks, left + span + (sinks.length ? gutter : gapX), true)
     for (const [id, at] of ends) nodes.set(id, at)
-    // From the top: making room for a wire only ever moves a card down.
     const up = Math.min(...[...nodes.values()].map((at) => at.y)) - title
     for (const at of [...nodes.values(), ...placed]) at.y -= up
     return { nodes, placed, span, bottom: Math.max(...[...nodes].map(([id, at]) => at.y + sizeOf(byId.get(id)).h)) }
   }
-  // Laid out; then, the level's cards on the left kept where that put them, with each part clear of the wires that
-  // pass its column; then once more against those wires as they came to run.
-  const settled = (available) => [0, 1].reduce((plan) => lay(available, plan), lay(available, null))
+  // Place the inputs, then align the first column with their actual ports.
+  const settled = (available) => lay(available, lay(available, null))
   // Every width the columns could wrap at, up to the most: the one the board's view shows largest, a wider one of two
   // that show alike (fewer bands, fewer wires running back).
   const widths = columns.filter(Boolean).map((c) => Math.max(...c.map((u) => u.w)))
@@ -282,22 +248,18 @@ export function reflowLayout(plan, changed, gaps = { gapX: 24, gapY: 16 }) {
   return { ...plan, nodes, units: spaced.nodes }
 }
 
-function sampleCurve(a,b) {
-  const [x0,y0,x1,y1,x2,y2,x3,y3]=curve(a,b,'x',48).match(/-?\d+(?:\.\d+)?/g).map(Number)
-  return Array.from({length:33},(_,k)=>{
-    const t=k/32,u=1-t
-    return [u*u*u*x0+3*u*u*t*x1+3*u*t*t*x2+t*t*t*x3,u*u*u*y0+3*u*u*t*y1+3*u*t*t*y2+t*t*t*y3]
-  })
-}
-
 /** Geometry measurements use every wire, including connections displayed as labels. */
 export function layoutMetrics(graph, plan, { sizeOf, portY = () => 48 }) {
   const byId = new Map(graph.nodes.map((n)=>[n.id,n]))
-  const boxes = [...plan.nodes].map(([id,p])=>({...p,...sizeOf(byId.get(id))}))
+  const boxes = [...plan.nodes].map(([id,p])=>({...p,...sizeOf(byId.get(id)),id}))
   const routes = graph.wires.flatMap((w)=>{
-    const a=plan.nodes.get(sourceId(w)),b=plan.nodes.get(w.to)
-    if(!a||!b)return []
-    return [sampleCurve([a.x+sizeOf(byId.get(sourceId(w))).w,a.y+portY(sourceId(w),srcKey(w.from),'out')],[b.x,b.y+portY(w.to,w.port,'in')])]
+    const from = sourceId(w)
+    const a = plan.nodes.get(from), b = plan.nodes.get(w.to)
+    if (!a || !b) return []
+    return [sampleWire(
+      { x: a.x + sizeOf(byId.get(from)).w, y: a.y + portY(from, srcKey(w.from), 'out') },
+      { x: b.x, y: b.y + portY(w.to, w.port, 'in') },
+    )]
   })
   const lengths=routes.map((r)=>r.slice(1).reduce((sum,p,k)=>sum+Math.hypot(p[0]-r[k][0],p[1]-r[k][1]),0))
   let crossings=0

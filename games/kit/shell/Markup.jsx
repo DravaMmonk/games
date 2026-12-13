@@ -1,3 +1,5 @@
+import {signalWords} from '../play/signals/text.js'
+import {usePlayOptions} from '../play/options.jsx'
 import { Fragment, createElement, useContext } from 'react'
 import { L } from './i18n.js'
 import { markupOf } from '../engine/markup.js'
@@ -30,6 +32,7 @@ const draw = (nodes, sentences, Prose) => nodes.map((node, i) => {
 /** Text (a string or a { zh, en } pair, in the reading language) with its markup drawn. */
 export function Markup({ text, sentences = true }) {
   const { renderProse } = useContext(SettingsContext)
+  const { signals } = usePlayOptions()
   if (text === null || text === undefined) return null
-  return draw(markupOf(String(L(text))).nodes, sentences, renderProse)
+  return draw(markupOf(signalWords(String(L(text)), signals, L)).nodes, sentences, renderProse)
 }

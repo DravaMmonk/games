@@ -44,7 +44,7 @@ function Chip({ entry, text }) {
   const t = (v) => L(text(v))
   let shown
   if (!isOutput(entry)) shown = t(given)
-  else if (got === undefined) shown = <i className="rv-want">{t(want)}</i>
+  else if (got === undefined) shown = want === undefined ? '—' : <i className="rv-want">{L(WORDS.wanted)} {t(want)}</i>
   else if (want === undefined) shown = t(got)
   else if (entry.pass === null) shown = <>{t(got)}<i className="rv-want">{L(WORDS.wanted)} {t(want)}</i></>
   else shown = wrong(entry) ? <><span className="is-fail">{t(got)}</span><i className="rv-want">{L(WORDS.wanted)} {t(want)}</i></> : <span className="is-pass">{t(got)}</span>
@@ -84,7 +84,7 @@ function LinkedReading({ point, readings }) {
 /** A grid: the value given, or the result beside the value wanted, the cells that differ marked on the result. */
 function GridRow({ entry, view, text, tool, inspection, imageView }) {
   const { label, given, got, want, tolerance = 0 } = entry
-  const shown = isOutput(entry) ? [[WORDS.wanted, want]] : [[null, given]]
+  const shown = !isOutput(entry) ? [[null, given]] : want !== undefined ? [[WORDS.wanted, want]] : []
   if (isOutput(entry) && got !== undefined) shown.push([WORDS.result, got])
   const paired = sameGridShape(got, want)
   // One size for the row when its grids share it, written once beside its label; arrows in the plane show it as they are.
@@ -124,8 +124,8 @@ function ListRow({ entry, text, tool }) {
     <section className="rv-row" data-fail={wrong(entry) || undefined}>
       <h4>{L(label)}{tool}</h4>
       {!isOutput(entry) ? <p className="rv-seq">{line(given)}</p> : <>
-        {got !== undefined && <p className="rv-seq">{line(got)}</p>}
-        <p className="rv-seq rv-want">{L(WORDS.wanted)} {line(want)}</p>
+        {(got !== undefined || want === undefined) && <p className="rv-seq"><b>{L(WORDS.result)}</b> {line(got)}</p>}
+        {want !== undefined && <p className="rv-seq rv-want">{L(WORDS.wanted)} {line(want)}</p>}
       </>}
     </section>
   )

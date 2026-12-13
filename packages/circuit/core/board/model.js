@@ -1,10 +1,11 @@
 import { T as catalogText } from 'kernel/words'
 // The circuit both games build, in one shape:
 //
-//   { nodes: [{ id, type, x, y, slot?, … }], wires: [{ from, to, port }] }
+//   { nodes: [{ id, type, x, y, slot?, phone?, … }], wires: [{ from, to, port }] }
 //
 // A node has inputs (named ports) and one output, which may feed any number of inputs; an input takes one wire. A
-// node may have several outputs instead (`parts.outputs`): a wire from one of them starts at `<node>#<key>`. `x, y` place a card on the desktop board, `slot` a block on the phone's grid; neither changes what the
+// node may have several outputs instead (`parts.outputs`): a wire from one of them starts at `<node>#<key>`. `x, y` place a card on the desktop board.
+// `phone` stores a location in the phone field, and `slot` supplies logical order and legacy positions. None changes what the
 // circuit computes. A node may sit inside a frame (`in`, `fold`: frames.js). A frame may save its phone column span.
 // Anything else on a node (params, a
 // value, a view) belongs to the game.

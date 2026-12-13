@@ -261,7 +261,7 @@ test('the robot window shows intrinsic sweep values and recorded table values', 
   assert.deepEqual(prior.cells.map(({ value, state }) => [value, state]), [['5', 'read'], ['—', ''], ['', 'empty'], ['', '']])
 })
 
-test('a registered channel display and decision control render synthetic bench state', async () => {
+test('channel display renders the sample and gives feedback only after an incorrect submission', async () => {
   const kernel = createPluginKernel()
   const view = await loadModule(new URL('../packages/vision-complete/view/index.jsx', import.meta.url).pathname)
   view.register(kernel.forPackage('vision-complete', 'view'))
@@ -269,10 +269,10 @@ test('a registered channel display and decision control render synthetic bench s
   const decision = kernel.tables.display.get('vision-complete/appleDecision')
   const display = renderToString(createElement(channels, { ctx: { view: { channels: [[0, 0.5, 1]] } } }))
   assert.deepEqual([...display.matchAll(/aria-label="([^"]+)"/g)].map(([, label]) => label), ['A R 0.00', 'A G 0.50', 'A B 1.00'])
-  const disabled = renderToString(createElement(decision, { ctx: { values: { pick: null } } }))
-  const enabled = renderToString(createElement(decision, { ctx: { values: { pick: 'a' } } }))
-  assert.match(disabled, /<button[^>]*disabled/)
-  assert.doesNotMatch(enabled, /<button[^>]*disabled/)
+  const feedback = (revealed, pass) => renderToString(createElement(decision, { ctx: { revealed, pass } }))
+  assert.equal(feedback(false, false), '')
+  assert.match(feedback(true, false), /role="status"/)
+  assert.equal(feedback(true, true), '')
 })
 
 test('text answers pair with the shell and render the registered preview', async () => {
@@ -286,8 +286,7 @@ test('text answers pair with the shell and render the registered preview', async
   const input = renderToString(createElement(preview, { task, work: 'sample answer' }))
   assert.match(input, /<input[^>]*value="sample answer"/)
   const choices = renderToString(createElement(preview, { task: { ...task, choices: ['First', 'Second'] }, work: 'Second' }))
-  assert.match(choices, /role="radio" aria-checked="false"[^>]*>First<\/button>/)
-  assert.match(choices, /role="radio" aria-checked="true"[^>]*>Second<\/button>/)
+  assert.deepEqual([...choices.matchAll(/aria-checked="(true|false)"/g)].map(([, state]) => state), ['false', 'true'])
 })
 
 test('the installed optimization view settles a task pass and supplies its map label', async () => {

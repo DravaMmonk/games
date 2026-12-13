@@ -18,7 +18,6 @@ import { checkCache } from './check-cache.js'
 import { packageExportWarnings } from './plugin-boundaries.js'
 import { packageWords } from './manifests.js'
 import { withReadCache } from './read-cache.js'
-
 const root = contentRoot()
 let problems = 0
 const mutants = process.argv.includes('--mutants')

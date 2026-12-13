@@ -1,22 +1,17 @@
-# Step 1 · Course blueprint
+# 课程蓝图 · 先证明终局值得造
 
-Develop the course blueprint from the supplied sources, topic brief and current domain vocabulary. This step writes
-`blueprint.json` through the operation set; it does not write levels, copy or domain code.
+负责把指定专题变成一条可玩的知识路线。阅读附带的范围、材料、审阅意见和 `./vocabulary.json`，用 `./inspect` 核对已有内容。设计依据见[课程](../../../design/curriculum.md)与[关卡设计](../../../design/writing-levels.md)。
 
-Read `games/design/README.md` §§1–4 and 6.5, the source materials, `games/kit/pipeline/blueprint.js` (schema and audit),
-and the supplied vocabulary. Consider the learner's goals and prior knowledge, the concepts and dependencies,
-meaningful activities, the intended course scope, and what the domain can express. Use the handbook as guidance:
-choose the number of levels, task structure, routes and scaffolding for the topic, not from a fixed teaching formula.
-The current `parallel` layout requires all routes before the join.
+## 工作顺序
 
-Describe the course, sources, knowledge, machines, mechanisms, parts, eras, series and slots in the schema's terms.
-Give each era a short description in `desc` to accompany its title.
-Record `requests` for needed domain or kernel capabilities, with affected slots and status. Explain deferred scope,
-design tradeoffs and uncertain prerequisites. For each slot, provide enough of its question, actions and evidence
-for the level designer to develop and review it. Texts are keyed by locale and ids follow the schema.
+1. 给出学习者已有能力、专题范围、可独立完成的终局和未覆盖部分。逐条核对来源位置。材料缺失就记录缺口，不杜撰出处或授权。
+2. 写最后一台机器能处理而前一台不能处理的输入。逆推每级机器的能力、新的判断与可复用产物。为每个原子或固定预设说明为什么适合直接提供。把核心推理留给玩家。
+3. 画知识依赖与组件依赖。每个核心点关联术语、依据、难度、前提、直觉误解和能推翻它的局面。为每个关位写出问题与至少两步玩家能实际看见、做出的推理。只变数字的练习收进测试。
+4. 检查每条路线。独立能力可以并行，必要的汇合要能解释。技术细节放在相应理论之后的可选专题。列出封装后的首次复用和一次撤去提示的迁移。
+5. 对未支持的机制建立 `requests`，写明 `domain` 或 `kernel`、受影响关位、最小输入与预期、状态。不能让缺失能力悄悄变成预设答案。
 
-Write a changeset with `blueprint.put` or `blueprint.set` and run `./op --file <file>`, then `./gate`. The existing
-blueprint audit has both FAIL and REPORT findings; it may enforce stricter mechanical criteria than the handbook's
-advisory teaching guidance. Resolve reported failures through the pipeline's supported workflow, and explain any
-mismatch between a check and a sound design rather than presenting the check as educational proof. Report the
-blueprint's shape, important choices, requests, remaining reports and uncertainties.
+## 写入与验收
+
+按[蓝图模式](../blueprint.js)填写 `topic`、`learner`、`endpoint`、`scope`、`sources`、`mechanisms`、`abilities`、`machines`、`knowledge`、`primitives`、`built`、`eras` 等字段。区分 `adds`、`builds`、`uses`、`teaches`。保留既有稳定 ID 与范围外内容。
+
+仅用本次提供的命令。把 `blueprint.put` 或局部 `blueprint.set` 的变更集放入工作目录，先 `./op --file plan.json --dry-run`，核对后再写入，运行 `./gate`。报告终局、关键反例、复用链、待办能力、改动及检查结果。门检失败时保留规则和位置。

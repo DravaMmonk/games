@@ -8,6 +8,7 @@
       "target": "(KA ↔ ¬KB) ∧ (KB ↔ KA ∧ KB)",
       "blind": true,
       "brief": "@level.e-two.tasks.e-two.brief",
+      "outputLabel": "@level.e-two.tasks.e-two.outputLabel",
       "hint": ["@level.e-two.tasks.e-two.hint.0", "@level.e-two.tasks.e-two.hint.1"],
       "solution": [
         "nb = qed/gNot(KB)",

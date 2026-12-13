@@ -1,0 +1,48 @@
+{
+  "format": "learning-engine",
+  "version": 1,
+  "gameId": "qed",
+  "type": "level",
+  "level": {
+    "id": "proof-logic/one-key",
+    "title": { "zh": "一把钥匙两把锁", "en": "One key, two locks" },
+    "tray": "qed/proof",
+    "tasks": [
+      {
+        "id": "proof-logic/one-key",
+        "kind": "logic/proof",
+        "tests": [
+          {
+            "premises": { "p": "A → (B → C)", "q": "A → B", "r": "A" },
+            "goal": "C"
+          }
+        ],
+        "cases": [
+          { "A": "Rain", "B": "Wet", "C": "Slip" },
+          { "A": "Alarm", "B": "Up", "C": "OnTime" }
+        ],
+        "adds": ["qed/mp"],
+        "hint": [
+          {
+            "zh": "先看第一条已知。给它 A，能直接得到 C 吗？",
+            "en": "Look at the first given. Does supplying A give you C straight away?"
+          },
+          {
+            "zh": "要得到 C，最后一次套用需要 B 和 B → C。哪两条已知能分别帮上忙？",
+            "en": "The last Apply needs B and B → C. Which given can help you get each one?"
+          },
+          {
+            "zh": "同一条已知可以用两次。从 A 的端口再引一根线。",
+            "en": "A given can be used twice. Run another wire from the A port."
+          }
+        ],
+        "solution": [
+          "left = qed/mp(p, r)",
+          "right = qed/mp(q, r)",
+          "end = qed/mp(left, right)",
+          "goal <- end"
+        ]
+      }
+    ]
+  }
+}

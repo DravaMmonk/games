@@ -64,7 +64,7 @@ export default function Pieces({ screen, resource, play }) {
   const [selected, select] = useState(null)
   const first = usePreferredTest(resource.tabs)
   const at = selected ?? first ?? 0
-  const { work, verdict, check, change } = useCheckedWork(screen, { read: resource.initial, write: resource.keep }, inspectWork(play, resource.judge), resource.completion)
+  const { work, verdict, check, change, edits } = useCheckedWork(screen, { read: resource.initial, write: resource.keep }, inspectWork(play, resource.judge), resource.completion)
   const lines = resource.lines?.(work, L)
   const stage = (
     <div className={`lg-board ${play.stage}`}>
@@ -77,6 +77,6 @@ export default function Pieces({ screen, resource, play }) {
   )
   const tests = resource.tabs?.length > 1 && <TestTabs tests={resource.tabs} first={first} index={at} onSelect={select} phone={phone} />
   const results = verdict && <Verdict pass={verdict.pass} failure={verdict.failure}>{L(resource.passed)}</Verdict>
-  const dock = <RunDock go={checkAction(check, Boolean(verdict?.pass))} />
+  const dock = <RunDock edits={edits} go={checkAction(check, Boolean(verdict?.pass))} />
   return <PlayLayout screen={screen} play={play} tests={tests || null} stage={stage} results={results} dock={dock} />
 }

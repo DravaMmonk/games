@@ -60,11 +60,11 @@ function CanvasCard({ node, parts, body }) {
     <i className={`port port-${side} ${extra}`} data-port-shape={portAppearance(parts, node, input, output).shape}><i /></i>
   )
   return (
-    <div data-family={parts.family(node)} className={`node is-${parts.role(node)} ${parts.packed?.(node) ? 'is-packed' : ''} ${regions.length ? 'is-frame' : ''}`} style={parts.cardStyle?.(node)}>
+    <div data-assembly-part={regions.length ? 'frame' : undefined} data-family={parts.family(node)} className={`node is-${parts.role(node)} ${parts.packed?.(node) ? 'is-packed' : ''} ${regions.length ? 'is-frame' : ''}`} style={parts.cardStyle?.(node)}>
       {regions.length > 0 && <div className="frame-back" />}
       <div className="node-head">
         <div className="node-heading">
-          {icon && <i className="family-chip"><Glyph icon={icon} size={12} /></i>}
+          {(parts.role(node) === 'part' || icon) && <i className="family-chip"><Glyph part={parts.role(node) === 'part' ? node.type : null} icon={icon} size={20} /></i>}
           <span className="node-title">{L(parts.label(node))}</span>
         </div>
       </div>

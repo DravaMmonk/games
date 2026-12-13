@@ -1,10 +1,11 @@
+@import './play/night-colors.css';
 /* Shared game and Studio typography, spacing, and color tokens. The HTML data-theme attribute selects the palette. */
 :root {
-  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
-  --serif: 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Noto Serif SC', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', serif;
+  --sans: var(--play-font, ui-rounded, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif);
+  --serif: var(--sans);
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'PingFang SC', monospace;
 
-  /* Type scale. Labels are small spaced mono; interface text is sans; reading text and titles are serif. */
+  /* One family for labels, reading text and titles. Preserve monospace for code and formula alignment. */
   --fs-label: 11px;
   --fs-ui: 13px;
   --fs-touch-input: 16px;
@@ -96,71 +97,50 @@
   color-scheme: light;
 }
 
+/* Shared game and studio palettes. Text colours and component geometry have the same roles across all three. */
 :root[data-theme='night'] {
-  --ink: #e6e4dc;
-  --heading: #efede6;
-  --body: #d2cfc6;
-  --muted: #8f8b80;
-  --faint: #6c695f;
-  --paper: #191917;
-  --canvas: #141413;
-  --rail: #111110;
-  --port-mark: #8a877d;
-  --surface: rgba(255, 255, 255, 0.07);
-  --hover: rgba(255, 255, 255, 0.05);
-  --line: #2c2b27;
-  --hairline: rgba(255, 255, 255, 0.08);
-  --rule: #4a4842;
-  --accent: #e0b45a;
-  --accent-ink: #e7c27a;
-  --code-bg: #24231f;
-  --code-ink: #e2c189;
-  --pre-bg: #10100f;
-  --pre-ink: #e3e0d6;
-  --pre-line: #2c2b27;
-  --toolbar-bg: #ecebe6;
-  --toolbar-ink: #1b1b19;
-  --scrim: rgba(0, 0, 0, 0.45);
-  --lift: 0 10px 28px rgba(0, 0, 0, 0.45);
-  --status: #8fb08b;
+  --ink: var(--play-ink);
+  --heading: #d0d4d2;
+  --body: #b8bfbe;
+  --muted: var(--play-muted);
+  --faint: #858f93;
+  --paper: var(--play-panel);
+  --canvas: var(--play-canvas);
+  --rail: var(--play-well);
+  --port-mark: #839699;
+  --surface: #1c2022;
+  --hover: #b3d0d116;
+  --line: var(--play-hair);
+  --hairline: #a0b1b537;
+  --rule: var(--play-outline);
+  --accent: var(--play-gold);
+  --accent-ink: var(--play-gold);
+  --code-bg: var(--play-dock);
+  --code-ink: var(--play-gold);
+  --pre-bg: var(--play-paper);
+  --pre-ink: var(--ink);
+  --pre-line: var(--line);
+  --toolbar-bg: var(--play-well);
+  --toolbar-ink: var(--ink);
+  --scrim: #000a;
+  --lift: 0 3px 0 #000, 0 12px 28px #0008;
+  --status: var(--play-link);
   --mark-blend: screen;
-  --mark-opacity: 0.24;
-  --mark-opacity-active: 0.36;
-  --selection: rgba(224, 180, 90, 0.28);
-  color-scheme: dark;
-}
-
-:root[data-theme='blueprint'] {
-  --ink: #eaf3fb;
-  --heading: #f3f8fd;
-  --body: #d4e3f1;
-  --muted: #8fb0d0;
-  --faint: #6f92b5;
-  --paper: #183757;
-  --canvas: #15314e;
-  --rail: #132c47;
-  --port-mark: #8fb0d0;
-  --surface: rgba(255, 255, 255, 0.09);
-  --hover: rgba(255, 255, 255, 0.06);
-  --line: #2a4d72;
-  --hairline: rgba(200, 225, 250, 0.14);
-  --rule: #4f7499;
-  --accent: #f4d27a;
-  --accent-ink: #f6dc96;
-  --code-bg: #1f4267;
-  --code-ink: #f6dc96;
-  --pre-bg: #0f2740;
-  --pre-ink: #dcebf8;
-  --pre-line: #2a4d72;
-  --toolbar-bg: #eaf3fb;
-  --toolbar-ink: #15314e;
-  --scrim: rgba(5, 20, 36, 0.5);
-  --lift: 0 10px 28px rgba(4, 16, 30, 0.45);
-  --status: #9fd0a8;
-  --mark-blend: screen;
-  --mark-opacity: 0.26;
-  --mark-opacity-active: 0.38;
-  --selection: rgba(244, 210, 122, 0.3);
+  --mark-opacity: .26;
+  --mark-opacity-active: .44;
+  --selection: #6ec4b04d;
+  --toy-table: var(--play-well);
+  --toy-mint: var(--play-mint);
+  --toy-tip: var(--play-gold-well);
+  --toy-tip-ink: var(--accent);
+  --toy-closed: var(--play-dock);
+  --toy-grid: var(--play-dot);
+  --toy-highlight: var(--play-gold);
+  --toy-glint: #ffffff18;
+  --r-lg: 18px;
+  --r-md: 11px;
+  --r-sm: 8px;
+  --circuit-wire-width: 3.25px;
   color-scheme: dark;
 }
 
@@ -189,22 +169,80 @@
   --grid-ink-dark: #1b1f24; --grid-ink-light: #f4f6f8;
 }
 
-:root[data-theme='night'], :root[data-theme='blueprint'] {
+:root[data-theme='night'] {
   --group: color-mix(in srgb, var(--ink) 5%, transparent);
-  --fail: #e0806a;
-  --select: #5ec8ff;
+  --fail: var(--play-danger);
+  --select: var(--play-blue);
   --select-ink: #06131c;
   --card: 0 0 0 1px var(--rule), 0 10px 24px -12px rgba(0, 0, 0, .7);
   --card-lift: 0 0 0 1px var(--ink), 0 18px 34px -14px rgba(0, 0, 0, .8);
   --drop: drop-shadow(0 3px 3px rgba(0, 0, 0, .55));
-  --w0: #5ec8ff; --w1: #ff8a65; --w2: #f6b93e; --w3: #a3e635; --w4: #f78fb3; --w5: #4dd0e1;
-  --n0: #c7d2fe; --n1: #b79cff; --n2: #47d49f; --n3: #ffd166; --n4: #e879f9; --n5: #94a3b8;
-  --t0: #f6b93e; --t1: #5ec8ff; --t2: #47d49f; --t3: #ff8a65; --t4: #b79cff; --t5: #8fa1b5;
+  --w0: #78b7dc; --w1: #de8b70; --w2: #deaf53; --w3: #9ec56b; --w4: #da90ac; --w5: #58bcbe;
+  --n0: #a5b6cc; --n1: #ad98d5; --n2: #6fba9d; --n3: #dab265; --n4: #be8dc9; --n5: #94a3b8;
+  --t0: var(--w2); --t1: var(--w0); --t2: var(--n2); --t3: var(--w1); --t4: var(--n1); --t5: var(--n5);
   --t-ink: #12161c;
   --tag-ink: #10141a;
   --bot-body: #e3eaf2; --bot-line: #0e1217; --bot-ant: #e3eaf2;
 }
 
-:root[data-theme='blueprint'] {
-  --select: #9fe6ff;
+/* Palette and shape are independent of the puzzle types. These presets share all layout rules. */
+:root[data-theme=cartoon]{
+  --ink:#233f50;--heading:#1e3849;--body:#29495a;--muted:#536977;--faint:#72828a;--paper:#fffcef;
+  --canvas:#f8f2e3;--rail:#ece3cd;--line:#d6cfb8;--rule:#a6ada4;--hairline:#23465c2b;
+  --accent:#ed9d17;--accent-ink:#96500e;--status:#12836c;--hover:#2849570f;--surface:#fffdf8;
+  --port-mark:#79a9b2;--toolbar-bg:#213e50;--toolbar-ink:#fff8e8;--code-bg:#f6efd9;--code-ink:#8c470b;
+  --scrim:#193c5054;--lift:0 4px 0 #233f50,0 12px 28px #1e3c5024;--r-lg:18px;--r-md:11px;--r-sm:8px;
+  --serif:var(--sans);--selection:#ffc65377;--circuit-wire-width:3.25px;
+}
+:root[data-theme=paper]{
+  --ink:#202c3c;--heading:#172336;--body:#304056;--muted:#54667b;--faint:#748295;--paper:#fff;--canvas:#f3f6f9;
+  --rail:#e7edf4;--line:#d6dfe9;--rule:#acbccc;--hairline:#20365121;--accent:#3264ab;--accent-ink:#255aa1;
+  --hover:#305a910d;--status:#237461;--toolbar-bg:#223045;--toolbar-ink:#fff;--port-mark:#8a9fb9;
+  --code-bg:#edf2f8;--code-ink:#30568e;--scrim:#1a263940;--selection:#94c5ff72;--lift:0 12px 28px #1e36491a;
+  --r-lg:16px;--r-md:10px;--r-sm:7px;--serif:var(--sans);--surface:#fcfdff
+}
+
+:root {
+  --toy-gold: #ffc953;
+  --toy-highlight: #ffd15d;
+  --toy-sun: #ffca48;
+  --toy-route: #ffdb75;
+  --toy-glow: #f1ad2630;
+  --toy-mint: #d5f2d7;
+  --toy-closed: #f2efdf;
+  --toy-dim: #b9bcae;
+  --toy-guide: #ef9748;
+  --toy-button: #ffca4c;
+  --toy-glint: #ffffff60;
+  --toy-success: #8cedb7;
+  --toy-fast: #ffb2e0;
+  --toy-label: #ffdc73;
+  --toy-tip: #fff0bb;
+  --toy-tip-ink: #75430a;
+  --toy-table: #fce5a1;
+  --toy-grid: #b5c5bb88;
+  --thin-shade: #12438110;
+  --table-shade: #143b5010;
+  --plain: #fff;
+}
+
+:root {
+  --map-wall: #fff6c7;
+  --map-outline: #263f51;
+  --map-roof: #df6052;
+  --map-glass: #84cdd5;
+  --map-door: #986449;
+  --map-bread: #ffc163;
+  --map-tree: #5fc399;
+  --map-pine: #9ed36c;
+  --map-school: #b3def6;
+  --map-brick: #f37758;
+  --map-gate: #b5835d;
+  --map-start: #ffda75;
+  --map-active: #a2dfef;
+  --map-found: #a5e7bf;
+  --map-lawn: #d2eed1;
+  --map-grass: #c7e9d3;
+  --map-path: #f2f5d9;
+  --map-road: #667e81;
 }

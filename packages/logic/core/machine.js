@@ -527,6 +527,7 @@ export const inputsOfLevel = (level) => level.inputs ?? [{ name: 'in', label: ca
 
 /** A machine board: an `in` card for each of a level's inputs on the left, `out` on the right (it shows what is wanted). */
 export const MACHINE_BOARD = circuitBoard({
+  defaultPortType: 'logic/machine-value',
   text: FORMULA_TEXT,
   cards: [
     { type: 'in', side: 'left', of: (task) => inputsOfLevel(task) },

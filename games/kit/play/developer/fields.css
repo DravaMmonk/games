@@ -1,0 +1,330 @@
+.dev-fields {
+  --df-ink: var(--dev-ink, var(--play-ink));
+  --df-paper: var(--dev-paper, var(--play-paper));
+  --df-soft: var(--dev-soft, var(--play-mint));
+  --df-accent: var(--dev-accent, var(--play-key));
+  --df-line: var(--dev-line, var(--play-hair));
+  --df-muted: color-mix(in srgb, var(--df-ink) 74%, var(--df-paper));
+  --df-touch: 36px;
+  min-width: 0;
+  color: var(--df-ink);
+  text-align: start;
+  font: 500 14px/1.45 var(--play-font);
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+  container-name: fields;
+}
+.dev-fields * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.dev-fields :is(button, textarea, input, select) {
+  color: inherit;
+  font: inherit;
+  line-height: 1.4;
+  margin: 0;
+  box-shadow: none;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  min-height: var(--df-touch);
+  border-radius: 10px;
+}
+.dev-fields :is(textarea, input, select) {
+  background: var(--df-paper);
+  border: 1px solid var(--df-line);
+  padding: 8px 10px;
+}
+.dev-fields :is(textarea, input, select.df-choice) {
+  display: block;
+  width: 100%;
+}
+.dev-fields textarea {
+  resize: vertical;
+  overflow-wrap: anywhere;
+}
+.dev-fields input[role='switch'] {
+  width: 44px;
+  height: 26px;
+  min-height: 0;
+  appearance: none;
+  padding: 3px;
+  border-radius: 20px;
+  cursor: pointer;
+  background: var(--df-line);
+}
+.dev-fields input[role='switch']::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  background: var(--df-paper);
+  border-radius: 50%;
+}
+.dev-fields input[role='switch']:checked {
+  background: var(--df-accent);
+  border-color: var(--df-accent);
+}
+.dev-fields input[role='switch']:checked::before {
+  transform: translateX(18px);
+}
+.dev-fields button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: var(--df-touch);
+  padding: 0 8px;
+  font-weight: 700;
+  border: 0;
+  color: var(--df-muted);
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.dev-fields svg {
+  flex: none;
+}
+.dev-fields button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.dev-fields button:where([aria-pressed='true'], [aria-expanded='true']:not(.df-disclose)),
+.dev-fields button:not(:disabled):hover {
+  color: var(--df-accent);
+  background: var(--df-soft);
+}
+.dev-fields button:not(:disabled):active {
+  transform: translateY(1px);
+}
+.dev-fields :is(button:focus-visible, input:focus, textarea:focus, select:focus) {
+  outline: 2px solid var(--df-accent);
+  outline-offset: -1px;
+}
+.dev-fields :is(.df-danger, button.df-danger:not(:disabled):hover) {
+  color: var(--dev-danger, var(--fail, #bd4437));
+}
+.dev-fields .df-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.dev-fields .df-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  scroll-margin-block: 16px;
+}
+.dev-fields .df-identity,
+.dev-fields .df-heading,
+.dev-fields .df-controls,
+.dev-fields .df-presets {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.dev-fields .df-identity {
+  flex-wrap: wrap;
+  align-items: baseline;
+  font-size: 12px;
+  color: var(--df-muted);
+  overflow-wrap: anywhere;
+}
+.dev-fields .df-identity span {
+  padding: 2px 6px;
+  background: var(--df-soft);
+  border-radius: 7px;
+}
+.dev-fields .df-heading {
+  justify-content: space-between;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.dev-fields .df-heading > span {
+  margin-inline-end: auto;
+  font-size: 13px;
+}
+.dev-fields .df-heading > button:not(.df-disclose) {
+  flex: none;
+}
+.dev-fields .df-heading .df-disclose {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 6px 9px;
+  background: var(--df-soft);
+  text-align: start;
+  color: var(--df-ink);
+}
+.dev-fields .df-disclose[aria-expanded='true'] > svg {
+  transform: rotate(90deg);
+}
+.dev-fields .df-count {
+  margin-inline-start: auto;
+  min-width: 24px;
+  padding: 1px 6px;
+  border-radius: 16px;
+  text-align: center;
+  font-size: 12px;
+  background: var(--df-paper);
+}
+.dev-fields .df-summary {
+  flex: 1;
+  color: var(--df-muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 500;
+}
+.dev-fields .df-nested {
+  padding: 6px 0 2px 10px;
+  border-inline-start: 2px solid var(--df-line);
+}
+.dev-fields .df-nested .df-nested .df-nested {
+  padding-inline-start: 5px;
+}
+.dev-fields .df-nested .df-nested .df-nested .df-nested {
+  border: 0;
+  padding-inline-start: 0;
+}
+.dev-fields .df-row > .df-field > .df-heading .df-disclose {
+  background: transparent;
+  border: 1px solid var(--df-line);
+}
+.dev-fields .df-controls {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.dev-fields .df-controls input {
+  flex: 1 1 80px;
+}
+.dev-fields .df-controls :is(button, select) {
+  flex-shrink: 0;
+}
+.dev-fields .df-controls:not(.df-actions) > button:last-child {
+  border: 1px dashed var(--df-accent);
+  color: var(--df-accent);
+}
+.dev-fields .df-actions {
+  margin-block-start: 6px;
+  background: var(--df-soft);
+  border-radius: 10px;
+}
+.dev-fields .df-presets {
+  flex-wrap: wrap;
+}
+.dev-fields .df-presets button {
+  font-size: 12px;
+  border: 1px solid var(--df-line);
+}
+.dev-fields .df-manager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--df-line);
+  border-radius: 12px;
+}
+.dev-fields .df-manage {
+  justify-self: start;
+  font-size: 13px;
+}
+.dev-fields [data-dev-target] > .df-heading {
+  color: var(--df-accent);
+}
+.dev-fields [data-dev-target] > :is(input, textarea),
+.dev-fields [data-dev-target] > .df-heading .df-disclose {
+  border-color: var(--df-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--df-accent) 28%, transparent);
+}
+@media (pointer: coarse) {
+  .dev-fields {
+    --df-touch: 42px;
+  }
+  .dev-fields :is(input, textarea, select) {
+    font-size: 16px;
+  }
+}
+@container fields (max-width: 320px) {
+  .dev-fields .df-nested {
+    padding-inline-start: 6px;
+  }
+  .dev-fields .df-actions {
+    gap: 2px;
+  }
+}
+
+.dev-fields .df-task-switch {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  min-width: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--df-line);
+}
+.dev-fields .df-task-switch > :first-child {
+  flex: 1;
+  text-overflow: ellipsis;
+  font-weight: 750;
+}
+.dev-fields .df-task-switch strong {
+  font-size: 15px;
+  color: var(--df-accent);
+}
+.dev-fields .df-task-switch button {
+  background: var(--df-soft);
+  color: var(--df-accent);
+}
+.dev-fields .df-group.df-current-task {
+  gap: 8px;
+}
+.dev-fields .df-more {
+  border-top: 1px solid var(--df-line);
+  padding: 3px 0;
+}
+.dev-fields .df-more > summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  font-size: 15px;
+  font-weight: 750;
+  list-style: none;
+  cursor: pointer;
+}
+.dev-fields .df-more > summary::-webkit-details-marker {
+  display: none;
+}
+.dev-fields .df-more[open] > summary {
+  color: var(--df-accent);
+}
+.dev-fields .df-more[open] > summary svg {
+  transform: rotate(90deg);
+}
+.dev-fields .df-more > .df-group {
+  padding-block: 5px;
+}
+.dev-fields .df-more .df-identity {
+  order: 10;
+}
+.dev-fields .df-lesson > .df-field[data-dev-target] {
+  padding: 0;
+  outline: 0;
+  background: none;
+}
+.dev-fields .df-lesson > .df-field[data-dev-target] > .df-heading {
+  color: var(--df-accent);
+}
+.dev-fields .df-lesson > .df-field[data-dev-target] > :is(input, textarea, select) {
+  border-color: var(--df-accent);
+}
+@supports (field-sizing: content) {
+  .dev-fields textarea {
+    field-sizing: content;
+    max-height: 13em;
+    min-height: 3em;
+  }
+}

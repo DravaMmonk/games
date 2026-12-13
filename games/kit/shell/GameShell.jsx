@@ -1,7 +1,12 @@
-import { Markup } from './Markup.jsx'
+import { usePlayOptions } from '../play/options.jsx'
+import { AssemblyArt, useMissionText } from './AssemblyMission.jsx'
+import { cue } from './sound.js'
+import { rememberLevel, recentLevel, recommended } from './recent.js'
+import { TaskPinScope, CourseSwitch, LevelStops } from '../play/Frame.jsx'
+import { emblem } from '../art/scenery.js'
 import { playId } from '../engine/plays.js'
 import { Fragment, createElement, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
-import { ArrowLeft, BookOpen, PanelLeft } from 'lucide-react'
+import { ArrowLeft, BookOpen, Check } from 'lucide-react'
 import { applyTheme } from '../theme.js'
 import { currentLang } from '../lang.js'
 import { L, tr } from './i18n.js'
@@ -17,7 +22,7 @@ import { addSlot, dropSlot, openSlot, renameSlot, slotsOf } from './slots.js'
 import { SlotsContext } from './slots-context.js'
 import { isTextField, playFrame } from './viewport.js'
 import { SheetHost } from './Sheet.jsx'
-import { EditContext, same } from './edit.js'
+import { EditContext } from './edit.js'
 import { SettingsContext } from './useSetting.js'
 import { useLevelRuns } from './useLevelRuns.js'
 import TopBar, { GameBrand } from './TopBar.jsx'
@@ -54,10 +59,10 @@ const SITE = { games: '../index.html' }
  * SlotsContext), and the screen starts over on the one chosen, as it does when the level is entered.
  *
  * `store` is where the player's progress is kept (progress.js createProgress, made by the page for the content it
- * read). `author` is the studio playing the game it edits (../studio/play.jsx): { level, take: { label, use(text) } } puts a
+ * read). `author` can represent in-game editing or Studio. { level, take: { label, use(text) } } puts a
  * button beside the board switcher of that level that hands the board on screen to the studio as blueprint text;
  * `go` { task, n } goes to that task of the level played (again whenever n changes, or once the level has it); `edit` { picked, pick(mark), add(mark), start(mark), onTask(level, task) } makes the page
- * the studio's editor (edit.js): the fields on screen are marked and picked by a click, introductions open only when
+ * the active editor (edit.js): the fields on screen are marked and picked by a click, introductions open only when
  * asked (a level without one offers to add one), a port's view switched is the view it starts in, and the studio hears
  * which task is played.
  */
@@ -89,19 +94,31 @@ export default function GameShell(props) {
   return <GameShellInstance key={key} {...props} />
 }
 
-function GameShellInstance({ game, store, author = null }) {
+function GameShellInstance({ game, store, author = null, illustration = game.art, track, startAt, standalone }) {
   const [viewportRoot, setViewportRoot] = useState(null)
+  const liveTitle = useMissionText()
   const progress = useSyncExternalStore(store.subscribe, store.load)
   const update = store.update
   const [, refreshExternalPasses] = useState(0)
   const [levelId, setLevelId] = useState(() => {
-    const id = new URLSearchParams(window.location.search).get('level')
-    const level = game.byId[id]
-    return level && (author || game.isOpen(level, new Set(progress.solved), progress.all)) ? id : null
+    if (startAt && (startAt.level == null || game.byId[startAt.level])) return startAt.level
+    if (standalone) return game.levels[0]?.id ?? null
+    const query = new URLSearchParams(window.location.search)
+    const id = query.get('level')
+    const completed = new Set(progress.solved)
+    const canOpen = item => item && (author || game.isOpen(item, completed, progress.all))
+    if (id) return canOpen(game.byId[id]) ? id : null
+    // Preserve explicit overview, studio and workshop routes. Ordinary game links open a playable task.
+    if (author || query.has('map') || (game.shellExtensions ?? []).some(([, hook]) => hook.route && query.has(hook.route))) return null
+    const recent = recentLevel(game.id)
+    const last = recent?.game === game.id && game.byId[recent.level]
+    return (canOpen(last) ? last : recommended(game, game.levels, completed, progress.all)
+      ?? game.levels.find(canOpen))?.id ?? null
   })
   // The tasks of a level passed so far (all of them once it is solved), and the one played: the first not yet passed.
   const firstTask = (id) => openTask(game, progress, id)
-  const [taskAt, setTaskAt] = useState(() => (levelId && game.byId[levelId] ? firstTask(levelId) : 0))
+  const [taskAt, setTaskAt] = useState(() => (levelId && game.byId[levelId] ? (startAt?.task ?? firstTask(levelId)) : 0))
+  useEffect(() => track?.(levelId, taskAt), [track, levelId, taskAt])
   const [taskWon, setTaskWon] = useState(null) // the task just passed, on a level with several
   // A level's introduction opens by itself the first time the level is entered (after the game's first-run dialog), a task's
   // the first time the task is played, and either again whenever the player asks for it from the bar.
@@ -141,15 +158,23 @@ function GameShellInstance({ game, store, author = null }) {
     setFailure(null)
     setFails(0)
     const url = new URL(window.location.href)
-    if (id) url.searchParams.set('level', id)
-    else url.searchParams.delete('level')
+    if (id) {
+      url.searchParams.set('level', id)
+      url.searchParams.delete('map')
+    } else {
+      url.searchParams.delete('level')
+      url.searchParams.set('map', '1')
+    }
     extension.close?.(url)
-    window.history.replaceState({}, '', url)
+    if (!standalone && !author?.local) window.history.replaceState({}, '', url)
     if (id || !levelId) window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   const level = levelId ? game.byId[levelId] : null
-  const chapter = level ? game.chapters.find((c) => c.id === level.chapter) : null
+  useEffect(() => {
+    if (level && !author && !standalone) rememberLevel(game.id, level.id)
+  }, [author, game.id, level?.id])
+  const chapterId = level?.chapter
   const extension = useShellExtensions(game.shellExtensions ?? [], { game, progress, level, author, solved, phone, theme, setSheet, authoring: author?.edit ?? null })
   const area = extension.area
   // Safari's software keyboard resizes the visual viewport without resizing the layout viewport.
@@ -201,6 +226,7 @@ function GameShellInstance({ game, store, author = null }) {
     const before = store.load()
     const done = task.screen.solve(result, work)
     if (!done) return
+    cue(done.solved.includes(level.id) ? 'win' : 'task')
     setFailure(null)
     // What the level opens, measured from the progress without it, so passing it again shows the same as the first time.
     const without = { ...before, solved: before.solved.filter((id) => id !== level.id) }
@@ -209,11 +235,16 @@ function GameShellInstance({ game, store, author = null }) {
       const levels = game.levels.filter(next => next.id !== level.id && !game.isOpen(next, wasSolved) && game.isOpen(next, solvedNow))
       const rewards = [...(game.pluginKernel?.tables.unlocks.values() ?? [])].flatMap(unlocks => unlocks(game, level, without, done))
         .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-      setWon({ id: level.id, levels, rewards })
+      const next = author?.local
+        ? game.levels[game.levels.findIndex(item=>item.id===level.id)+1]
+        : recommended(game, levels, solvedNow, done.all) ?? recommended(game, game.levels, solvedNow, done.all)
+      if (!author && !standalone && next) rememberLevel(game.id, next.id)
+      setWon({ id: level.id, levels, rewards, next })
     }
     else setTaskWon({ index: taskAt, next: nextRequiredTask(game, done, level.id, taskAt) })
   }
   const fail = (info) => {
+    cue('miss')
     const count = fails + 1
     setFails(count)
     setFailure({ info, fails: count })
@@ -234,13 +265,19 @@ function GameShellInstance({ game, store, author = null }) {
   }
   const refOpen = (kind, id, context) => {
     if (kind === 'level') {
-      if (game.byId[id]) return setGoTo({ id, task: context })
+      if (game.byId[id]) {
+        if (!game.isOpen(game.byId[id], solved, progress.all)) cue('blocked')
+        return setGoTo({ id, task: context })
+      }
       if (game.libraryLevelTitles?.has(id)) return author?.openLevel?.(id, context)
       return
     }
     const value = reference(kind, id, context)
     if (!value) return
-    if (!value.open) return setLocked({ title: value.title, at: value.at })
+    if (!value.open) {
+      cue('blocked')
+      return setLocked({ title: value.title, at: value.at })
+    }
     setSheetAt({ id, ...value.start })
     setSheet(value.panel)
   }
@@ -288,23 +325,24 @@ function GameShellInstance({ game, store, author = null }) {
   // The introduction of what is played: the level's and its first task's, or a later task's own; seen once per task.
   const own = !level ? [] : taskAt === 0 ? game.intro(level) ?? [] : []
   const pages = !level ? [] : [...own, ...(tasks[taskAt].intro ?? [])]
-  // Each page's field, for the studio: the level's pages, then the task's own.
+  // Each page's field, for the editor: the level's pages, then the task's own.
   const pageMarks = pages.map((_, k) => (k < own.length ? { at: `intro[${k}]`, scope: 'level' } : { at: `intro[${k - own.length}]`, scope: 'task' }))
   const introKey = level && (taskAt === 0 ? level.id : key)
   const intro = pages.length > 0
   const play = level && playId(played)
   const kind = play && game.kinds[play]
 
-  // The studio's editor: what is picked, and every pick or + said with the level and the task played.
+  // Both authoring adapters: what is picked, and every pick or + said with the level and the task played.
   const authoring = author?.edit ?? null
   const edit = useMemo(() => (authoring && level ? {
     level: level.id,
     task: taskAt,
+    local: author?.local,
     picked: authoring.picked?.level === level.id ? authoring.picked : null,
     pick: (mark) => authoring.pick({ ...mark, level: level.id, task: taskAt }),
     add: (mark) => authoring.add({ ...mark, level: level.id, task: taskAt }),
     start: (mark) => authoring.start({ ...mark, level: level.id, task: taskAt }),
-  } : null), [authoring, level, taskAt])
+  } : null), [authoring, author?.local, level, taskAt])
   useEffect(() => {
     if (authoring && level) authoring.onTask?.(level.id, taskAt)
   }, [authoring, level?.id, taskAt]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -323,40 +361,50 @@ function GameShellInstance({ game, store, author = null }) {
     window.addEventListener('storage', refresh)
     return () => window.removeEventListener('storage', refresh)
   }, [store.key])
-  const titleMark = edit ? { 'data-edit': 'title', ...(same(edit, 'title', 'level') && { 'data-picked': '' }), onClickCapture: (e) => { e.stopPropagation(); edit.pick({ at: 'title', scope: 'level' }) } } : {}
-
+  const stops = useMemo(() => chapterId != null ? game.levels.filter(item => item.chapter === chapterId).map((item, index) => ({
+    id: item.id, label: game.levelLabel(item) + ' · ' + plain(item.title),
+    done: solved.has(item.id), blocked: !game.isOpen(item,solved,progress.all),
+    badge: index + 1,
+  })) : [], [game, chapterId, solved, progress.all, lang])
+  const playOptions = usePlayOptions()
+  const preferences = useMemo(() => ({ ...game, playOptions }), [game, playOptions])
+  const mapLabel = L({ zh: '关卡地图', en: 'Levels' })
+  const phoneLevel = phone && level ? {
+    number: game.levelLabel(level), name: plain(liveTitle('title', level.title)),
+    emblem: <span dangerouslySetInnerHTML={{__html:emblem(illustration)}} />,
+    mapLabel, mapOpen: drawer, onMap: () => setDrawer(!drawer),
+    titleMark: edit ? { 'data-edit': 'title', onClick: event => {
+      event.stopPropagation()
+      edit.pick({ at: 'title', scope: 'level' })
+    }} : undefined,
+  } : null
   return (
-    <SettingsContext.Provider value={game}><SheetHost.Provider value={level || area ? viewportRoot : null}>
-      <div ref={setViewportRoot} className={`game ${level || area ? 'is-playing' : 'is-mapping'}`} data-game={game.id}>
+    <SettingsContext.Provider value={preferences}><SheetHost.Provider value={level || area ? viewportRoot : null}>
+      <div ref={setViewportRoot} className={`game ${level || area ? 'is-playing' : 'is-mapping'}`} data-game={game.id} data-art={illustration} data-motion={playOptions.motion}>
         {/* The kit's top bar (games/kit/ui.css), shared with the games hub. */}
-        <TopBar className="game-bar" game={game} theme={theme} onTheme={setTheme}>
-          {level ? (
+        <TopBar phoneLevel={phoneLevel} references={level && extension.levelActions} home={!standalone && level ? SITE.games : null} className="game-bar" game={preferences} theme={theme} onTheme={setTheme}>
+          {phoneLevel ? null : level ? (
             <>
-              <button className="kit-btn is-label bar-button" onClick={() => open(null)} aria-label={tr('返回关卡地图')}><ArrowLeft size={16} /><span>{tr('地图')}</span></button>
-              <button className={`kit-btn is-label bar-button drawer-toggle ${drawer ? 'is-on' : ''}`} onClick={() => setDrawer(!drawer)} aria-pressed={drawer} aria-label={tr('关卡')}><PanelLeft size={16} /><span>{tr('关卡')}</span></button>
+              <CourseSwitch name={L(game.title)} label={mapLabel} expanded={drawer} onClick={() => setDrawer(!drawer)}
+                emblem={<span dangerouslySetInnerHTML={{__html:emblem(illustration)}} />} />
+              <LevelStops current={level.id} items={stops} onPick={id => open(id)}
+                onLocked={() => setDrawer(true)} check={<Check size={15} />} />
+              <div className="play-spacer" />
             </>
-          ) : area ? (
-            <button className="kit-btn is-label bar-button" onClick={() => open(null)} aria-label={area.leaveLabel}><ArrowLeft size={16} /><span>{tr('地图')}</span></button>
           ) : (
-            <a className="kit-btn is-label bar-button" href={SITE.games} aria-label={tr('返回游戏列表')}><ArrowLeft size={16} /><span>{tr("游戏")}</span></a>
-          )}
-          <GameBrand game={game} showInfo={!level && !area} edit={authoring} />
-          {level && (
-            <span className="game-level-title">
-              <b>{game.levelLabel(level)}</b>
-              <span {...titleMark}><Markup text={level.title} /></span>
-              {kind?.icon && <i className="game-level-kind" role="img" aria-label={L(kind.label)} title={L(kind.label)}>{createElement(kind.icon, { size: 14 })}</i>}
-              {chapter && <small><Markup text={chapter.title} /></small>}
-            </span>
+            <>
+              {area ? <button className="kit-btn is-label bar-button" onClick={() => open(null)} aria-label={area.leaveLabel}><ArrowLeft size={16} /><span>{tr('地图')}</span></button>
+                : !standalone && <a className="kit-btn is-label bar-button" href={SITE.games} aria-label={tr('返回游戏列表')}><ArrowLeft size={16} /><span>{tr('游戏')}</span></a>}
+              <GameBrand game={game} showInfo={!area} edit={authoring} />
+            </>
           )}
           {area && <span className="game-level-title bench-title"><span>{area.title}</span></span>}
-          {intro && <button className="kit-btn is-label bar-button intro-button" onClick={() => setIntroFor(introKey)} aria-label={tr('引言')}><BookOpen size={16} /><span>{tr('引言')}</span></button>}
-          {edit && !intro && <button className="kit-btn is-label bar-button intro-button" onClick={() => edit.add({ at: 'intro', scope: taskAt === 0 ? 'level' : 'task' })}><BookOpen size={16} /><span>{tr('+ 引言')}</span></button>}
-          {level && extension.levelActions}
+          {intro && <button className="kit-btn is-label bar-button intro-button" onClick={() => setIntroFor(introKey)} aria-label={tr('引言')} title={tr('引言')}><BookOpen size={16} /><span>{tr('引言')}</span></button>}
+          {edit && !author?.local && !intro && <button className="kit-btn is-label bar-button intro-button" aria-label={tr('+ 引言')} title={tr('+ 引言')} onClick={() => edit.add({ at: 'intro', scope: taskAt === 0 ? 'level' : 'task' })}><BookOpen size={16} /><span>{tr('+ 引言')}</span></button>}
         </TopBar>
 
         {!level && !area && (
-          <LevelMap
+          <LevelMap illustration={illustration}
             game={game}
             progress={progress}
             solved={solved}
@@ -375,6 +423,7 @@ function GameShellInstance({ game, store, author = null }) {
             {drawer && <div className="drawer-scrim" onClick={() => setDrawer(false)} />}
             {drawer && (
               <LevelDrawer
+                onOverview={() => { setDrawer(false); open(null) }}
                 game={game}
                 current={level.id}
                 solved={solved}
@@ -387,9 +436,13 @@ function GameShellInstance({ game, store, author = null }) {
               />
             )}
             <EditContext.Provider value={edit}>
-              {kind
-                ? <SlotsContext.Provider value={slotsCtl}>{createElement(kind.Screen, { ...task.screen, key: `${level.id}#${runAt}#${game.stamp ?? ''}`, level: played, solve, fail, ...run, theme, phone, ...extension.taskProps })}</SlotsContext.Provider>
-                : <div className="board-loading">{tr('这类关卡尚在制作中。')}</div>}
+              <TaskPinScope key={level.id}>
+                <AssemblyArt.Provider value={illustration}>
+                  {kind
+                    ? <SlotsContext.Provider value={slotsCtl}>{createElement(kind.Screen, { ...task.screen, key: `${level.id}#${runAt}#${game.stamp ?? ''}`, level: played, solve, fail, ...run, theme, phone, ...extension.taskProps })}</SlotsContext.Provider>
+                    : <div className="board-loading">{tr('这类关卡尚在制作中。')}</div>}
+                </AssemblyArt.Provider>
+              </TaskPinScope>
             </EditContext.Provider>
           </div>
         )}
@@ -415,7 +468,7 @@ function GameShellInstance({ game, store, author = null }) {
           <TaskDoneDialog game={game} level={level} task={tasks[taskWon.index]} index={taskWon.index} next={tasks[taskWon.next]} revisit={taskWon.next >= 0 && taskWon.next < taskWon.index} onStay={() => setTaskWon(null)} onNext={taskWon.next >= 0 ? () => goTask(taskWon.next) : () => open(null)} />
         )}
         {won && level && won.id === level.id && (
-          <SolvedDialog game={game} level={level} unlocked={won} onStay={() => setWon(null)} onExit={() => open(null)} />
+          <SolvedDialog onNext={won.next ? () => open(won.next.id) : null} game={game} level={level} unlocked={won} onStay={() => setWon(null)} onExit={() => open(null)} />
         )}
         {failure && level && <FailDialog fail={failure.info} fails={failure.fails} onClose={() => setFailure(null)} />}
         {extension.panel?.({ sheet, start: sheetAt, close: () => { setSheet(null); setSheetAt(null) } })}

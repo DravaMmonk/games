@@ -51,7 +51,7 @@ export default function RowTable({ rows, columns, onChange = null, form, blank, 
         <table className="rt-table">
           <thead>
             <tr>
-              {columns.map((c) => <th key={c.key} scope="col" className={cellClass(c)}><div className="rt-cell">{L(c.label)}</div></th>)}
+              {columns.map((c) => <th key={c.key} scope="col" className={cellClass(c)}><div className="rt-cell">{c.head ?? L(c.label)}</div></th>)}
               {deleteColumn && <th className="rt-actions" scope="col" aria-label={tr("删除")} />}
             </tr>
           </thead>

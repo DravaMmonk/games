@@ -9,7 +9,8 @@ import { tr } from 'kernel/words'
 export default function Notice({ editing, prompt = null }) {
   const { renderProse: Prose } = useContext(SettingsContext)
   const text = (message) => Prose ? <Prose text={L(message)} /> : L(message)
-  if (prompt || editing.pickNote) {
+  if (!prompt && editing.pickNote && !editing.toast) return <span className="assembly-sr" role="status">{text(editing.pickNote)}</span>
+  if (prompt) {
     return (
       <div className="pb-banner" role="status">
         <span>{text(prompt?.text ?? editing.pickNote)}</span>

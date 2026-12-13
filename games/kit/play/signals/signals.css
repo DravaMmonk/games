@@ -1,0 +1,101 @@
+.signal-value,
+.signal-head {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  vertical-align: middle;
+  font-family: var(--play-font);
+}
+.signal-caption {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  align-items: center;
+  min-width: 0;
+}
+.signal-caption .signal-name {
+  display: none;
+  font: 750 15px/1.25 var(--play-font);
+  color: var(--play-ink);
+  overflow-wrap: anywhere;
+}
+.signal-reading {
+  border-radius: 9px;
+  font: 800 15px/1.25 var(--play-font);
+  padding: 2px 9px;
+  color: var(--play-link);
+  background: color-mix(in srgb, var(--play-mint) 75%, var(--play-panel));
+}
+.signal-value[data-state='off'] .signal-reading {
+  color: var(--play-ink);
+  background: color-mix(in srgb, var(--play-ink) 10%, var(--play-paper));
+}
+.signal-head {
+  gap: 5px;
+  line-height: 1.3;
+}
+.signal-head > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.signal-head svg,
+.signal-value svg {
+  display: block;
+  flex: none;
+}
+.cl-phone .pb-board .pb-term:has(.signal-value) > .pb-name {
+  display: none;
+}
+.cl-phone .pb-board .pb-term .signal-value {
+  display: flex;
+  padding: 3px 2px 1px;
+  gap: clamp(6px, 2vw, 11px);
+}
+.cl-phone .pb-board .pb-term .signal-name {
+  display: block;
+}
+.cl-phone .pb-board .signal-value svg {
+  width: clamp(31px, 10vw, 42px);
+  height: auto;
+  border-radius: 0;
+}
+.cl-phone .pb-board .signal-reading {
+  font-size: 14px;
+}
+@media (max-width: 365px) {
+  .signal-head {
+    gap: 3px;
+  }
+  .signal-head svg {
+    width: 17px;
+    height: 17px;
+  }
+  .cl-phone .pb-board .pb-term .signal-value {
+    padding-inline: 0;
+  }
+}
+:lang(en) .signal-head {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+.signal-value button.signal-edit {
+  display: grid;
+  place-items: center;
+  flex: none;
+  cursor: pointer;
+  padding: 1px;
+  margin: -2px;
+  background: none;
+  outline-offset: 2px;
+  border-radius: 10px;
+  border: 1px dashed var(--play-link);
+  box-shadow: none;
+  min-height: 0;
+}
+.signal-value button.signal-edit:is(:hover, :focus-visible) {
+  background: var(--play-panel);
+}

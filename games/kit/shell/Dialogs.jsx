@@ -1,3 +1,4 @@
+import { PartArt } from '../play/parts/PartArt.jsx'
 import { createElement, isValidElement } from 'react'
 import { L, tr } from './i18n.js'
 import { Markup } from './Markup.jsx'
@@ -15,7 +16,7 @@ function Paragraphs({ text }) {
 /** A plain dialog: a mono title, lines of text, buttons; the last button is the primary one. `top`: over every other
  *  overlay (a reference clicked inside one). */
 export function Dialog({ title, lines, actions, intro, top, onClose }) {
-  const overlay = useOverlay(onClose)
+  const overlay = useOverlay(onClose, { modal: true, focus: '.dialog-actions .is-primary' })
   const plain = usePlainProse()
   return (
     <div ref={overlay} className={`dialog-scrim ${top ? 'is-top' : ''}`}>
@@ -24,7 +25,7 @@ export function Dialog({ title, lines, actions, intro, top, onClose }) {
         {lines.map((line, index) => <p key={index} style={{ '--line': index }}>{typeof line === 'string' ? <Markup text={line} /> : line}</p>)}
         <div className="dialog-actions">
           {actions.map(([label, action], index) => (
-            <button key={label} className={index === actions.length - 1 ? 'is-primary' : ''} onClick={action} autoFocus={index === actions.length - 1}>{label}</button>
+            <button key={label} className={index === actions.length - 1 ? 'is-primary' : ''} onClick={action}>{label}</button>
           ))}
         </div>
       </div>
@@ -34,7 +35,7 @@ export function Dialog({ title, lines, actions, intro, top, onClose }) {
 
 /** A task of a level passed (GameShell tasks): what it taught, and the way on to the next task. */
 export function TaskDoneDialog({ game, level, task, index, next, revisit, onStay, onNext }) {
-  const overlay = useOverlay(onStay)
+  const overlay = useOverlay(onStay, { modal: true, focus: '.dialog-actions .is-primary' })
   return (
     <div ref={overlay} className="dialog-scrim">
       <div className="dialog is-solved" role="dialog" aria-modal="true" aria-label={tr('任务完成')}>
@@ -44,7 +45,7 @@ export function TaskDoneDialog({ game, level, task, index, next, revisit, onStay
         {revisit && <p>{tr('本关还有未完成的必做任务，完成后才能通过整关。')}</p>}
         <div className="dialog-actions">
           <button onClick={onStay}>{tr('留在这里')}</button>
-          <button className="is-primary" onClick={onNext} autoFocus><Markup text={!next ? tr('返回关卡地图') : revisit ? (next.step ? tr("返回未完成任务：{value}", {value: L(next.step)}) : tr('返回未完成任务')) : (next.step ? tr("下一个任务：{value}", {value: L(next.step)}) : tr('下一个任务'))} /></button>
+          <button className="is-primary" onClick={onNext}><Markup text={!next ? tr('返回关卡地图') : revisit ? (next.step ? tr("返回未完成任务：{value}", {value: L(next.step)}) : tr('返回未完成任务')) : (next.step ? tr("下一个任务：{value}", {value: L(next.step)}) : tr('下一个任务'))} /></button>
         </div>
       </div>
     </div>
@@ -52,8 +53,8 @@ export function TaskDoneDialog({ game, level, task, index, next, revisit, onStay
 }
 
 /** A level passed: what it taught, what it unlocked, its key idea, and the way back to the map. */
-export function SolvedDialog({ game, level, unlocked, onStay, onExit }) {
-  const overlay = useOverlay(onStay)
+export function SolvedDialog({ game, level, unlocked, onStay, onExit, onNext }) {
+  const overlay = useOverlay(onStay, { modal: true, focus: '.dialog-actions .is-primary' })
   const note = game.note(level)
   // What else passing it gives, as the game says it: a label and rendered lines.
   const passed = game.passed(level)
@@ -80,10 +81,12 @@ export function SolvedDialog({ game, level, unlocked, onStay, onExit }) {
           <div className="unlocked">
             <span className="panel-label">{tr("解锁")}</span>
             <ul className="unlocked-list">
-              {opened.map(({ key, kind, label, chip, family, icon, caption }) => (
+              {opened.map(({ key, kind, label, chip, family, icon, caption, part }) => (
                 <li key={key} className="unlocked-item" data-kind={kind} data-family={family}>
                   {chip && <span className="map-node-id">{chip}</span>}
-                  {icon && <i className="family-chip">{createElement(icon, { size: 14, strokeWidth: 1.7 })}</i>}
+                  {(part || icon) && <i className="family-chip">
+                    {part ? <PartArt part={part} state="pass" size={23} /> : createElement(icon, { size: 14, strokeWidth: 1.7 })}
+                  </i>}
                   <Markup text={label} />{caption && <small className="unlocked-caption">{L(caption)}</small>}
                 </li>
               ))}
@@ -92,7 +95,8 @@ export function SolvedDialog({ game, level, unlocked, onStay, onExit }) {
         )}
         <div className="dialog-actions">
           <button onClick={onStay}>{tr('留在这里')}</button>
-          <button className="is-primary" onClick={onExit} autoFocus>{tr('返回关卡地图')}</button>
+          <button className={!onNext ? 'is-primary' : undefined} onClick={onExit}>{tr('返回关卡地图')}</button>
+          {onNext && <button className="is-primary" onClick={onNext}>{L({ zh: '下一关', en: 'Next level' })} · {game.levelLabel(unlocked.next)}</button>}
         </div>
       </div>
     </div>
@@ -102,7 +106,7 @@ export function SolvedDialog({ game, level, unlocked, onStay, onExit }) {
 /** A run that did not pass: what went wrong (`extra`, more to show under it, is markup or a React element), and from
  *  the second miss on, the level's hint. */
 export function FailDialog({ fail, fails, onClose }) {
-  const overlay = useOverlay(onClose)
+  const overlay = useOverlay(onClose, { modal: true, focus: '.dialog-actions .is-primary' })
   const hint = fail.hint
   return (
     <div ref={overlay} className="dialog-scrim">
@@ -116,7 +120,7 @@ export function FailDialog({ fail, fails, onClose }) {
           : <p className="dialog-quiet">{tr('再失败一次后，这里将给出提示。')}</p>)}
         <div className="dialog-actions">
           {fail.cta && <button onClick={() => { onClose(); fail.cta.fn() }}>{L(fail.cta.label)}</button>}
-          <button className="is-primary" onClick={onClose} autoFocus>{tr('返回修改')}</button>
+          <button className="is-primary" onClick={onClose}>{tr('返回修改')}</button>
         </div>
       </div>
     </div>

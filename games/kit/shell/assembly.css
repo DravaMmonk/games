@@ -1,0 +1,726 @@
+/* One task band and one bottom rail around the board. Keep prose and authored
+   controls live when folding the mission. */
+.assembly-mission {
+  --wash: color-mix(in srgb, var(--accent) 6%, var(--paper));
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  align-items: flex-start;
+  gap: var(--sp-5);
+  color: var(--ink);
+  background: linear-gradient(108deg, var(--wash), var(--paper) 84%);
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+.assembly-mission .mission-copy {
+  flex: 1;
+  min-width: 0;
+  padding: var(--sp-5) clamp(var(--sp-6), 3vw, var(--sp-9));
+}
+.assembly-mission .brief.task-body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  min-width: 0;
+}
+.assembly-mission .brief .brief-head {
+  order: -2;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  margin: 0;
+  min-width: 0;
+}
+.assembly-mission .brief .brief-id {
+  height: auto;
+  padding: var(--sp-2) var(--sp-4);
+  line-height: 1.25;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.assembly-mission .brief .brief-head h1 {
+  font: 750 1.34rem/1.3 var(--sans);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.assembly-mission .brief p {
+  margin-block: 0;
+  max-width: 80ch;
+}
+.assembly-mission .task-body .brief-text {
+  color: var(--ink);
+  font: 450 1rem/1.52 var(--sans);
+  max-width: 82ch;
+}
+.assembly-mission .brief .hint-toggle {
+  min-height: 34px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  margin: 0;
+  font: 600 0.85rem/1.3 var(--sans);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.assembly-mission .hint-toggle svg {
+  color: var(--accent-ink);
+}
+.assembly-mission .hint-block {
+  max-width: 74ch;
+  padding: var(--sp-4);
+  background: var(--paper);
+  border-radius: var(--r-md);
+}
+.assembly-mission .mission-fold {
+  display: grid;
+  place-items: center;
+  flex: none;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: var(--sp-3) var(--sp-4) 0 0;
+  color: var(--ink);
+  background: none;
+  border: none;
+  border-radius: var(--r-md);
+}
+.assembly-mission .mission-fold:hover,
+.assembly-mission .hint-toggle:hover {
+  background: var(--hover);
+}
+.mission-fold[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.assembly-mission.is-folded .mission-copy {
+  padding-block: var(--sp-3);
+}
+.assembly-mission.is-folded .mission-fold {
+  margin-top: 0;
+}
+.assembly-mission.is-folded .task-body > :not(.brief-head, .task-navigation),
+.assembly-mission.is-folded .task-navigation:not(:has(.task-trigger)),
+.assembly-mission.is-folded .mission-illustration,
+.assembly-mission.is-folded .hint-toggle {
+  display: none;
+}
+.assembly-mission.is-folded .brief:not(:has(.brief-head, .task-trigger))::before {
+  content: '…';
+}
+
+.assembly-mission .mission-illustration {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0 auto;
+  width: min(52%, 720px);
+  height: min(100%, 154px);
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(to right, transparent, var(--ink) 41%);
+}
+.assembly-mission .mission-landscape {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: none;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  mask-image: linear-gradient(to right, transparent, var(--ink) 45%);
+}
+.assembly-mission[data-scene] {
+  --sky: #b7e9ef;
+  background: linear-gradient(103deg, color-mix(in srgb, var(--paper) 62%, var(--sky)), var(--sky));
+  border-bottom: 2px solid var(--ink);
+}
+.assembly-mission[data-scene='detach'] {
+  --sky: #e6ddf8;
+}
+.assembly-mission[data-scene='pipeline'] {
+  --sky: #bce6ff;
+}
+.assembly-mission[data-scene='grid'] {
+  --sky: #b8edda;
+}
+.assembly-mission[data-scene] .mission-fold {
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  border-radius: var(--r-full);
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+  width: 36px;
+  height: 36px;
+  margin: var(--sp-4);
+}
+.assembly-mission[data-scene]:not(.is-folded) .mission-copy {
+  max-width: min(66%, 100% - 290px);
+}
+.assembly-mission[data-scene]:not(.is-folded) .brief-text {
+  max-width: 74ch;
+}
+.assembly-mission[data-scene] .mission-copy {
+  padding-inline: clamp(var(--sp-6), 2.6vw, var(--sp-9));
+}
+.assembly-mission[data-scene] .brief .brief-id {
+  min-width: 3.3em;
+  text-align: center;
+  border: none;
+  font: 800 0.88rem/1.4 var(--play-number);
+  color: var(--paper);
+  background: var(--ink);
+}
+.assembly-mission[data-scene] .brief .brief-head h1 {
+  font-size: 1.48rem;
+}
+.assembly-mission[data-scene] .brief .brief-text {
+  font-weight: 500;
+  line-height: 1.48;
+}
+.assembly-mission[data-scene] .brief .hint-toggle {
+  border-radius: var(--r-full);
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 1.5px var(--ink),
+    0 2px 0 var(--ink);
+  padding-inline: var(--sp-5);
+}
+.assembly-mission[data-scene] .brief .hint-toggle svg {
+  fill: var(--toy-highlight);
+  color: var(--ink);
+}
+.assembly-mission[data-scene] .brief .hint-toggle:is(:hover, :focus-visible) {
+  background: var(--toy-highlight);
+}
+.assembly-mission[data-scene] .brief .hint-toggle:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.assembly-mission[data-scene] .brief .hint-block {
+  background: transparent;
+  padding: 0;
+}
+.assembly-mission[data-scene] .hint-block .hint {
+  color: var(--ink);
+  background: var(--paper);
+  border-inline-start: 3px solid var(--toy-highlight);
+}
+.assembly-mission[data-scene] .mission-fold:is(:hover, :focus-visible) {
+  background: var(--paper);
+}
+.assembly-mission.is-folded {
+  align-items: center;
+}
+.assembly-mission.is-folded .mission-fold {
+  margin-block: var(--sp-1);
+}
+.assembly-mission.is-folded .mission-fold::after {
+  position: absolute;
+  content: '';
+  inset: 0;
+}
+.assembly-mission.is-folded .mission-copy {
+  padding-block: var(--sp-3);
+}
+.assembly-mission.is-folded .mission-copy .brief.task-body {
+  min-height: 0;
+}
+.level.play-desktop {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.level.play-desktop > .assembly-mission {
+  grid-column: 1;
+  grid-row: 1;
+  max-height: min(32cqh, 18rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.level.play-desktop > .stage-pane {
+  grid-column: 1;
+  grid-row: 2;
+}
+.level.play-desktop .play-console > .wb-strip {
+  --world-auto-max: 32cqh;
+  max-height: min(var(--world-h, var(--world-auto-max)), 52cqh);
+}
+.level.play-desktop .play-console > .wb-rail {
+  padding-block: var(--sp-3);
+}
+.level.play-desktop .wb-strip-head {
+  padding-block: var(--sp-3);
+}
+.level.play-desktop .wb-strip-body {
+  padding: var(--sp-2) var(--sp-6) var(--sp-4);
+}
+.level.play-desktop .wb-results {
+  box-shadow: none;
+  background: transparent;
+}
+.level.play-desktop .wb-results .wb-pane-body {
+  padding: 0;
+}
+.level.play-desktop .wb-actions:empty {
+  display: none;
+}
+.play-phone > .assembly-mission {
+  gap: 0;
+}
+.play-phone .assembly-mission .mission-copy {
+  padding: var(--sp-3) 0 var(--sp-5) var(--sp-5);
+}
+
+.play-phone .assembly-mission .brief-head {
+  gap: var(--sp-3);
+}
+.play-phone .assembly-mission .brief .brief-head h1 {
+  font-size: 1.14rem;
+}
+.play-phone .assembly-mission .brief .brief-id {
+  font-size: 0.78rem;
+  padding: var(--sp-2) var(--sp-3);
+}
+.play-phone .assembly-mission .brief .brief-text {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.play-phone .assembly-mission .mission-fold {
+  margin: var(--sp-1) var(--sp-1) 0 0;
+}
+.play-phone .assembly-mission.is-folded .mission-copy {
+  padding-block: var(--sp-4);
+}
+.play-phone .assembly-mission .brief .hint-toggle {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+.play-phone .assembly-mission .brief .hint-toggle::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.play-phone .assembly-mission .brief .hint-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+.play-phone .assembly-mission .hint-toggle > span,
+.play-phone .assembly-rail .run-dock :is(.run-go, .run-sec, .run-ctl):has(> svg) > span {
+  display: none;
+}
+.play-phone .monitor-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 40px;
+}
+.monitor-label,
+.play-phone .monitor-head > svg {
+  flex: none;
+  color: var(--accent-ink);
+}
+.monitor-label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+.monitor-label svg {
+  color: var(--accent-ink);
+}
+.play-phone .monitor-head .pb-tests {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.assembly-rail {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: none;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+}
+.assembly-rail > .pb-tray-wrap {
+  flex: 1;
+  min-width: 0;
+}
+.assembly-rail .pb-tray {
+  border-top: 0;
+}
+.assembly-rail .pb-tray-parts {
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-3) var(--sp-4) var(--sp-4);
+}
+.assembly-rail .pb-tray-parts .pb-part {
+  padding-inline: var(--sp-4);
+  gap: var(--sp-3);
+  min-height: 46px;
+}
+.assembly-rail .run-foot {
+  min-width: 0;
+  border: 0;
+  padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-2);
+}
+.assembly-rail:not(:has(.pb-tray)) .run-foot {
+  flex: 1;
+  padding-inline: var(--sp-4);
+}
+.assembly-rail .run-dock {
+  gap: var(--sp-3);
+}
+.assembly-rail .run-foot .run-go {
+  min-width: 0;
+  min-height: 46px;
+  max-width: 100%;
+  flex: 1 1 auto;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  padding-inline: var(--sp-5);
+  gap: var(--sp-3);
+}
+.assembly-rail .run-meta:empty {
+  display: none;
+}
+.assembly-rail:has(.run-ctl, .run-sec, .run-meta:not(:empty), .run-dock > :not(.run-go, .run-meta)) {
+  flex-wrap: wrap;
+}
+.assembly-rail:has(.run-ctl, .run-sec, .run-meta:not(:empty), .run-dock > :not(.run-go, .run-meta)) .run-foot {
+  flex: 1 1 100%;
+  padding: var(--sp-2) var(--sp-4) var(--sp-3);
+}
+.assembly-rail:has(.run-ctl, .run-sec, .run-meta:not(:empty), .run-dock > :not(.run-go, .run-meta)) .pb-tray-wrap {
+  flex-basis: 100%;
+}
+.play-phone > :is(.pb-banner, .pb-toast.ph-toast) {
+  position: relative;
+  inset: auto auto calc(var(--console-inset, 0px) + 8px);
+  z-index: 6;
+  transform: none;
+  margin: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  padding: 0 var(--sp-4) 0 var(--sp-5);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: auto;
+  max-width: none;
+  max-height: 20dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 14px;
+  min-height: 40px;
+  font-size: 0.86rem;
+  box-shadow: none;
+  animation: none;
+  background: var(--ink);
+  color: var(--paper);
+}
+.play-phone > :is(.pb-banner, .pb-toast) button {
+  color: inherit;
+}
+@media (max-height: 620px) and (min-width: 761px) {
+  .level.play-desktop > .assembly-mission {
+    max-height: 22cqh;
+  }
+  .level.play-desktop .play-console > .wb-strip {
+    --world-auto-max: 26cqh;
+  }
+  .assembly-mission .mission-copy {
+    padding-block: var(--sp-3);
+  }
+}
+
+/* The task strip already identifies the active level. */
+.game:has(.assembly-mission .brief-head) .game-level-title:has(small) > :is(b, span) {
+  display: none;
+}
+.game:has(.assembly-mission .brief-head) .game-level-title small {
+  display: block;
+  font: 600 0.87rem/1.4 var(--sans);
+  color: var(--ink);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.assembly-mission .brief .brief-head .brief-id {
+  align-self: center;
+}
+.play-phone .assembly-mission .brief .brief-text {
+  margin-right: 0;
+}
+.play-phone .assembly-mission .brief .brief-head .hint-toggle {
+  margin-left: auto;
+}
+.play-phone .assembly-mission .mission-fold {
+  margin-left: var(--sp-2);
+}
+
+/* The artwork sits beside short instructions. Long tasks can still use
+   the full line; hints and editable formulas never sit on the drawing. */
+.play-phone .assembly-mission[data-scene] .mission-copy {
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  max-width: none;
+}
+.play-phone .assembly-mission[data-scene] .mission-fold {
+  margin: var(--sp-4) var(--sp-4) 0 var(--sp-4);
+}
+.play-phone .assembly-mission[data-scene] .mission-fold::before {
+  content: '';
+  position: absolute;
+  width: 44px;
+  height: 44px;
+}
+.play-phone .assembly-mission[data-scene] .mission-illustration {
+  height: clamp(55px, 16vw, 86px);
+  width: clamp(108px, 33vw, 184px);
+  mask-image: linear-gradient(to right, transparent, var(--ink) 26%);
+}
+.play-phone .assembly-mission[data-scene] .mission-landscape {
+  width: auto;
+  max-width: none;
+  position: absolute;
+  right: -2%;
+  bottom: 0;
+  mask-image: none;
+}
+.play-phone .assembly-mission[data-scene] .brief .brief-id {
+  font-size: 0.83rem;
+}
+.play-phone .assembly-mission[data-scene] .brief .brief-head {
+  column-gap: var(--sp-4);
+}
+.play-phone .assembly-mission[data-scene] .brief .brief-head h1 {
+  font-size: 1.25rem;
+}
+.play-phone .assembly-mission[data-scene] .brief .hint-toggle {
+  padding-inline: 0;
+}
+.play-phone .assembly-mission.is-folded .mission-copy {
+  padding-block: var(--sp-3);
+}
+.play-phone .assembly-mission.is-folded .mission-fold {
+  margin-block: var(--sp-2);
+}
+/* The monitor does not have to occupy space while assembling. */
+.level.play-desktop .play-console > .wb-strip.is-stowed {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+}
+.wb-strip.is-stowed > .wb-strip-body[hidden] {
+  display: none;
+}
+.wb-strip .monitor-fold {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 32px;
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  cursor: pointer;
+}
+.wb-strip .monitor-fold:hover,
+.play-phone .monitor-head .monitor-fold:enabled:hover {
+  background: var(--hover);
+}
+.wb-strip.is-stowed .monitor-fold svg {
+  transform: rotate(180deg);
+}
+.level.play-desktop .wb-strip-head {
+  min-height: 42px;
+  padding-block: var(--sp-2);
+  gap: var(--sp-5);
+}
+.level.play-desktop .wb-strip.is-stowed .wb-strip-head {
+  border-bottom: 0;
+}
+.level.play-desktop .wb-strip .wb-tests {
+  scroll-padding-inline: var(--sp-5);
+}
+.level.play-desktop .wb-strip .wb-status {
+  font-size: 0.86rem;
+}
+.level.play-desktop .wb-strip .wb-dots i {
+  width: 7px;
+  height: 7px;
+}
+.level.play-desktop .wb-strip .wb-resize:after {
+  width: 62px;
+}
+.level.play-desktop .wb-strip .wb-pane-head {
+  min-height: 34px;
+}
+.play-phone .pl-results .monitor-head {
+  gap: var(--sp-4);
+}
+.play-phone .monitor-head .pb-tests {
+  margin: 0;
+  mask-image: linear-gradient(to right, var(--ink) 95%, transparent);
+  scroll-snap-type: x proximity;
+}
+.play-phone .monitor-head .pb-tests button {
+  scroll-snap-align: center;
+  justify-content: center;
+  min-height: 38px;
+  min-width: var(--play-tap);
+  padding-inline: var(--sp-4);
+  font-variant-numeric: tabular-nums;
+}
+.play-phone .assembly-rail :is(.run-foot, .pb-tray),
+.play-desktop .wb-rail :is(.wb-toolbar, .run-foot) {
+  background: transparent;
+}
+.play-phone .assembly-rail .run-foot {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: var(--sp-4) var(--sp-5);
+}
+.play-phone .assembly-rail .run-foot .run-dock .run-go {
+  min-width: 54px;
+  flex: 0 0 54px;
+  padding-inline: 0;
+}
+.play-phone .assembly-rail .run-go svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.play-phone .assembly-rail .run-dock :is(.run-sec, .run-ctl):has(> svg) {
+  justify-content: center;
+  min-width: var(--play-tap);
+  padding-inline: 0;
+}
+.play-phone .assembly-rail .run-dock :is(.run-sec, .run-ctl) > svg {
+  width: 19px;
+  height: 19px;
+}
+.play-phone .assembly-rail .run-dock {
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .monitor-fold svg,
+  .mission-fold svg {
+    transition: transform 0.18s ease;
+  }
+}
+
+/* A single scrolling workspace between two anchored edges. Only long prose
+   and detailed results scroll inside their own panels. */
+.play-phone > .pl-scroll > .play-mission {
+  flex: none;
+  max-height: 33dvh;
+  align-items: stretch;
+}
+.play-phone > .pl-scroll > .play-mission .mission-copy {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.play-phone > .pl-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding: var(--sp-5);
+  overflow-anchor: none;
+}
+.play-phone > .pl-scroll > * {
+  flex-shrink: 0;
+}
+.play-phone .play-console > .pl-results {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: 36dvh;
+  background: var(--play-panel);
+  border-top: var(--play-step) solid var(--play-outline);
+}
+.play-phone .pl-results .monitor-head {
+  flex: none;
+  min-width: 0;
+  min-height: 46px;
+  padding: var(--sp-1) var(--sp-4) var(--sp-1) var(--sp-5);
+  background: var(--play-paper);
+}
+.play-phone .monitor-head:has(+ .monitor-body:not([hidden])) {
+  border-bottom: 1px solid var(--hairline);
+}
+.play-phone .pl-results[data-running] .monitor-head {
+  background: var(--play-mint);
+}
+.monitor-fold:disabled {
+  opacity: 0.44;
+  cursor: default;
+}
+.play-phone .monitor-body:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  grid-auto-rows: max-content;
+  gap: var(--sp-4);
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+}
+.play-phone .monitor-body > * {
+  min-width: 0;
+  margin: 0;
+}
+@media (max-height: 630px) {
+  .play-phone > .pl-scroll > .play-mission:not(.is-folded) {
+    min-height: 0;
+    max-height: 25dvh;
+  }
+  .play-phone .play-console > .pl-results {
+    max-height: 32dvh;
+  }
+}
+@media (max-height: 450px) {
+  .play-phone > .pl-scroll > .play-mission:not(.is-folded) {
+    max-height: 20dvh;
+  }
+  .play-phone .play-console > .pl-results {
+    max-height: 29dvh;
+  }
+}
+
+/* Playback uses the same rail as the fixed tray, keeping the board visible. */
+.play-phone .play-console > .pl-results[data-running] + .assembly-rail:has(.pb-tray) {
+  flex-wrap: nowrap;
+}
+.play-phone .play-console > .pl-results[data-running] + .assembly-rail:has(.pb-tray) .run-foot {
+  flex: 0 1 auto;
+  max-width: 67%;
+  padding-inline: var(--sp-2) var(--sp-4);
+}
+.play-phone .play-console > .pl-results[data-running] + .assembly-rail .pb-tray-wrap {
+  flex: 1 1 0;
+}

@@ -1,0 +1,287 @@
+/* One mould for the parts on the shelf and on the board. The artwork
+   supplies the hue, so replacing a symbol also updates its casing. */
+[data-assembly-part] {
+  --mould: #ffcf64;
+  --lip: #dc9247;
+  --depth: 3px;
+}
+[data-assembly-part]:is(.and, :has(> .part-art[data-tone='mint'], > :not(.pb-grid,.frame-regions) .part-art[data-tone='mint'])) {
+  --mould: #83d9c5;
+  --lip: #3caa99;
+}
+[data-assembly-part]:is(.delay, :has(> .part-art[data-tone='sky'], > :not(.pb-grid,.frame-regions) .part-art[data-tone='sky'])) {
+  --mould: #a0c8fa;
+  --lip: #7099ce;
+}
+[data-assembly-part]:has(> .part-art[data-tone='berry'], > :not(.pb-grid,.frame-regions) .part-art[data-tone='berry']) {
+  --mould: #ffa699;
+  --lip: #d77569;
+}
+[data-assembly-part]:has(> .part-art[data-tone='sand'], > :not(.pb-grid,.frame-regions) .part-art[data-tone='sand']) {
+  --mould: #ffb37c;
+  --lip: #de8958;
+}
+[data-assembly-part]:is(.chip,.is-packed, :has(> .part-art[data-tone='lilac'], > :not(.pb-grid,.frame-regions) .part-art[data-tone='lilac'])) {
+  --mould: #dfc1f6;
+  --lip: #ae8fd1;
+}
+[data-theme='night'] [data-assembly-part] {
+  --casing: color-mix(in srgb, var(--mould) 15%, var(--play-panel));
+  --edge-shade: color-mix(in srgb, var(--lip) 34%, var(--play-dock));
+  --seam: color-mix(in srgb, var(--mould) 47%, var(--play-panel));
+  --glint: #ffffff14;
+  --foot: var(--play-hair);
+}
+[data-theme='night'] .assembly-face .assembly-index {
+  background: var(--play-dock);
+  color: var(--play-ink);
+}
+[data-theme='night'] .assembly-face .assembly-value {
+  background: var(--play-key);
+  color: var(--play-on-key);
+}
+[data-theme='night'] .game .assembly-new {
+  background: var(--play-gold);
+  color: var(--play-on-gold);
+}
+[data-theme='paper'] [data-assembly-part] {
+  --casing: color-mix(in srgb, var(--mould) 18%, white);
+  --edge-shade: color-mix(in srgb, var(--lip) 24%, white);
+  --seam: var(--play-outline);
+  --depth: 1px;
+}
+.game :is(.pb-board, .kit-board, .play-dock, .wb-toolbar) [data-assembly-part]:is(.pb-tile, .node:not(.is-frame), button) {
+  color: var(--play-ink);
+  background: var(--casing, var(--mould));
+  border-radius: var(--play-curve);
+  border: var(--play-step) solid var(--seam, var(--play-outline));
+}
+.game [data-assembly-part]:is(.pb-tile, .node:not(.is-frame), button):not(.lift, .moving, .is-moving, .armed, .alarm, .is-step-fail, .is-selected, .selected, :active) {
+  box-shadow: 0 var(--depth) 0 var(--foot, var(--play-outline)),
+    inset 0 -4px 0 var(--edge-shade, var(--lip)), inset 0 3px 0 var(--glint, #ffffff50);
+}
+.game .kit-board .node[data-assembly-part='gate'] > .node-head {
+  background: none;
+  border-bottom: 0;
+  box-shadow: none;
+}
+.game .kit-board .node[data-assembly-part] .family-chip {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.game .kit-board .node[data-assembly-part] .node-ports {
+  padding-bottom: 5px;
+}
+.game :is(.kit-board,.pb-board) :is(.node,.pb-term)[data-io]:not(.is-target-pass,.is-target-fail,.lift) {
+  background: var(--play-panel);
+  border: var(--play-step) solid var(--play-outline);
+  border-radius: var(--play-curve);
+  box-shadow: var(--play-shadow), inset 0 -4px 0 var(--play-hair);
+}
+.game :is(.pb-board:not([data-moving]), .board-layer) button.board-slot:not(.over,.hover,.destination,:active,:focus-visible,[aria-expanded='true']) {
+  background: color-mix(in srgb, var(--play-mint) 24%, transparent);
+  color: color-mix(in srgb, var(--play-link) 54%, var(--play-hair));
+  border: 2px dashed color-mix(in srgb, var(--play-link) 38%, var(--play-hair));
+  border-radius: var(--play-curve);
+}
+.game .pb-board .pb-cell .pb-tile[data-compact]:has(.assembly-face) {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 3px;
+  padding: 10px 6px 13px;
+}
+.game .pb-board .pb-tile[data-compact] > .pb-thumb {
+  min-width: 0;
+  max-width: 100%;
+  font: 800 13px/1.2 var(--play-number);
+}
+.game .pb-board .pb-tile[data-compact] > .pb-thumb:empty { display: none; }
+.game .assembly-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  max-width: none;
+}
+.game .assembly-icon > svg {
+  width: 32px;
+  height: 28px;
+  max-width: none;
+}
+.game .assembly-label {
+  font: 800 15px/1.2 var(--play-font);
+  color: inherit;
+  display: block;
+  white-space: nowrap;
+}
+.game .assembly-new {
+  position: absolute;
+  top: -4px;
+  right: -3px;
+  background: #ffae2d;
+  color: #422b09;
+  padding: 1px 3px;
+  font: 800 10px/1.2 var(--play-font);
+  border: 1px solid var(--play-outline);
+  border-radius: 8px;
+}
+.game :is(.play-dock, .wb-toolbar) .assembly-tray-scroll button[data-assembly-part='tray'] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 0 12px 3px;
+  min-height: 46px;
+  width: auto;
+  max-width: none;
+  height: auto;
+  gap: 6px;
+  touch-action: pan-x;
+}
+.game :is(.play-phone, .dock) .assembly-tray-scroll button[data-assembly-part='tray'] {
+  flex-direction: column;
+  min-width: clamp(56px, 16vw, 75px);
+  min-height: 54px;
+  padding: 2px 7px 5px;
+  gap: 0;
+}
+.game :is(.play-phone, .dock) [data-assembly-part='tray'] .assembly-icon > svg {
+  width: 31px;
+  height: 26px;
+}
+.game :is(.play-phone, .dock) [data-assembly-part='tray'] .assembly-label {
+  font-size: 14px;
+  line-height: 1.15;
+  overflow: hidden;
+  max-width: min(10em, 42vw);
+  text-overflow: ellipsis;
+}
+.game .play-console .play-dock .pb-tray .assembly-tray-scroll {
+  padding: 6px 4px 9px;
+  gap: 8px;
+}
+.game :is(.play-dock, .wb-toolbar) [data-tray-slot].catalog-slot {
+  background: var(--play-panel);
+  color: var(--play-ink);
+  border: 1.5px dashed var(--play-outline);
+  border-radius: var(--play-curve);
+  box-shadow: none;
+  margin-inline: 3px;
+}
+.game .play-console .play-dock [data-tray-slot].catalog-slot {
+  min-height: 54px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .game .assembly-tray-scroll [data-assembly-part] { transition: transform .14s ease, box-shadow .14s ease; }
+  .game .assembly-tray-scroll [data-assembly-part]:active { transform: translateY(2px); box-shadow: inset 0 2px 0 var(--play-hair); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .game .assembly-tray-scroll [data-assembly-part]:hover:not(:active) { transform: translateY(-1px); }
+}
+
+
+/* The casing follows the frame's own glyph. Child components keep their
+   own colours. The desktop backplate stays underneath all internal wires. */
+.game [data-assembly-part='frame'] {
+  --frame-fill: var(--casing, var(--mould));
+  --frame-rule: color-mix(in srgb, var(--seam, var(--play-outline)) 55%, transparent);
+  --frame-well: color-mix(in srgb, var(--frame-fill) 11%, var(--play-panel));
+  --frame-depth: 0 var(--depth) 0 var(--foot, var(--play-outline)),
+    inset 0 -4px 0 var(--edge-shade, var(--lip)), inset 0 3px 0 var(--glint, #ffffff50);
+  border-radius: var(--play-curve);
+}
+.game .pb-board .pb-frame[data-assembly-part],
+.game .kit-board .node[data-assembly-part='frame'] > .frame-back {
+  box-sizing: border-box;
+  border: var(--play-step) solid var(--seam, var(--play-outline));
+  border-radius: var(--play-curve);
+  color: var(--play-ink);
+  background: var(--frame-fill);
+  box-shadow: var(--frame-depth);
+}
+.game .kit-board .node[data-assembly-part='frame']::before { content: none; }
+.game .kit-board .node[data-assembly-part='frame'] > .node-head {
+  background: none;
+  border-bottom: none;
+  color: var(--play-ink);
+}
+.game .kit-board .node[data-assembly-part='frame'] > .frame-regions > .frame-region {
+  position: relative;
+  outline: 1.5px solid var(--frame-rule);
+  outline-offset: -1.5px;
+  border-radius: calc(var(--play-curve) * .7);
+}
+.game .kit-board .node[data-assembly-part='frame'] > .frame-regions > .frame-region::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--frame-well);
+}
+.game .kit-board .node[data-assembly-part='frame'] > .frame-regions > .frame-region:is(.is-target, .is-drop)::before,
+.game .pb-board .pb-frame[data-assembly-part] > .pb-grid.over::before {
+  outline: 2px solid var(--play-link);
+  background: color-mix(in srgb, var(--play-mint) 32%, var(--frame-well));
+}
+.game .pb-board .pb-frame[data-assembly-part]:is(.is-moving,.armed,.lift,.is-step),
+.game .kit-board .node[data-assembly-part='frame']:is(.is-selected,.lift,.is-step) > .frame-back {
+  outline: 3px solid var(--play-link);
+  outline-offset: 2px;
+}
+.game .pb-board .pb-frame[data-assembly-part].is-step-fail,
+.game .kit-board .node[data-assembly-part='frame'].is-step-fail > .frame-back {
+  outline-color: var(--fail);
+}
+.game .pb-frame[data-assembly-part] :is(.pb-region-head,.pb-frame-head,.pb-closes) {
+  border: none;
+  color: var(--play-ink);
+  font: 800 13px/1.35 var(--play-number);
+}
+.game .pb-frame[data-assembly-part] .pb-frame-head > .pb-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.game .pb-frame[data-assembly-part] .pb-region-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 10px 24px 15px;
+  gap: 4px 9px;
+}
+.game .pb-frame[data-assembly-part] .pb-frame-head { position: static; }
+.game .pb-frame[data-assembly-part] .pb-region-readout {
+  min-width: 0;
+  max-width: 100%;
+}
+.game .pb-frame[data-assembly-part] .pb-region-value {
+  color: var(--play-ink);
+  font-size: 13px;
+}
+.game .pb-frame[data-assembly-part] .pb-closes { padding: 16px 12px 14px; }
+.game .pb-frame[data-assembly-part] .pb-region-joint .pb-region-head {
+  border-top: 1px solid var(--frame-rule);
+}
+.game .pb-frame[data-assembly-part] { isolation: isolate; }
+.game .pb-frame[data-assembly-part] > :is(.pb-ins,.pb-out) { z-index: 2; }
+.game .pb-frame[data-assembly-part] > .pb-grid[data-phone-field] {
+  margin-inline: min(5%, 16px);
+}
+.game .pb-frame[data-assembly-part] > .pb-grid[data-phone-field]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: calc(-1 * var(--pb-row-gap)) max(-9px, -3%);
+  border: 1.5px solid var(--frame-rule);
+  border-radius: calc(var(--play-curve) * .7);
+  background: var(--frame-well);
+}

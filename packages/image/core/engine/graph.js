@@ -108,8 +108,8 @@ export function runnerOf(types, partsFor = (_task, parts) => parts) {
   }
 
   // Only a board with packed parts needs a trace to display their internal values.
-  const runLevel = (level, graph, { traced = false, traceCount, workshopParts } = {}) => runOutputTests(IMAGE_TESTS, level, graph, {
-    traceCount, workshopParts,
+  const runLevel = (level, graph, { traced = false, traceCount, workshopParts, previewTest } = {}) => runOutputTests(IMAGE_TESTS, level, graph, {
+    traceCount, workshopParts, previewTest,
     traced: traced && graph.nodes.some(({ type }) => types[type]?.circuitOf || !types[type]),
   })
 

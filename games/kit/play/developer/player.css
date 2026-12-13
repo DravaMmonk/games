@@ -1,0 +1,134 @@
+.game .kit-actions[data-developing] .kit-btn.dev-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--play-on-gold);
+  background: var(--play-gold);
+  border: 1.5px solid var(--play-ink);
+  border-radius: var(--play-curve);
+  gap: 6px;
+  min-width: 39px;
+  padding: 0 11px;
+  height: 39px;
+  width: auto;
+  box-shadow: 0 var(--play-step) var(--play-ink);
+}
+.game .kit-actions[data-developing] .dev-test {
+  color: var(--play-link);
+}
+.game .kit-actions[data-developing] :is(.skin-picker, .audio-button) {
+  display: none;
+}
+.game:has([data-developing]) [data-edit] {
+  cursor: text;
+  text-decoration: underline dashed color-mix(in srgb, var(--play-key) 68%, transparent);
+  text-underline-offset: 4px;
+}
+.game:has([data-developing]) [data-edit]:hover {
+  background: var(--play-mint);
+}
+.dev-notice,
+.dev-recovery {
+  position: fixed;
+  z-index: 13000;
+  bottom: calc(114px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90vw, 460px);
+  border-radius: 16px;
+  padding: 15px;
+  background: var(--play-ink);
+  color: var(--play-paper);
+  font: 600 15px/1.5 var(--play-font);
+  border: none;
+}
+.dev-recovery {
+  display: grid;
+  gap: 14px;
+  bottom: 42%;
+}
+.dev-recovery button {
+  padding: 12px;
+  background: var(--play-paper);
+  color: var(--play-ink);
+  border-radius: 12px;
+}
+@media (max-width: 850px) {
+  .game .kit-actions[data-developing] .dev-tool span {
+    display: none;
+  }
+  .game .kit-actions[data-developing] .kit-btn.dev-tool {
+    padding: 0;
+  }
+  .game .kit-actions[data-developing] {
+    gap: 2px;
+  }
+  .game-bar:has([data-developing]) .course-switch {
+    min-width: 0;
+    flex-shrink: 1;
+    overflow: hidden;
+  }
+  .game-bar:has([data-developing]) .course-switch strong {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-width: 348px) {
+  .game.is-playing .game-bar:has([data-developing]) .course-switch strong {
+    display: none;
+  }
+  .game.is-playing .game-bar:has([data-developing]) .course-switch {
+    min-width: 28px;
+  }
+  .game.is-playing .game-bar:has([data-developing]) .kit-btn {
+    min-width: 36px;
+    width: 36px;
+  }
+}
+
+.game .kit-actions .dev-modes {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex: none;
+  border-radius: 13px;
+  background: var(--work-tint);
+  padding: 2px;
+  border: 1px solid var(--play-hair);
+}
+.game .kit-actions[data-developing] .dev-modes .kit-btn {
+  box-shadow: none;
+  border: 0;
+  border-radius: 10px;
+  height: 36px;
+  min-width: 36px;
+}
+.game .kit-actions[data-developing] .dev-modes .dev-test {
+  background: transparent;
+  color: var(--play-link);
+}
+@media (max-width: 760px) {
+  .game .kit-actions[data-developing] .dev-modes .kit-btn {
+    height: 34px;
+    min-width: 34px;
+  }
+}
+
+.game .kit-actions[data-developing] .dev-modes[data-preview] .dev-tool {
+  color: var(--play-link);
+  background: transparent;
+}
+.game .kit-actions[data-developing] .dev-modes[data-preview] .dev-test {
+  color: var(--play-on-gold);
+  background: var(--play-gold);
+}
+[data-theme='night'] :is(.dev-notice, .dev-recovery) {
+  background: var(--play-well);
+  color: var(--play-ink);
+  box-shadow: 0 0 0 1px var(--play-outline), 0 6px 20px #0008;
+}
+[data-theme='night'] .game .kit-actions .kit-btn.dev-tool {
+  border-color: var(--play-outline);
+  box-shadow: var(--play-shadow);
+}

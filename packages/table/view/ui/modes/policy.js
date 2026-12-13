@@ -1,5 +1,6 @@
 // The arrows grow by themselves: on a map whose values have settled, walk the robot to the treasure by always stepping
 // to the best neighbour; then every cell shows its arrow.
+import { rejectMove } from './feedback.js'
 import { useMemo, useState } from 'react'
 import { signal } from '../../../core/model/format.js'
 import { E } from '../../../core/model/scene.js'
@@ -8,12 +9,11 @@ import { settle, policy, tileAt } from '../../../core/model/value.js'
 import { robotOf } from '../../../core/model/robots.js'
 import { T, tr } from '../../../core/lang.js'
 import { boardDrawing } from '../scene.js'
-import { reduced } from 'kernel/view'
-import { buzz, useLater, useVerdict } from 'kernel/view'
+import { buzz, useVerdict, L as text } from 'kernel/view'
 
 const LABEL = { gold: T("宝藏"), trap: T("陷阱") }
 
-export default function usePolicy({ level, solve, fail }) {
+export default function usePolicy({ level, solve, fail, toast }) {
   const L = level.source
   const t = L.map
   const table = useMemo(() => settle(t), [t])
@@ -23,7 +23,6 @@ export default function usePolicy({ level, solve, fail }) {
   const [msg, setMsg] = useState(null) // { cls, body() }
   const done = k === L.starts.length
   const verdict = useVerdict({ hints: L.hints, solve, fail })
-  const later = useLater()
   const val = (id) => table.get(id)
   const near = (id) => {
     const [r, c] = id.split(',').map(Number)
@@ -37,7 +36,7 @@ export default function usePolicy({ level, solve, fail }) {
     if (val(id) < best(here)) {
       const v = val(id), top = best(here)
       setMsg({ cls: 'bad', body: () => tr("{value}的价值是 <b>{value2}</b>，可旁边还有 <b>{value3}</b> 的格子。走那一格离宝藏更近。", {value: rcName(id), value2: signal(v), value3: signal(top)}) })
-      buzz(20)
+      rejectMove()
       return
     }
     buzz(8)
@@ -58,7 +57,6 @@ export default function usePolicy({ level, solve, fail }) {
     }
     setPath(reached)
     setMsg({ cls: 'good', body: () => tr("三个起点都走到了宝藏。") })
-    later(() => verdict.pass({ walks: completed }), reduced() ? 0 : 1600)
   }
 
   const on = new Set(path), opts = done ? [] : near(here), cells = []
@@ -81,8 +79,13 @@ export default function usePolicy({ level, solve, fail }) {
       feedback: msg,
     }],
     dock: {
+      goal: {
+        ready: done,
+        onPass: () => verdict.pass({ walks }),
+        onMiss: () => toast(text({ zh: '从每个起点走到宝藏。', en: 'Reach the treasure from every start.' })),
+      },
       meta: done ? tr("全部走到了") : tr("已经走了 <b>{value}</b> 步", {value: path.length - 1}),
-      secondary: done ? null : { label: tr("这个起点重走"), onClick: () => { setPath([L.starts[k].join()]); setMsg(null) } },
+      secondary: done ? null : { label: tr("这个起点重走"), icon: 'reset', onClick: () => { setPath([L.starts[k].join()]); setMsg(null) } },
     },
   }
 }

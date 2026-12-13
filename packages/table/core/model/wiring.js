@@ -1,5 +1,5 @@
 import { T as catalogText } from 'kernel/words'
-import { portsOf, paramsOf, printLines, readLines } from 'circuit'
+import { portsOf, paramsOf, printLines, readLines, sourceOf } from 'circuit'
 import { isCard } from './parts.js'
 import { blank, fitted, picksOf, roleOf } from './board.js'
 export function wiring(model, u) {
@@ -8,6 +8,20 @@ export function wiring(model, u) {
     // What the level gives is a source (on top on a phone) or a sink; the rest are parts.
     role: roleOf,
     signalOf: (board, src) => model.srcType(board, io, src),
+    // Use the same type as connection validation, including each sensor,
+    // user-defined parts and outputs whose type follows an incoming wire.
+    portType(node, input, output, board = { nodes: [node], wires: [] }) {
+      if (input == null) return model.srcType(board, io, sourceOf(node.id, output))
+      const expected = model.sinkType(board, io, node.id, input)
+      // A generic or segment-capable socket takes on the connected
+      // signal's shape. Disconnecting restores the accepted type.
+      if (expected === 'kernel/any' || expected === 'workshop-any' ||
+          expected === 'table/number-input' || expected === 'table/boolean-input') {
+        const wire = board.wires.find(w => w.to === node.id && w.port === input)
+        if (wire) return model.srcType(board, io, wire.from)
+      }
+      return expected === 'workshop-any' ? 'kernel/any' : expected
+    },
     // What the level gives stays on the board: only a card's outputs change.
     inputs: node => {
       const part = model.partOf(node.type);

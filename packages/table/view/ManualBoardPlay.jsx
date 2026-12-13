@@ -1,15 +1,34 @@
-import { Fragment, useRef } from 'react'
-import { Trash2 } from 'lucide-react'
+import { Fragment, useLayoutEffect, useRef } from 'react'
+import { RotateCcw, Scissors, Trash2, Undo2 } from 'lucide-react'
 import {
-  Brief, CheckIcon, Dock, InteractiveDrawing, L, Markup, PhonePage, SkipIcon, TaskNavigation,
+  Brief, Dock, InteractiveDrawing, L, Markup, PhonePage, SkipIcon, TaskNavigation,
   TestTabs, Workbench, useToast,
 } from 'kernel/view'
 
-const icons = { check: CheckIcon, skip: SkipIcon, trash: Trash2 }
+const icons = { cut: Scissors, reset: RotateCcw, skip: SkipIcon, trash: Trash2, undo: Undo2 }
 
 function Lines({ text }) {
   const lines = Array.isArray(text) ? text : [text]
   return lines.map((line, i) => <Fragment key={i}>{i > 0 && <br />}<Markup text={line} /></Fragment>)
+}
+
+function Choices({ choices }) {
+  return (
+    <div className="chips two" role={choices.label ? 'radiogroup' : undefined} aria-label={L(choices.label)}>
+      {choices.items.map(({ label, select, current, className }) => (
+        <button key={L(label)} className={`chip ${className ?? ''}`} type="button"
+          role={choices.label ? 'radio' : undefined} aria-checked={current} onClick={select}>{L(label)}</button>
+      ))}
+    </div>
+  )
+}
+
+function Feedback({ feedback, reveal }) {
+  const message = useRef(null)
+  useLayoutEffect(() => {
+    if (reveal) message.current?.scrollIntoView({ block: 'nearest' })
+  }, [feedback, reveal])
+  return <div ref={message} role="status" className={`msg ${feedback.cls}`}><Lines text={feedback.body()} /></div>
 }
 
 function PlayCard({ title, badge, rule, body, choices, list, tokens, action, feedback, footnote }) {
@@ -18,22 +37,23 @@ function PlayCard({ title, badge, rule, body, choices, list, tokens, action, fee
       <h3>{L(title)}{badge != null && <small>{L(badge)}</small>}</h3>
       {rule && <div className="rule"><Lines text={rule} /></div>}
       {body && <p><Lines text={body} /></p>}
-      {choices && (
-        <div className="chips two" role={choices.label ? 'radiogroup' : undefined} aria-label={L(choices.label)}>
-          {choices.items.map(({ label, select, current, className }) => (
-            <button key={L(label)} className={`chip ${className ?? ''}`} type="button"
-              role={choices.label ? 'radio' : undefined} aria-checked={current} onClick={select}>{L(label)}</button>
-          ))}
+      {choices && <Choices choices={choices} />}
+      {list && (
+        <div className="routes">
+          {list.map(({ text, tone, show, current, disabled }, i) => show ? (
+            <button key={i} type="button" className="route" aria-pressed={current} disabled={disabled} onClick={show}>
+              <span aria-hidden="true">{i + 1}</span>{L(text)}
+            </button>
+          ) : <div key={i} className={`route ${tone ?? ''}`}>{L(text)}</div>)}
         </div>
       )}
-      {list && <div className="routes">{list.map(({ text, tone }, i) => <div key={i} className={`route ${tone ?? ''}`}>{L(text)}</div>)}</div>}
       {tokens && (
         <div className="diff">
           {tokens.items.length ? tokens.items.map((item, i) => <span key={i} className="dt ins">{item}</span>) : <span className="opthint">{L(tokens.empty)}</span>}
         </div>
       )}
       {action && <button className="sec-btn" type="button" disabled={action.disabled} onClick={action.run}>{L(action.label)}</button>}
-      {feedback && <div className={`msg ${feedback.cls}`}><Lines text={feedback.body()} /></div>}
+      {feedback && <Feedback feedback={feedback} />}
       {footnote && <p className="opthint"><Markup text={footnote} /></p>}
     </div>
   )
@@ -99,26 +119,42 @@ export default function ManualBoardPlay({ screen, play, resource: { useBoard, br
     const page = scrollRef.current
     if (phone && page && boardRef.current) page.scrollTop += boardRef.current.getBoundingClientRect().top - page.getBoundingClientRect().top - 8
   }
-  const { drawing, capacity, note, cards, dock, tests, states, ti, onTest, comparison } = useBoard({ ...screen, play, toast, revealBoard })
+  const { drawing, capacity, note, row, selector, feedback, cards, dock, tests, states, ti, onTest, comparison } = useBoard({ ...screen, play, toast, revealBoard })
+  // The keypad changes the available height. Keep the edited square, not
+  // the top of a long board, in view as focus moves on to the next one.
+  useLayoutEffect(() => {
+    if (!dock.pad) return
+    boardRef.current?.querySelector('.cell.sel')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [dock.pad?.title])
   const panel = <div className={layout.panelClass}>{cards.map((card, i) => <PlayCard key={i} {...card} />)}</div>
-  const brief = <Brief game={game} level={level} text={text} hint={hint} sections={play.taskBoard}>{!phone && panel}</Brief>
+  const brief = <Brief game={game} level={level} text={text} hint={hint} sections={play.taskBoard} />
   const taskNav = <TaskNavigation level={level} />
   const board = (
     <section ref={boardRef} className={layout.cardClass} aria-label={L(layout.boardLabel)}>
       {tests && <TestTabs tests={tests} states={states} index={ti} onSelect={onTest} phone={phone} inline />}
+      {selector && <Choices choices={selector} />}
       {capacity ? <CapacityBoard {...capacity} /> : <InteractiveDrawing {...drawing} />}
-      <p className={layout.noteClass}>{L(note)}</p>
+      {note && !feedback && <p role="status" className={layout.noteClass}>{L(note)}</p>}
+      {feedback && <Feedback feedback={feedback} reveal />}
+      {row?.length > 0 && <div className="sg-row-picker">
+        {row.map(({ id, label, column, value, pick }) => (
+          <button key={id} type="button" aria-label={L(label) + ' · ' + value} onClick={pick}>
+            <small>{column}</small><b>{value}</b>
+          </button>
+        ))}
+      </div>}
       <div className={layout.afterClass}>{comparison && <Comparison {...comparison} />}</div>
     </section>
   )
-  const bar = <Dock {...dock} meta={<Markup text={dock.meta} />} go={withIcon(dock.go)} secondary={withIcon(dock.secondary)} />
+  const stage = <div className="sg-activity">{board}{panel}</div>
+  const bar = <Dock {...dock} meta={<Markup text={dock.meta} />} controls={dock.controls?.map(withIcon)} go={withIcon(dock.go)} secondary={withIcon(dock.secondary)} />
   return phone ? (
     <PhonePage scrollRef={scrollRef} brief={brief} taskNav={taskNav} className={layout.phoneClass} dock={bar}>
-      {board}{panel}{toastEl}
+      {stage}{toastEl}
     </PhonePage>
   ) : (
     <>
-      <Workbench className={layout.desktopClass} brief={brief} taskNav={taskNav} stage={board} scroll dock={bar} />
+      <Workbench className={layout.desktopClass} brief={brief} taskNav={taskNav} stage={stage} scroll dock={bar} />
       {toastEl}
     </>
   )

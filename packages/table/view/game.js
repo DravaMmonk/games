@@ -7,13 +7,12 @@ import { displays as ui } from './ui/displays.js'
 import { Cable, Grid3x3 } from 'lucide-react'
 import { defineGame } from 'circuit/view'
 import { taskOpen } from 'kernel/view'
-import { eraLevels } from 'kernel'
 import { isCore } from 'circuit'
 import { playsFor } from '../core/plays.js'
 import { playKinds } from 'kernel/view'
 import { robotCircuits } from './ui/circuitCourse.js'
 import { tablePartCatalog } from '../core/part-catalog.js'
-import { robotOf } from '../core/model/robots.js'
+import { tablePartFilters } from '../core/chapters.js'
 import { T } from '../core/lang.js'
 import { tableWorks } from '../core/work.js'
 
@@ -35,7 +34,6 @@ const doneText = ({ head, body = [] }) => [...(head ? [T("<b>{en}</b>", {en: { z
  */
 export default function tableGame(content, table = tableWorks(content), { Hero } = {}) {
   const { LEVELS, REQUIRES, TRACKS, ROWS, CHAPTERS, LABELS, PARTS, course, played } = table
-  const ERAS = content.eras
   // Every level's last task: the one whose board a part it builds runs, shown on the part's bench.
   const lastTasks = LEVELS.map((L) => played.get(L.id).at(-1))
   const levels = LEVELS.map((L, index) => ({
@@ -57,17 +55,6 @@ export default function tableGame(content, table = tableWorks(content), { Hero }
   }))
 
   const { primitives, built } = tablePartCatalog(table)
-
-  // The components box by robot: a robot can use every part earned in its era and the eras before it (parts carry over,
-  // games/design/README.md 2.1). It joins the box once the first level of its era is passed.
-  const eraOf = new Map(ERAS.flatMap((era, e) => eraLevels(era).map((id) => [id, e])))
-  const robotFilters = (progress) => ERAS.flatMap((era, e) => {
-    if (!era.machine) return []
-    const first = era.levels[0]?.id
-    const keys = new Set([...LEVELS.filter((L) => L.unlock && eraOf.get(L.id) <= e).map((L) => L.unlock), ...primitives.filter((p) => p.at.some((id) => eraOf.get(id) <= e)).map((p) => p.key)])
-    const robot = robotOf(era.machine)
-    return [{ key: era.machine, name: robot.name, icon: robot.look, keys, lock: progress.all || progress.solved.includes(first) ? null : LABELS.get(first) }]
-  })
 
   const plays = playsFor([...new Set([...played.values()].flat().map(task => task.play))])
   const icons = Object.fromEntries(Object.entries(plays).map(([name, play]) => [name, { icon: tablePlayIcon(play) }]))
@@ -99,7 +86,7 @@ export default function tableGame(content, table = tableWorks(content), { Hero }
         const spec = partDemo(table.model, game.circuit, lastTasks, level, key)
         return { experiment: spec }
       },
-      filters: robotFilters,
+      filters: tablePartFilters(content.eras, table, primitives),
       settings: (part, progress, scope) => {
         const solved = new Set(progress.solved)
         return table.settingsIn(part.part ?? part.key.replace(/^part:/, ''), {

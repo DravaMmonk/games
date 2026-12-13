@@ -1,0 +1,40 @@
+.assembly-picker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding-inline: 10px;
+  position: relative;
+  color: inherit;
+  gap: 4px;
+  cursor: pointer;
+}
+.assembly-picker:focus-within { outline: 2px solid currentColor; border-radius: 10px; }
+.assembly-picker > select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  min-width: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* A floating control group has no backing strip. The scrollport's padding
+   changes the sticky inset, including when the task is held open. */
+.game .assembly-float {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: sticky;
+  top: calc(6px + var(--pb-sticky-top, 0px));
+  padding: 0;
+  z-index: 7;
+  background: none;
+  pointer-events: none;
+}
+.game .assembly-float > * {
+  pointer-events: auto;
+}

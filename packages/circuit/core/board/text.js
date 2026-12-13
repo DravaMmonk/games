@@ -1,3 +1,4 @@
+import { validPhonePoint } from './phone-field.js'
 import { dependencyOrder, indexEdges } from 'kernel'
 
 
@@ -122,6 +123,13 @@ export function print(graph, parts, head = {}) {
     if (isPart(parts, node) || (parts.text?.sets?.(node) ?? []).length) continue
     const ports = parts.inputs(node)
     for (const w of into(id)) lines.push(`${w.port === ports[0] ? name(id) : `${name(id)}.${name(w.port)}`} <- ${printSource(w.from)}`)
+  }
+  // Keep author-authored blueprints independent of the editor. Exports can
+  // carry optional phone positions in a comment ignored by earlier readers.
+  if (head.includePhone) {
+    const points = graph.nodes.filter(n => isPart(parts, n) && validPhonePoint(n.phone))
+      .map(n => [n.id, n.phone.x, n.phone.y])
+    if (points.length) lines.push('# phone ' + JSON.stringify(points))
   }
   return `${lines.join('\n')}\n`
 }
@@ -487,6 +495,19 @@ export function read(text, graph, parts, types) {
   }
   if (errors.length) return { errors: errors.sort(byLine) }
   flowSpots(out, fresh, parts.role)
+  const comment = /^# phone (.+)$/m.exec(text)
+  if (comment) {
+    let points
+    try { points = JSON.parse(comment[1]) } catch { /* Optional layout was edited. */ }
+    if (Array.isArray(points)) {
+      const nodes = new Map(out.nodes.map(n => [n.id, n]))
+      for (const point of points) {
+        if (!Array.isArray(point)) continue
+        const [id, x, y] = point, node = nodes.get(id)
+        if (node && isPart(parts, node) && validPhonePoint({ x, y })) node.phone = { x, y }
+      }
+    }
+  }
   return { graph: { ...graph, nodes: out.nodes, wires: out.wires } }
 }
 

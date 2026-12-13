@@ -18,7 +18,7 @@ export function imageBoards(image) {
       ...(start && { view: start === 'terrain' ? 'surface' : start }),
     }))
   }
-  const fixed = circuitBoard({ cards: [
+  const fixed = circuitBoard({ defaultPortType: 'image/image', cards: [
     { type: 'input', side: 'left', of: (task) => ports(task, 'input') },
     { type: 'output', side: 'right', of: (task) => ports(task, 'output') },
   ] })

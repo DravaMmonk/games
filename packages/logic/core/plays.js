@@ -24,6 +24,7 @@ export const plays = definePlays(Object.fromEntries(Object.entries(declaration.i
 /** Apply the task's reveal policy to the circuit template, for the screen and text play alike. */
 export function gatesPlayFor(task) {
   const play = playFor(plays, task)
+  if (task.showTarget !== undefined) return { ...play, target: task.showTarget ? 'shown' : 'hidden' }
   if (task.blind || task.hideTarget === true) return { ...play, target: 'hidden' }
   if (task.hideTarget === false) return { ...play, target: 'shown' }
   return play

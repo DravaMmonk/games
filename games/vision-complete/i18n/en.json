@@ -36,7 +36,7 @@
   "course.eras.9.chapter.label": "Segmentation",
   "course.eras.9.chapter.title": "What Every Pixel Is",
   "game.description": "视觉完备 Vision Complete：用图像处理元件接线解谜。A computer vision puzzle game built around wiring image-processing circuits.",
-  "game.lede": "Start by shifting an image one pixel. Wire together components to blur images, find edges and corners, and measure depth from two views.",
+  "game.lede": "Move a pixel, find edges and teach a machine to see depth.",
   "game.title": "Vision Complete",
   "game.topic": "Computer Vision",
   "glossary.entries.game.body.0": "In Vision Complete, you build image-processing circuits from components. Each puzzle gives you inputs and expected outputs. Pass every test to solve it.",

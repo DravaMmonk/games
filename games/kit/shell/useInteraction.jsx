@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Markup } from './Markup.jsx'
 
 
@@ -12,6 +12,7 @@ export const buzz = (pattern) => {
 
 /** A message that shows at the top of the page for a moment: [show(msg), the element to put on the page]. */
 export function useToast() {
+  const id = useId()
   const [msg, setMsg] = useState(null)
   const [shown, setShown] = useState(false)
   const timer = useRef(0)
@@ -23,7 +24,7 @@ export function useToast() {
     timer.current = setTimeout(() => setShown(false), 2400)
   }
   // A message may name an object using a registered inline reference.
-  return [show, <div key="toast" className={`toast ${shown ? 'show' : ''}`} role="status"><Markup text={String(msg ?? '')} /></div>]
+  return [show, <div key={id} className={`toast ${shown ? 'show' : ''}`} role="status"><Markup text={String(msg ?? '')} /></div>]
 }
 
 /**
@@ -61,7 +62,7 @@ export function useLater() {
 /** Digits, Backspace and Enter typed into the cell a keypad is open on (`key` as the keypad's own keys). */
 export const typing = (event, key) => {
   // A key a board cell took (Enter on it picks it) is not typed as well.
-  if (event.defaultPrevented || event.target.closest('button,input')) return
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.target.closest('button,input')) return
   if (/^[0-9]$/.test(event.key)) key(event.key)
   else if (event.key === 'Backspace') key('del')
   else if (event.key === 'Enter') key('ok')

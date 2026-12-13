@@ -11,6 +11,7 @@ import './studio/studio.css'
 import { T, tr } from 'kernel/words'
 import defineCircuit, { playPresentation } from './game.js'
 import './board/circuit.css'
+import './board/workbench.css'
 
 import PartStudioPreview from './studio/PartStudioPreview.jsx'
 import PartObjectEditor from './studio/PartObjectEditor.jsx'

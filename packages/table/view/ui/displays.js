@@ -1,5 +1,6 @@
 import { createElement } from 'react'
 import './table.css'
+import './route.css'
 import { sceneSVG } from './svg.js'
 import { robotScreenFor } from './circuitScreen.js'
 import { handResources } from './modes/index.js'

@@ -1,0 +1,298 @@
+.reading-strip {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  min-width: 0;
+  flex: 1;
+  position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: #83b9ae transparent;
+  padding: 3px 2px;
+}
+.reading-strip .names,
+.reading-strip .beat {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.reading-strip .beat {
+  min-width: 45px;
+  flex: 1;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--play-ink);
+  text-align: center;
+  cursor: pointer;
+  font: 650 15px var(--play-number);
+  padding: 1px 0;
+  overflow: hidden;
+}
+.reading-strip .names {
+  flex: none;
+  white-space: nowrap;
+  min-width: 57px;
+  position: sticky;
+  left: 0;
+  background: var(--play-panel);
+  z-index: 1;
+  padding: 3px 8px 3px 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.reading-strip .names > span,
+.reading-strip .beat > span {
+  display: flex;
+  align-items: center;
+  min-height: clamp(24px, 3.2vh, 34px);
+}
+.reading-strip .beat > span {
+  justify-content: center;
+  width: 100%;
+}
+.reading-strip .beat > span:first-child,
+.reading-strip .names > span:first-child {
+  font: 600 13px var(--play-number);
+  color: #627578;
+  min-height: 22px;
+}
+.reading-strip .beat > span b {
+  border-radius: 6px;
+  color: #617475;
+  background: #eae8db;
+  width: calc(100% - 6px);
+  min-height: 20px;
+  line-height: 1.4;
+}
+.reading-strip .beat > span.on b {
+  background: #729eb2;
+  color: #fff;
+}
+.reading-strip .beat .wanted b {
+  background: #f7efd8;
+  color: #856836;
+}
+.reading-strip .beat .wanted.on b {
+  background: #ffd367;
+  color: #393d35;
+}
+.reading-strip .beat .got b {
+  background: #edf1e5;
+  color: #627a73;
+}
+.reading-strip .beat .got.on b {
+  background: #288574;
+  color: white;
+}
+.reading-strip .beat.active,
+.reading-strip .beat:not(:disabled):hover {
+  border-color: #2d6f6a;
+  background: #d8f3e7;
+}
+.reading-strip .beat.active span:first-child {
+  color: #155d51;
+  font-weight: 900;
+}
+.game .reading-strip .beat .got.bad b {
+  background: #ff9a7a;
+  color: #52250d;
+}
+.reading-strip .beat.miss {
+  border-color: #c34c2c;
+}
+.reading-strip .beat:disabled {
+  opacity: 1;
+}
+
+/* Every reading, from a truth value to a clock tick, uses these controls. */
+.game .play-console .reading-toggle.panel-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: auto;
+  min-width: 54px;
+  padding: 0 4px;
+  height: 40px;
+  margin: 0;
+  color: var(--play-ink);
+  background: none;
+  border: 0;
+  border-radius: 11px;
+  font: 800 16px/1 var(--play-font);
+  box-shadow: none;
+  cursor: pointer;
+}
+.game .play-console .reading-toggle > svg:first-child {
+  display: block;
+  width: 22px;
+  height: 22px;
+  transform: none;
+}
+.game .play-console .reading-toggle > svg:last-child {
+  width: 16px;
+  height: 16px;
+}
+.game .play-console .reading-stepper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  color: var(--play-ink);
+  background: color-mix(in srgb, var(--play-dock) 75%, var(--play-panel));
+  border-radius: 10px;
+  border: 1px solid var(--play-hair);
+  padding: 0;
+  gap: 2px;
+  font: 800 14px/1 var(--play-number);
+  white-space: nowrap;
+}
+.game .play-console .reading-stepper button {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 36px;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.game .play-console .reading-stepper button:is(:hover,:focus-visible) { background: var(--play-mint); }
+.game .play-console .reading-stepper button:disabled { opacity: .42; pointer-events: none; }
+.game .play-console .reading-stepper b { min-width: 49px; text-align: center; }
+.game .play-phone .monitor-head .reading-stepper { margin-left: auto; }
+.game .play-phone .monitor-head:has(> .monitor-fold:only-child) .monitor-fold {
+  width: 100%;
+  justify-content: flex-start;
+}
+.game .play-phone .monitor-head > .monitor-fold:only-child::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 34px;
+  height: 4px;
+  background: currentColor;
+  opacity: .21;
+  border-radius: 4px;
+  transform: translateX(-50%);
+}
+.game .play-phone .play-console .monitor-head {
+  position: relative;
+  padding: 3px 10px;
+  gap: 6px;
+  border: 0;
+}
+.game .play-phone .play-console .monitor-body:has(.reading-strip) { padding: 0 10px 5px; }
+.game .play-phone .play-console .reading-stepper button { width: 42px; height: 40px; }
+.game .cs-cases .reading-strip {
+  min-width: 0;
+  width: min(100%, 680px);
+  box-sizing: border-box;
+  margin-inline: auto;
+  font-family: var(--play-font);
+}
+.reading-strip .names > span { max-width: 11em; overflow: hidden; text-overflow: ellipsis; }
+.reading-strip .beat { touch-action: manipulation; }
+.reading-strip .beat > span b { white-space: nowrap; }
+.game .cs-cases .reading-strip .beat { min-width: 53px; }
+.game .cs-cases .reading-strip .beat > span b { font: 750 14px/1.45 var(--play-number); }
+.game .cs-cases .reading-strip .names > span { padding-inline: 1px 4px; }
+.game .cs-cases .reading-strip .names > span > .signal-head { line-height: 1.1; }
+.game .cs-cases .reading-strip .names > span,
+.game .cs-cases .reading-strip .beat > span { height: 26px; min-height: 26px; }
+.game .play-phone .cs-cases .reading-strip .beat { min-width: 46px; }
+.game .play-phone .cs-cases .reading-strip .names > span { max-width: 30vw; }
+[data-theme='night'] .reading-strip :is(.beat,.names) > span:first-child { color: var(--play-muted); }
+[data-theme='night'] .reading-strip .beat > span b { color: var(--play-ink); background: var(--play-well); }
+[data-theme='night'] .reading-strip .beat > .on b { color: var(--play-canvas); background: var(--play-blue); }
+[data-theme='night'] .reading-strip .beat > .wanted b { color: var(--play-gold); background: var(--play-gold-well); }
+[data-theme='night'] .reading-strip .beat > .wanted.on b { color: var(--play-on-gold); background: var(--play-gold); }
+[data-theme='night'] .reading-strip .beat > .got.on b { color: var(--play-canvas); background: var(--play-link); }
+[data-theme='night'] .reading-strip .beat:is(.active,:not(:disabled):hover) {
+  border-color: var(--play-link);
+  background: var(--play-mint);
+}
+[data-theme='night'] .reading-strip .beat.active span:first-child { color: var(--play-link); }
+[data-theme='night'] .game .reading-strip .beat.miss { border-color: var(--play-danger); }
+[data-theme='night'] .game .reading-strip .beat .got.bad b { background: var(--play-danger); color: var(--play-canvas); }
+[data-theme='paper'] .reading-strip .beat.active { border-color: var(--play-key); background: var(--play-mint); }
+[data-theme='paper'] .reading-strip .beat > span:first-child { color: var(--play-ink); }
+
+
+[data-theme='paper'] .reading-strip .beat:not(.active, .miss) {
+  border-color: transparent;
+}
+[data-theme='paper'] .reading-strip .beat:not(.active):hover {
+  background: var(--play-mint);
+}
+[data-theme='paper'] .reading-strip .beat span:not(.on, .bad) b {
+  background: #e4ebf3;
+  color: #4f6380;
+}
+[data-theme='paper'] .reading-strip .beat .wanted:not(.on) b {
+  background: #faf1d9;
+  color: #7a5e29;
+}
+[data-theme='paper'] .reading-strip .beat .got:not(.on, .bad) b {
+  background: #d5ede7;
+  color: #27584d;
+}
+[data-theme='paper'] .reading-strip .beat span.on:not(.got, .wanted) b {
+  background: #4a719e;
+}
+[data-theme='paper'] .reading-strip .beat.miss {
+  border-color: #b04230;
+}
+
+.game .reading-strip .beat > .got.pending b { color: var(--play-ink); opacity: .45; background: transparent; }
+.game .play-phone .play-console .monitor-waves { color: var(--play-ink); margin-inline: 4px; }
+.game .play-console .reading-choice {
+  color: var(--play-ink);
+  font: 700 14px/1.35 var(--play-font);
+  font-variant-numeric: tabular-nums;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--play-dock) 75%, var(--play-panel));
+  box-shadow: inset 0 0 0 1px var(--play-hair);
+}
+.game .play-console .reading-choice.is-pass { color: var(--status); }
+.game .play-console .reading-choice.is-fail { color: var(--fail); }
+.game .play-console .reading-choice[aria-pressed='true'] {
+  color: var(--play-ink);
+  background: var(--play-mint);
+  box-shadow: inset 0 0 0 2px var(--play-link);
+}
+.game .play-console .reading-choice.is-pass > svg:first-child { color: var(--status); }
+.game .play-console .reading-choice.is-fail > svg:first-child { color: var(--fail); }
+@media (min-width: 1060px) {
+  .game .play-desk .wb-strip:has(.reading-strip):not(.is-stowed) {
+    display: grid;
+    grid-template-columns: 148px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding-block: 10px;
+  }
+  .game .play-desk .wb-strip:has(.reading-strip):not(.is-stowed) .wb-strip-head {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    border: 0;
+  }
+  .game .play-desk .wb-strip:has(.reading-strip):not(.is-stowed) .wb-status {
+    max-width: 100%;
+    margin: 0;
+    padding-inline: 6px;
+  }
+  .game .play-desk .wb-strip:has(.reading-strip) .wb-strip-body {
+    width: 100%;
+    min-width: 0;
+    max-height: 100%;
+    padding-block: 0;
+    min-height: 0;
+  }
+}

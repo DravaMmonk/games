@@ -10,6 +10,7 @@ export function truth(level) {
     const letters = lettersOf([formula])
     return {
       title: say(formula, level.notation),
+      inputKeys: letters,
       headers: letters.map((letter) => say(atom(letter), level.notation)),
       rows: rowsOf(letters).map((row) => ({ given: letters.map((letter) => row[letter]), value: valueOn(formula, row) })),
     }
@@ -39,7 +40,6 @@ export function truth(level) {
   return {
     tables, judge,
     mode: level.ask === 'fill' ? 'fill' : level.ask === 'valid' ? 'classify' : 'try',
-    hit: (f, k) => level.ask !== 'fill' && level.ask !== 'valid' && tables[f].rows[k].value === (level.ask === 'sat'),
     accepted: level.ask === 'counter' ? T('已找到反例：命题在这一行为假。') : level.ask === 'sat' ? T('已找到满足赋值：命题在这一行为真。') : T('全部正确。'),
     retry: level.ask === 'counter' ? T('继续尝试，找出使命题为假的一行。') : T('继续尝试，找出使命题为真的一行。'),
     labels: {

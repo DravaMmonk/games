@@ -8,7 +8,8 @@ import '../tokens.css'
 import '../ui.css'
 import '../shell/shell.css'
 import '../views/views.css'
-import { GameShell } from '../shell/index.js'
+import Player, { createPlayable } from '../play/developer/Player.jsx'
+import { embeddedGame } from '../play/developer/portable.js'
 import { createProgress } from '../shell/progress.js'
 import { taskStamps } from '../engine/stamp.js'
 import { checkContent } from '../engine/vocabulary.js'
@@ -19,20 +20,28 @@ import { ReleaseWatch, Unreadable } from './ReleaseWatch.jsx'
 import { pageContent } from './page-content.js'
 import { registerOffline } from './offline.js'
 
-async function open() {
-  const [{ define, vocabulary: sourceVocabulary }, response] = await Promise.all([loadDomain(), fetch(new URL('content.json', window.location.href), { cache: 'no-store' })])
-  if (!response.ok) return { page: <Unreadable problems={[`content.json: ${response.status} ${response.statusText}`]} />, content: null }
+async function open(published) {
+  const [{ define, vocabulary: sourceVocabulary }, response] = await Promise.all([loadDomain(), published ? null : fetch(new URL('content.json', window.location.href), { cache: 'no-store' })])
+  if (response && !response.ok) return { page: <Unreadable problems={[`content.json: ${response.status} ${response.statusText}`]} />, content: null }
   // On the dev server the content is frozen, so a domain that writes into it fails at once (its checks read it so too).
-  const contentText = await response.text()
-  const parsed = await pageContent(JSON.parse(contentText), window.location.href, fetch, sourceVocabulary)
+  const contentText = published ? null : await response.text()
+  let source
+  const parsed = await pageContent(published?.manifest ?? JSON.parse(contentText), location.href, published?.fetcher ?? fetch, sourceVocabulary,
+    input => { source = input })
   const vocabulary = contentSchemas.get(parsed)
   const content = import.meta.env.DEV ? deepFreeze(parsed) : parsed
   const problems = checkContent({ vocabulary }, content).map((p) => `${p.at}: ${p.says}`)
   if (problems.length) return { page: <Unreadable problems={problems} />, content: contentText }
-  const game = define(content)
-  const options = { content, tasks: taskStamps(vocabulary, content) }
-  const store = game.openProgress?.(options) ?? createProgress({ id: content.id, tasks: options.tasks })
-  return { page: <GameShell game={game} store={store} />, content: contentText }
+  const project = published?.project
+  let original
+  if (project) original = createPlayable(source, define, project, 'player')
+  else {
+    const game = define(content)
+    const options = { content, tasks: taskStamps(vocabulary, content) }
+    const store = game.openProgress?.(options) ?? createProgress({ id: content.id, tasks: options.tasks })
+    original = {game, store}
+  }
+  return { page: <Player source={source} original={original} define={define} published={project} />, content: contentText }
 }
 
 async function start() {
@@ -40,9 +49,9 @@ async function start() {
   const loadedAssets = assetSignature(document, base)
   let result
   try {
-    result = await open()
+    result = await open(embeddedGame())
   } catch (error) {
-    const retry = !import.meta.env.DEV && await recoveryURL({ base, assets: loadedAssets })
+    const retry = !document.getElementById('game-base') && !import.meta.env.DEV && await recoveryURL({ base, assets: loadedAssets })
     if (retry) {
       window.location.replace(retry)
       return
@@ -52,9 +61,9 @@ async function start() {
   const clean = cleanRefreshURL(base)
   if (clean !== base) window.history.replaceState(window.history.state, '', clean)
   createRoot(document.getElementById('root')).render(
-    <StrictMode><ReleaseWatch {...result} loadedAssets={loadedAssets} /></StrictMode>,
+    <StrictMode>{document.getElementById('game-base') ? result.page : <ReleaseWatch {...result} loadedAssets={loadedAssets} />}</StrictMode>,
   )
 }
 
 void start()
-registerOffline(new URL('../', window.location.href))
+if (!document.getElementById('game-base')) registerOffline(new URL('../', window.location.href))

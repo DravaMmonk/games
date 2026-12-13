@@ -48,7 +48,7 @@ export function mountDetach(host) {
   const show = (el, text) => { if (el.textContent !== text) el.textContent = text; };
   const pulses = [...root.querySelectorAll('[data-pulse]')].map((el) => [el, ROUTES[el.dataset.pulse]]);
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const theme = () => { root.dataset.theme = document.documentElement.dataset.theme === 'paper' ? 'light' : 'dark'; };
+  const theme = () => { root.dataset.theme = document.documentElement.dataset.theme === 'night' ? 'dark' : 'light'; };
   theme();
   const themes = new MutationObserver(theme);
   themes.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

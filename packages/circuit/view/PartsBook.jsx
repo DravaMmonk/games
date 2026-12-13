@@ -1,4 +1,4 @@
-import { Markup } from 'kernel/view'
+import { PartArt, Markup } from 'kernel/view'
 import { T as catalogText } from 'kernel/words'
 import { punctuation } from 'kernel'
 import { createElement, useEffect, useState } from 'react'
@@ -55,7 +55,9 @@ export default function PartsBook({ game, box, phone, start, onClose }) {
     if (start) setFilter(null)
   }, [start])
 
-  const chip = (part, size) => part.icon && <i className="family-chip" data-family={part.family}>{createElement(part.icon, { size, strokeWidth: 1.7 })}</i>
+  const chip = (part, size) => (part.part || part.icon) && <i className="family-chip" data-family={part.family}>
+    {part.part ? <PartArt part={part.part} size={size} /> : createElement(part.icon, { size, strokeWidth: 1.7 })}
+  </i>
   // One group per chapter, headed as on the map, each in the order its parts are earned.
   const order = (part) => game.levels.indexOf(levelOf(game, part))
   const heading = (chapter) => {
@@ -64,7 +66,7 @@ export default function PartsBook({ game, box, phone, start, onClose }) {
   }
   const listItem = (part) => {
     const level = levelOf(game, part)
-    return { id: part.key, title: part.name, lead: chip(part, 13), open: earned.has(part.key), unread: !seen.has(part.key), lock: level ? game.levelLabel(level) : null }
+    return { id: part.key, title: part.name, lead: chip(part, 22), open: earned.has(part.key), unread: !seen.has(part.key), lock: level ? game.levelLabel(level) : null }
   }
   const groups = game.chapters.map((chapter) => ({
     id: String(chapter.id),
@@ -89,7 +91,7 @@ export default function PartsBook({ game, box, phone, start, onClose }) {
       <article className="wiki-article parts-article" key={key} data-family={part.family}>
         {back}
         {level && <span className="panel-label">{tr("第 {value} 关 · {value2}", {value: game.levelLabel(level), value2: L(level.title)})}</span>}
-        <h2>{chip(part, 18)}<Markup text={part.name} /></h2>
+        <h2>{chip(part, 33)}<Markup text={part.name} /></h2>
         {part.desc && <p><Markup text={part.desc} /></p>}
         {rules.length > 0 && (
           <section className="parts-rules">

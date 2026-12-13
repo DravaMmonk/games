@@ -6,6 +6,7 @@ import { BIN, allVars, parse, signature } from './formula.js'
 import { inputsOf, inputsOfLevel, parseGoal, ruleMark, ruleWritten, slotMark, subscript } from './machine.js'
 import { render, say, sayTerm } from './notation.js'
 import { printTerm } from './pterm.js'
+import { premisesOf } from './proof.js'
 import { typeText } from './datatype.js'
 import { certificate, clauseFormula, refuted } from './resolution.js'
 import { withBinders } from './schematic.js'
@@ -25,11 +26,17 @@ function showProof(v, { task, test }) {
   return T("{zh} · {term}", {term, zh: { zh: String(f.zh), en: String(f.en) }})
 }
 
+// Reuse the runner's input constructors. A proof socket needs a judgment
+// (including the hypothesis and term used by settings), not just display text.
+// These bind only what the problem gives. No rule or player wiring runs here.
+const proofInputs = (task, test) => premisesOf(test, task.consts)
+const machineInputs = (_task, test) => inputsOf(test)
+
 /** A test's premises and the goal for its output card. */
 const proofEntries = ({ task, test, run }) => {
   const consts = task.consts ?? []
   return [
-    ...Object.entries(test?.premises ?? {}).map(([name, text], k, all) => ({ of: name, label: all.length > 1 ? T("已知 {k}", {k: k + 1}) : T("已知"), shape: 'scalar', given: parse(text, { consts }) })),
+    ...Object.entries(test ? proofInputs(task, test) : {}).map(([name, { formula }], k, all) => ({ of: name, label: all.length > 1 ? T("已知 {k}", {k: k + 1}) : T("已知"), shape: 'scalar', given: formula })),
     ...(test ? [{ of: 'goal', label: T("目标"), shape: 'scalar', want: parse(test.goal, { consts }), got: run?.outputs?.goal?.formula }] : []),
   ]
 }
@@ -183,10 +190,10 @@ const machineEntries = ({ task, test, run }) => {
   const labels = new Map(inputsOfLevel(task).map((i) => [i.name, i.label]))
   return [
     ...(task.datatypes ? [{ of: 'types', label: T('类型'), shape: 'scalar', given: Object.entries(task.datatypes).map(([type, d]) => typeText(type, d, term)).join(punctuation("；")) }] : []),
-    ...Object.entries(inputsOf(test)).map(([name, v]) => ({ of: name, label: labels.get(name) ?? T("输入"), shape: 'scalar', given: v })),
+    ...Object.entries(machineInputs(task, test)).map(([name, v]) => ({ of: name, label: labels.get(name) ?? T("输入"), shape: 'scalar', given: v })),
     { of: 'out', label: T("预期"), shape: 'scalar', want: wantOf(task, test), got: run?.outputs?.out },
   ]
 }
 
-export const proofReadout = { show: showProof, entries: proofEntries }
-export const machineReadout = { show: showMachine, entries: machineEntries }
+export const proofReadout = { show: showProof, entries: proofEntries, publicInputs: proofInputs }
+export const machineReadout = { show: showMachine, entries: machineEntries, publicInputs: machineInputs }

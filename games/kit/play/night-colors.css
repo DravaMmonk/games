@@ -1,0 +1,29 @@
+/* Keep the
+   canvas and browser bar black; small steps in luminance separate the layers. */
+:root[data-theme='night'] {
+  color-scheme: dark;
+  --play-canvas: #000000;
+  --play-dot: #1b1f21;
+  --play-paper: #0b0d0f;
+  --play-dock: #101315;
+  --play-panel: #15191b;
+  --play-well: #24292c;
+  --play-outline: #515b5f;
+  --play-hair: #343b3e;
+  --play-ink: #c4c9c8;
+  --play-muted: #9aa4a6;
+  --play-key: #15574e;
+  --play-on-key: #cee0da;
+  --play-link: #82c4b4;
+  --play-key-top: #619d92;
+  --play-key-bottom: #0e3934;
+  --play-gold: #d8b270;
+  --play-gold-top: #e0be81;
+  --play-gold-bottom: #97753e;
+  --play-on-gold: #191b1d;
+  --play-mint: #19312e;
+  --play-danger: #de907f;
+  --play-blue: #82acc5;
+  --play-gold-well: #392f21;
+  --play-shadow: 0 3px 0 #000;
+}

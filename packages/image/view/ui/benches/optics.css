@@ -43,3 +43,47 @@
   .optics-inset .bk-caption { margin-top: var(--sp-2); font-size: 10px; }
   .optics-tick-label { font-size: 5.4px; }
 }
+
+/* Set the aperture while the live image and its measurements are visible. */
+.bench:has(.optics-figure) {
+  container-type: inline-size;
+  max-width: 1120px;
+  padding: var(--sp-6);
+}
+.optics-figure .optics-drag { max-height: max(248px, 47dvh); }
+.optics-handle .optics-foot rect { fill: var(--play-gold); stroke: var(--play-outline); }
+.bench:has(.optics-figure) .bench-row.is-narrow {
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-4);
+}
+.bench:has(.optics-figure) .optics-inset { padding: var(--sp-2); text-align: center; }
+.bench:has(.optics-figure) .optics-inset .bk-caption { font-size: .75rem; line-height: 1.3; }
+.bench:has(.optics-figure) .bk-goal { font-size: .95rem; min-height: 50px; }
+.bench:has(.optics-figure) .bk-goal small { font-size: .8rem; margin-left: 0; display: block; }
+.bench:has(.optics-figure) .bk-goal b { font-weight: 700; }
+.bench:has(.optics-figure) .bench-seg.is-dots > button {
+  min-width: 0;
+  padding: var(--sp-2);
+  font-size: .87rem;
+}
+.bench:has(.optics-figure) .bench-seg.is-dots > button span { white-space: nowrap; }
+@container (min-width: 720px) {
+  .bench-main:has(.optics-figure) + .bk-stack {
+    grid-template-columns: minmax(0, 1.1fr) minmax(320px, 1fr);
+    align-items: center;
+    gap: var(--sp-7);
+  }
+}
+@container (max-width: 719px) {
+  .bench:has(.optics-figure) .bench-row.is-narrow { margin-inline: auto; width: min(100%, 440px); }
+  .bench:has(.optics-figure) .bk-goal { padding: var(--sp-2) var(--sp-3); }
+}
+@media (max-width: 760px) {
+  .level-phone .bench:has(.optics-figure) { padding: var(--sp-2) 0 var(--sp-4); gap: var(--sp-5); }
+  .bench:has(.optics-figure) .bench-panel { padding: var(--sp-4); }
+  .bench:has(.optics-figure) .bench-seg.is-dots { flex-wrap: wrap; gap: var(--sp-2); }
+  .bench:has(.optics-figure) .bench-seg.is-dots > button { font-size: .81rem; min-width: 42px; padding-inline: 0; }
+  .bench:has(.optics-figure) .optics-inset .bk-caption { font-size: .7rem; }
+  .bench:has(.optics-figure) .bench-row.is-narrow { grid-template-columns: min(33%, 104px) minmax(0, 1fr); }
+}

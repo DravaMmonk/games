@@ -1,3 +1,6 @@
+import { usePlayOptions } from '../../play/options.jsx'
+import { SignalHead, signalText } from '../../play/signals/Signal.jsx'
+import { focusChoice } from '../../play/Frame.jsx'
 import RunDock from '../RunDock.jsx'
 import Verdict from '../Verdict.jsx'
 import { checkAction } from '../useCheckOnce.js'
@@ -6,15 +9,33 @@ import { FormulaText } from '../FormulaText.jsx'
 import PlayLayout from './PlayLayout.jsx'
 import { useCheckedWork } from './useWork.js'
 
+// Move across the choices or down the same column without leaving the table.
+function moveChoice(event) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  const button = event.currentTarget
+  const row = button.closest('tr')
+  const column = button.dataset.value
+  const target =
+    event.key === 'ArrowRight' ? button.nextElementSibling :
+    event.key === 'ArrowLeft' ? button.previousElementSibling :
+    (event.key === 'ArrowDown' ? row.nextElementSibling : event.key === 'ArrowUp' ? row.previousElementSibling : null)
+      ?.querySelector(`button[data-value="${column}"]`)
+  if (!target) return
+  event.preventDefault()
+  target.focus()
+}
+
 /** Compare values row by row, classify an entire table, or try a row to reveal a value. */
 export default function ValueTables({ screen, resource, play }) {
   const { tables, labels, mode } = resource
+  const { signals } = usePlayOptions()
   const tf = (value) => L(labels.values[Number(value)])
-  const { work: state, verdict: checked, check, record, change } = useCheckedWork(screen, {
+  const { work: state, verdict: checked, check, change, edits } = useCheckedWork(screen, {
+    undo: mode !== 'try',
     read: (saved) => ({ fill: {}, marks: {}, tried: {}, ...saved }),
     write: (state) => state,
   }, resource.judge)
-  const update = (patch) => change({ ...state, ...patch })
+  const update = patch => change({ ...state, ...patch })
   const rowStatus = (k) => {
     if (checked?.unanswered.has(k)) return tr('未作答')
     if (checked?.wrong.has(k)) return tr('答错')
@@ -23,30 +44,44 @@ export default function ValueTables({ screen, resource, play }) {
   const tryRow = (f, k) => {
     const next = { ...state, tried: { ...state.tried, [`${f}:${k}`]: true } }
     change(next)
-    if (resource.hit(f, k)) record({ pass: true, unanswered: new Set(), wrong: new Set() }, next)
   }
 
   const table = (fi, { fill = false } = {}) => {
-    const { headers, title, rows } = tables[fi]
+    const { headers, title, rows, inputKeys = [] } = tables[fi]
+    const inputs = inputKeys.map(id => Object.hasOwn(signals,id) && signals[id])
     return (
       <div className="kit-table-scroll">
         <table className="vt-table">
-          <thead><tr>{headers.map((header, k) => <th key={k}><FormulaText text={header} /></th>)}<th className="is-value"><FormulaText text={title} /></th></tr></thead>
+          <thead><tr>{headers.map((header, k) => <th key={k} scope="col">{inputs[k] ? <SignalHead def={inputs[k]}>{L(inputs[k].label)}</SignalHead> : <FormulaText text={header} />}</th>)}<th className="is-value" scope="col"><FormulaText text={title} /></th></tr></thead>
           <tbody>
             {rows.map(({ given, value }, k) => {
               const tried = state.tried[`${fi}:${k}`]
               const guess = state.fill[k]
-              const bad = fill && checked?.wrong.has(k)
               const status = fill && rowStatus(k)
-              const answer = guess === undefined ? tr('未作答') : tf(guess)
               return (
-                <tr key={k} className={bad ? 'is-wrong' : ''}>
-                  {given.map((item, j) => <td key={j} className={item ? 'is-t' : 'is-f'}>{tf(item)}</td>)}
+                <tr key={k} className={status ? 'is-wrong' : ''}>
+                  {given.map((item, j) => <td key={j}><span className={item ? 'is-t' : 'is-f'}>{L(signalText(inputs[j],item,tf(item)))}</span></td>)}
                   <td className="is-value">
                     {fill ? (
                       <div className="vt-answer">
-                        <button type="button" className={`vt-cell ${guess === undefined ? '' : guess ? 'is-t' : 'is-f'}`} onClick={() => update({ fill: { ...state.fill, [k]: guess === undefined ? true : guess ? false : undefined } })} aria-label={tr('第 {k} 行：{value}', { k: k + 1, value: bad ? `${answer} · ${status}` : answer })}>{guess === undefined ? '?' : answer}</button>
-                        {status && <span className="vt-answer-status" aria-hidden="true">{status}</span>}
+                        <span className="vt-pick" role="group">
+                          {[true, false].map((v) => (
+                            <button
+                              key={String(v)}
+                              type="button"
+                              className={`vt-cell ${v ? 'is-t' : 'is-f'}`}
+                              data-value={String(v)}
+                              aria-label={tr('第 {k} 行：{value}', { k: k + 1, value: tf(v) })}
+                              aria-pressed={guess === v}
+                              aria-invalid={status ? true : undefined}
+                              onKeyDown={moveChoice}
+                              onClick={() => update({ fill: { ...state.fill, [k]: guess === v ? undefined : v } })}
+                            >
+                              {tf(v)}
+                            </button>
+                          ))}
+                        </span>
+                        {status && <span className="vt-answer-status">{status}</span>}
                       </div>
                     ) : tried ? (
                       <span className={`vt-cell is-shown ${value ? 'is-t' : 'is-f'}`}>{tf(value)}</span>
@@ -68,13 +103,13 @@ export default function ValueTables({ screen, resource, play }) {
       {mode === 'fill' && table(0, { fill: true })}
       {mode === 'try' && table(0)}
       {mode === 'classify' && tables.map(({ title }, k) => (
-        <section key={k} className={`vt-claim ${checked?.wrong.has(k) ? 'is-wrong' : ''}`}>
+        <section key={k} className={`vt-claim ${rowStatus(k) ? 'is-wrong' : ''}`}>
           <header>
             <b><FormulaText text={title} /></b>
             {rowStatus(k) && <span className="vt-answer-status">{rowStatus(k)}</span>}
-            <span className="vt-mark-pick" role="group">
+            <span className="vt-mark-pick" role="group" onKeyDown={focusChoice}>
               {[[true, L(labels.classify[1])], [false, L(labels.classify[0])]].map(([v, label]) => (
-                <button key={label} type="button" aria-pressed={state.marks[k] === v} onClick={() => update({ marks: { ...state.marks, [k]: v } })}>{label}</button>
+                <button key={label} type="button" aria-invalid={rowStatus(k) ? true : undefined} aria-pressed={state.marks[k] === v} onClick={() => update({ marks: { ...state.marks, [k]: v } })}>{label}</button>
               ))}
             </span>
           </header>
@@ -83,7 +118,6 @@ export default function ValueTables({ screen, resource, play }) {
       ))}
     </div>
   )
-  // Trying rows needs no check: each row tried shows its value, and the one asked for passes the level.
   const tried = mode === 'try' && play.checks === 'shown'
   const results = checked && (
     <Verdict pass={checked.pass}>
@@ -94,6 +128,19 @@ export default function ValueTables({ screen, resource, play }) {
       </>}
     </Verdict>
   )
-  const dock = !tried && <RunDock go={checkAction(check, Boolean(checked?.pass))} />
-  return <PlayLayout screen={screen} play={play} stage={tried ? <>{stage}{results}</> : stage} results={tried ? undefined : results} dock={dock} />
+  const answers = mode === 'classify' ? state.marks : state.fill
+  const total = mode === 'classify' ? tables.length : tables[0].rows.length
+  const filled = Array.from({length:total}, (_,i)=>answers[i]).filter(answer=>typeof answer === 'boolean').length
+  const dock = <RunDock go={checkAction(check, Boolean(checked?.pass))}
+    edits={edits}
+    meta={!tried && <span className="answer-count" role="status" aria-atomic="true">
+      <span className="answer-meter" aria-hidden="true">
+        {total <= 8
+          ? Array.from({ length: total }, (_, k) => <i key={k} data-filled={typeof answers[k] === 'boolean' || undefined} />)
+          : <i style={{ '--portion': (100 * filled / total) + '%' }} />}
+      </span>
+      <span className="answer-number"><span>{L({ zh: '已填', en: 'Filled' })} </span>{filled} / {total}</span>
+    </span>}
+  />
+  return <PlayLayout screen={screen} play={play} stage={stage} results={results} dock={dock} />
 }

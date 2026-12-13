@@ -1,0 +1,380 @@
+import { box, dot, spark } from './marks.js'
+
+// The 32-unit illustrations have four separate paths: shell, light insert,
+// signal and engraved marks. Only the signal moves. The diagrams stay legible
+// at tray size and never rely on a number, a label or the accent colour.
+const plus = 'M13 6H19V13H26V19H19V26H13V19H6V13H13Z'
+const times = 'M7 11L11 7L16 12L21 7L25 11L20 16L25 21L21 25L16 20L11 25L7 21L12 16Z'
+const dial = dot(16, 16, 13)
+const plot = box(3, 5, 26, 22, 4)
+const axes = 'M8 10V22H24'
+const grid = 'M12 5V27M20 5V27M5 12H27M5 20H27'
+const pane = box(4, 4, 24, 24, 4)
+const stripe = box(3, 10, 26, 12, 3)
+const sensor = box(3, 8, 26, 20, 4)
+const tab = box(10, 4, 12, 5)
+const slide = 'M16 13L22 7V11H29V15H22V19Z'
+const average = 'M5 24C11 24 10 7 16 7S21 24 27 24Z'
+const wave = 'M3 16C8 2 11 2 16 16S24 30 29 16'
+const diode = dot(25, 7, 4)
+const matrix = box(3, 5, 19, 21, 3)
+const chip = box(5, 5, 22, 22, 5)
+const pins = 'M10 2V5M16 2V5M22 2V5M10 27V30M16 27V30M22 27V30'
+const learned = (colour, face, movement = 'flash') => [colour, chip, box(9, 9, 14, 14), diode, pins + face, movement]
+const route = box(3, 6, 26, 22, 5)
+const drive = box(8, 25, 16, 4)
+const display = box(3, 6, 26, 19, 5)
+const robot = (colour, signal, face, movement = 'flash') => [colour, display, drive, signal, 'M16 3V6M13 3H19' + face, movement]
+const funnel = (colour, face) => [
+  colour,
+  'M3 7H29L21 20V24H11V20Z',
+  box(9, 24, 14, 5),
+  dot(16, 13, 5),
+  'M8 3V7M16 3V7M24 3V7' + face,
+  'lift',
+]
+
+export const optic = {
+  // Arithmetic keys. The signs are cut out at the same optical weight.
+  add: ['mint', dial, '', plus, 'M15.5 9V11', 'pop'],
+  sub: ['sand', dial, '', box(6, 13, 20, 6, 3), 'M9 16H12', 'slide'],
+  mul: ['sky', dial, '', times, 'M10 11L11 10', 'spin'],
+  arith: [
+    'gold',
+    pane,
+    'M4 16H28M16 4V28',
+    dot(22, 22, 5),
+    'M7 10H13M10 7V13M19 10H25M8 20L12 24M8 24L12 20M20 24L24 20',
+    'tilt',
+  ],
+  const: ['mint', box(6, 6, 20, 23, 4), box(12, 2, 8, 4), box(10, 11, 12, 5), 'M11 20H21M11 24H21', 'flash'],
+  invert: ['lilac', dial, 'M16 3A13 13 0 0 1 16 29Z', dot(10, 16) + dot(22, 16), 'M16 5V27', 'tilt'],
+  merge: ['sky', 'M3 7H29L20 21V27H12V21Z', box(10, 24, 12, 5), dot(16, 14, 6), 'M7 3V7M16 3V7M25 3V7M13 14H19M16 11V17', 'lift'],
+  cross: ['berry', 'M4 24L10 8H28L22 24Z', 'M6 21L22 5M6 21L25 27', 'M11 12L16 3L21 12H18V22H14V12Z', 'M4 24L11 27', 'lift'],
+  cos: ['sky', plot, 'M4 16H28', dot(16, 22), 'M4 10C10 10 10 22 16 22S22 10 28 10', 'slide'],
+  exp: ['mint', plot, 'M9 21Q22 21 23 9V21Z', dot(23, 9), axes + 'M10 21Q22 21 23 9', 'lift'],
+  sqrt: ['gold', 'M3 15H10L14 21L20 5H29V10H23L16 28H12L7 20H3Z', '', dot(25, 20, 4), 'M6 17H8', 'lift'],
+  relu: ['sand', plot, 'M16 6V26', dot(16, 18, 3.5), 'M4 18H16L26 8', 'pop'],
+  threshold: ['sky', plot, 'M16 6V26', dot(16, 11, 3.5), 'M4 21H16V11H28', 'lift'],
+  max: ['mint', 'M4 27V17Q4 15 6 15H12V27Z', box(18, 9, 10, 18), 'M16 10L23 3L30 10Z', 'M3 27H29M22 14V19', 'lift'],
+  globalMax: ['gold', 'M4 24L3 8L11 14L16 5L21 14L29 8L27 24Z', box(5, 23, 22, 5), spark(16, 16, 5), 'M8 24H24', 'pop'],
+  softmax: ['berry', 'M3 27V18H9V27M23 27V13H29V27', box(12, 5, 8, 22), spark(16, 8), 'M2 27H30M16 16V22', 'lift'],
+  square: ['sky', pane, box(10, 10, 12, 12), dot(24, 8, 4), 'M6 25L10 21', 'pop'],
+  // Neighbourhoods. Re-use the same cell pitch for the kernel, gradients and masks.
+  blur3h: ['sky', stripe, dot(8, 16, 2.5) + dot(24, 16, 2.5), dot(16, 16, 4), 'M10 5H22M10 27H22', 'slide'],
+  box3: ['sky', pane, box(5, 5, 7) + box(20, 20, 7), box(12, 12, 8), grid, 'flash'],
+  gauss: ['mint', plot, average, dot(16, 9, 3), 'M5 24H27', 'pop'],
+  diffx: ['lilac', stripe, box(5, 11, 10, 10), box(16, 11, 11, 10), 'M7 16H12M19 16H24M21.5 13.5V18.5M11 5H21M11 27H21', 'slide'],
+  kernel3: ['sand', pane, box(12, 4, 8, 24), box(4, 12, 24, 8), grid + 'M16 15V17', 'spin'],
+  sobelx: ['sky', matrix, box(10, 5, 7, 21), box(17, 5, 6, 21), 'M4 12H22M4 19H22M25 12L29 16L25 20', 'slide'],
+  sobely: ['sky', box(5, 3, 21, 19, 3), box(5, 10, 21, 7), box(5, 17, 21, 6), 'M12 4V22M19 4V22M12 25L16 29L20 25', 'lift'],
+  gradmag: ['sand', 'M4 27V5H10V21H27V27Z', '', 'M12 16L21 7L18 4L28 3L27 13L24 10L15 19Z', 'M7 9V12M17 24H20', 'tilt'],
+  harris: ['gold', 'M4 26V4H13V18H28V27Z', dot(12, 18, 7), dot(12, 18, 3), 'M12 9V12M12 24V27M3 18H6M18 18H21', 'flash'],
+  mystery: ['lilac', pane, '', dot(16, 23, 2), 'M11 12C11 6 21 6 21 12Q21 15 16 17V18', 'lift'],
+  shift: ['sand', box(3, 12, 16, 16, 3), box(13, 5, 16, 16, 3), slide, 'M6 8L10 4M23 27L27 23', 'slide'],
+  downsample: ['mint', pane, box(6, 6, 9) + box(17, 17, 9), box(17, 6, 9), 'M4 16H28M16 4V28M8 20L12 24M8 24L12 20', 'pop'],
+  maxpool: [
+    'gold',
+    box(3, 4, 17, 17, 3),
+    'M3 12H20M11 4V21',
+    box(19, 18, 10, 10),
+    'M8 27H14V24M25 8V13H22M21 24L24 21L27 24',
+    'lift',
+  ],
+  unpool: ['sky', box(12, 11, 17, 17, 3), 'M20 12V27M13 19H29', box(3, 3, 10), 'M20 8V5H26M6 19V25H9M6 8H10M8 6V10', 'pop'],
+  zeroUp: ['sand', pane, dot(9, 9) + dot(23, 23), box(12, 12, 8), 'M16 4V9M16 23V28M4 16H9M23 16H28M8 23H10M22 9H24', 'pop'],
+  tconv: ['lilac', box(4, 4, 16), box(12, 12, 16), box(12, 12, 8), 'M5 12H12V5M20 27V20H27M22 5H27V10M5 22V27H10', 'slide'],
+  // Optics, matching and segmentation.
+  sense: ['sky', sensor, tab + dot(16, 18, 8), dot(16, 18, 4), 'M6 12H7M14 15H16', 'flash'],
+  shade: [
+    'sand',
+    dot(13, 19, 10),
+    'M12 9A10 10 0 0 1 12 29Q21 19 12 9',
+    dot(24, 8, 4),
+    'M24 2V3M29 8H30M27 12L29 14M18 3L19 4M6 19L11 14M7 24L11 20',
+    'flash',
+  ],
+  attention: ['mint', 'M2 16Q16 -4 30 16Q16 36 2 16Z', dot(16, 16, 8), dot(16, 16, 4), 'M16 2V5M7 3L9 6M23 6L25 3', 'slide'],
+  argmin4: [
+    'sky',
+    'M3 24H18V28H3ZM7 7H11V23H7ZM14 14H18V23H14Z',
+    dot(21, 16, 8),
+    box(19, 13, 4, 6, 1),
+    'M26 22L30 26M4 12V19',
+    'tilt',
+  ],
+  disparity: [
+    'lilac',
+    dot(10, 17, 8) + dot(22, 17, 8),
+    dot(9, 17, 5) + dot(23, 17, 5),
+    dot(8, 17, 2) + dot(24, 17, 2),
+    'M10 5H22M13 2L10 5L13 8M19 2L22 5L19 8',
+    'slide',
+  ],
+  epiline: [
+    'mint',
+    'M4 10L10 3H22L28 10V26H4Z',
+    box(5, 12, 7, 12) + box(20, 12, 7, 12),
+    dot(16, 7),
+    'M8 18L16 7L24 18M2 18H30M16 23V27',
+    'slide',
+  ],
+  homography: ['sky', box(3, 4, 17, 20), 'M11 10L28 5V24L11 29Z', dot(20, 17, 4), 'M11 19L28 14M20 8V26', 'flash'],
+  warp: [
+    'lilac',
+    'M6 3Q13 9 29 7L25 29Q17 21 3 25Z',
+    'M5 10Q13 15 28 14L27 21Q15 17 4 17Z',
+    dot(17, 16),
+    'M13 6Q17 14 10 24M21 7Q24 15 17 25',
+    'slide',
+  ],
+  iou: ['mint', box(3, 5, 18, 16, 3), box(11, 12, 18, 15, 3), box(11, 12, 10, 9, 1), 'M12 18L17 13M16 20L20 16', 'flash'],
+  occlusion: [
+    'lilac',
+    dot(12, 15, 9),
+    dot(12, 15, 4),
+    'M14 8H29V27H14Z',
+    'M20 8L14 14M27 8L14 21M29 13L16 26M29 20L22 27',
+    'slide',
+  ],
+  matcher: [
+    'mint',
+    box(3, 5, 10, 22, 3) + box(19, 5, 10, 22, 3),
+    dot(8, 11) + dot(24, 20),
+    dot(16, 15.5, 3),
+    'M9 12L23 19M7 21H9M23 10H25',
+    'slide',
+  ],
+  hough: ['sky', plot, 'M4 20Q14 4 28 21M4 10Q14 29 28 10', dot(17, 15, 4), 'M6 24L26 7', 'flash'],
+  ransac: ['mint', plot, dot(10, 20, 2) + dot(22, 12, 2), dot(16, 16, 3.5), 'M4 24L28 8M8 11H9M23 21H24', 'flash'],
+  peaks: ['gold', 'M2 26L10 13L15 19L22 8L30 26Z', 'M16 16L22 8L26 17L22 15L19 18Z', spark(21, 8), 'M5 22L9 17M23 23H26', 'lift'],
+  addNoise: [
+    'sand',
+    pane,
+    dot(11, 10, 2) + dot(9, 22, 2) + dot(21, 18, 2),
+    dot(17, 14, 3) + dot(24, 8, 2),
+    'M9 16H10M16 23H17M22 23H23M18 7H19',
+    'flash',
+  ],
+  restore: ['mint', box(3, 7, 25, 21, 4), 'M4 24L10 17L14 21L20 14L27 23V27H5Z', spark(23, 8, 6), 'M8 12H10M14 24L18 20', 'pop'],
+  kmeansStep: [
+    'lilac',
+    dot(8, 8) + dot(9, 22) + dot(24, 12) + dot(23, 25),
+    dot(12, 14, 2) + dot(27, 6, 2),
+    box(15, 3, 4, 26),
+    'M13 10L10 9M22 13L26 7',
+    'slide',
+  ],
+  apMeter: [
+    'gold',
+    'M3 24V17A13 13 0 0 1 29 17V24Z',
+    'M8 24V17A8 8 0 0 1 24 17V24Z',
+    'M13 23L22 12L19 23Z',
+    'M6 17H9M23 17H26M16 6V9M8 9L10 11M7 27H25',
+    'tilt',
+  ],
+
+  // Spectral tools.
+  fqWave: ['sky', plot, '', dot(16, 16, 3), wave, 'slide'],
+  fqLowpass: [
+    'mint',
+    'M3 5H29V14L20 22V28H12V22L3 14Z',
+    'M4 14H28L20 22H12Z',
+    dot(16, 21, 3),
+    'M5 11Q8 5 12 11T19 11L22 8L25 12L27 8',
+    'lift',
+  ],
+  fqSpectrum: [
+    'lilac',
+    box(3, 17, 5, 10) + box(23, 17, 5, 10),
+    box(9, 10, 5, 17) + box(18, 10, 5, 17),
+    box(13, 3, 6, 24),
+    'M3 27H29M16 6V10',
+    'lift',
+  ],
+  fqApply: ['sky', box(3, 7, 26, 18, 4), 'M4 18Q8 7 13 18T22 18T28 18', times, 'M5 28H27', 'spin'],
+  fqMean: ['sky', plot, box(6, 10, 4, 13) + box(13, 16, 4, 7) + box(20, 8, 4, 15), box(3, 13, 26, 5), 'M4 23H28', 'slide'],
+
+  // Trainable blocks and the bottleneck pair.
+  learn3: ['mint', chip, box(9, 9, 14), box(13, 13, 6) + spark(25, 7, 5), pins + 'M9 16H12M20 16H23M16 9V12M16 20V23', 'flash'],
+  lrnConst: learned('sand', 'M14 12V20M18 12V20M12 14H20M12 18H20', 'pop'),
+  lrnConv: learned('sky', 'M11 11H17V17H11ZM15 15H21V21H15Z', 'slide'),
+  lrnDense: learned('lilac', 'M12 12L20 20M12 20L20 12M12 12V20M20 12V20'),
+  lrnRes: learned('mint', 'M11 18V13H18M14 18H20M17 15V21', 'lift'),
+  lrnRgb: ['berry', box(3, 3, 18), box(8, 8, 18), box(13, 13, 16), 'M18 14V28M24 14V28M14 18H28M14 24H28', 'slide'],
+  lrnSigmoid: learned('sky', 'M11 20Q15 20 16 16T21 12', 'lift'),
+  lrnGap: learned('sky', 'M11 13H21M11 19H21', 'flash'),
+  embed: [
+    'lilac',
+    'M3 9L16 3L29 9V23L16 29L3 23Z',
+    'M3 9L16 15L29 9L16 3Z',
+    dot(16, 15, 4),
+    'M16 19V29M3 9L12 13M20 13L29 9',
+    'lift',
+  ],
+  'dg-encode': ['sky', 'M3 4L20 11V21L3 28Z', box(19, 10, 5, 12), dot(27, 16, 3), 'M8 11L14 16L8 21', 'slide'],
+  'dg-encoder': ['mint', 'M3 4L20 11V21L3 28Z', box(19, 10, 5, 12), spark(25, 9), 'M7 16L10 19L16 12M24 16H29', 'flash'],
+  'dg-decode': ['sky', 'M29 4L12 11V21L29 28Z', box(8, 10, 5, 12), dot(5, 16, 3), 'M20 11L26 16L20 21', 'slide'],
+  'dg-decoder': ['mint', 'M29 4L12 11V21L29 28Z', box(8, 10, 5, 12), spark(7, 9), 'M17 16L20 19L26 12M3 16H8', 'flash'],
+  'dg-mu': ['lilac', plot, average, dot(16, 10, 3.5), 'M16 10V25M6 25H26', 'lift'],
+  'dg-sigma': ['berry', plot, average, box(11, 16, 10, 5), 'M8 18H24M8 15V21M24 15V21', 'slide'],
+  'dg-reparam': ['gold', chip, dot(16, 16, 7), diode, pins + 'M12 16H20M16 12V20', 'flash'],
+  'dg-sample': [
+    'mint',
+    'M4 20Q4 16 8 16H24Q28 16 28 20V26Q28 29 25 29H7Q4 29 4 26Z',
+    dot(9, 22, 2) + dot(23, 22, 2),
+    dot(16, 8, 5),
+    'M16 14V22M13 19L16 22L19 19',
+    'lift',
+  ],
+
+  // Switches and the robot's three-inlet collector. The collector mouth,
+  // travelling indicator and lower port stay in the same place in every mode.
+  merger: funnel('sky', 'M13 13H13.5M16 13H16.5M19 13H19.5'),
+  msum: funnel('gold', 'M13 13H19M16 10V16'),
+  mmin: funnel('sky', 'M16 10V16M13 13L16 16L19 13'),
+  mmax: funnel('mint', 'M16 16V10M13 13L16 10L19 13'),
+  many: funnel('lilac', 'M14 11H18V15H14Z'),
+  pass: [
+    'mint',
+    box(4, 11, 10, 16, 3),
+    box(3, 25, 26, 4),
+    'M9 14L24 3L28 7L12 19Z',
+    'M6 8V5H12V8M14 11L16 13M20 7L22 9M8 18V21',
+    'tilt',
+  ],
+  block: [
+    'berry',
+    box(4, 11, 10, 16, 3),
+    box(3, 25, 26, 4),
+    box(8, 12, 22, 6),
+    'M6 8V5H12V8M14 12L11 18M21 12L18 18M28 12L25 18M8 21V22',
+    'tilt',
+  ],
+  rock: [
+    'sand',
+    'M3 26L5 20L14 18L17 13L25 14L30 26Z',
+    'M5 20L14 18L19 26H4Z',
+    'M7 11L9 4L15 3L18 9L13 13Z',
+    'M13 22L16 26M17 13L22 18L25 14M3 29H29',
+    'lift',
+  ],
+  stairs: [
+    'sky',
+    'M3 28V22H10V16H17V10H24V4H29V28Z',
+    'M10 22H17V28H10ZM17 16H24V22H17Z',
+    dot(7, 16, 3),
+    'M3 7H12V11M12 7L8 11',
+    'lift',
+  ],
+  pack: [
+    'sand',
+    box(5, 6, 22, 23, 5),
+    box(9, 17, 14, 8, 3) + box(11, 3, 10, 4),
+    box(10, 10, 12, 5),
+    'M16 18V21M4 15H2V23H4M28 15H30V23H28',
+    'pop',
+  ],
+  view: [
+    'sky',
+    'M4 19L8 6H14L16 12L18 6H24L28 19Z',
+    dot(9, 20, 7) + dot(23, 20, 7),
+    dot(9, 20, 3) + dot(23, 20, 3),
+    'M7 18L8 17M21 18L22 17',
+    'slide',
+  ],
+  facts: ['gold', box(5, 5, 22, 24, 4), box(10, 3, 12, 6), dot(16, 19, 7), 'M16 15H16.5M15 18H16V22H18', 'flash'],
+  tap: [
+    'mint',
+    box(8, 23, 16, 6),
+    box(13, 16, 6, 7),
+    dot(16, 13, 4),
+    'M10 7Q5 13 10 19M22 7Q27 13 22 19M6 4Q0 13 6 21M26 4Q32 13 26 21',
+    'flash',
+  ],
+  port: ['sky', 'M3 9H18V23H3Z', box(17, 6, 7, 20), 'M24 10H29V14H24ZM24 18H29V22H24Z', 'M6 16H13M10 13L13 16L10 19', 'slide'],
+
+  // Retained discoveries. A pair of tracks, a cut and a sweep all have
+  // different silhouettes so players can find them without reading a label.
+  counter: robot('gold', box(14, 11, 11, 10), 'M7 11L12 16L7 21M17 16H22M19.5 13.5V18.5', 'pop'),
+  choose: robot('mint', box(14, 10, 11, 11), 'M7 12H11M7 19H11M9 17V21M16 17L19.5 13L23 17', 'lift'),
+  min: robot('sky', box(14, 10, 11, 11), 'M7 11L11 15L7 20M16 14L19.5 18L23 14', 'lift'),
+  order: ['sky', route, box(6, 9, 9, 7) + box(17, 18, 9, 7), dot(24, 12), 'M8 13H22L10 21H24M21 18L24 21L21 24', 'slide'],
+  anyorder: ['lilac', route, dot(10, 13) + dot(10, 21), dot(22, 17, 4), 'M13 13H16L20 17M13 21H16L20 17M10 6V3M22 6V3', 'flash'],
+  align: [
+    'mint',
+    box(4, 4, 24, 8) + box(4, 12, 8, 16),
+    box(13, 13, 15, 15),
+    dot(21, 21, 5),
+    'M12 4V12M20 4V12M4 20H12M15 15L24 24M20 24H24V20',
+    'flash',
+  ],
+  cost: ['sand', matrix, 'M4 12H22M4 19H22M10 6V25M16 6V25', dot(21, 20, 8), 'M18 20H24M21 17V23', 'pop'],
+  local: [
+    'mint',
+    box(3, 3, 21, 21, 4),
+    'M10 4V23M17 4V12M4 10H23M4 17H12',
+    dot(18, 18, 7),
+    'M23 23L29 29M15 18H21M18 15V21',
+    'pop',
+  ],
+  seam: [
+    'berry',
+    'M3 5H14L18 12L13 18L16 27H3Z',
+    'M19 5H29V27H21L18 19L23 12Z',
+    'M14 5H19L23 12L18 19L21 27H16L13 18L18 12Z',
+    'M8 7V25M25 8V24',
+    'lift',
+  ],
+  judge: [
+    'gold',
+    'M9 5H23V14Q23 21 16 21Q9 21 9 14Z',
+    'M13 21H19V25H25V29H7V25H13Z',
+    spark(16, 12, 5),
+    'M9 8H3Q3 17 10 17M23 8H29Q29 17 22 17',
+    'lift',
+  ],
+  layer: ['mint', 'M3 22L16 15L29 22L16 29Z', 'M3 16L16 9L29 16L16 23Z', 'M3 10L16 3L29 10L16 17Z', 'M12 10L16 8L20 10', 'lift'],
+  interval: [
+    'sky',
+    box(3, 17, 12, 10) + box(17, 17, 12, 10),
+    box(8, 5, 16, 8),
+    dot(16, 16),
+    'M9 9H4V15M23 9H28V15M9 20V24M23 20V24',
+    'slide',
+  ],
+  roll: ['sand', stripe, 'M11 10V22M21 10V22', box(12, 11, 8, 10), 'M6 6Q17 1 26 6L22 8M26 26Q15 31 6 26L10 24', 'slide'],
+  sweep: ['sky', box(3, 18, 26, 10), dot(7, 9, 5), 'M7 6L26 12L24 17L5 12Z', 'M10 18V28M16 18V28M22 18V28M7 9H8', 'tilt'],
+  wordbreak: [
+    'mint',
+    box(3, 6, 11, 20) + box(18, 6, 11, 20),
+    box(7, 10, 3, 12, 1) + box(22, 10, 3, 12, 1),
+    'M12 3H20L16 10Z',
+    'M16 13V16M16 20V23M16 26V29',
+    'lift',
+  ],
+  viterbi: [
+    'lilac',
+    box(3, 6, 26, 20, 4),
+    dot(8, 11, 2) + dot(24, 11, 2) + dot(8, 21, 2) + dot(24, 21, 2),
+    dot(16, 18, 4),
+    'M8 11L16 18L24 11M8 21L12 19M20 19L24 21',
+    'slide',
+  ],
+  expect: [
+    'gold',
+    'M13 6H19V22H23V28H9V22H13Z',
+    dot(16, 6, 4),
+    'M3 16H12Q8 26 3 16ZM20 16H29Q24 26 20 16ZM6 9H26M7 9L3 16M7 9L12 16M25 9L20 16M25 9L29 16',
+    'M12 25H20',
+    'tilt',
+  ],
+  value: [
+    'berry',
+    'M4 12L14 3H28V17L18 28Q16 30 14 28L4 18Q1 15 4 12Z',
+    dot(23, 8, 2.5),
+    dot(11, 14, 2.5) + dot(17, 20, 2.5),
+    'M10 22L19 12',
+    'slide',
+  ],
+}

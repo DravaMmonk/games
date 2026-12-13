@@ -1,14 +1,15 @@
+import { nextRate } from '../play/options.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Pause, Play, StepForward } from 'lucide-react'
+import { FastForward, Pause, Play, StepForward } from 'lucide-react'
 import { paceOf } from '../engine/playback-pace.js'
-import { tr } from './i18n.js'
+import { L, tr } from './i18n.js'
 import { useSetting } from './useSetting.js'
 import { reduced } from './useMedia.js'
 import { playbackMark } from './run-marks.js'
 
 // Playing a level's tests step by step, the same in every game: Run plays every test in turn (the first slowly, the
 // rest fast: ../engine/trace.js paceOf), Step goes one step at a time (pausing a run under way), Pause and Continue
-// hold and go on, and the big button skips to the end while a run is under way. A run stops at once on a step that fails or
+// hold and go on, and the big button speeds up then skips to the end while a run is under way. A run stops at once on a step that fails or
 // a test whose result is wrong, and the level is solved only when every test passes (and `final` has nothing to say).
 //
 //   count            how many tests
@@ -29,7 +30,7 @@ import { playbackMark } from './run-marks.js'
 
 let runs = 0
 
-export function usePlayback({ count, stepsOf, check, final, onSolve, onFail, onTest, board, kept, onKeep, immediate = false }) {
+export function usePlayback({ prepare, count, stepsOf, check, final, onSolve, onFail, onTest, board, kept, onKeep, immediate = false }) {
   const [speed] = useSetting('playbackSpeed')
   const cache = useMemo(() => new Map(), [board])
   const steps = (k) => {
@@ -59,7 +60,11 @@ export function usePlayback({ count, stepsOf, check, final, onSolve, onFail, onT
     for (let k = 1; k < by && !cur.over && cur.test === r.test; k++) cur = advance(cur)
     return cur
   }
-  const fresh = (playing) => ({ test: 0, step: -1, playing, results: [], over: false, n: 0, id: ++runs, speed })
+  const fresh = (playing) => {
+    cache.clear()
+    prepare?.()
+    return { test: 0, step: -1, playing, results: [], over: false, n: 0, id: ++runs, speed, rate: 1 }
+  }
   const finish = (r) => {
     let cur = r
     for (let k = 0; k < 1e6 && !cur.over; k++) cur = advance(cur)
@@ -81,7 +86,7 @@ export function usePlayback({ count, stepsOf, check, final, onSolve, onFail, onT
 
   useEffect(() => {
     if (!run?.playing) return undefined
-    const { per, stride } = paceOf(run.test, steps(run.test).length, run.speed)
+    const { per, stride } = paceOf(run.test, steps(run.test).length, run.speed * run.rate)
     const id = setTimeout(() => setRun(advanceBy(run, stride)), per)
     return () => clearTimeout(id)
   }, [run])
@@ -102,9 +107,13 @@ export function usePlayback({ count, stepsOf, check, final, onSolve, onFail, onT
     run,
     playing,
     passed,
-    /** Run; while a run is under way (playing or paused), skip to its end. */
+    /** Run; while a run is under way (playing or paused), accelerate once, then skip to the end. */
     play: () => {
-      if (live) { setRun(finish(run)); return }
+      if (live) {
+        const rate = nextRate(run.rate)
+        setRun(rate === Infinity ? finish(run) : { ...run, rate, playing: true })
+        return
+      }
       const start = fresh(true)
       setRun(reduced() ? finish(start) : immediate ? advance(start) : start)
     },
@@ -126,10 +135,11 @@ export function usePlayback({ count, stepsOf, check, final, onSolve, onFail, onT
     /** The run bar's controls and big button (RunDock), given the button's labels. */
     dock: ({ go, done }) => ({
       controls: [
-        { key: 'step', label: tr('步进'), icon: <StepForward size={16} />, onClick: api.step },
+        ...(live ? [{ key: 'step', label: tr('步进'), icon: <StepForward size={16} />, onClick: api.step }] : []),
         ...(live ? [playing ? { key: 'pause', label: tr('暂停'), icon: <Pause size={16} />, onClick: api.pause } : { key: 'resume', label: tr('继续'), icon: <Play size={16} />, onClick: api.resume }] : []),
       ],
-      go: { label: live ? tr('跳至结果') : passed ? done : go, busy: Boolean(live), pass: passed, onClick: api.play },
+      go: { label: live ? run.rate > 1 ? L({zh:'跳到结果',en:'Skip to result'}) : L({zh:'4 倍快进',en:'Speed up ×4'}) : passed ? done : go,
+        icon: live && run.rate === 1 ? <FastForward size={17} /> : undefined, busy: Boolean(live), pass: passed, onClick: api.play },
     }),
   }
   return api

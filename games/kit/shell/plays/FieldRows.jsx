@@ -1,3 +1,4 @@
+import { focusChoice } from '../../play/Frame.jsx'
 import { Fragment, useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import { L, tr } from '../i18n.js'
@@ -12,7 +13,7 @@ import FormulaPicker from '../FormulaPicker.jsx'
 function Slot({ slot, write }) {
   const { value, locked, options, groups, label, prefix, blank } = slot
   if (slot.kind === 'toggle') return (
-    <span className="fr-toggles">
+    <span className="fr-toggles" role="group" onKeyDown={focusChoice} aria-label={L(label)}>
       <span className="fr-keyword">{L(label)}</span>
       {options.map((item) => {
         const on = value.includes(item.value)
@@ -40,13 +41,14 @@ function Slot({ slot, write }) {
 
 export default function FieldRows({ screen, resource, play }) {
   const [at, setAt] = useState(null)
-  const { work: rows, verdict, check, change } = useCheckedWork(screen, {
+  const { work: rows, verdict, check, change, edits } = useCheckedWork(screen, {
+    undo: !resource.locked,
     read: (saved) => saved?.rows ?? resource.initial,
     write: (rows) => ({ rows }),
   }, inspectWork(play, resource.judge))
   const put = (i, key, value) => change(rows.map((row, k) => i === k ? { ...row, [key]: value } : row))
   const add = (make) => {
-    const where = at === null ? rows.length : at + 1
+    const where = at === null ? rows.length : Math.min(at + 1, rows.length)
     change([...rows.slice(0, where), make(), ...rows.slice(where)])
     setAt(where)
   }
@@ -63,7 +65,7 @@ export default function FieldRows({ screen, resource, play }) {
           const why = verdict?.failure?.at?.row === i ? verdict.failure.why : null
           return (
             <Fragment key={i}>
-              <li className={`fr-row ${at === i ? 'is-on' : ''} ${why ? 'is-fail' : ''}`} style={{ '--depth': depth }} onClick={() => !locked && setAt(i)}>
+              <li className={`fr-row ${at === i ? 'is-on' : ''} ${why ? 'is-fail' : ''}`} style={{ '--depth': depth }} onFocus={() => !locked && setAt(i)} onClick={() => !locked && setAt(i)}>
                 <div className="fr-line">
                   <b className="fr-keyword">{label}</b>
                   {name && <code className="fr-name">{name}</code>}
@@ -78,11 +80,11 @@ export default function FieldRows({ screen, resource, play }) {
           )
         })}
       </ol>
-      {!locked && <div className="fr-add">{resource.add.map(({ label, make }) => <button key={label} type="button" onClick={() => add(make)}><Plus size={13} />{label}</button>)}</div>}
+      {!locked && <div className="fr-add" onKeyDown={focusChoice}>{resource.add.map(({ label, make }) => <button key={label} type="button" onClick={() => add(make)}><Plus size={13} />{label}</button>)}</div>}
     </div>
   )
   const pass = Boolean(verdict?.pass)
   const results = verdict && <Verdict pass={pass} compact>{L(pass ? resource.passed : verdict.failure.why)}</Verdict>
-  const dock = <RunDock go={checkAction(check, pass)} />
+  const dock = <RunDock edits={edits} go={checkAction(check, pass)} />
   return <PlayLayout screen={screen} play={play} stage={stage} results={results} dock={dock} />
 }

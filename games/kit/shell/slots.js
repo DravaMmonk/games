@@ -52,14 +52,14 @@ export function openSlot(progress, id, k) {
   return play(progress, id, slots, stashed(progress, id), k)
 }
 
-/** A new slot, played at once: a fresh board, or with `copy` the board played so far. */
-export function addSlot(progress, id, { copy = false, from } = {}) {
+/** A new slot, played at once: a fresh board, an imported board, or a copy of the current one. */
+export function addSlot(progress, id, { copy = false, from, imported } = {}) {
   const slots = slotsOf(progress, id)
   const list = stashed(progress, id)
   const no = (slots.lastNo ?? Math.max(...list.map((s) => s.no))) + 1
   const original = from === undefined ? list[slots.at] : list.find((slot) => slot.no === from)
   if (copy && !original) return progress
-  return play(progress, id, { ...slots, lastNo: no }, [...list, { no, name: '', data: copy ? clone(original.data) : undefined }], list.length)
+  return play(progress, id, { ...slots, lastNo: no }, [...list, { no, name: '', data: clone(copy ? original.data : imported) }], list.length)
 }
 
 export function renameSlot(progress, id, k, name) {

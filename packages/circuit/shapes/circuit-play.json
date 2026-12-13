@@ -51,6 +51,10 @@
           ],
           "optional": true
         },
+        "previewCase": {
+          "type": "bool",
+          "optional": true
+        },
         "tileSettings": {
           "type": "oneOf",
           "values": [
@@ -302,6 +306,10 @@
             "shown",
             "hidden"
           ]
+        },
+        "previewCase": {
+          "type": "bool",
+          "optional": true
         }
       }
     },

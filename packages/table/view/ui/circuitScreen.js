@@ -33,5 +33,6 @@ export const robotScreenFor = ({ model }) => ({
   play: { runLevel: (task, board, _parts, options) => robotRun(model, task, board, options), entries: () => [], show: signal },
   testLabel: robotTestName,
   useWorld: useRobotWorld,
+  timeline: { steps: run => run.ticks, count: () => 0 },
   canvas: { height: 170, minFit: 0.62 },
 })

@@ -5,7 +5,20 @@ import { punctuation } from 'kernel'
 import { tr } from '../../core/lang.js';
 
 /** Symbols in a 48×32 box, used on the fact chips under the robot's window. */
+const landmark=(geometry)=>`<g class="landmark" fill="var(--map-wall)" stroke="var(--map-outline)" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8">${geometry}</g>`
 export const ICONS = {
+  cottage:landmark('<path d="M10 13v16h28V13L24 4Z"/><path fill="var(--map-brick)" d="M31 10V4h5v10Z"/><path fill="var(--map-roof)" d="M7 15 24 2l17 13-4 2-13-10-13 10Z"/><path fill="var(--map-glass)" d="M14 18h7v7h-7Z"/><path d="M17.5 18v7m-3.5-4h7" stroke-width="1"/><path fill="var(--map-door)" d="M26 18h7v11h-7Z"/><path d="M6 29h36"/>'),
+  bakery: landmark(`
+    <path d="M7 12v17h34V12Z"/>
+    <path fill="var(--map-glass)" d="M11 16h14v9H11Z"/>
+    <path fill="var(--map-door)" d="M30 17h7v12h-7Z"/>
+    <path fill="var(--map-roof)" d="M4 11 9 3h30l5 8q0 6-8 2-4 4-8 0-4 4-8 0-4 4-8 0-8 4-8-2Z"/>
+    <path d="m16 3-4 8q4 5 8 0l1-8Zm11 0 1 8q4 5 8 0l-4-8Z" stroke-width="1.1"/>
+    <path fill="var(--map-bread)" d="M12 24c1-6 11-6 12 0Zm4-5 1 2m3-2 1 2" stroke-width="1.1"/>
+    <path d="M4 29h40"/>
+  `),
+  grove:landmark('<path fill="var(--map-tree)" d="M9 25C-3 22 12 2 15 3q4-1 10 12-3 8-5 9Z"/><path fill="var(--map-pine)" d="M21 24 27 15h-3l7-12 8 12h-3l6 9Z"/><path d="M15 29V13l-4-4m4 9 4-5m12 16V17m0 6 4-4M4 29h40" fill="none"/>'),
+  school:landmark('<path d="M6 29V13h36v16Z"/><path fill="var(--map-school)" d="M14 29V11l10-7 10 7v18Z"/><path fill="var(--map-brick)" d="M12 11 24 2l12 9-2 2-10-7-10 7Z"/><circle cx="24" cy="14" r="3"/><path d="M24 12v2h2" stroke-width="1.3"/><path fill="var(--map-gate)" d="M20 29V20h8v9Z"/><path d="M10 18v5m28 0v-5M3 29h42"/>'),
   flag: '<path class="g-ink" d="M20 6V26"/><path class="g-mark" d="M20 6L31 10L20 14Z"/>',
   goal: '<circle class="g-ink" cx="24" cy="16" r="8"/><circle class="g-mark" cx="24" cy="16" r="3.2"/>',
   rock: '<rect class="g-cell" x="13" y="5" width="22" height="22" rx="3"/><path class="g-ink" d="M14 13L22 5M14 20L29 5M14 27L35 6M21 27L35 13M28 27L35 20"/>',

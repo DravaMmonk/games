@@ -1,4 +1,4 @@
-/* Vision Complete: the shared tokens (games/kit/tokens.css) and engraved mono voice, laid out as a workbench.
+/* Vision Complete: the shared tokens (games/kit/tokens.css) and family colours, laid out as a workbench.
    Part families get muted, natural colours; everything else stays in the paper/ink palette. */
 :root {
   --fam-io: var(--ink);
@@ -11,7 +11,7 @@
   --fam-learned: #c1693f;
   --fam-other: var(--muted);
 }
-:root[data-theme='night'], :root[data-theme='blueprint'] {
+:root[data-theme='night'] {
   --fam-pixel: #a8a294;
   --fam-neighbour: #e0ac4f;
   --fam-size: #8db3d6;

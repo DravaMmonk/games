@@ -1,18 +1,21 @@
 import { cardView } from 'kernel'
-
-
-
 import { MIN_SLOT, PORT_TARGET, SLOT_GUTTER, TILE_HEIGHT } from "./slot-metrics.js"
 
 const portCount = (parts, node) => Math.max(parts.inputs?.(node)?.length ?? 0, parts.outputs?.(node)?.length ?? 1)
 
-/** Read the width of a part from its value view and the faces that have to fit around it. */
-export function cardWidth(parts, node, available = Infinity) {
+// Leave the slot pitch unchanged when tightening ordinary desktop cards.
+function preferredWidth(parts, node, canvas) {
   const ports = portCount(parts, node)
   const view = cardView(parts.valueView?.(node))
-  const minimum = Math.max(view.cardWidth, 108 + 18 * ports, parts.hasSettings?.(node) ? 156 : 0, parts.packed?.(node) ? 176 : 0, parts.frames?.(node)?.length ? 240 : 0)
-  return Math.min(available, minimum)
+  const special = Math.max(parts.hasSettings?.(node) ? 156 : 0, parts.packed?.(node) ? 176 : 0, parts.frames?.(node)?.length ? 240 : 0)
+  if (canvas && !special && ports <= 2 && !view.tileHeight && view.cardWidth <= cardView().cardWidth && parts.role(node) === 'part') {
+    return ports === 2 ? 132 : 124
+  }
+  return Math.max(view.cardWidth, 108 + 18 * ports, special)
 }
+
+export const cardWidth = (parts, node, available = Infinity) => Math.min(available, preferredWidth(parts, node, false))
+export const canvasWidth = (parts, node, available = Infinity) => Math.min(available, preferredWidth(parts, node, true))
 
 export const cardHeight = (parts, node) => cardView(parts.valueView?.(node)).tileHeight ?? TILE_HEIGHT
 

@@ -32,7 +32,9 @@ const { familyOf, iconOf } = ui['image/catalog']
  * levels, glossary }.
  */
 export default function imageGame(content, image = imageWorks(content), { kernel } = {}) {
-  const parameters = ({ bench, model }) => ({ bench, model, displays: Promise.resolve(Object.fromEntries([...(kernel?.tables.display ?? [])].map(([name, value]) => [name, value.component ?? value]))) })
+  // All displays are registered before the course opens. Keep their identity across renders.
+  const displays = Object.fromEntries([...(kernel?.tables.display ?? [])].map(([name, value]) => [name, value.component ?? value]))
+  const parameters = ({ bench, model }) => ({ bench, model, displays })
   const { CHAPTERS, LEVELS, course, kit } = image
   const { types } = kit
   const catalog = imagePartCatalog(image)

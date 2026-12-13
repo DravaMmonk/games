@@ -13,7 +13,7 @@
     <script>
       try {
         const saved = localStorage.getItem('games.theme')
-        document.documentElement.dataset.theme = ['paper', 'night', 'blueprint'].includes(saved) ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'paper'
+        document.documentElement.dataset.theme = saved === 'blueprint' || saved === 'dark' ? 'night' : ['cartoon', 'paper', 'night'].includes(saved) ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'paper'
       } catch {
         document.documentElement.dataset.theme = 'paper'
       }

@@ -25,6 +25,7 @@
 import '../shell/shell.css'
 import '../views/views.css'
 import { Component, useEffect, useMemo, useState } from 'react'
+import { PlayOptions } from '../play/options.jsx'
 import { GameShell, getLang, tr } from '../shell/index.js'
 import { MapChapter } from '../shell/LevelMap.jsx'
 import { useLang } from '../shell/useLang.js'
@@ -68,6 +69,7 @@ async function gameOf(content, stamp) {
   const game = await defineContent(content)
   game.store = createProgress({ id: `studio.${content.id}`, persist: !content.standalone })
   game.stamp = stamp
+  game.playOptions = content.playOptions
   return game
 }
 
@@ -180,7 +182,7 @@ export default function Play() {
   }
   if (!shown) return null
   return <DraftPreview key={shown.no} stamp={shown.game.stamp}>
-    <GameShell game={shown.game} store={shown.game.store} author={author} />
+    <PlayOptions value={shown.game.playOptions}><GameShell game={shown.game} store={shown.game.store} author={author} /></PlayOptions>
   </DraftPreview>
 }
 

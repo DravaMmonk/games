@@ -1,0 +1,140 @@
+/* Small illustrated mechanisms use bounded transforms. Their geometry and
+   the parent board's pointer target never change when a signal moves. */
+svg.part-art {
+  display: inline-block;
+  flex: none;
+  overflow: visible;
+  vertical-align: middle;
+  pointer-events: none;
+  user-select: none;
+}
+/* An author picture retains its own viewBox inside the part's 32-unit
+   coordinate system. Tray and compact card sizing apply to the outer SVG. */
+svg.part-art[data-art='custom'] .pa-shell .pa-custom > svg {
+  width: 32px;
+  height: 32px;
+  max-width: none;
+  margin: 0;
+}
+[data-theme='night'] svg.part-art {
+  filter: brightness(.9) saturate(.84) drop-shadow(0 0 1px #b2ccce81);
+}
+[data-theme='paper'] svg.part-art {
+  filter: saturate(0.77);
+}
+.part-art :is(.pa-mechanism, .pa-shell) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes pa-seat {
+  0% {
+    transform: translateY(-2px);
+  }
+  65% {
+    transform: translateY(1px) scale(1.04, 0.93);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes pa-select {
+  0% {
+    transform: scale(0.9);
+  }
+  62% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes pa-reject {
+  22%,
+  68% {
+    transform: translateX(-1.8px) rotate(-4deg);
+  }
+  45%,
+  87% {
+    transform: translateX(1.7px) rotate(4deg);
+  }
+}
+@keyframes pa-stamp {
+  40% { transform: translateY(-1px) scale(1.09); }
+  75% { transform: scale(0.97); }
+}
+@keyframes pa-slide {
+  50% {
+    transform: translateX(2.4px);
+  }
+}
+@keyframes pa-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pa-lift {
+  50% {
+    transform: translateY(-2.4px);
+  }
+}
+@keyframes pa-flash {
+  50% {
+    fill: #fffce0;
+    stroke-width: 2.6;
+  }
+}
+@keyframes pa-tilt {
+  25% {
+    transform: rotate(-13deg);
+  }
+  75% {
+    transform: rotate(13deg);
+  }
+}
+@keyframes pa-pop {
+  50% {
+    transform: scale(1.13);
+  }
+}
+.part-art .pa-slide {
+  --pa-cycle: pa-slide;
+}
+.part-art .pa-spin {
+  --pa-cycle: pa-spin;
+}
+.part-art .pa-lift {
+  --pa-cycle: pa-lift;
+}
+.part-art .pa-flash {
+  --pa-cycle: pa-flash;
+}
+.part-art .pa-tilt {
+  --pa-cycle: pa-tilt;
+}
+.part-art[data-motion='full'][data-state='connected'] .pa-shell {
+  animation: pa-seat 0.22s ease-out;
+}
+.part-art[data-motion='full'][data-state='selected'] .pa-shell {
+  animation: pa-select 0.22s ease-out;
+}
+.part-art[data-motion='full'][data-state='pass'] .pa-shell {
+  animation: pa-stamp 0.25s ease-out;
+}
+.part-art[data-motion='full'][data-state='error'] .pa-shell {
+  animation: pa-reject 0.32s ease-out;
+}
+.part-art[data-motion='full'][data-state='running'] .pa-mechanism {
+  animation: var(--pa-cycle, pa-pop) 0.82s ease-in-out infinite;
+}
+.part-art[data-motion='full'][data-state='running'] .pa-spin {
+  animation-timing-function: linear;
+  animation-duration: 1.4s;
+}
+.part-art[data-motion='reduced'][data-state='running'] .pa-mechanism {
+  animation: pa-flash 0.5s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .part-art[data-motion][data-state] :is(.pa-shell, .pa-mechanism) {
+    animation: none;
+  }
+}

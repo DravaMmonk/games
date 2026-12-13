@@ -15,6 +15,8 @@ export const runTests = (runTest) => (task, work, resources, options) =>
   reportRuns(task.tests.map((test, at) => runTest(task, work, test, resources, caseOptions(options, at))))
 
 export function runOutputTests(domain, task, work, options) {
+  // A selected example is evaluated without checks, scoring or a verdict.
+  if (options?.previewTest) return { runs: [domain.runTest(task, work, options.previewTest, options)] }
   const runs = task.tests.map((test, at) => {
     const run = domain.runTest(task, work, test, caseOptions(options, at))
     const checks = domain.check(task, test, run.outputs)

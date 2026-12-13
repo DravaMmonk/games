@@ -10,9 +10,9 @@
   --signal:var(--accent); --signal-ink:#2A1D05; --signal-soft:color-mix(in srgb,var(--accent) 14%,transparent);
   --cyan:var(--select); --cyan-ink:var(--select-ink); --cyan-soft:color-mix(in srgb,var(--select) 13%,transparent);
   --good:var(--status); --good-soft:color-mix(in srgb,var(--status) 16%,transparent); --bad:var(--fail); --bad-soft:color-mix(in srgb,var(--fail) 13%,transparent);
-  /* The kit's type (tokens.css): serif titles, sans interface, mono labels. */
+  /* Match the type in the task and the numeric readouts in the footer. */
   --f-display:var(--sans);
-  --f-mono:var(--mono);
+  --f-mono:var(--play-number, var(--sans));
   --f-body:var(--sans);
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -418,10 +418,6 @@ img{max-width:100%}
 .pb-o .sg-oval { min-width: 26px; font-size: 12px; }
 /* A run that stopped on a cell not computed yet: that input reads 未算, and the cards it never got to 未算到. */
 .sg-val.is-unreached, .sg-thumb.is-unreached { color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--panel-2)); font: 600 12px var(--f-body); letter-spacing: .02em; }
-/* Ports by the signal they carry: a number is round, a yes / no a diamond, a whole segment a bar, either dashed. */
-.port.look-bool, .pb-dot.look-bool i { --port-mark-radius: 1px; border-radius: var(--r-xs); transform: rotate(45deg) scale(.86); }
-.port.look-list, .pb-dot.look-list i { --port-mark-radius: 1.5px; border-radius: var(--r-xs); }
-.port.look-any, .pb-dot.look-any i { outline: 1.5px dashed var(--fam, var(--ink)); outline-offset: 1px; }
 /* Phone: the robot's view runs the width of the page, like the test board above it. */
 .sg-level.is-circuit .cview { margin: 0 var(--sp-5); max-width: none; padding: var(--sp-6) 0 0; border-radius: 0; background: none; border: 0; }
 .sg-level.is-circuit .cview { --vc: 52px; }
@@ -449,7 +445,6 @@ img{max-width:100%}
 .sg-cardview .vfact .vv { font-size: 12px; }
 .sg-cardview .vfact .tag { display: none; }
 .sg-cardview .vsub { font-size: 10px; }
-.sg-level.is-circuit .pb-banner, .sg-level.is-circuit .pb-toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
 /* Circuit levels on a desktop sit on the kit's circuit layout (games/kit/shell/Workbench.jsx): what the robot reads
    on its input cards on the board, the test board in the strip under it, centred and sized to its pane by modes/Circuit.jsx
    (fitBoard). */
@@ -458,6 +453,17 @@ img{max-width:100%}
   .wb-results .bcard { margin: auto 0; padding: 0; gap: var(--sp-4); justify-items: center; align-content: center; border: 0; border-radius: 0; background: none; box-shadow: none; }
   .wb-results .sg-board { margin: 0; padding: 0; overflow: visible; background: none; box-shadow: none; }
   .wb-results .board-svg { display: block; margin: 0 auto !important; }
+  /* Fit the whole example on the working strip. Its handle can still enlarge the board. */
+  .wb-results .wb-pane-body:has(.sg-board .board-svg) { container-type:size; }
+  .wb-results .cs-scene:has(.sg-board .board-svg) {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gap-group);
+  }
+  .wb-results .cs-scene .sg-board .board-svg { max-height: max(145px, 100cqh); }
+  .wb-results .cs-scene .sg-board { flex: 0 1 auto; }
   .wb-results .wb-pane-head .bnote { margin: 0; }
   .sg-level .stage-pane.is-board { overflow: hidden; }
 }
@@ -523,3 +529,53 @@ button.vcell:focus-visible, button.vfact:focus-visible, button.vsweep:focus-visi
 
 .sg-shared-circuit .circuit-world-note { margin: 0; color: var(--ink-2); }
 .sg-shared-circuit .circuit-world-return { margin-block: var(--sp-4); }
+
+/* Street names stay in text for keyboard and screen reader navigation. */
+.street-map .cell .lb{transform:translateY(38px)}
+.street-map .cell .val{font-size:13px;transform:translate(33px,-39px)}
+.street-map .cell rect{animation:none;stroke-width:2}
+.street-map .cell.coach rect{stroke:var(--accent-ink);stroke-width:3;fill:color-mix(in srgb,var(--accent) 18%,var(--paper))}
+.street-map .cell.sel rect{stroke:var(--select);fill:color-mix(in srgb,var(--select) 14%,var(--paper))}
+.street-map .cell.path rect{stroke:var(--status);fill:color-mix(in srgb,var(--status) 16%,var(--paper))}
+[data-theme=cartoon] .street-map .cell rect{stroke:var(--ink);filter:drop-shadow(0 2px var(--ink))}
+[data-theme=cartoon] .street-map .cell.coach rect{fill:var(--map-start)}
+[data-theme=cartoon] .street-map .cell.sel rect{fill:var(--map-active)}
+[data-theme=cartoon] .street-map .cell.path rect{fill:var(--map-found)}
+[data-theme] .street-map .edge.idle{stroke:var(--map-road);stroke-width:3}
+.street-map .cell:focus-visible rect{stroke:var(--select);stroke-width:3}
+@media(prefers-reduced-motion:no-preference){
+  .street-map .cell.tap:hover .glyph{transform:translateY(-2px)}
+  .street-map .cell .glyph{transition:transform .15s ease-out}
+}
+
+/* Keep the map and verdict together in the phone monitor. */
+.play-phone.sg-shared-circuit .monitor-body .cs-scene {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) minmax(6.8rem, 34%);
+  grid-template-rows:auto auto;
+  grid-auto-rows:max-content;
+  align-items:center;
+  gap:var(--sp-3) var(--sp-5);
+}
+.play-phone.sg-shared-circuit .monitor-body .cs-scene > .sg-board {
+  margin:0;
+  padding:0;
+  grid-row:1 / 3;
+  grid-column:1;
+}
+.play-phone.sg-shared-circuit .monitor-body .cs-scene .board-svg {
+  min-width:0 !important;
+  max-height:24dvh;
+  margin:auto;
+}
+.play-phone.sg-shared-circuit .monitor-body .cs-scene > .rv {min-width:0; overflow:auto}
+.play-phone.sg-shared-circuit .monitor-body .cs-scene:not(:has(.circuit-world-note,.circuit-world-return,.rv > *)) {
+  grid-template-columns: minmax(0,1fr);
+  gap:0;
+}
+.play-phone.sg-shared-circuit .monitor-body .cs-scene:has(.circuit-world-return) > .rv {
+  grid-column: 1 / -1;
+}
+.play-phone.sg-shared-circuit .monitor-body .cs-scene .rv:empty {display:none}
+.play-phone.sg-shared-circuit .monitor-body .circuit-world-note {font-weight:600; color:var(--ink); align-self:end}
+.play-phone.sg-shared-circuit .monitor-body .circuit-world-return {align-self:start; margin:0; min-height:42px; height:auto; white-space:normal; border:1px solid var(--rule); background:var(--canvas); font-size:var(--fs-ui); border-radius:var(--r-md)}

@@ -1,6 +1,6 @@
 import { ISO_CSS } from './kit/iso-kit.js'
 
-// Game theme tokens for the anatomy kit: warm paper, night ink and blueprint. Every fill and stroke
+// Game theme tokens for the anatomy kit: daylight and moonlight. Every fill and stroke
 // in a figure reads one of these, so a theme is only a token set.
 const THEMES = `
 .iso[data-theme="light"]{
@@ -12,20 +12,12 @@ const THEMES = `
   --anatomy-halo:#8a8270;--anatomy-halo-opacity:.3;--anatomy-dot:#3b3934;
 }
 .iso[data-theme="dark"]{
-  --anatomy-page:#151513;--anatomy-card:#191917;--anatomy-text:#a8a59c;--anatomy-strong:#ecebe6;--anatomy-muted:#75726a;
-  --anatomy-paper:#191917;--anatomy-face:#22221f;--anatomy-top:#232320;
+  --anatomy-page:#122639;--anatomy-card:#20394d;--anatomy-text:#b5cfda;--anatomy-strong:#f4f2df;--anatomy-muted:#99bac8;
+  --anatomy-paper:#20394d;--anatomy-face:#29485b;--anatomy-top:#365568;
   --anatomy-shade-0:#141412;--anatomy-shade-1:#181816;--anatomy-shade-2:#1b1b19;--anatomy-shade-3:#1f1f1c;
   --anatomy-lit-top:#2e2e2a;--anatomy-lit-shade:#252522;
-  --anatomy-hi:#dcdad3;--anatomy-mid:#77746c;--anatomy-lo:#47453f;--anatomy-faint:#302f2b;--anatomy-lit:#ffffff;
-  --anatomy-halo:#050505;--anatomy-halo-opacity:.85;--anatomy-dot:#ecebe6;
-}
-.iso[data-theme="blueprint"]{
-  --anatomy-page:#16324f;--anatomy-card:#183757;--anatomy-text:#a9c3dc;--anatomy-strong:#eaf3fb;--anatomy-muted:#7d9cbb;
-  --anatomy-paper:#183757;--anatomy-face:#1d4067;--anatomy-top:#1e4269;
-  --anatomy-shade-0:#14304d;--anatomy-shade-1:#163452;--anatomy-shade-2:#183857;--anatomy-shade-3:#1a3b5d;
-  --anatomy-lit-top:#25507c;--anatomy-lit-shade:#1f456d;
-  --anatomy-hi:#e3eef9;--anatomy-mid:#7fa3c7;--anatomy-lo:#4f7499;--anatomy-faint:#2f5379;--anatomy-lit:#ffffff;
-  --anatomy-halo:#0a1a2c;--anatomy-halo-opacity:.7;--anatomy-dot:#eaf3fb;
+  --anatomy-hi:#cde5eb;--anatomy-mid:#83aebe;--anatomy-lo:#557a91;--anatomy-faint:#38556a;--anatomy-lit:#ffffff;
+  --anatomy-halo:#050505;--anatomy-halo-opacity:.85;--anatomy-dot:#f4f2df;
 }
 `
 

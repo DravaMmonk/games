@@ -1,3 +1,4 @@
+import { rejectMove } from './feedback.js'
 import { punctuation } from 'kernel'
 // Draw two routes through a maze of a key and doors that make a counterexample: the same cell, one with the key and
 // one without, a door next.
@@ -8,8 +9,7 @@ import { W } from '../../../core/model/robot-scene.js'
 import { L as text } from 'kernel/view'
 import { tr } from '../../../core/lang.js'
 import { boardDrawing } from '../scene.js'
-import { reduced } from 'kernel/view'
-import { buzz, useLater, useVerdict } from 'kernel/view'
+import { buzz, useVerdict } from 'kernel/view'
 
 const rc = (id) => id.split(',').map(Number)
 
@@ -21,7 +21,6 @@ export default function useBreach({ level, solve, fail, toast }) {
   const [msg, setMsg] = useState(null) // { cls, body() } what the check found
   const [tries, setTries] = useState(0)
   const verdict = useVerdict({ hints: L.hints, solve, fail })
-  const later = useLater()
   const route = routes[active]
   const gotKey = (r) => r.includes(kid)
   const info = (r) => {
@@ -35,7 +34,7 @@ export default function useBreach({ level, solve, fail, toast }) {
     if (!route.length) {
       if (id !== '0,0') {
         toast(tr("路线要从左上角的起点出发"))
-        buzz(20)
+        rejectMove()
         return
       }
       setRoute([id])
@@ -50,12 +49,12 @@ export default function useBreach({ level, solve, fail, toast }) {
     const [r0, c0] = rc(last), [r, c] = rc(id)
     if (!((r === r0 && c === c0 + 1) || (r === r0 + 1 && c === c0))) {
       toast(tr("只能从路线的最后一格，往右或往下走一格"))
-      buzz(20)
+      rejectMove()
       return
     }
     if (doors.has(id) && !gotKey(route)) {
       toast(tr("没有钥匙，过不了这扇门"))
-      buzz([20, 40, 20])
+      rejectMove()
       return
     }
     setRoute([...route, id])
@@ -68,9 +67,9 @@ export default function useBreach({ level, solve, fail, toast }) {
       const n = tries + 1
       setTries(n)
       setMsg({ cls: 'bad', body: () => n >= 2 ? [message(), '', tr("<b>提示</b>：{value}", {value: text(L.hintText)})] : message() })
-      buzz([20, 40, 20])
+      rejectMove(true)
     }
-    if (!A.length || !B.length) return bad(() => tr('先画好两条路线。在规则面板里切换 A 和 B。'))
+    if (!A.length || !B.length) return bad(() => text({ zh: '切换 A 和 B，分别画出一条路线。', en: 'Switch between A and B to draw both routes.' }))
     const ea = A.at(-1), eb = B.at(-1)
     if (ea !== eb) return bad(() => tr('两条路线停在不同的格子：A 在{a}，B 在{b}。计数器当然分得清不同的格子，让它们停在同一格。', { a: rcName(ea), b: rcName(eb) }))
     const both = gotKey(A)
@@ -80,7 +79,7 @@ export default function useBreach({ level, solve, fail, toast }) {
     const keyed = gotKey(A) ? 'A' : 'B', other = keyed === 'A' ? 'B' : 'A'
     setMsg({ cls: 'good', body: () => tr("找到了！两条路线都停在{value}。路线 {keyed} 带着钥匙，下一步能穿过{value2}的门；路线 {other} 空着手，过不去。可在只记位置的计数器眼里，它们是同一个状态。", {value: rcName(ea), keyed, value2: rcName(next[0]), other}) })
     buzz(15)
-    later(() => verdict.pass({ routes }), reduced() ? 0 : 900)
+    verdict.pass({ routes })
   }
 
   const sp = 66, sz = 58, cells = [], edges = [], end = `${w.R - 1},${w.C - 1}`, tail = route.at(-1)
@@ -96,23 +95,23 @@ export default function useBreach({ level, solve, fail, toast }) {
 
   return {
     drawing: boardDrawing({ cells, edges }, { label: tr("棋盘"), maxScale: 1.2 }, onCell),
-    note: tr("正在画路线 {active}。点路线的最后一格可以撤销一步。", {active}),
-    cards: [{
-      title: tr("两条路线"),
-      choices: {
+    feedback: msg,
+    selector: {
         label: tr("正在画的路线"),
         items: ['A', 'B'].map((r) => ({ label: `${tr("路线")} ${r}`, className: `route-${r}`, current: active === r, select: () => setActive(r) })),
-      },
+    },
+    cards: [{
+      title: tr("两条路线"),
       list: ['A', 'B'].map((r) => ({ text: `${r}${punctuation("：")}${info(r)}`, tone: `r${r.toLowerCase()}-line` })),
       action: { label: tr("清空路线 {active}", {active}), disabled: !route.length, run: () => { setRoute([]); setMsg(null) } },
-    }, ...(msg ? [{ title: tr("检验结果"), feedback: msg }] : []), {
+    }, {
       title: tr("合格的反例"),
       body: [tr("1. 两条路线停在<b>同一格</b>：在计数器眼里，它们是同一个状态。"), tr("2. 一条<b>拿了钥匙</b>，一条<b>没拿</b>。"), tr("3. 从这一格往右或往下一步，<b>就是门</b>：它们的未来不同。")],
     }],
     dock: {
       meta: tr("正在画 <b>路线 {active}</b>", {active}),
-      secondary: route.length ? { label: tr("撤销一步"), onClick: () => { setRoute(route.slice(0, -1)); setMsg(null) } } : null,
-      go: { label: tr("检验"), icon: 'check', onClick: check },
+      secondary: route.length ? { label: tr("撤销一步"), icon: 'undo', onClick: () => { setRoute(route.slice(0, -1)); setMsg(null) } } : null,
+      go: { label: tr("检验"), onClick: check },
     },
   }
 }

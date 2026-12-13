@@ -66,45 +66,11 @@ html.is-game-playing, html.is-game-playing body { height: 100%; overflow: hidden
 .map-hero-art .iso { padding: 0; border: 0; background: transparent; box-shadow: none; }
 .map-hero-heading:has(.map-hero-art) .map-hero-title { text-shadow: 0 0 .5em var(--canvas), 0 0 .25em var(--canvas); }
 
-/* A course in parts: the bar of parts stays over the map; the hero and the chapter rail sit below it. */
-.level-map.has-volumes { --volumes-h: 52px; grid-template-areas: "volumes volumes" "hero chapters"; }
-.map-volumes { grid-area: volumes; position: sticky; inset-block-start: 0; z-index: 3; box-sizing: border-box; block-size: var(--volumes-h); padding-inline: clamp(var(--sp-6), 3vw, var(--sp-9)); display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; touch-action: pan-y; border-bottom: 1px solid var(--hairline); background: color-mix(in srgb, var(--canvas) 90%, transparent); backdrop-filter: blur(8px); }
-.map-volumes::-webkit-scrollbar { display: none; }
-.map-volumes .task-steps { flex-wrap: nowrap; }
-.map-volumes .task-steps button { white-space: nowrap; }
-@media (pointer: coarse) { .map-volumes .task-steps button { height: 36px; } }
-.has-volumes .map-hero, .has-volumes .map-chapter-rail { inset-block-start: var(--volumes-h); block-size: calc(100dvh - var(--bar-h) - var(--volumes-h)); }
-.has-volumes .map-chapters { animation: fade-in 200ms ease; }
-.has-volumes .map-chapters > .map-chapter { scroll-margin-block-start: calc(var(--chapter-inset) + var(--volumes-h)); }
-
 /* Each chapter: a centered heading under a diamond, then its level tree, centered. */
 .map-chapters { --chapter-inset: var(--sp-7); grid-area: chapters; min-width: 0; padding-block: var(--chapter-inset); display: grid; gap: var(--sp-9); }
 .map-chapter { min-width: 0; }
 .map-chapters > .map-chapter { scroll-margin-block-start: var(--chapter-inset); }
 .map-chapters > .map-chapter:focus-visible { outline-offset: -2px; }
-.map-chapter-rail { --tick-muted: color-mix(in srgb, var(--muted) 32%, var(--canvas)); grid-area: chapters; justify-self: end; margin-inline-end: var(--sp-6); position: sticky; inset-block-start: 0; z-index: 1; block-size: calc(100dvh - var(--bar-h)); display: grid; align-items: center; pointer-events: none; }
-.map-chapter-ticks { display: grid; justify-items: end; box-sizing: border-box; inline-size: min(17rem, 40vw); max-block-size: 100%; padding-block: var(--sp-6); overflow: auto; scrollbar-width: none; }
-.map-chapter-rail button { --tick-scale: .286; position: relative; display: flex; align-items: center; justify-content: flex-end; width: 36px; min-height: 18px; padding: 0; border: 0; background: transparent; color: var(--tick-muted); cursor: pointer; pointer-events: auto; }
-.map-chapter-rail button::before { content: ''; width: 28px; height: 1px; background: currentColor; transform: scaleX(var(--tick-scale)); transform-origin: right; transition: transform 180ms cubic-bezier(.2, .8, .2, 1), background-color 160ms ease; }
-.map-chapter-rail button[data-distance="3"] { --tick-scale: .43; }
-.map-chapter-rail button[data-distance="2"] { --tick-scale: .6; }
-.map-chapter-rail button[data-distance="1"] { --tick-scale: .86; }
-.map-chapter-rail button[data-distance="0"] { --tick-scale: 1.14; color: var(--ink); }
-.map-chapter-rail button[data-current-distance="3"] { color: color-mix(in srgb, var(--accent-ink) 10%, var(--tick-muted)); }
-.map-chapter-rail button[data-current-distance="2"] { color: color-mix(in srgb, var(--accent-ink) 24%, var(--tick-muted)); }
-.map-chapter-rail button[data-current-distance="1"] { color: color-mix(in srgb, var(--accent-ink) 44%, var(--tick-muted)); }
-.map-chapter-rail button[aria-current] { color: var(--accent-ink); }
-.map-chapter-rail button[aria-current]::before { height: 2px; }
-.map-chapter-rail button:focus-visible { outline-offset: -2px; }
-.map-chapter-label { position: absolute; inset-inline-end: 100%; inset-block-start: 50%; z-index: 1; inline-size: max-content; max-inline-size: calc(min(17rem, 40vw) - 36px); box-sizing: border-box; display: inline-flex; align-items: baseline; gap: var(--sp-4); padding: var(--sp-3) var(--sp-5); border: 1px solid var(--rule); border-radius: var(--r-md); background: var(--paper); color: var(--ink); font: var(--fs-small)/1.4 var(--sans); text-align: start; overflow-wrap: anywhere; opacity: 0; visibility: hidden; transform: translate(var(--sp-2), -50%); transition: transform 180ms cubic-bezier(.2, .8, .2, 1), opacity 120ms ease, visibility 120ms; pointer-events: none; }
-.map-chapter-label small { flex: none; color: var(--muted); font: var(--fs-label) var(--mono); }
-.map-chapter-rail button[data-distance="0"] .map-chapter-label { opacity: 1; visibility: visible; transform: translate(0, -50%); }
-.map-chapter-ticks:has(button[data-distance="0"]) button:not([data-distance="0"]) .map-chapter-label { transition: none; }
-@media (prefers-reduced-motion: reduce) {
-  .map-chapter-rail button::before, .map-chapter-label { transition: none; }
-  .map-chapter-label { transform: translateY(-50%); }
-}
-@media (pointer: coarse) { .map-chapter-rail button { min-height: var(--sp-7); } }
 .map-chapter > header { display: grid; justify-items: center; padding-bottom: var(--sp-5); text-align: center; }
 .map-chapter > header::before { content: ''; width: 12px; height: 12px; margin: var(--sp-1) 0 var(--sp-5); border-radius: var(--r-xs); background: var(--canvas); box-shadow: 0 0 0 2px var(--rule); transform: rotate(45deg); }
 .map-chapter.is-complete > header::before { background: var(--status); box-shadow: 0 0 0 2px var(--status); }
@@ -192,29 +158,10 @@ html.is-game-playing, html.is-game-playing body { height: 100%; overflow: hidden
 /* ---- level workbench ---- */
 .level-shell { position: relative; min-width: 0; min-height: 0; display: flex; }
 .level-shell > .level, .level-shell > .level-phone { flex: 1; min-width: 0; }
-.level-drawer { position: fixed; z-index: 46; top: var(--bar-h); left: 0; bottom: 0; width: min(420px, 92vw); display: flex; flex-direction: column; border-right: 1px solid var(--hairline); background: var(--paper); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .5); animation: drawer-in 200ms ease; }
-@keyframes drawer-in { from { opacity: 0; transform: translateX(-16px); } }
-.drawer-scrim { position: fixed; z-index: 45; inset: var(--bar-h) 0 0; background: var(--scrim); animation: fade-in 160ms ease; }
-.drawer-head { flex: none; height: 44px; padding: 0 var(--sp-3) 0 var(--sp-6); display: flex; align-items: center; gap: var(--sp-4); border-bottom: 1px solid var(--hairline); font-size: 13px; }
-.drawer-head small { color: var(--muted); font-family: var(--mono); font-size: 10.5px; }
-.drawer-close { margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: var(--r-md); color: var(--muted); background: transparent; cursor: pointer; }
-.drawer-close:hover { color: var(--ink); background: var(--hover); }
-.drawer-list { flex: 1; min-height: 0; padding: var(--sp-4) var(--sp-5) var(--sp-7); overflow: hidden auto; scrollbar-width: thin; }
-.drawer-chapter + .drawer-chapter { margin-top: var(--sp-1); }
-.drawer-chapter .map-tree-scroll { margin: 0 0 var(--sp-4); }
-.drawer-chapter-head { width: 100%; min-height: 38px; padding: 0 var(--sp-4); display: grid; grid-template-columns: 18px minmax(0, 1fr) auto 14px; align-items: center; gap: var(--sp-4); border: 0; border-radius: var(--r-md); color: var(--ink); background: transparent; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
-.drawer-chapter-head:hover { background: var(--hover); }
-.drawer-chapter-index { color: var(--faint); font-family: var(--mono); font-size: 11px; }
-.drawer-chapter.is-current .drawer-chapter-index { color: var(--accent-ink); }
-.drawer-chapter-title { font-family: var(--sans); font-size: 14px; }
-.drawer-chapter-count { color: var(--muted); font-family: var(--mono); font-size: 10px; font-variant-numeric: tabular-nums; }
-.drawer-chevron { color: var(--faint); transition: transform 180ms ease; }
-.drawer-chapter-head[aria-expanded='false'] .drawer-chevron { transform: rotate(-90deg); }
 .drawer-toggle.is-on { color: var(--ink); background: var(--hover); }
 /* A level on a desktop (Workbench.jsx): the brief on the left; the stage over the results strip on the right. */
-.level { min-height: 0; display: grid; grid-template-columns: 280px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-.level > .brief { grid-row: 1 / -1; }
-.stage-pane { position: relative; grid-column: 2; grid-row: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--canvas); }
+.level { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.stage-pane { position: relative; grid-column: 1; grid-row: 2; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--canvas); }
 .stage-pane.is-scroll { overflow-y: auto; }
 .stage-pane.is-board { overflow: hidden; }
 .brief { min-height: 0; padding: var(--sp-7) var(--sp-6) var(--sp-7); display: flex; flex-direction: column; gap: var(--gap-section); overflow-y: auto; border-right: 1px solid var(--hairline); background: var(--paper); scrollbar-width: thin; }
@@ -222,15 +169,6 @@ html.is-game-playing, html.is-game-playing body { height: 100%; overflow: hidden
 .brief-id { color: var(--accent-ink); font-family: var(--mono); font-size: 11px; letter-spacing: .1em; }
 .brief-head h1 { margin: 0; font-family: var(--sans); font-size: 26px; font-weight: 500; letter-spacing: -.01em; }
 /* A level's tasks in order: done ones ticked, the one played filled in, the ones still locked dimmed. */
-.task-navigation { display: grid; gap: var(--sp-4); }
-.task-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--sp-3); }
-.task-steps button { height: 30px; padding: 0 var(--sp-5) 0 var(--sp-2); display: inline-flex; align-items: center; gap: var(--gap-local); border: 0; border-radius: var(--r-full); color: var(--muted); background: transparent; box-shadow: inset 0 0 0 1px var(--rule); font: inherit; font-size: 13px; cursor: pointer; }
-.task-steps i { width: 20px; height: 20px; display: grid; place-items: center; border-radius: var(--r-full); background: var(--hover); font: 600 11px/1 var(--mono); font-style: normal; }
-.task-steps button.is-done i { color: var(--paper); background: var(--status); }
-.task-steps button.is-on { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); font-weight: 600; }
-.task-steps button.is-on i { color: var(--paper); background: var(--accent); }
-.task-steps button:disabled { opacity: .5; cursor: not-allowed; }
-.task-steps button:not(:disabled):not(.is-on):hover { color: var(--ink); background: var(--hover); }
 /* A short quoted sentence (Markup.jsx) keeps its quotation marks with it on one line. */
 .markup-quote { white-space: nowrap; }
 .brief-text { margin: calc(var(--sp-4) * -1) 0 0; color: var(--heading); font-family: var(--sans); font-size: 17px; line-height: 1.7; }
@@ -283,7 +221,6 @@ html.is-game-playing, html.is-game-playing body { height: 100%; overflow: hidden
 
 /* ---- tablet ---- */
 @media (max-width: 1180px) {
-  .level { grid-template-columns: 250px minmax(0, 1fr); }
 }
 
 /* ---- phone ---- */
@@ -306,7 +243,6 @@ html.is-game-playing, html.is-game-playing body { height: 100%; overflow: hidden
 }
 
 .level-map.is-stacked { grid-template: "hero" auto "chapters" auto / minmax(0, 1fr); }
-.level-map.is-stacked.has-volumes { grid-template: "volumes" auto "hero" auto "chapters" auto / minmax(0, 1fr); }
 .is-stacked .map-hero { --hero-gutter: var(--sp-6); position: static; block-size: auto; overflow: visible; padding-block: var(--sp-7); grid-template-rows: auto; }
 .is-stacked .map-hero h1 { font-size: 44px; }
 .is-stacked .map-hero-art { width: min(82%, 360px); }
@@ -318,18 +254,14 @@ html.is-game-playing, html.is-game-playing body { height: 100%; overflow: hidden
   .game *, .game *::before, .game *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
 }
 
-/* ---- Phone: one scrolling page per level (task, pinned tests, the work as a list of steps) ---- */
-/* A level on a phone (Layout.jsx PhonePage): the tests pinned at the top, the page scrolling between, and the tools,
-   the results drawer and the run bar pinned at the bottom. */
+/* ---- Phone workspace ---- */
+/* PhonePage owns the central scroller and the two fixed edges. */
 .level-phone { flex: 1; min-width: 0; width: 100%; max-width: 100%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--canvas); }
 .pl-scroll { --pb-sticky-top: calc(var(--sp-5) * -1); flex: 1; min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: var(--sp-6); padding: var(--sp-5) var(--sp-5) var(--sp-7); display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--gap-group); }
 .pl-scroll > * { min-width: 0; }
-/* The results drawer: folded to nothing, it opens upward over the run bar to at most a little under half the screen. */
-.pl-results { min-width: 0; display: grid; align-content: start; gap: var(--sp-4); padding: var(--sp-5) var(--sp-1) var(--sp-2); border-top: 1px solid var(--hairline); }
-.pl-results > * { min-width: 0; margin: 0; }
-.pl-results > .wb-pane-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); color: var(--muted); font: 500 var(--fs-ui)/1.4 var(--sans); }
-.pl-results > .wb-pane-head > span:empty { display: none; }
-.pl-results > .wb-pane-head > .view-pick { margin-inline-start: auto; }
+.monitor-body > .wb-pane-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); color: var(--muted); font: 500 var(--fs-ui)/1.4 var(--sans); }
+.monitor-body > .wb-pane-head > span:empty { display: none; }
+.monitor-body > .wb-pane-head > .view-pick { margin-inline-start: auto; }
 /* The numbers a level reads off a board (Readouts.jsx). */
 .readouts { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-6); }
 .readouts > div { display: grid; }
@@ -346,7 +278,6 @@ html.is-game-playing, html.is-game-playing body { height: 100%; overflow: hidden
 .task-body .brief-head { display: none; }
 .task-body .brief-text { margin: 0; font-size: 15px; line-height: 1.7; }
 .task-body .brief-tip, .task-body .hint-block { margin: 0; }
-.pl-scroll .task-steps button, .pl-scroll .brief-skip { min-height: 44px; height: auto; }
 .task-body .hint-toggle { min-height: 44px; }
 /* Board levels on a phone: the main visual stays pinned at the top while the controls below
    scroll, so every change is seen as it is made (only when it fits; see PinnedPlay). */
@@ -497,11 +428,11 @@ html.is-game-playing, html.is-game-playing body { height: 100%; overflow: hidden
   .wb-toolbar { flex: none; position: relative; z-index: 6; padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--hairline); background: var(--paper); }
   .wb-toolbar .palette { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
   /* The strip: header, then the outputs pane and the run column. */
-  .level > .wb-strip {
+  .level .play-console > .wb-strip {
     --world-auto-max: 40cqh;
     --world-controls: var(--world-min, 0px);
     --world-reserved: calc(var(--world-controls) + max(0px, 100cqh - var(--world-controls)) * var(--world-extra, 0));
-    position: relative; grid-column: 2; grid-row: 2; display: flex; flex-direction: column;
+    position: relative; grid-column: 1; grid-row: 3; display: flex; flex-direction: column;
     height: var(--world-h, var(--world-fit, auto));
     max-height: min(var(--world-h, var(--world-auto-max)), 78cqh);
     min-height: max(var(--world-controls), min(var(--world-h, var(--world-auto-max)), var(--world-reserved)));
@@ -544,7 +475,6 @@ html.is-game-playing, html.is-game-playing body { height: 100%; overflow: hidden
 .test-row { min-height: 30px; padding: 0 var(--sp-4) 0 var(--sp-4); display: flex; align-items: center; gap: var(--sp-3); border: 0; border-radius: var(--r-md); color: var(--ink); background: var(--canvas); font-size: 12px; cursor: pointer; transition: box-shadow 160ms ease, background 160ms ease; }
 .test-row.is-pass svg { color: var(--status); }
 .test-row.is-fail svg { color: var(--fail); }
-.test-row.is-active { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--ink); }
 @media (min-width: 761px) {
   .wb-tests .test-list { margin: 0; flex-wrap: nowrap; }
   .wb-tests .test-list li { flex: none; }
@@ -556,7 +486,6 @@ html.is-game-playing, html.is-game-playing body { height: 100%; overflow: hidden
 .pb-test.is-fail svg { color: var(--fail); }
 .pb-test .hidden-tag { margin-left: var(--sp-1); }
 .tests-inline { margin: 0; padding: 0; border: 0; background: transparent; }
-.pb-test.is-on { color: var(--ink); background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--ink); }
 
 /* A reference inside a text (refs.js): a link chip, an icon and the name of a level (with its number), an
    encyclopedia entry. */
@@ -754,7 +683,6 @@ button.formula-pick, .formula-option { cursor: pointer; }
 .edit-add:hover { color: var(--accent-ink); border-color: var(--accent); }
 .edit-add.is-pick { border-style: solid; }
 .edit-add[data-picked] { color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.task-steps .edit-add { height: 30px; margin: 0; }
 .test-list .edit-add, .pb-tests .edit-add { margin: 0; }
 .intro-foot .edit-add { margin: 0 auto 0 var(--sp-4); }
 
@@ -786,37 +714,11 @@ button.formula-pick, .formula-option { cursor: pointer; }
 .typeset-math.is-display { display: block; max-width: 100%; padding-block: var(--sp-3); overflow-x: auto; overflow-y: hidden; }
 .typeset-math .katex-display { margin: 0; }
 
-.brief-skip { padding: var(--sp-3) var(--sp-4); border: 1px solid var(--rule); border-radius: var(--r-md); background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
 
 .rr-empty { color: var(--faint); font-style: normal; font-size: var(--fs-small); }
 .rr-row > .rr-empty { grid-column: 1 / -1; color: var(--muted); }
 
-/* Value tables. */
-.vt-stage { max-width: 720px; margin: 0 auto; padding: var(--sp-7) var(--sp-7) var(--sp-8); display: grid; gap: var(--sp-6); }
-.vt-table { border-collapse: separate; border-spacing: 0; font-size: 14px; background: var(--paper); border-radius: var(--r-md); box-shadow: var(--card); overflow: hidden; }
-.vt-table th, .vt-table td { padding: var(--sp-2) var(--sp-4); text-align: center; border-bottom: 1px solid var(--hairline); }
-.vt-table th { color: var(--muted); font-weight: 500; background: var(--canvas); }
-.vt-table .is-value { border-left: 1px solid var(--line); }
-.vt-table td.is-t { color: var(--status); }
-.vt-table td.is-f { color: var(--fail); }
-.vt-table tr.is-wrong td { background: color-mix(in srgb, var(--fail) 10%, var(--paper)); }
-.vt-answer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-2) var(--sp-4); }
-.vt-answer-status { color: var(--body); font-size: var(--fs-ui); }
-.vt-cell { min-width: 64px; height: 30px; padding: 0 var(--sp-4); border: 0; border-radius: var(--r-full); color: var(--muted); background: var(--canvas); box-shadow: inset 0 0 0 1px var(--hairline); font: inherit; font-size: 13px; cursor: pointer; }
-.vt-cell.is-t { color: var(--paper); background: var(--status); box-shadow: none; }
-.vt-cell.is-f { color: var(--paper); background: var(--fail); box-shadow: none; }
-.vt-cell.is-shown { display: inline-grid; place-items: center; cursor: default; }
-.vt-claim { padding: var(--sp-5) var(--sp-5); display: grid; gap: var(--sp-4); border-radius: var(--r-lg); background: var(--paper); box-shadow: var(--card); }
-.vt-claim.is-wrong { box-shadow: 0 0 0 2px var(--fail), var(--card); }
-.vt-claim header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
-.vt-claim header b { margin-right: auto; font-size: 16px; font-weight: 600; color: var(--ink); }
-.vt-claim summary { color: var(--muted); font-size: 12.5px; cursor: pointer; }
-.vt-claim details .vt-table { margin-top: var(--sp-4); box-shadow: none; outline: 1px solid var(--hairline); }
-.vt-mark-pick { display: flex; gap: var(--sp-3); }
-.vt-mark-pick button { height: 32px; padding: 0 var(--sp-5); border: 0; border-radius: var(--r-full); color: var(--muted); background: var(--canvas); box-shadow: inset 0 0 0 1px var(--hairline); font: inherit; font-size: 13px; cursor: pointer; }
-.vt-mark-pick button[aria-pressed='true'] { color: var(--paper); background: var(--ink); box-shadow: none; }
 
-.level-phone .vt-stage { width: 100%; margin: 0; padding: 0; }
 
 .tm-given { display: grid; gap: var(--sp-3); }
 .tm-given p { margin: 0; }

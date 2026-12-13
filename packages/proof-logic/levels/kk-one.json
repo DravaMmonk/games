@@ -11,6 +11,7 @@
       "blind": true,
       "target": "KA ↔ ¬KA",
       "brief": "@level.kk-one.tasks.kk-one-1.brief",
+      "outputLabel": "@level.kk-one.tasks.kk-one-1.outputLabel",
       "hint": ["@level.kk-one.tasks.kk-one-1.hint.0"],
       "solution": ["n = qed/gNot(KA)", "e = qed/gIff(KA, n)", "out <- e"]
     },

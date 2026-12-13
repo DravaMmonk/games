@@ -21,6 +21,7 @@
       "translationFrom": "e-says-translate",
       "blind": true,
       "brief": "@level.e-says.tasks.e-says.brief",
+      "outputLabel": "@level.e-says.tasks.e-says.outputLabel",
       "hint": ["@level.e-says.tasks.e-says.hint.0"],
       "solution": ["e = qed/gIff(KA, KB)", "out <- e"],
       "naive": ["i = qed/gImp(KA, KB)", "out <- i"]

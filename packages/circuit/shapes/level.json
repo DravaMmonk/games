@@ -1132,12 +1132,32 @@
             "about": "@shape.level.fields.tasks.of.fields.views.about",
             "section": "read",
             "optional": true
+          },
+          "previewCase": {
+            "type": "bool",
+            "optional": true,
+            "section": "read"
+          },
+          "showTarget": {
+            "type": "bool",
+            "optional": true,
+            "section": "read"
           }
         }
       },
       "min": 1,
       "section": "tasks",
       "about": "@shape.level.fields.tasks.about"
+    },
+    "previewCase": {
+      "type": "bool",
+      "optional": true,
+      "section": "read"
+    },
+    "showTarget": {
+      "type": "bool",
+      "optional": true,
+      "section": "read"
     }
   }
 }

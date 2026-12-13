@@ -178,7 +178,7 @@ export default function Workshop({ screen, tray = '', board, parts, packed, card
     </section>
   )
   const dock = <RunDock meta={notice && <p role="status" className={`ws-notice ${notice.fail ? 'is-fail' : ''}`}>{notice.text}</p>}
-    go={{ label: tr("封装为元件"), icon: <CircuitBoard size={16} />, attrs: { onClick: beginPack } }} />
+    go={{ submit: false, label: tr("封装为元件"), icon: <CircuitBoard size={16} />, attrs: { onClick: beginPack } }} />
 
   return (
     <>

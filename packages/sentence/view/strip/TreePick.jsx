@@ -1,6 +1,6 @@
 import { T as catalogText } from 'kernel/words'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { Plus, X } from 'lucide-react'
+import { Pencil, Plus, X } from 'lucide-react'
 import { FormulaText, L, Popover } from 'kernel/view'
 import { tr } from 'kernel/words'
 import TreeEditor from './TreeEditor.jsx'
@@ -23,13 +23,14 @@ function TreeBox({ anchor, start, build, title, scope, onWhole, onTree, onClose 
 }
 
 /** One value: a button that shows it and opens the editor; `clearable`, a × beside it empties it again. */
-export function TreeButton({ value, onChange, build, title, placeholder, scope, disabled = false, clearable = false }) {
+export function TreeButton({ value, onChange, build, title, placeholder, scope, disabled = false, clearable = false, showEdit = false }) {
   const [anchor, setAnchor] = useState(null)
   return (
     <>
       <span className="ks-pick-item ks-pick-one">
         <button type="button" className={`ks-pick-sentence ${value ? '' : 'is-empty'}`} aria-expanded={Boolean(anchor)} disabled={disabled} onClick={(event) => setAnchor(event.currentTarget)}>
           {value ? <FormulaText text={build.text(value)} /> : L(placeholder)}
+          {showEdit && !disabled && <Pencil size={13} aria-hidden="true" />}
         </button>
         {clearable && value && !disabled && <button type="button" className="ks-pick-drop" onClick={() => onChange('')} aria-label={tr('清空')}><X size={12} /></button>}
       </span>

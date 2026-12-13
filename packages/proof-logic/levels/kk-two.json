@@ -10,6 +10,7 @@
       "blind": true,
       "target": "KA ↔ ¬KA ∧ ¬KB",
       "brief": "@level.kk-two.tasks.kk-two-1.brief",
+      "outputLabel": "@level.kk-two.tasks.kk-two-1.outputLabel",
       "hint": ["@level.kk-two.tasks.kk-two-1.hint.0"],
       "solution": [
         "na = qed/gNot(KA)",

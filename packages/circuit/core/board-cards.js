@@ -9,7 +9,8 @@
 //              members: [port name] }] ports of a left card that stand on one card together, one output a member (a
 //              board reads it as `group.member`), while the task's ports, and a part its board becomes, stay one each
 //       breaksCycle(node, part)  whether the part can break an immediate dependency cycle
-//       portAppearance(node, input, output, task)  optional { shape, wire } for a port
+//       defaultPortType  a board's signal type when a terminal or built part omits its own
+//       portAppearance(node, input, output, task, type)  optional { shape, wire } override
 //       pack   how to make a reusable part from a board; defaults to the circuit packer
 //       text   how a card's settings read from and spell as blueprint text ({ read(node, key, v), value(node, key, v) }:
 //              ../circuit/text.js); by default a setting is kept as the words it is written in
@@ -37,7 +38,7 @@ export function fixedCardsFit(board, given, isFixed) {
   return signature(board.nodes) === signature(given)
 }
 
-export function circuitBoard({ cards, breaksCycle, portAppearance, pack = packed, right = 980, gap = 140, text = WORDS }) {
+export function circuitBoard({ cards, breaksCycle, defaultPortType, portAppearance, pack = packed, right = 980, gap = 140, text = WORDS }) {
   const FIXED = cards.map((c) => c.type)
   // A left card that groups ports gives each member as an output of its own.
   const grouping = source({ outputs: (node) => node.params?.members?.split(',') ?? null, eval: (_, node, ctx, key) => ctx.bind?.[node.params.members ? key : node.params.name] })
@@ -89,7 +90,19 @@ export function circuitBoard({ cards, breaksCycle, portAppearance, pack = packed
   /** How the editor and the blueprint reader wire a task's cards (../circuit/model.js parts): `circuit` is the course read. */
   const wiring = (task, circuit) => ({
     ...(breaksCycle && { breaksCycle: node => breaksCycle(node, circuit.partOf(node.type)) }),
-    ...(portAppearance && { portAppearance: (node, input, output) => portAppearance(node, input, output, task) }),
+    ...(portAppearance && { portAppearance: (node, input, output, type) => portAppearance(node, input, output, task, type) }),
+    portType(node, input, output) {
+      if (task && isFixed(node.type)) {
+        if (defaultPortType) return defaultPortType
+        const ports = sinks.has(node.type) ? portsOut(task) : portsIn(task)
+        return ports.find(p => p.name === (output ?? node.id))?.type
+      }
+      const part = circuit.partOf(node.type)
+      const type = input != null ? part?.inputTypes?.[input] : output != null ? part?.outputTypes?.[output] : part?.outputType
+      // A primitive with a generic hole (e.g. NOT) still handles only
+      // truth values when the entire board is a truth circuit.
+      return defaultPortType && (!type || type === 'kernel/any') ? defaultPortType : type
+    },
     text,
     frames: partRegions(circuit.partOf),
     inputs: (n) => {

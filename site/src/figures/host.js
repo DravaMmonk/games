@@ -9,7 +9,7 @@ const HOST_CSS = `${FIGURE_CSS}
 .figure-missing{padding:18px;color:var(--anatomy-muted);font:12px var(--anatomy-mono);box-shadow:0 0 0 1px var(--anatomy-faint)}
 @media (max-width:560px){.iso-plate{overflow:hidden}.iso-plate .iso-svg{width:118%;margin-left:-9%}}`
 
-export const figureThemeOf = (theme) => ({ night: 'dark', blueprint: 'blueprint' })[theme] ?? 'light'
+export const figureThemeOf = (theme) => theme === 'night' ? 'dark' : 'light'
 
 // `bare` drops the card frame, corner labels and legend, for using a figure as illustration.
 const BARE_CSS = `:host{margin:0}.iso-plate{padding:0;background:transparent;box-shadow:none}.iso-plate-corners,.iso-legend{display:none}.iso-stage{cursor:default}`

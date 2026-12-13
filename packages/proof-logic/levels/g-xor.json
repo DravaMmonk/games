@@ -10,6 +10,7 @@
       "blind": true,
       "budget": 4,
       "brief": "@level.g-xor.tasks.g-xor.brief",
+      "outputLabel": "@level.g-xor.tasks.g-xor.outputLabel",
       "hint": ["@level.g-xor.tasks.g-xor.hint.0"],
       "solution": [
         "o = qed/gOr(Rain, Wind)",

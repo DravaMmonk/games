@@ -517,6 +517,7 @@ export function closes(judgment, goal, premiseIds, notation = null) {
 
 /** A proof's board: a card for each premise on the left (by the names its tests give them), the goal on the right. */
 export const PROOF_BOARD = circuitBoard({
+  defaultPortType: 'logic/judgment',
   text: FORMULA_TEXT,
   cards: [
     { type: 'premise', side: 'left', of: (task) => Object.keys(task.tests[0].premises ?? {}).map((name, k, all) => ({ name, label: all.length > 1 ? T("已知 {k}", {k: k + 1}) : T("已知") })) },

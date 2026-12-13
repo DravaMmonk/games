@@ -5,7 +5,7 @@ import { openCircuit } from "../core/board-view.js"
 import { TaskStatements, VIEWS, valueText } from 'kernel/view'
 
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { Dock } from 'kernel/view'
+import { SignalHead, SignalValue, signalText, usePlayOptions } from 'kernel/view'
 import { InteractiveDrawing } from 'kernel/view'
 
 import { default as TracePanel } from './TracePanel.jsx'
@@ -21,7 +21,7 @@ import { numberAt } from "../core/board/card-order.js"
 import Glyph from "./board/Glyph.jsx"
 import BoardLabel, { BoardLabelContext } from './board/BoardLabel.jsx'
 import { isFixed } from "../core/board/presets.js"
-import { runTestGroups, TEST_WORDS } from 'kernel/view'
+import { runTestGroups, splitTests, TEST_WORDS } from 'kernel/view'
 
 import CircuitLevel, { useLevelBoard, useLevelRun } from "./CircuitLevel.jsx"
 import { rowsOf } from 'kernel/view'
@@ -89,6 +89,8 @@ import "./training.css"
 //                         as on a board run once, and the results show it so)
 //   show(value, { task, test })   a value in words, as a card and the results show it, in the words of the task and
 //                         the test on view (a grid is drawn: ../views/Show.jsx)
+//   publicInputs?(task, test) → source bindings for this visible case, before verification. No graph or runner
+//                         is passed to the adapter. Ordinary circuits use test.inputs, timed boards use their lanes.
 //   entries({ task, test, run, sample }) → what the results area can show of a test (../engine/views.js: an entry a
 //                         port, with its shape and the values given, got and wanted; on the sample, test is null and
 //                         `sample` the reference board's run on it)
@@ -187,9 +189,14 @@ function useBoardParts({ screen, course, base, cards, portLabels, defined, ready
   }
 }
 
-export default function CircuitScreen({ screen, course, cards, traySource, run: runOn, show: showOf, entries, settle, figure, judged = false, once, timeline, sample, ready, fresh, clearable, settings, defaults, portLabels = {}, defined: gameDefined = null, inspect, sheet, details = false, card: faces = {}, canvas = { height: 120 }, words = TEST_WORDS, says = {}, table = null, told, readouts, valueViews, viewControls, settingControls, partFace, partsPanel: PartsPanel, context, training, testLabel, usePreferredTest = noPreferredTest, useDisplayTask = sameDisplayTask, useRunOptions = noRunOptions, useWorld = noWorld, log = false, stepNote, report: Report, reportAside, typeset, revealOnPass = false, showResults = true, reportOnly = false, outputTarget = false, tileSettings = true, taskBoard, className = '' }) {
+export default function CircuitScreen({ screen, course, cards, traySource, run: runOn, show: showOf, entries, publicInputs, settle, figure, judged = false, progressive = false, once, timeline, sample, ready, fresh, clearable, settings, defaults, portLabels = {}, defined: gameDefined = null, inspect, sheet, details = false, card: faces = {}, canvas = { height: 120 }, words = TEST_WORDS, says = {}, table = null, told, readouts, valueViews, viewControls, settingControls, partFace, partsPanel: PartsPanel, context, training, testLabel, usePreferredTest = noPreferredTest, useDisplayTask = sameDisplayTask, useRunOptions = noRunOptions, useWorld = noWorld, log = false, stepNote, report: Report, reportAside, typeset, revealOnPass = false, showResults: standardResults = true, reportOnly = false, outputTarget = false, defaultPreview = false, tileSettings = true, taskBoard, className = '' }) {
   const { game, level: entry, solved, progress } = screen
   const level = entry.source
+  const policy = table?.(level)
+  const previewCase = level.previewCase ?? policy?.previewCase ?? defaultPreview
+  const showTarget = policy ? policy.target === 'shown' : level.showTarget === true
+  const showResults = standardResults || previewCase || showTarget
+  const { signals } = usePlayOptions()
   const base = course.forTask(level)
   const rawDefined = base.defined ?? gameDefined
   const { board: kind, BUILT, parts: builtDefinitions } = base
@@ -198,8 +205,16 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
   base.syncOwn(progress.built)
   const useParts = game.useCircuitParts ?? useBoardParts
   const partState = useParts({ screen, course, base, cards, portLabels, defined: gameDefined, defaults, settings, ready, traySource })
-  const { has, known, circuit, resolve, parts, packed, palette, folded, types, held, hasPersonal,
+  const { has, known, circuit, resolve, parts: originalParts, packed, palette, folded, types, held, hasPersonal,
     hold, publish, library, notice, render } = partState
+  const parts = useMemo(() => !Object.keys(signals).length ? originalParts : {
+    ...originalParts,
+    label(node) {
+      const key = node.params?.name ?? node.id
+      return originalParts.role(node) === 'source' && Object.hasOwn(signals,key)
+        ? signals[key].label : originalParts.label(node)
+    }
+  }, [signals,originalParts])
   const defined = useMemo(() => rawDefined && withDefinitions(rawDefined, (type, base) => has.definition?.(type, base)), [rawDefined, has])
   const pass = (result, graph) => { publish?.(graph); screen.solve(result, graph) }
   const opening = () => circuit.opening(level, progress)
@@ -219,57 +234,88 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
   const [alreadySolved] = useState(solved)
   const runOptions = useRunOptions()
   const revealed = alreadySolved || (revealOnPass && solved)
-  const { shown: tests, checked, hidden, report, signature } = useMemo(() => ({
-    ...runTestGroups(level, revealed, (task, traceCount) => runOn(task, drawn, base.partOf, {
-      traced: true, traceCount, cardOrder, ...runOptions, ...(hasPersonal?.(drawn) && { workshopParts: resolve }),
-    })),
-    signature: circuitWorkStamp({ level, circuit: drawn, parts }, packed.open, course.runtimeReferences),
-  }), [level, revealed, board.version, base, progress.built, library, cardOrder, runOptions])
+  // Only the public givens belong on an editing board. One submission owns one
+  // immutable report, including the hidden cases. Transport controls only read it.
+  const { shown: tests, hiddenCount } = useMemo(() => splitTests(level, revealed), [level, revealed])
+  const signature = useMemo(() => circuitWorkStamp({ level, circuit: drawn, parts }, packed.open, course.runtimeReferences),
+    [level, board.version, base, progress.built, library, cardOrder, runOptions])
+  const batch = useMemo(() => ({ current: null }), [board.version, signature])
+  const calculate = (task, traceCount, previewTest) => runOn(task, drawn, base.partOf, {
+    traced: true, traceCount, cardOrder, ...runOptions, ...(hasPersonal?.(drawn) && { workshopParts: resolve }),
+    ...(previewTest && { previewTest }),
+  })
+  const prepare = () => {
+    batch.current = runTestGroups(level, revealed, calculate)
+    return batch.current
+  }
+  const reportOf = () => batch.current?.checked
+  const sequential = !judged || (progressive && !level.sample)
   const first = usePreferredTest(tests)
-  const stepsOf = (r) => (timed ? timeline.steps(r).map((tick) => tick.failed ? { ...tick, failed: failureText(tick.failed) } : tick) : r.trace)
+  const stepsOf = (r) => (timed ? timeline.steps(r).map((tick) => tick.failed ? { ...tick, failed: failureText(tick.failed) } : tick) : r.trace ?? [])
   const run = useLevelRun(screen, board, {
     signature,
     at: first,
     tests: [...tests.map((t, k) => ({ label: L(t.label ?? testLabel?.(level, t, k) ?? words.label(k)), hidden: t.hidden })), ...(judged && level.sample ? [{ label: L(WORDS.sample), sample: true }] : [])],
-    ...(judged
-      ? { judge: () => ({ pass: checked.pass, results: report.runs.map((r) => ({ pass: !failureOf(r), reason: L(finalFailure(r)) ?? '' })) }) }
-      : { steps: { of: (k) => (table ? [] : stepsOf(checked.runs[k])), check: (k) => finalFailure(checked.runs[k]) ?? '', final: L(checked.constraint) } }),
-    hidden: hidden && {
-      ...hidden,
+    ...(sequential
+      ? { prepare, steps: {
+        of: (k) => (table || judged ? [] : stepsOf(reportOf().runs[k])),
+        check: (k) => L(finalFailure(reportOf().runs[k])) || (failureOf(reportOf().runs[k]) ? L(T('未通过')) : ''),
+        get final() { return L(reportOf()?.constraint) },
+      } }
+      : { judge: () => {
+        const {checked,report}=prepare()
+        return { pass: checked.pass, results: report.runs.map((r) => ({ pass: !failureOf(r), reason: L(finalFailure(r)) ?? '' })) }
+      } }),
+    hidden: hiddenCount ? {
+      count: hiddenCount,
+      get failed(){return batch.current?.hidden?.failed ?? 0},
       words: {
-        note: L(words.note(hidden.count)),
-        failed: (n) => L(words.failed(n, hidden.count)),
+        note: L(words.note(hiddenCount)),
+        failed: (n) => L(words.failed(n, hiddenCount)),
       },
-    },
-    result: () => completionResult(checked.score),
+    } : null,
+    result: () => completionResult(reportOf().score),
     onSolve: (result) => pass(result, drawn),
     ...(useWorld !== noWorld && {
       guard: () => surface.guard?.(),
-      onFail: (last) => surface.fail?.(last, checked.runs),
+      onFail: (last) => surface.fail?.(last, reportOf().runs),
       onSolve: (result) => surface.solve ? surface.solve(result) : pass(result, drawn),
     }),
   })
 
-  // The sample (judged boards): the board's run on it, and the reference's, never judged.
+  const checked = reportOf()
   const onSample = Boolean(level.sample) && run.at === tests.length
-  const sampled = useMemo(() => (onSample ? { run: sample(level, drawn), want: sample(level, level.solution) } : null), [onSample, level, run.revision])
-  // The step shown: the one a run is on (or its last, once past it). Before a run a tick board shows its first tick,
-  // as a preview, and a board run once the whole run; a judged board always its whole run.
+  const sampled = useMemo(() => onSample && checked ? { run: sample(level, drawn), want: sample(level, level.solution) } : null,
+    [onSample, checked, level, run.revision])
   const whole = judged || Boolean(table)
-  const runOf = sampled ? sampled.run : checked.runs[run.at]
-  const shown = run.playback.shown(run.at)
-  // A value in words: in the words of the task and of the test on view.
   const onView = tests[run.at] ?? null
+  const hasPlayback = Boolean(run.run && run.at <= run.run.test)
+  const ended = Boolean(checked && (sequential ? run.result : run.over))
+  // Never populate the submitted report from a preview. In particular, selecting a
+  // different row must not preserve the previous result or reveal any later rows.
+  const editing = !run.run && !run.verdict
+  const preview = useMemo(() => {
+    if (!editing || !previewCase || !onView) return null
+    return calculate({ ...level, tests: [onView], hidden: [] }, 1, onView).runs[0] ?? null
+  }, [editing, previewCase, run.revision, run.at, level, onView])
+  const pending = useMemo(() => {
+    const sources = !timed && onView ? (publicInputs ? publicInputs(level, onView) : onView.inputs) : null
+    return {
+      values: new Map(Object.entries(sources ?? {})), errors: new Map(), idle: true,
+      trace: [], outputs: {}, checks: [], ticks: [], want: timed && onView ? level.want?.(onView) ?? {} : {},
+    }
+  }, [level, onView, publicInputs, timed])
+  const runOf = sampled ? sampled.run : ((ended || (hasPlayback && !whole)) && checked?.runs[run.at]) || preview || pending
+  const shown = run.playback.shown(run.at)
   const displayTask = useDisplayTask(level, onView)
   const display = { task: displayTask, test: onView, run: runOf }
   const show = (v) => showOf(v, display)
   // What a card draws of a value: the domain's own drawing (`typeset`), else its words.
   const cardShow = typeset ? (v) => (v === undefined || v === null || typeof v === 'string' ? show(v) : typeset(v, display)) : show
-  const at = !run.run ? (timed ? 0 : -1) : shown.list.length ? (shown.at >= 0 ? shown.at : shown.list.length - 1) : -1
+  const at = shown.list.length ? (shown.at >= 0 ? shown.at : shown.list.length - 1) : -1
   const tick = timed && at >= 0 ? timeline.steps(runOf)[at] : null
-  // Report boards preview a test until playback reaches it. Once reached, cards show only that test's played steps.
+  // Only reached steps belong on the board.
   const stepwise = reportOnly && !whole && !timed
-  const hasPlayback = Boolean(run.run && (!stepwise || run.at <= run.run.test))
   const tested = useMemo(() => {
     const reached = new Set(drawn.nodes.filter((n) => kind.isFixed(n.type) && !drawn.wires.some((w) => w.to === n.id)).map((n) => n.id))
     for (let grew = true; grew;) {
@@ -280,30 +326,34 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
   }, [drawn, kind])
   const inputs = () => [...runOf.values ?? []].filter(([from]) => !tested.has(srcNode(from)) || kind.isFixed(drawn.nodes.find((n) => n.id === srcNode(from))?.type))
   const played = () => {
+    if(!runOf.trace) return ended ? runOf : pending
     const base = withPackedResults(viewAt(runOf.trace, at), runOf, at)
     // Played through, a run may settle its board on the way to its result rather than on its last step (a search).
     const values = settle && at >= runOf.trace.length - 1 ? settle(runOf, base.values) : base.values
     const view = { ...base, values, played: { run: runOf, upTo: at } }
     return stepwise ? { ...view, values: new Map([...inputs(), ...view.values]), idle: true } : view
   }
-  const computed = timed ? tick ?? undefined : whole || !hasPlayback ? runOf : played()
-  const ended = whole ? run.over : hasPlayback && Boolean(run.run.test > run.at || run.run.over)
+  const computed = timed ? tick ?? pending : whole || !hasPlayback ? runOf : played()
 
   const failWorld = ({ panel, ...info }) => screen.fail(panel ? { ...info, extra: <TracePanel panel={panel} /> } : info)
-  const surface = useWorld({ screen: { ...screen, fail: failWorld, solve: (result) => pass(result, drawn) }, workshopParts: hasPersonal?.(drawn) ? resolve : undefined, task: level, test: onView, run, report: runOf, held, at, ended, circuit: drawn, change, version: run.revision })
+  const surface = useWorld({ screen: { ...screen, fail: failWorld, solve: (result) => pass(result, drawn) }, workshopParts: hasPersonal?.(drawn) ? resolve : undefined, task: level, test: onView, run, report: runOf, preview, held, at, ended, circuit: drawn, change, version: run.revision })
   const view = surface?.value ?? computed
 
   // Entries provide the expected values. The runner owns each output's correctness, including checks beyond equality.
-  const test = sampled ? null : tests[run.at]
-  const ran = ended || !run.run
+  const test = onSample ? null : tests[run.at]
   const upTo = (list) => list.map((v, t) => (run.run && t <= at ? v : undefined))
   const testEntries = table && !outputTarget ? [] : entries?.({ ...display, test, sample: sampled?.want ?? null, judged: ended }) ?? []
-  const offered = testEntries.map((e) => (!('got' in e) ? e : timed ? { ...e, got: upTo(e.got) } : ran ? e : { ...e, got: undefined }))
+  const offered = testEntries.map((e) => {
+    if (!('got' in e)) return e
+    if (preview) return { ...e, pass: null, difference: false }
+    if (timed) return { ...e, got: upTo(e.got) }
+    return ended ? e : { ...e, got: undefined }
+  })
   const targetOf = (node, ctx) => outputTarget && !ctx.path.length && ctx.board.parts.role(node) === 'sink'
     ? offered.find((entry) => entry.of === node.id && entry.want !== undefined)
     : undefined
   // A board with one output and no checks of its own is judged at it: the test's verdict is its.
-  const outputCheck = (node) => !sampled && (run.result || (whole && runOf.outputs?.[node.id] !== undefined))
+  const outputCheck = (node) => !preview && !sampled && (run.result || (whole && runOf.outputs?.[node.id] !== undefined))
     ? runOf.checks?.find((check) => check.name === node.id) ?? (!runOf.checks && kind.portsOut(level).length === 1 ? run.result : undefined)
     : undefined
   const withTargetClass = (other) => (node, ctx) => {
@@ -321,9 +371,18 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
   const waitingOn = (node, ctx) => ctx.view.errors.get(node.id) === MISSING
     && ctx.board.parts.inputs(node).every((port) => ctx.board.circuit.wires.some((w) => w.to === node.id && w.port === (port?.name ?? port)))
   const value = (node, ctx) => {
+    if(runOf === pending && ctx.board.parts.role(node) === 'sink') {
+      const wired=ctx.board.circuit.wires.some(w=>w.to===node.id)
+      return <span className="waiting-for-check">{wired ? L({zh:'待验证',en:'Awaiting check'}) : L(WORDS.notWired)}</span>
+    }
     const into = valueOf(node, null, ctx.view) === undefined && ctx.board.parts.role(node) === 'sink' && ctx.board.circuit.wires.find((w) => w.to === node.id)
     const of = valueKey(ctx, node.id)
     const drawn = into ? ctx.view.values.get(into.from) : valueOf(node, null, ctx.view)
+    const id = node.params?.name ?? node.id
+    if (!ctx.path.length && ctx.board.parts.role(node) === 'source' && Object.hasOwn(signals,id)
+        && (typeof drawn === 'boolean' || drawn === 0 || drawn === 1)) {
+      return <SignalValue id={id} def={signals[id]} label={signals[id].label} value={drawn} />
+    }
     return into ? <Value value={ctx.view.values.get(into.from)} error={ctx.view.errors.get(srcNode(into.from))} show={cardShow} of={of} views={valueViews?.(ctx.board.level ?? level, node, drawn)} idle={ctx.view.idle} /> : <Value value={valueOf(node, null, ctx.view)} error={ctx.view.errors.get(node.id)} show={cardShow} of={of} views={valueViews?.(ctx.board.level ?? level, node, drawn)} idle={ctx.view.idle} waiting={waitingOn(node, ctx)} />
   }
   // A card with several outputs shows their values at its ports, and here only why it gives none.
@@ -424,10 +483,23 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
   const verdict = !sampled && ended && (reportedFailure(runOf) ?? (runOf.fail?.at?.tick !== undefined ? failureText(runOf.fail) : null))
   // A task may draw a shape in views of its own (its `views`): on its cards, in its results and its details.
   const views = useMemo(() => (level.views ? { ...game, views: level.views } : game), [game, level.views])
-  const rows = showResults && !reportOnly ? rowsOf(level.results, offered, views.views) : []
+  // A proof goal on the board is part of the problem statement. Only mask
+  // the monitor's expected values, including comparison overlays and scales.
+  const onlyOutputs = reportOnly || !standardResults
+  const monitored = offered.flatMap((entry) => {
+    if (!('want' in entry)) return onlyOutputs ? [] : [entry]
+    if (onlyOutputs && !previewCase && !showTarget) return []
+    if (!showTarget && entry.got === undefined && entry.shape === 'grid') return []
+    return [{
+      ...entry,
+      ...(onlyOutputs && { label: T('输出') }),
+      ...(!showTarget && { want: undefined, difference: false }),
+    }]
+  })
+  const rows = showResults ? rowsOf(level.results, monitored, views.views) : []
   // Arrows in the plane share one frame across the board and the results: as far as the test's values and the whole
   // run's reach, so it holds still while a run plays.
-  const extent = extentOf([...(runOf?.values?.values() ?? []), ...offered.flatMap((e) => [e.given, e.want, e.got])].filter((v) => VIEWS.plane.fits(v)))
+  const extent = extentOf([...(runOf?.values?.values() ?? []), ...monitored.flatMap((e) => [e.given, e.want, e.got])].filter((v) => VIEWS.plane.fits(v)))
   // Each value's view is kept by task; a port may say the one it starts in, and in the studio's editor switching a
   // port's view writes it there.
   const authoring = useEdit()
@@ -458,9 +530,8 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
       const at = boardAt(e.path ?? [])
       const node = at?.circuit.nodes.find((n) => n.id === e.id)
       if (!node || !isPart(at.parts, node)) return null
-      const icon = at.parts.icon?.(node)
       const index = e.path?.length ? -1 : cardOrder.indexOf(node.id)
-      return <span className="step-card">{icon && <Glyph icon={icon} size={12} strokeWidth={2} />}{index >= 0 && <span className="step-card-num"><BoardLabel label={(game.formatCardNumber ?? numberAt)(index)} /></span>}</span>
+      return <span className="step-card"><Glyph part={node.type} size={18} />{index >= 0 && <span className="step-card-num"><BoardLabel label={(game.formatCardNumber ?? numberAt)(index)} /></span>}</span>
     }
     return traceSteps(runOf.trace, {
       nameAt: (path, id) => {
@@ -483,20 +554,30 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
       ? <Report steps={logged ? named.slice(0, shown.list.length) : []} at={logged ? shown.at : -1} started={hasPlayback} ended={ended} run={runOf} task={displayTask} test={test} show={show} phone={onPhone} />
       : stepLog || (!hasPlayback && <p className="cs-report-empty">{L(WORDS.reportEmpty)}</p>)}</div>
     : <>{outcome}{stepLog}</>
-  // A table of cases: a row a test, what the board gives on each as the run reaches it (before a run, on the row picked).
+  // Only the selected preview can show an ungraded value. A submission fills rows as it reaches them.
   const ins = kind.portsIn(level)
   const out = kind.portsOut(level)[0]?.name
   const casesRef = useRef(null)
   const cases = showResults && table && (
     <div ref={casesRef} className="cs-cases">
       <CaseTable
-        play={table(level)} inputs={ins.map((p) => ({ key: p.name, label: p.label }))} at={run.at} select={run.select}
-        rows={tests.map((t, k) => ({
-          given: Object.fromEntries(ins.map((p) => [p.name, show(t.inputs[p.name])])),
-          want: show(t.expect[out]),
-          got: (run.run ? k < run.run.results.length : k === run.at) ? show(checked.runs[k].outputs[out]) : '',
-          state: run.states[k],
-        }))}
+        locked={Boolean(run.run && !run.run.over)} play={policy} inputs={ins.map(({name:key,label}) => {
+          const def = Object.hasOwn(signals,key) && signals[key]
+          return def ? {key,label:def.label,head:<SignalHead def={def}>{L(def.label)}</SignalHead>} : {key,label}
+        })} at={run.at} select={run.select}
+        rows={tests.map((t, k) => {
+          const state = run.states[k]
+          const selected = k === run.at && Boolean(preview)
+          const got = state ? checked?.runs[k]?.outputs[out] : selected ? preview.outputs?.[out] : undefined
+          return {
+            values: { given: t.inputs, want: showTarget ? t.expect[out] : undefined, got },
+            given: Object.fromEntries(ins.map((p) => [p.name, signalText(Object.hasOwn(signals,p.name) && signals[p.name],t.inputs[p.name], show(t.inputs[p.name]))])),
+            want: showTarget ? show(t.expect[out]) : '',
+            got: state || selected ? show(got) : '',
+            preview: Boolean(selected && got != null),
+            state,
+          }
+        })}
       />
       {run.over && <p className={`rv-verdict ${run.passed ? 'is-pass' : 'is-fail'}`}>{L(run.passed ? says.pass : run.run.final || says.fail)}</p>}
     </div>
@@ -512,7 +593,7 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
   const brief = (
     <Brief game={game} level={entry} sections={taskBoard} text={surface?.text} tip={surface?.tip} hint={surface?.hint ?? level.hint}
       statement={<TaskStatements lines={told?.(level, onView, screen)} />}
-      readouts={readouts && <Readouts items={readouts(level, drawn, checked)} />}>
+      readouts={readouts && checked && <Readouts items={readouts(level, drawn, checked)} />}>
       {!onPhone && practice.panel}
     </Brief>
   )
@@ -572,9 +653,9 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
           results={showResults ? strip : undefined}
           resultsFitRef={cases ? casesRef : undefined}
           aboveDock={showResults && !onPhone && reportAside?.({ run: runOf, task: displayTask })}
-          pad={surface?.pad ? <Dock pad={surface.pad} /> : undefined}
+          keypad={surface?.pad}
           tabs={!table || !showResults}
-          words={{ go: L(says.go ?? (judged ? WORDS.check : WORDS.run)), done: L(says.done ?? WORDS.passed) }}
+          words={{ go: L({zh:"提交验证",en:"Submit"}), done: L(says.done ?? WORDS.passed) }}
           sheet={outputTarget ? targetDetail : sheet || timed ? detailBody : undefined}
           details={details || (!sheet && Boolean(timed))}
           packed={{
@@ -609,13 +690,16 @@ export default function CircuitScreen({ screen, course, cards, traySource, run: 
  *                takes them
  */
 export function circuitScreen(config, { play, course, labelRenderer, ...declared }) {
-  const played = { run: play.runLevel, entries: play.entries, show: play.show ?? valueText, once: play.once, settle: play.settle }
+  const played = { run: play.runLevel, entries: play.entries, publicInputs: play.publicInputs, show: play.show ?? valueText, once: play.once, settle: play.settle }
   const judged = config.judge === 'once' || config.judge === 'outputs'
   const revealOnPass = config.checks === 'afterPass'
-  return function Screen(screen) {
+  function Screen(screen) {
     return <BoardLabelContext.Provider value={labelRenderer ?? null}>
       <CircuitScreen screen={screen} course={course(screen.game)} defined={screen.game.defined} {...played} {...declared}
-        judged={judged} revealOnPass={revealOnPass} showResults={config.results !== 'hidden'} reportOnly={config.results === 'report'} outputTarget={config.output === 'target'} tileSettings={config.tileSettings !== 'hidden'} taskBoard={config.taskBoard} className={config.layout} />
+        judged={judged} defaultPreview={config.previewCase === true} revealOnPass={revealOnPass} showResults={config.results !== 'hidden'} reportOnly={config.results === 'report'} outputTarget={config.output === 'target'} tileSettings={config.tileSettings !== 'hidden'} taskBoard={config.taskBoard} className={config.layout} />
     </BoardLabelContext.Provider>
   }
+  // Expose the same defaults to the editor for any play using this screen.
+  Screen.assemblyOptions = { previewCase: config.previewCase, target: config.target }
+  return Screen
 }

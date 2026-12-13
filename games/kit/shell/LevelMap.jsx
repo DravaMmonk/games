@@ -1,3 +1,5 @@
+import { recommended as nextOf, recentLevel } from './recent.js'
+import { scenery } from '../art/scenery.js'
 import { Markup } from './Markup.jsx'
 import { usePlainProse } from './useSetting.js'
 import { GAMES } from 'virtual:game-catalog'
@@ -5,10 +7,10 @@ import { mapRows } from '../course.js'
 import { fileMark } from './edit.js'
 import { createElement, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useOverlay } from './useOverlay.js'
-import { ArrowRight, Check, Lock, LockOpen, Package, RotateCcw, X } from 'lucide-react'
+import { Play, Check, ChevronLeft, ChevronRight, Lock, LockOpen, Package, RotateCcw, X } from 'lucide-react'
 import { L, tr } from './i18n.js'
 import { useMedia } from './useMedia.js'
-import ChapterRail, { chapterIndexText } from './ChapterRail.jsx'
+import CoursePicker, { ChapterProgress, chapterIndexText, useCourseNavigation } from './CoursePicker.jsx'
 import { groupMapRoutes } from './map-routes.js'
 
 // The player's map draws chapter-local prerequisite wires. Cross-chapter gates appear in the prerequisite prompt.
@@ -221,7 +223,7 @@ export function MapChapter({ game, chapter, k, solved, all, best, next, compact,
         <span className="chapter-index">{chapterIndexText(chapter)}{chapter.label ? <> · {L(chapter.label)}</> : null}</span>
         <h2>{L(chapter.title)}</h2>
         {chapter.desc && <p>{L(chapter.desc)}</p>}
-        <span className="chapter-meter"><i style={{ width: `${(finished / inChapter.length) * 100}%` }} /></span>
+        <ChapterProgress done={finished} total={inChapter.length} />
       </header>
       <LevelTree game={game} track={chapter.track} rows={chapter.rows} byId={byId} solved={solved} all={all} best={best} next={next} compact={compact} onOpen={onOpen} needed={needed} />
     </section>
@@ -285,38 +287,55 @@ export function NeededNote({ game, needed, onOpen }) {
   )
 }
 
-/** Where a level's chapter sits among the game's parts (game.volumes). */
-export const volumeOf = (game, level) => {
-  const k = game.chapters.findIndex((chapter) => chapter.id === level?.chapter)
-  return Math.max(0, game.volumes.findIndex((volume) => k >= volume.start && k < volume.end))
-}
-
-/** The next level to play among `levels`: the first open one on the main path, else any open one. */
-const nextOf = (game, levels, solved, all) => levels.find((level) => !level.optional && !solved.has(level.id) && game.isOpen(level, solved, all)) ?? levels.find((level) => !solved.has(level.id) && game.isOpen(level, solved, all))
-
-export default function LevelMap({ game, progress, solved, onAll, onOpen, focus, onReset, actions, progressText, theme, edit = null }) {
+export default function LevelMap({ illustration, game, progress, solved, onAll, onOpen, focus, onReset, actions, progressText, theme, edit = null }) {
   // A course in parts shows one part at a time: the one of the level just left, else the one to play next.
-  const [volumeAt, setVolumeAt] = useState(() => volumeOf(game, game.byId[focus] ?? nextOf(game, game.levels, solved, progress.all)))
-  const volume = game.volumes[volumeAt]
-  const inVolume = (level) => volumeOf(game, level) === volumeAt
-  const levels = game.levels.filter(inVolume)
+  const recent = recentLevel(game.id)
+  const last = recent?.game === game.id ? game.byId[recent.level] : null
+  const resume = last && !solved.has(last.id) && game.isOpen(last, solved, progress.all) ? last : null
+  const back = focus && game.byId[focus]
+  const canReturn = back && !edit && game.isOpen(back, solved, progress.all)
+  const nav = useCourseNavigation(game, game.byId[focus] ?? resume ?? nextOf(game, game.levels, solved, progress.all))
+  const { at: volumeAt, volume, levels, rows } = nav.group
+  const root = nav.viewport
   const done = levels.filter((level) => solved.has(level.id)).length
-  const next = nextOf(game, levels, solved, progress.all)
+  const next = resume && levels.includes(resume) ? resume : nextOf(game, levels, solved, progress.all)
   const [progressOpen, setProgressOpen] = useState(false)
+  const [showResume, setShowResume] = useState(false)
   const stacked = useMedia('(max-width: 760px), (hover: none) and (pointer: coarse) and (max-height: 500px)')
   const compact = useMedia('(max-width: 1240px)')
   const needed = useNeeded(game, solved, progress.all)
-  const root = useRef(null)
-  const chapterList = useRef(null)
-  const chapterIds = new Set(levels.map((level) => level.chapter))
-  const volumeChapters = game.chapters.slice(volume.start, volume.end)
-  const chapters = volumeChapters.filter((chapter) => chapterIds.has(chapter.id))
+  const jump = (at, k) => {
+    needed.clear()
+    nav.jump(at, k)
+  }
+  const returnTo = canReturn && back !== next ? back : (showResume && !edit ? next : null)
+  // Keep a short way back from distant chapters without doubling the hero action.
+  useLayoutEffect(() => {
+    const main = root.current
+    const primary = main.querySelector('.map-continue')
+    if (!stacked || !primary || !nav.enabled) {
+      setShowResume(false)
+      return undefined
+    }
+    const hero = new IntersectionObserver(([entry]) => setShowResume(!entry.isIntersecting), {
+      root: main,
+      rootMargin: '-' + (nav.bar.current?.offsetHeight ?? 0) + 'px 0px 0px',
+    })
+    hero.observe(primary)
+    return () => hero.disconnect()
+  }, [stacked, nav.enabled, next, root, nav.bar])
   // Back from a level, the map opens on that level's node, and keeps it there while the page above settles (the hero's
   // illustration loads late) until the player scrolls. It jumps there, whatever a game's page CSS says about smooth scrolling.
   useLayoutEffect(() => {
     const el = root.current.querySelector(`[data-level="${focus}"]`)
     if (!el) return undefined
-    const keep = () => el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
+    const keep = () => {
+      el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
+      // If centering would cut a short intro in half, show it with the first task.
+      const view = root.current
+      const edge = el.getBoundingClientRect().bottom - view.getBoundingClientRect().top + view.scrollTop
+      if (edge + 16 < view.clientHeight) view.scrollTop = 0
+    }
     keep()
     const resize = new ResizeObserver(keep)
     resize.observe(root.current)
@@ -330,22 +349,38 @@ export default function LevelMap({ game, progress, solved, onAll, onOpen, focus,
       events.forEach((type) => window.removeEventListener(type, stop))
     }
   }, [focus])
-  // Another part starts at its first chapter.
-  const pick = (k) => {
-    if (k === volumeAt) return
-    setVolumeAt(k)
-    needed.clear()
-    const map = root.current
-    const top = stacked ? map.scrollTop + chapterList.current.getBoundingClientRect().top - map.getBoundingClientRect().top - map.querySelector('.map-volumes').offsetHeight : 0
-    if (map.scrollTop > top) map.scrollTo({ top, behavior: 'instant' })
-  }
-
   return (
-    <main className={`level-map${stacked ? ' is-stacked' : ''}${game.volumes.length > 1 ? ' has-volumes' : ''}`} ref={root}>
-      {game.volumes.length > 1 && <VolumeBar game={game} at={volumeAt} solved={solved} all={progress.all} onPick={pick} />}
+    <main className={`level-map${stacked ? ' is-stacked' : ''}${nav.enabled ? ' has-directory' : ''}`} ref={root}>
+      {nav.enabled && <div className="course-bar" ref={nav.bar}>
+        <CoursePicker {...{ nav, game, solved }} all={progress.all} onPick={jump} />
+        {!stacked && rows.length > 1 && (
+          <div className="chapter-step">
+            {[-1, 1].map((step) => {
+              const target = rows[nav.index + step]?.chapter
+              const Icon = step < 0 ? ChevronLeft : ChevronRight
+              const label = step < 0 ? L({ zh: '上一章', en: 'Previous chapter' }) : L({ zh: '下一章', en: 'Next chapter' })
+              return (
+                <button key={step} type="button" aria-label={label} disabled={!target}
+                  title={target && label + ' · ' + L(target.title)} onClick={() => jump(volumeAt, nav.index + step)}>
+                  <Icon size={19} aria-hidden="true" />
+                </button>
+              )
+            })}
+          </div>
+        )}
+        {returnTo && (
+          <button type="button" className="map-resume" onClick={() => onOpen(returnTo.id)}
+            aria-label={(canReturn && back === returnTo ? L({ zh: '返回关卡', en: 'Return to level' }) : tr('继续')) + ' ' + game.levelLabel(returnTo) + ' ' + L(returnTo.title)}>
+            <Play size={15} fill="currentColor" aria-hidden="true" />
+            <span>{game.levelLabel(returnTo)}</span>
+          </button>
+        )}
+      </div>}
       <header className="map-hero">
         <div className="map-hero-heading">
-          {game.Hero && <div className="map-hero-art" aria-hidden="true">{createElement(game.Hero, { theme })}</div>}
+          {illustration
+            ? <div className="map-scene" aria-hidden="true" dangerouslySetInnerHTML={{ __html: scenery(illustration) }} />
+            : game.Hero && <div className="map-hero-art" aria-hidden="true">{createElement(game.Hero, { theme })}</div>}
           <div className="map-hero-title">
             {(volume.topic ?? game.topic) && <p className="map-topic" {...fileMark(edit, 'game', volume.topic ? ['volumes', volumeAt, 'topic'] : ['topic'])}>{L(volume.topic ?? game.topic)}</p>}
             <h1 {...fileMark(edit, 'game', ['title'])}>{L(game.title)}</h1>
@@ -354,75 +389,33 @@ export default function LevelMap({ game, progress, solved, onAll, onOpen, focus,
         </div>
         <div className="map-hero-actions">
           <div className="map-progress">
-            <span className="map-progress-bar" aria-hidden="true"><i style={{ width: `${(done / levels.length) * 100}%` }} /></span>
+            <span className="map-progress-bar" aria-hidden="true"><i style={{ width: `${(done / Math.max(levels.length, 1)) * 100}%` }} /></span>
             <span>{tr("已通过 {done} / {length} 关", {done, length: levels.length})}</span>
           </div>
           {next && (
             <button className="map-continue" onClick={() => onOpen(next.id)}>
-              <span>{done ? tr('继续') : tr('开始')}</span>
+              <span>{done || resume === next ? tr('继续') : tr('开始')}</span>
               <b>{game.levelLabel(next)} · <Markup text={next.title} /></b>
-              <ArrowRight size={16} />
+              <Play size={16} />
             </button>
           )}
           <div className="map-tools">
             {actions}
             <button className={`kit-btn is-label map-reset ${progress.all ? 'is-all' : ''}`} onClick={() => setProgressOpen(true)} aria-haspopup="dialog">
-              <RotateCcw size={14} /><span>{tr('清空进度')}</span>{progress.all && <b>{tr('已全部解锁')}</b>}
+              <RotateCcw size={14} /><span>{tr('进度')}</span>{progress.all && <b>{tr('已全部解锁')}</b>}
             </button>
           </div>
         </div>
       </header>
 
-      {!stacked && <ChapterRail key={`rail-${volumeAt}`} chapters={chapters} list={chapterList} viewport={root} />}
-      <div className="map-chapters" key={`chapters-${volumeAt}`} ref={chapterList}>
-        {volumeChapters.map((chapter, k) => (
-          <MapChapter key={chapter.id} game={game} chapter={chapter} k={volume.start + k} solved={solved} all={progress.all} best={(level) => game.completionLabel?.(progress, level.tasks)} next={next} compact={compact} onOpen={onOpen} needed={needed} edit={edit} />
+      <div className="map-chapters" key={`chapters-${volumeAt}`} ref={nav.list}>
+        {rows.map(({ chapter, k }) => (
+          <MapChapter key={chapter.id} game={game} chapter={chapter} k={k} solved={solved} all={progress.all} best={(level) => game.completionLabel?.(progress, level.tasks)} next={next} compact={compact} onOpen={onOpen} needed={needed} edit={edit} />
         ))}
       </div>
       <NeededNote game={game} needed={needed} onOpen={onOpen} />
       {progressOpen && <ProgressDialog progressText={progressText} progress={progress} onAll={onAll} onReset={onReset} onClose={() => setProgressOpen(false)} />}
     </main>
-  )
-}
-
-/**
- * The parts of a long course, as the level's tasks are shown in a level: each its number (a check once passed, a lock
- * while none of its levels is open) and title. A sideways swipe on the bar goes to the part beside.
- */
-function VolumeBar({ game, at, solved, all, onPick }) {
-  const bar = useRef(null)
-  const swipe = useRef(null)
-  useEffect(() => {
-    bar.current.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
-  }, [at])
-  const end = (event) => {
-    const start = swipe.current
-    swipe.current = null
-    if (!start) return
-    const dx = event.clientX - start.x, dy = event.clientY - start.y
-    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return
-    start.swiped = true
-    swipe.current = start
-    onPick(Math.min(game.volumes.length - 1, Math.max(0, at + (dx < 0 ? 1 : -1))))
-  }
-  return (
-    <nav className="map-volumes" ref={bar} aria-label={tr('分部')} onPointerDown={(event) => { swipe.current = { x: event.clientX, y: event.clientY } }} onPointerUp={end} onPointerCancel={() => { swipe.current = null }}>
-      <ol className="task-steps">
-        {game.volumes.map((volume, k) => {
-          const levels = game.levels.filter((level) => volumeOf(game, level) === k)
-          const passed = levels.filter((level) => !level.optional).every((level) => solved.has(level.id))
-          const open = levels.some((level) => solved.has(level.id) || game.isOpen(level, solved, all))
-          return (
-            <li key={k}>
-              <button type="button" className={`${k === at ? 'is-on' : ''} ${passed ? 'is-done' : ''}`} aria-current={k === at ? 'page' : undefined} onClick={() => { if (!swipe.current?.swiped) onPick(k); swipe.current = null }}>
-                <i>{passed ? <Check size={12} strokeWidth={2.6} /> : open ? k + 1 : <Lock size={11} strokeWidth={2.2} />}</i>
-                <span>{L(volume.title)}</span>
-              </button>
-            </li>
-          )
-        })}
-      </ol>
-    </nav>
   )
 }
 

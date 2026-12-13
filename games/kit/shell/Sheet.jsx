@@ -29,7 +29,7 @@ export function SheetOverlay({ onClose, className = '', layer = 50, children }) 
 }
 
 function Overlay({ onClose, className, phone, inPlay, layer, children }) {
-  const overlay = useOverlay(onClose)
+  const overlay = useOverlay(onClose, { modal: true, focus: 'header .ph-icon' })
 
   useLayoutEffect(() => {
     if (!phone) return undefined

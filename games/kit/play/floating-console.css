@@ -1,13 +1,10 @@
-/* The active drawer sets the same inset for viewing and reaching the last port. */
 .game .play-phone:has(> .float-console) {
   position: relative;
 }
 .game .pl-scroll:has(~ .float-console) {
-  padding-bottom: calc(var(--console-inset, 0px) + 12px);
-  scroll-padding-bottom: calc(var(--console-inset, 0px) + 12px);
-  /* A card passing behind the keys should not read as part of the controls. */
-  --fade-edge: calc(100% - env(safe-area-inset-bottom) - clamp(60px, 11dvh, 82px));
-  mask-image: linear-gradient(black var(--fade-edge), rgb(0 0 0 / .12) calc(var(--fade-edge) + 36px));
+  isolation: isolate;
+  padding-bottom: var(--keys-inset);
+  scroll-padding-bottom: calc(var(--console-inset) + 12px);
 }
 .game .pl-scroll:has(~ .float-console):has(+ .assembly-selection) {
   scroll-padding-bottom: calc(var(--console-inset, 0px) + 64px);
@@ -43,7 +40,6 @@
 .float-deck {
   position: relative;
   flex: none;
-  height: var(--deck-height, 0px);
   min-width: 0;
 }
 .float-card {
@@ -69,6 +65,7 @@
   transform-origin: right bottom;
 }
 .float-card[data-open] {
+  position: relative;
   visibility: visible;
   pointer-events: auto;
   opacity: 1;
@@ -294,7 +291,6 @@
   .game .float-console.play-console[data-motion] { --monitor-limit: max(88px, 35dvh); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .float-console[data-motion='full'] .float-deck { transition: height .21s cubic-bezier(.22,.76,.28,1); }
   .float-console[data-motion='full'] .float-card {
     transition: transform .16s ease-out, opacity .13s ease-out, visibility .16s;
   }

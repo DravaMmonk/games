@@ -73,6 +73,16 @@ async function checkPhone(width) {
     await scrollTo(1)
     await active('tray')
     assert.ok(await mission.isHidden())
+    // At the last output, changing the overlay must not move or extend the board.
+    const position = () => pane.evaluate(el => [el.scrollTop, el.scrollHeight, el.clientHeight])
+    const end = await position()
+    for (const [key, tool] of [[tray, null], [monitor, 'monitor'], [tray, 'tray']]) {
+      await key.tap()
+      await active(tool)
+      await page.waitForTimeout(300)
+      assert.deepEqual(await position(), end)
+    }
+    await shot(game + '-bottom')
     await scrollTo(0)
     await pin.tap()
     assert.equal(await pin.getAttribute('aria-pressed'), 'true')

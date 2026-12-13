@@ -13,71 +13,29 @@ export default function FloatingConsole({ panels, tray, monitor, monitorControl,
   const id = useId()
   const deck = useRef(null)
   const active = panels.tool
-  useLayoutEffect(() => {
-    const root = deck.current
-    const visible = root.querySelector('[data-open]')
-    const measure = () => root.style.setProperty('--deck-height', visible ? visible.offsetHeight + 'px' : '0px')
-    measure()
-    if (!visible) return
-    // A card can change height as results arrive. Its parent has its own
-    // observer, so commit the new height at the next animation frame.
-    let frame
-    const resize = new ResizeObserver(() => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(measure)
-    })
-    resize.observe(visible)
-    return () => {
-      cancelAnimationFrame(frame)
-      resize.disconnect()
-    }
-  }, [active, Boolean(tray), Boolean(monitor)])
 
-  // Reserve just the visible controls. If the player reached the last
-  // output, keep it in view as the drawer opens or changes size.
+  // Only the keys need scroll space. Selection tools and drag bounds
+  // follow the full overlay, including the open card.
   useLayoutEffect(() => {
-    const stack = deck.current
-    const bar = stack.parentElement
+    const bar = deck.current.parentElement
     const host = bar.parentElement
     const board = host.querySelector(':scope > .pl-scroll')
-    if (!board) return
-    let frame, inset, room
-    const fit = () => {
+    const keys = bar.querySelector('.float-keys')
+    function measure() {
       const { bottom, height } = bar.getBoundingClientRect()
-      const available = bottom - board.getBoundingClientRect().top
-      if (room !== available) {
-        room = available
-        bar.style.setProperty('--work-height', room + 'px')
-      }
-      if (height !== inset) {
-        // The end of the brief on a short board isn't the last output.
-        const range = parseFloat(board.style.getPropertyValue('--task-range')) || 0
-        const atEnd = board.scrollTop > range && board.scrollHeight - board.clientHeight - board.scrollTop <= 1
-        inset = height
-        host.style.setProperty('--console-inset', height + 'px')
-        if (atEnd) board.scrollTop = board.scrollHeight
-      }
+      bar.style.setProperty('--work-height', `${bottom - board.getBoundingClientRect().top}px`)
+      host.style.setProperty('--console-inset', `${height}px`)
+      board.style.setProperty('--keys-inset', `${bottom - keys.getBoundingClientRect().top}px`)
     }
-    const resize = new ResizeObserver(() => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(fit)
-    })
-    // WebKit can coalesce the last fractional height change into the previous
-    // resize notification. Align the tools to the final edge, too.
-    const finish = event => {
-      if (event.target === stack && event.propertyName === 'height') fit()
-    }
-    fit()
-    stack.addEventListener('transitionend', finish)
-    resize.observe(bar)
-    resize.observe(board, { box: 'border-box' })
+    measure()
+    const resize = new ResizeObserver(measure)
+    for (const el of [board, bar, keys]) resize.observe(el, { box: 'border-box' })
     return () => {
-      stack.removeEventListener('transitionend', finish)
-      cancelAnimationFrame(frame)
       resize.disconnect()
       host.style.removeProperty('--console-inset')
+      board.style.removeProperty('--keys-inset')
     }
-  }, [Boolean(tray), Boolean(monitor)])
+  }, [])
 
   function panel(name, body) {
     return body && (

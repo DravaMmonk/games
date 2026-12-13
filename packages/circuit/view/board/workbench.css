@@ -335,6 +335,13 @@
   border: 1px solid var(--play-hair);
   border-radius: var(--r-md);
 }
+.play-desk .cs-cases .kit-table-scroll {
+  width: fit-content;
+  max-width: 100%;
+}
+.play-desk .cs-cases .rt-table th {
+  width: 5.5rem;
+}
 .cs-cases .rt-table {
   width: 100%;
   border-spacing: 0;

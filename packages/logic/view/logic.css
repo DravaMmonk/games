@@ -157,6 +157,8 @@
 
 /* Building numbers from blocks (BlockKit.jsx): the shelf, then each number standing on the ground with its build. */
 .lg-shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(4.75rem, 100%), 1fr)); gap: var(--sp-4); }
+.play-desk .lg-shelf { display: flex; flex-wrap: wrap; justify-content: center; }
+.play-desk .lg-shelf .lg-shelf-item { flex: 1 1 4.75rem; max-width: 7rem; }
 .lg-board > .lg-shelf .lg-shelf-item { min-height: 4rem; min-width: 0; padding-inline: var(--sp-1); }
 .lg-shelf .lg-shelf-block { min-width: 2.5rem; font-size: 1rem; height: 2rem; color: var(--ink); }
 .lg-shelf .lg-sockets i { background: var(--rule); }
@@ -242,6 +244,9 @@
 /* A query has one shared sentence. Keep the answer directly under each family. */
 .ck-world { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: var(--sp-5); }
 .ck-world section { position: relative; min-width: 0; display: grid; grid-template-rows: auto 1fr auto; gap: var(--sp-4); padding: var(--sp-5); background: var(--paper); border-radius: var(--r-lg); border: var(--play-line) solid var(--play-edge); box-shadow: var(--play-shadow); overflow-wrap: anywhere; }
+.play-desk .ck-world section:only-child { width: min(100%, 24rem); justify-self: center; }
+.play-desk .ck-world .ck-picks { justify-content: center; }
+.play-desk .ck-world .ck-picks button { max-width: 10rem; }
 .ck-world section.is-on { border-color: var(--accent-ink); }
 .ck-world h3 { margin: 0; font: 750 1.05rem/1.3 var(--sans); }
 .ck-family { display: grid; align-content: start; gap: var(--sp-1); font-size: .97rem; line-height: 1.55; text-wrap: pretty; }

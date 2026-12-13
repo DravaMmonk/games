@@ -259,7 +259,7 @@
 }
 .game .play-desk .wb-tests {
   min-width: 0;
-  flex: 1;
+  flex: 0 1 auto;
 }
 .game .play-desk .wb-strip.is-stowed {
   align-self: center;

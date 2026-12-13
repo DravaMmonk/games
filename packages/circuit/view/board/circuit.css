@@ -730,6 +730,7 @@ part-ref { display: inline; }
 @media (min-width: 761px) {
   .wb-pane-body:has(> .cs-report) { display: flex; flex-direction: column; overflow: hidden; }
   .wb-pane-body > .cs-report { flex: auto; height: auto; }
+  .wb-pane-body .cs-report > :is(.step-log, .cs-report-empty) { width: min(100%, 44rem); margin-inline: auto; }
 }
 
 /* Keep a single parts rail within thumb reach and leave the stage available for wiring. */
@@ -740,7 +741,7 @@ part-ref { display: inline; }
 .cl-level .wb-toolbar .palette .catalog-slot,.pb-tray .catalog-slot{padding:0;min-width:44px;min-height:42px;justify-content:center;border:1.5px dashed var(--muted);border-radius:var(--r-md);background:var(--canvas);color:var(--muted)}
 .cl-phone .pb-tray-parts{padding-block:9px 12px;scroll-snap-type:x proximity}
 .cl-phone .pb-tray-parts>*{scroll-snap-align:start;scroll-margin-inline:12px}
-.catalog-items{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,213px),1fr))}
+.catalog-items{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,213px),1fr))}
 .catalog-item,.catalog-search{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);align-items:center}
 .catalog-item button,.catalog-detail button{display:flex;gap:8px;align-items:center;justify-content:center;min-width:42px;min-height:46px;padding:6px 10px;border:0;background:transparent;color:var(--ink);font:600 14px var(--sans);cursor:pointer;border-radius:inherit;overflow-wrap:anywhere}
 .catalog-item button:first-child{flex:1;justify-content:start;text-align:start;min-width:0}

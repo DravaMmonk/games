@@ -507,6 +507,7 @@ level-ref, wiki-ref { display: inline; }
 .tl-labels { display: grid; font: 600 12px var(--sans); color: var(--muted); }
 .tl-labels span { display: flex; align-items: center; white-space: nowrap; }
 .tl-scroll { overflow-x: auto; overscroll-behavior: contain; border-radius: var(--r-sm); background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); }
+.play-desk .timeline { width: fit-content; max-width: 100%; margin-inline: auto; }
 .tl-scroll svg { display: block; }
 .tl-ruler { font: 10px var(--mono); fill: var(--faint); }
 .tl-base { stroke: var(--rule); }

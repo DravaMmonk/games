@@ -327,11 +327,8 @@
   grid-template-columns: repeat(auto-fit, minmax(40px, 1fr));
   justify-content: center;
   margin: 0 auto;
-  width: 100%;
+  width: min(100%, calc(var(--picker-columns) * 5.5rem));
   gap: var(--sp-3);
-}
-.sg-row-picker:has(> :last-child:nth-child(-n+3)) {
-  max-width: 264px;
 }
 .sg-row-picker button {
   min-height: 52px;

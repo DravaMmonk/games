@@ -24,6 +24,15 @@
   overflow-wrap: anywhere;
   min-width: 0;
 }
+.play-desk .probe :is(.probe-inputs, .probe-answers) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.play-desk .probe :is(.probe-inputs, .probe-answers) > button {
+  flex: 1 1 min(21%, 108px);
+  max-width: 9rem;
+}
 .probe-choice {
   padding: var(--sp-4) var(--sp-2);
   display: grid;

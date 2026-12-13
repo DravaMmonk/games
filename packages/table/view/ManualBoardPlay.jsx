@@ -136,7 +136,7 @@ export default function ManualBoardPlay({ screen, play, resource: { useBoard, br
       {selector && <Choices choices={selector} />}
       {capacity ? <CapacityBoard {...capacity} /> : <InteractiveDrawing {...drawing} />}
       {note && !pad?.note && <p role="status" className={layout.noteClass}>{L(note)}</p>}
-      {row?.length > 0 && <div className="sg-row-picker">
+      {row?.length > 0 && <div className="sg-row-picker" style={{ '--picker-columns': row.length }}>
         {row.map(({ id, label, column, value, pick, failed }) => (
           <button key={id} type="button" aria-label={L(label) + ' · ' + value} aria-invalid={failed || undefined} onClick={pick}>
             <small>{column}</small><b>{value}</b>

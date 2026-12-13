@@ -11,6 +11,21 @@
 .bk-stack > *, .bk-split > * { min-width: 0; }
 .bk-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
 
+/* A single experiment with its controls below the illustration needs
+   less space than two plots or a separate control column. */
+.play-desk .bench:has(> .bench-main > .bench-panel) { max-width: 40rem; }
+.play-desk .bench-main > .bench-panel .bench-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  align-items: center;
+}
+.play-desk .bench-main > .bench-panel .bench-choice .bk-label { margin: 0; flex: 1 1 9rem; }
+.play-desk .bench-main > .bench-panel .bench-seg { flex: 2 1 16rem; }
+.play-desk .bench-seg > button { max-width: 12rem; }
+.play-desk .bench-actions .bk-btn { max-width: 16rem; }
+.play-desk .bk-stats { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+
 /* The main visual sits on a paper card; secondary panels on the canvas tone. */
 .bk-stage { position: relative; padding: var(--sp-5); border-radius: var(--r-lg); background: var(--paper); box-shadow: 0 0 0 1px var(--hairline), 0 14px 34px -24px rgba(30, 26, 18, .55); }
 .bk-panel { padding: var(--sp-5); border-radius: var(--r-lg); background: var(--paper); box-shadow: inset 0 0 0 1px var(--hairline); }

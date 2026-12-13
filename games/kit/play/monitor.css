@@ -198,6 +198,18 @@
 .reading-strip .beat { touch-action: manipulation; }
 .reading-strip .beat > span b { white-space: nowrap; }
 .game .cs-cases .reading-strip .beat { min-width: 53px; }
+/* One frame is about a quarter of a phone strip, excluding the labels.
+   Dense runs can use the rest of the desktop before scrolling. */
+@media (min-width: 761px), (orientation: landscape) {
+  .game .cs-cases .reading-strip {
+    width: fit-content;
+    max-width: 100%;
+  }
+  .game .cs-cases .reading-strip .beat {
+    flex: 0 1 auto;
+    width: 4.5rem;
+  }
+}
 .game .cs-cases .reading-strip .beat > span b { font: 750 14px/1.45 var(--play-number); }
 .game .cs-cases .reading-strip .got b {
   display: flex;
